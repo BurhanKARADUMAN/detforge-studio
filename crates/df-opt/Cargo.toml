@@ -1,0 +1,16 @@
+[package]
+name = "df-opt"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Bayesian optimization core: Gaussian processes (Matérn 5/2, RBF; ARD lengthscales, Cholesky marginal likelihood, numerical jitter), acquisition functions (EI, UCB, PI, constrained cEI) and Latin Hypercube sampling (saf Rust, df-core only as dependency)"
+
+[dependencies]
+df-core = { path = "../df-core" }
+
+[dev-dependencies]
+df-catalog = { path = "../df-catalog" }
+df-engine-lod0 = { path = "../df-engine-lod0" }
+serde_json = { workspace = true }

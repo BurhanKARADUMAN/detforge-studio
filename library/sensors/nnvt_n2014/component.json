@@ -1,0 +1,29 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "nnvt.n2014",
+  "vendor": "NNVT (North Night Vision Science & Technology)",
+  "part_number": "N2014",
+  "category": "pmt",
+  "description": "10-stage linear-focused 21 mm Bialkali dynode PMT calibrated from IHEP N2014 EC dataset (CC-BY-4.0)",
+  "datasheet_ref": "NNVT N2014 S/N PPE2504-2099 (He et al., IHEP CAS, Zenodo 23512976, CC-BY-4.0)",
+  "parameters": {
+    "cathode_diameter_mm": 21.0,
+    "active_area_mm": 21.0,
+    "gain": 4464300.0,
+    "nominal_hv_v": 1000.0,
+    "hv_exponent": 8.1063,
+    "gain_spread_sigma": 0.341,
+    "tau_rise_ns": 1.5,
+    "tau_fall_ns": 1.5,
+    "tts_sigma_ns": 0.6654,
+    "dark_count_rate_hz": 62.43,
+    "afterpulse_prob": 0.0224,
+    "peak_pde_or_qe": 0.3186,
+    "anode_capacitance_pf": 6.0
+  },
+  "tables": {
+    "qe_vs_wavelength": "tables/qe_vs_wavelength.csv"
+  },
+  "spice_file": null,
+  "geometry_file": null
+}

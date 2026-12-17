@@ -1,0 +1,10 @@
+[package]
+name = "df-imaging"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "PET OSEM, Compton camera LM-MLEM, and muon tomography statistical reconstruction algorithms for DetForge Studio."
+
+[dependencies]

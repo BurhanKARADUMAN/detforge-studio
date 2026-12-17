@@ -1,0 +1,14 @@
+[
+  {
+    "path": "examples/lyso_sipm_tia.dfproj.json",
+    "name": "LYSO 3x3x20mm + Hamamatsu S14160-3050HS + Fast TIA"
+  },
+  {
+    "path": "examples/fem_sipm_heating.dfproj.json",
+    "name": "SiPM board heating (FEM heat → sensor temperature)"
+  },
+  {
+    "path": "examples/fem_cdte_detector.dfproj.json",
+    "name": "CdTe planar detector field (FEM electrostatics + Shockley-Ramo)"
+  }
+]

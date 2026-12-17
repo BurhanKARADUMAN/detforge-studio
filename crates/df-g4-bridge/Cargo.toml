@@ -1,0 +1,18 @@
+[package]
+name = "df-g4-bridge"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Bridge to the optional Geant4 C++ transport runner (WSL2/Linux) for DetForge Studio."
+
+[features]
+geant4-tests = []
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-engine-lod0 = { path = "../df-engine-lod0" }
+df-schema = { path = "../df-schema" }
+serde.workspace = true
+serde_json.workspace = true

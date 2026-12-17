@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "lyso_sipm_tia",
+      "title_tr": "LYSO + SiPM + TIA (511 keV gama)",
+      "title_en": "LYSO + SiPM + TIA (511 keV gamma)",
+      "desc_tr": "Geometri → taşıma → SiPM/TIA elektroniği → analiz hattının tam örneği.",
+      "desc_en": "Full example of the geometry → transport → SiPM/TIA electronics → analysis chain.",
+      "kind": "dfproj",
+      "status": "ok",
+      "project": "lyso_sipm_tia.dfproj.json",
+      "args": { "lod": "auto", "spice": "behavioral" }
+    },
+    {
+      "id": "muon_telescope",
+      "title_tr": "Kozmik müon teleskopu (EJ-200 + PMT, çakışma)",
+      "title_en": "Cosmic muon telescope (EJ-200 + PMT, coincidence)",
+      "desc_tr": "İki düzlemli plastik sintilatör hodoskopu; TOF histogramı, geometrik faktör, rastgele çakışma oranı.",
+      "desc_en": "Two-plane plastic scintillator hodoscope; TOF histogram, geometric factor, accidental rate.",
+      "kind": "coinc",
+      "status": "ok",
+      "args": {
+        "mode": "muon-hodoscope",
+        "events": 10000,
+        "separation_mm": 300,
+        "coincidence_window_ns": 20,
+        "discriminator": "leading-edge"
+      }
+    },
+    {
+      "id": "nai_cs137",
+      "title_tr": "NaI(Tl) + Cs-137 (662 keV çözünürlük)",
+      "title_en": "NaI(Tl) + Cs-137 (662 keV resolution)",
+      "desc_tr": "Cs-137 kaynağı hazır; NaI(Tl) bileşeni kütüphanede yok.",
+      "desc_en": "The Cs-137 source is ready; the NaI(Tl) component is missing from the library.",
+      "kind": "dfproj",
+      "status": "blocked",
+      "requires": ["scint.nai_tl"],
+      "blocked_reason_tr": "ENGELLİ: scint.nai_tl bileşeni yok; XCOM soğurma/saçılma tabloları gelince eklenecek (K17).",
+      "blocked_reason_en": "BLOCKED: component scint.nai_tl is missing; it will be added once the XCOM attenuation/scattering tables are available (K17)."
+    }
+  ]
+}

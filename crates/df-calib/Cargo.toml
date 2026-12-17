@@ -1,0 +1,18 @@
+[package]
+name = "df-calib"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Open-dataset calibration engine, curve fitting, holdout evaluation, and experimental data importers for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-schema = { path = "../df-schema" }
+df-catalog = { path = "../df-catalog" }
+df-orchestrator = { path = "../df-orchestrator" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+zip = { version = "2", default-features = false, features = ["deflate"] }

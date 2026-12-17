@@ -1,0 +1,31 @@
+[package]
+name = "df-cli"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Command-line interface (df-studio) for running DetForge Studio simulations, batch sweeps, and the web workbench server."
+
+[[bin]]
+name = "df-studio"
+path = "src/main.rs"
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-schema = { path = "../df-schema" }
+df-catalog = { path = "../df-catalog" }
+df-orchestrator = { path = "../df-orchestrator" }
+df-analysis = { path = "../df-analysis" }
+df-calib = { path = "../df-calib" }
+df-spice-bridge = { path = "../df-spice-bridge" }
+df-cad = { path = "../df-cad" }
+df-cad-bridge = { path = "../df-cad-bridge" }
+df-field-bridge = { path = "../df-field-bridge" }
+df-coinc-engine = { path = "../df-coinc-engine" }
+df-academic = { path = "../df-academic" }
+df-spice-chain = { path = "../df-spice-chain" }
+df-multiphysics = { path = "../df-multiphysics" }
+df-server = { path = "../df-server" }
+serde.workspace = true
+serde_json.workspace = true

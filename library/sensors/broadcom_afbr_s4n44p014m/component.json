@@ -1,0 +1,33 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "broadcom.afbr_s4n44p014m",
+  "vendor": "Broadcom Inc.",
+  "part_number": "AFBR-S4N44P014M",
+  "category": "sipm",
+  "description": "4x4 mm NUV-MT SiPM, 40 um SPAD pitch, high PDE (>54% at 420 nm), fast timing (SPTR ~70 ps FWHM)",
+  "datasheet_ref": "Broadcom AFBR-S4N44P014M Datasheet (V_br=32.5 V, 40 um pitch, PDE 54% at 420 nm, SPTR ~70 ps FWHM); used in Yakymenko et al., East Eur. J. Phys. 4, 661 (2025), doi:10.26565/2312-4334-2025-4-71 (CC-BY-4.0)",
+  "parameters": {
+    "active_area_mm": 4.0,
+    "num_microcells": 10000.0,
+    "gain": 4000000.0,
+    "gain_spread_sigma": 0.08,
+    "crosstalk_prob": 0.14,
+    "tau_rise_ns": 1.0,
+    "tau_fall_ns": 40.0,
+    "transit_time_spread_ns": 0.030,
+    "terminal_capacitance_pf": 650.0,
+    "breakdown_v": 32.5,
+    "breakdown_temp_coeff_mv_per_k": 31.0,
+    "reference_temperature_k": 298.15,
+    "nominal_overvoltage_v": 6.5,
+    "pde_saturation_voltage_v": 3.5,
+    "dark_count_rate_kcps": 1200.0,
+    "afterpulse_prob": 0.015,
+    "afterpulse_charge_weight": 0.5
+  },
+  "tables": {
+    "pde_vs_wavelength": "tables/pde_vs_wavelength.csv"
+  },
+  "spice_file": null,
+  "geometry_file": null
+}

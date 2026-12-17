@@ -1,0 +1,32 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "scint.lyso_ce",
+  "vendor": "Generic / Saint-Gobain",
+  "part_number": "LYSO:Ce",
+  "category": "scintillator",
+  "description": "High-density Cerium-doped LYSO crystal (7.1 g/cm^3, 420 nm peak, 40 ns decay)",
+  "datasheet_ref": "Standard LYSO:Ce optical & gamma attenuation properties",
+  "parameters": {
+    "density_g_cm3": 7.1,
+    "refractive_index": 1.81,
+    "light_yield_ph_per_mev": 32000.0,
+    "rise_time_ns": 0.070,
+    "decay_time_ns": 40.0,
+    "mu_511kev_per_cm": 0.83,
+    "photofraction_511kev": 0.38,
+    "intrinsic_resolution_sigma": 0.032,
+    "escape_path_mm": 2.0,
+    "mass_fraction_z71": 0.7145,
+    "mass_fraction_z39": 0.0403,
+    "mass_fraction_z14": 0.0637,
+    "mass_fraction_z8": 0.1815
+  },
+  "tables": {
+    "emission_spectrum": "tables/emission_spectrum.csv",
+    "mu_pe_per_cm": "tables/mu_pe_per_cm.csv",
+    "mu_compton_per_cm": "tables/mu_compton_per_cm.csv",
+    "mu_rayleigh_per_cm": "tables/mu_rayleigh_per_cm.csv"
+  },
+  "spice_file": null,
+  "geometry_file": null
+}

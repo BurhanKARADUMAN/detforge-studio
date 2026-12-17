@@ -1,0 +1,12 @@
+[package]
+name = "df-multiphysics"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "External engine discovery and bridges for CERN ROOT, COMSOL batch jobs, and 3D semiconductor MCA runs."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,15 @@
+[package]
+name = "df-daq"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "DAQ / digital-signal-processing core: ADC digitizer (sample rate, bit depth, FSR, ENOB, INL/DNL, aperture jitter, clipping, anti-aliasing front filter) plus analytic SNR/SINAD/ENOB and FPGA-style digital triggers/filters (trapezoidal fixed+float, dCFD, CR-RC^n, moving average, BLR, PUR, energy/PSD). `tdc` module: TDC bin width 5 ps..1 ns, code-density DNL/INL, multi-hit dead time, deskew, M-of-N + veto trigger engine"
+
+[dependencies]
+df-core = { path = "../df-core" }
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

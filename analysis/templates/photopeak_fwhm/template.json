@@ -1,0 +1,28 @@
+{
+  "id": "photopeak_fwhm",
+  "title": "Fotopik Gauss fiti ve enerji çözünürlüğü (FWHM)",
+  "description": "MCA spektrumunda en yüksek enerjili belirgin tepeyi bulur; olay başına darbe yüksekliklerini σ başına sabit kutu sayısıyla yeniden histogramlayıp Gauss + doğrusal arka plan ile fit eder (Poisson ağırlıklı, pencere fite göre üç kez güncellenir); ortalama, σ, FWHM, çözünürlük (FWHM/ortalama), belirsizlikler ve χ²/ndf raporlar, motorun kendi fitiyle karşılaştırır.",
+  "applies_to": [
+    "study"
+  ],
+  "requires": [
+    "spectrum.csv",
+    "events.csv",
+    "report.json"
+  ],
+  "languages": [
+    "python",
+    "cpp"
+  ],
+  "outputs": [
+    "photopeak_fit.csv",
+    "photopeak.png",
+    "photopeak.svg",
+    "report.md"
+  ],
+  "settings": {
+    "WINDOW_SIGMA": "Fit penceresi: tepe ± WINDOW_SIGMA·σ (varsayılan 2.5)",
+    "MIN_PEAK_FRACTION": "Tepe adayı en az bu kadar yüksek olmalı (en yüksek kutuya oranla, varsayılan 0.2)",
+    "BINS_PER_SIGMA": "Fit histogramının σ başına kutu sayısı (varsayılan 4); sonuç projenin MCA kutu sayısından bağımsızdır"
+  }
+}

@@ -1,0 +1,63 @@
+# Rust build artifacts
+/target/
+python/detforge-py/target/
+**/*.rs.bk
+
+# Python caches, wheels & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local simulation outputs, caches, archives, and large data files
+/cache/
+/output/
+/out/
+/runs/
+/dist/
+/diagnostics/
+env_profile.json
+*.root
+*.h5
+*.hdf5
+*.mat
+*.vcd
+*.raw
+*.log
+*.png
+!docs/img/*.png
+
+# Downloaded open datasets and local calibration outputs (keep empty dir stubs)
+calibration/datasets/*
+!calibration/datasets/.gitkeep
+calibration/cache/
+calibration/derived/
+calibration/results/
+calibration/reports/
+calibration/calibration_report.json
+
+# Local validation outputs (keep empty dir stub)
+validation/benchmarks/*
+!validation/benchmarks/.gitkeep
+
+# Optional compiled Geant4 runner build directory
+runners/g4-runner/build/
+
+# Internal release preparation reports (excluded from public repo)
+_release/

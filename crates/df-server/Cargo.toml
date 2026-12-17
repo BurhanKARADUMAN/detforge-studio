@@ -1,0 +1,36 @@
+[package]
+name = "df-server"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Local HTTP API and embedded web workbench server for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-schema = { path = "../df-schema" }
+df-catalog = { path = "../df-catalog" }
+df-g4-bridge = { path = "../df-g4-bridge" }
+df-spice-bridge = { path = "../df-spice-bridge" }
+df-orchestrator = { path = "../df-orchestrator" }
+df-analysis = { path = "../df-analysis" }
+serde.workspace = true
+serde_json.workspace = true
+tiny_http = "0.12"
+df-cad = { path = "../df-cad" }
+df-cad-bridge = { path = "../df-cad-bridge" }
+df-field-bridge = { path = "../df-field-bridge" }
+df-coinc-engine = { path = "../df-coinc-engine" }
+df-academic = { path = "../df-academic" }
+df-spice-chain = { path = "../df-spice-chain" }
+df-calib = { path = "../df-calib" }
+df-multiphysics = { path = "../df-multiphysics" }
+df-optics = { path = "../df-optics" }
+df-daq = { path = "../df-daq" }
+df-imaging = { path = "../df-imaging" }
+df-neutron = { path = "../df-neutron" }
+df-spectro = { path = "../df-spectro" }
+df-opt = { path = "../df-opt" }
+df-radiation = { path = "../df-radiation" }
+zip = { version = "2", default-features = false, features = ["deflate"] }

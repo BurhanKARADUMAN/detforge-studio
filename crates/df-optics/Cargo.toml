@@ -1,0 +1,23 @@
+[package]
+name = "df-optics"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "LOD-1.5 Optic Ray-Tracing Engine - Fast 3D optical photon tracking without Geant4"
+documentation = "https://github.com/burhan-karaduman/detforge"
+readme = "README.md"
+
+[dependencies]
+df-core = { path = "../df-core" }
+rayon = "1"
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+assert_approx_eq = "1.1"
+
+[[example]]
+name = "lyso_photon_propagation"
+path = "examples/lyso_photon_propagation.rs"

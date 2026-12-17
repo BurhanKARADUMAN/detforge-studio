@@ -1,0 +1,12 @@
+[package]
+name = "df-cad-bridge"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ASCII and binary STL mesh parser, geometry validator, and GDML tessellated exporter for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+serde.workspace = true

@@ -1,0 +1,17 @@
+[package]
+name = "df-cad"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Parametric 3D CAD primitives, feature tree, boolean/assembly modeling, and mesh export for DetForge Studio."
+
+[dependencies]
+df-cad-bridge = { path = "../df-cad-bridge" }
+df-core = { path = "../df-core" }
+df-schema = { path = "../df-schema" }
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -1,0 +1,32 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "hamamatsu.s14160_3050hs",
+  "vendor": "Hamamatsu Photonics",
+  "part_number": "S14160-3050HS",
+  "category": "sipm",
+  "description": "3x3 mm MPPC SiPM, 50 um pitch, 3531 microcells, high PDE at 450 nm",
+  "datasheet_ref": "Hamamatsu S14160-1310PS/3050HS Datasheet (V_op = V_br + 2.7 V)",
+  "parameters": {
+    "active_area_mm": 3.0,
+    "num_microcells": 3531.0,
+    "gain": 2500000.0,
+    "gain_spread_sigma": 0.08,
+    "crosstalk_prob": 0.07,
+    "tau_rise_ns": 1.5,
+    "tau_fall_ns": 45.0,
+    "terminal_capacitance_pf": 500.0,
+    "breakdown_v": 38.0,
+    "breakdown_temp_coeff_mv_per_k": 34.0,
+    "reference_temperature_k": 298.15,
+    "nominal_overvoltage_v": 2.7,
+    "pde_saturation_voltage_v": 3.0,
+    "dark_count_rate_kcps": 500.0,
+    "afterpulse_prob": 0.01,
+    "afterpulse_charge_weight": 0.5
+  },
+  "tables": {
+    "pde_vs_wavelength": "tables/pde_vs_wavelength.csv"
+  },
+  "spice_file": "spice/s14160_equiv.lib",
+  "geometry_file": null
+}

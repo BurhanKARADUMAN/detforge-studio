@@ -1,0 +1,13 @@
+[package]
+name = "df-schema"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Project, geometry, shielding, sensor, physics, and component manifest schemas for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,14 @@
+{
+  "id": "pulse_shape",
+  "title": "Darbe şekli: yükselme/düşme süresi ve CFD zamanlama",
+  "description": "Örnek dalga biçiminden taban çizgisi, genlik, %10–90 yükselme ve %90–10 düşme süresi, eşik üstü süre (ToT), önde kenar ve gecikmeli-zayıflatılmış CFD sıfır geçiş zamanını hesaplar; geçişteki eğimden gürültü başına zaman titreşimini (ns/mV) verir. Olay başına τ_rise/τ_fall dağılımlarını da çizer.",
+  "applies_to": ["study"],
+  "requires": ["waveform.csv", "events.csv"],
+  "languages": ["python", "cpp"],
+  "outputs": ["pulse_shape.csv", "pulse_shape.png", "pulse_shape.svg", "report.md"],
+  "settings": {
+    "CFD_FRACTION": "CFD zayıflatma oranı f (varsayılan 0.3)",
+    "CFD_DELAY_NS": "CFD gecikmesi; boşsa (None/≤0) ölçülen yükselme süresi kullanılır",
+    "LE_THRESHOLD_MV": "Önde kenar ve ToT eşiği (varsayılan genliğin %5'i)"
+  }
+}

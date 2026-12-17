@@ -1,0 +1,9 @@
+# EJ-200 normalized optical emission spectrum (peak ~425 nm)
+wavelength_nm,rel_intensity
+390,0.05
+410,0.65
+425,1.00
+445,0.72
+470,0.35
+500,0.10
+540,0.02

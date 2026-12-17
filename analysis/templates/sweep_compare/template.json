@@ -1,0 +1,27 @@
+{
+  "id": "sweep_compare",
+  "title": "Sweep karşılaştırma grafikleri",
+  "description": "Bir parametre taramasının noktalarını (fotopik konumu, FWHM, çözünürlük, ortalama yük, kırpılan olaylar) parametreye karşı çizer; her nokta için log-log duyarlılığı (d ln y / d ln x) hesaplar, kırpılmayan noktalar (SPICE kırpması yok ve tepelerin en fazla %1’i raya yakın) arasında en iyi çözünürlüğü işaretler. COMPARE_RUNS ile aynı parametrenin başka sweep run'larını aynı grafiklere bindirir.",
+  "applies_to": [
+    "sweep"
+  ],
+  "requires": [
+    "sweep.csv",
+    "sweep.json"
+  ],
+  "languages": [
+    "python",
+    "cpp"
+  ],
+  "outputs": [
+    "sweep_summary.csv",
+    "sweep_compare.png",
+    "sweep_compare.svg",
+    "report.md"
+  ],
+  "settings": {
+    "COMPARE_RUNS": "Bindirilecek başka sweep run id'leri (aynı runs/ dizininden), varsayılan boş",
+    "LOG_X": "Parametre ekseni logaritmik mi (varsayılan: değerler 10 kattan fazla yayılıyorsa)",
+    "MAX_NEAR_RAIL_PCT": "Tepelerin bu yüzdesinden fazlası raya yakınsa nokta kırpılmış sayılır (varsayılan 1)"
+  }
+}

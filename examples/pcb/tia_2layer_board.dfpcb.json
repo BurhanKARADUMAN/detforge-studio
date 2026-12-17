@@ -1,0 +1,158 @@
+{
+  "schema_version": "detforge.studio.pcb-board/v1",
+  "board": {
+    "name": "LYSO SiPM + Fast TIA 2-Layer Carrier",
+    "stackup": {
+      "layers": [
+        {
+          "name": "F.Mask",
+          "kind": "solder-mask",
+          "thickness_mm": 0.015,
+          "material": "LPI Solder Mask",
+          "epsilon_r": 3.5,
+          "loss_tangent": 0.025
+        },
+        {
+          "name": "F.Cu",
+          "kind": "copper",
+          "thickness_mm": 0.035,
+          "material": "Cu 1oz",
+          "conductivity_s_m": 58000000.0,
+          "role": "signal"
+        },
+        {
+          "name": "Core",
+          "kind": "dielectric",
+          "thickness_mm": 1.5,
+          "material": "FR-4",
+          "epsilon_r": 4.4,
+          "loss_tangent": 0.02
+        },
+        {
+          "name": "B.Cu",
+          "kind": "copper",
+          "thickness_mm": 0.035,
+          "material": "Cu 1oz",
+          "conductivity_s_m": 58000000.0,
+          "role": "plane"
+        },
+        {
+          "name": "B.Mask",
+          "kind": "solder-mask",
+          "thickness_mm": 0.015,
+          "material": "LPI Solder Mask",
+          "epsilon_r": 3.5,
+          "loss_tangent": 0.025
+        }
+      ],
+      "target_thickness_mm": 1.6
+    },
+    "outline": {
+      "kind": "rectangle",
+      "origin_mm": [
+        0.0,
+        0.0
+      ],
+      "width_mm": 35.0,
+      "height_mm": 25.0,
+      "corner_radius_mm": 2.0
+    },
+    "cutouts": [
+      {
+        "kind": "hole",
+        "id": "MH1",
+        "center_mm": [
+          3.5,
+          3.5
+        ],
+        "diameter_mm": 2.7,
+        "plated": false
+      },
+      {
+        "kind": "hole",
+        "id": "MH2",
+        "center_mm": [
+          31.5,
+          3.5
+        ],
+        "diameter_mm": 2.7,
+        "plated": false
+      },
+      {
+        "kind": "hole",
+        "id": "MH3",
+        "center_mm": [
+          31.5,
+          21.5
+        ],
+        "diameter_mm": 2.7,
+        "plated": false
+      },
+      {
+        "kind": "hole",
+        "id": "MH4",
+        "center_mm": [
+          3.5,
+          21.5
+        ],
+        "diameter_mm": 2.7,
+        "plated": false
+      }
+    ],
+    "design_rules": {
+      "min_trace_width_mm": 0.15,
+      "default_trace_width_mm": 0.25,
+      "min_clearance_mm": 0.15,
+      "min_hole_to_copper_mm": 0.25,
+      "edge_clearance_mm": 0.3,
+      "silkscreen_clearance_mm": 0.15,
+      "via": {
+        "min_drill_mm": 0.3,
+        "default_drill_mm": 0.3,
+        "min_annular_ring_mm": 0.125,
+        "min_diameter_mm": 0.6,
+        "default_diameter_mm": 0.6,
+        "max_aspect_ratio": 8.0,
+        "allow_blind_buried": false,
+        "allow_via_in_pad": false
+      },
+      "net_classes": {
+        "analog_tia": {
+          "description": "Sensitive TIA summing node and output",
+          "trace_width_mm": 0.2,
+          "clearance_mm": 0.25,
+          "max_voltage_v": 3.3,
+          "nets": [
+            "det_in",
+            "v_out"
+          ]
+        },
+        "hv_bias": {
+          "description": "SiPM reverse bias (up to 60 V)",
+          "trace_width_mm": 0.25,
+          "clearance_mm": 0.4,
+          "via_drill_mm": 0.3,
+          "via_diameter_mm": 0.65,
+          "max_voltage_v": 60.0,
+          "nets": [
+            "V_BIAS",
+            "HV_SIPM"
+          ]
+        },
+        "power": {
+          "description": "Low-impedance supply and ground return",
+          "trace_width_mm": 0.5,
+          "clearance_mm": 0.2,
+          "via_drill_mm": 0.35,
+          "via_diameter_mm": 0.7,
+          "max_voltage_v": 5.0,
+          "nets": [
+            "VCC",
+            "GND",
+            "0"
+          ]
+        }
+      }
+    }
+  }
+}

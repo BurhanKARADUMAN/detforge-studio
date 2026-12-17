@@ -1,0 +1,14 @@
+# BGO (Bi4Ge3O12) normalized optical emission spectrum (Luxium/Saint-Gobain datasheet: peak 480 nm, cutoff 320 nm, broad band 375-650 nm)
+wavelength_nm,rel_intensity
+350,0.01
+380,0.06
+410,0.22
+440,0.58
+460,0.86
+480,1.00
+500,0.94
+530,0.72
+560,0.46
+600,0.20
+650,0.05
+700,0.01

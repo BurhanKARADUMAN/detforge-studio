@@ -1,0 +1,13 @@
+# Representative Hamamatsu S14160-3050HS spectral PDE curve (V_ov = 2.7 V)
+wavelength_nm,pde
+300,0.08
+340,0.22
+380,0.36
+420,0.46
+450,0.50
+480,0.48
+520,0.41
+580,0.30
+650,0.20
+750,0.10
+850,0.04

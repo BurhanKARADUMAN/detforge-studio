@@ -1,0 +1,8 @@
+* Hamamatsu S14160-3050HS Simplified Corsi Electrical Equivalent Subcircuit
+* Pins: anode cathode i_avalanche_in
+.subckt HAMAMATSU_S14160_3050HS anode cathode i_in
+Rq  i_in  n_junc 250k
+Cq  i_in  n_junc 15f
+Cd  n_junc cathode 500p
+Rs  n_junc anode 12
+.ends HAMAMATSU_S14160_3050HS

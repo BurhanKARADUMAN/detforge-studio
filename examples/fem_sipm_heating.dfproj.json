@@ -1,0 +1,211 @@
+{
+  "schema_version": "detforge.studio.project/v1",
+  "name": "SiPM board heating (FEM heat → sensor temperature)",
+  "description": "LYSO + SiPM + TIA chain whose SiPM temperature comes from a FEM heat solution: a 20 x 20 x 1.6 mm FR4 board with the SiPM die (0.03 W) and a front-end ASIC (0.25 W) on top, cooled through a thermal pad underneath. Thermal expansion of the board is solved as well.",
+  "parameters": {
+    "E_gamma": {
+      "expr": "511.0",
+      "unit": "keV",
+      "description": "Incident gamma energy"
+    },
+    "L_scint": {
+      "expr": "20.0",
+      "unit": "mm",
+      "description": "LYSO crystal thickness"
+    },
+    "V_bias": {
+      "expr": "40.7",
+      "unit": "V",
+      "description": "SiPM bias voltage (V_br + 2.7 V)"
+    },
+    "R_f": {
+      "expr": "50.0",
+      "unit": "Ohm",
+      "description": "TIA feedback resistance"
+    },
+    "BW_tia": {
+      "expr": "150.0",
+      "unit": "MHz",
+      "description": "TIA -3 dB bandwidth"
+    },
+    "T_op": {
+      "expr": "300.0",
+      "unit": "K",
+      "description": "Operating temperature"
+    }
+  },
+  "geometry": [
+    {
+      "id": "lyso_crystal",
+      "role": "scintillator",
+      "component_ref": "scint.lyso_ce",
+      "shape": {
+        "kind": "box",
+        "x_mm": "3.0",
+        "y_mm": "3.0",
+        "z_mm": "L_scint"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "sipm_sensor",
+      "role": "sensor",
+      "component_ref": "hamamatsu.s14160_3050hs",
+      "shape": {
+        "kind": "box",
+        "x_mm": "3.0",
+        "y_mm": "3.0",
+        "z_mm": "1.35"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        10.675
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "source": {
+    "particle": "gamma",
+    "energy_kev": "E_gamma",
+    "events": 5000,
+    "seed": 2026
+  },
+  "scintillator_component_id": "scint.lyso_ce",
+  "sensor": {
+    "component_id": "hamamatsu.s14160_3050hs",
+    "bias_v": "V_bias",
+    "optical_collection_eff": 0.45
+  },
+  "electronics": {
+    "circuit_component_id": "circuit.tia_fast_ideal",
+    "feedback_r_ohm": "R_f",
+    "bandwidth_mhz": "BW_tia",
+    "temperature_k": "T_op",
+    "spice_event_subset": 50,
+    "rail_v": 3.3
+  },
+  "study": {
+    "fidelity": "auto",
+    "mca_bins": 48
+  },
+  "physics": {
+    "mesh": {
+      "kind": "box",
+      "size_mm": [
+        20,
+        20,
+        1.6
+      ],
+      "cells": [
+        40,
+        40,
+        8
+      ]
+    },
+    "regions": [
+      {
+        "tag": 2,
+        "min_mm": [
+          8.5,
+          8.5,
+          1.2
+        ],
+        "max_mm": [
+          11.5,
+          11.5,
+          1.6
+        ]
+      },
+      {
+        "tag": 3,
+        "min_mm": [
+          13,
+          7.5,
+          1.2
+        ],
+        "max_mm": [
+          18,
+          12.5,
+          1.6
+        ]
+      }
+    ],
+    "materials": {
+      "1": {
+        "name": "FR4",
+        "k_w_mk": 0.3,
+        "rho_cp_j_m3k": 1700000.0,
+        "young_pa": 22000000000.0,
+        "poisson": 0.15,
+        "alpha_per_k": 1.4e-05
+      },
+      "2": {
+        "name": "Si (SiPM die)",
+        "k_w_mk": 150,
+        "rho_cp_j_m3k": 1630000.0,
+        "young_pa": 130000000000.0,
+        "poisson": 0.27,
+        "alpha_per_k": 2.6e-06,
+        "power_w": 0.03
+      },
+      "3": {
+        "name": "Si (ASIC)",
+        "k_w_mk": 150,
+        "rho_cp_j_m3k": 1630000.0,
+        "young_pa": 130000000000.0,
+        "poisson": 0.27,
+        "alpha_per_k": 2.6e-06,
+        "power_w": 0.25
+      }
+    },
+    "heat": {
+      "boundaries": {
+        "5": {
+          "type": "convection",
+          "h_w_m2k": 400,
+          "t_ambient_k": 298.15
+        },
+        "6": {
+          "type": "convection",
+          "h_w_m2k": 10,
+          "t_ambient_k": 298.15
+        }
+      },
+      "sensor_region": 2
+    },
+    "structural": {
+      "constraints": {
+        "5": [
+          null,
+          null,
+          0
+        ],
+        "1": [
+          0,
+          null,
+          null
+        ],
+        "3": [
+          null,
+          0,
+          null
+        ]
+      },
+      "reference_temperature_k": 298.15
+    }
+  }
+}

@@ -1,0 +1,14 @@
+[package]
+name = "df-catalog"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Detector component library loader, SPICE subcircuit parser, and local documentation index for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-schema = { path = "../df-schema" }
+serde.workspace = true
+serde_json.workspace = true

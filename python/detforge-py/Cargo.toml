@@ -1,0 +1,34 @@
+[package]
+name = "detforge-py"
+version = "1.0.0"
+edition = "2021"
+authors = ["Burhan Karaduman"]
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/BurhanKARADUMAN/detforge-studio"
+description = "Native Python bindings (PyO3) for DetForge Studio radiation & particle detector simulation engines"
+
+[lib]
+name = "_detforge"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.24", features = ["extension-module", "abi3-py39"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+df-core = { path = "../../crates/df-core" }
+df-schema = { path = "../../crates/df-schema" }
+df-catalog = { path = "../../crates/df-catalog" }
+df-orchestrator = { path = "../../crates/df-orchestrator" }
+df-optics = { path = "../../crates/df-optics" }
+df-imaging = { path = "../../crates/df-imaging" }
+df-spectro = { path = "../../crates/df-spectro" }
+df-daq = { path = "../../crates/df-daq" }
+df-neutron = { path = "../../crates/df-neutron" }
+df-opt = { path = "../../crates/df-opt" }
+df-multiphysics = { path = "../../crates/df-multiphysics" }
+df-radiation = { path = "../../crates/df-radiation" }
+df-cad = { path = "../../crates/df-cad" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

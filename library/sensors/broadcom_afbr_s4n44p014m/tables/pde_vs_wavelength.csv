@@ -1,0 +1,13 @@
+# Broadcom AFBR-S4N44P014M NUV-MT spectral PDE curve (V_ov ~ 6.5 V, datasheet)
+wavelength_nm,pde
+300,0.22
+340,0.40
+380,0.51
+420,0.54
+450,0.52
+480,0.46
+520,0.38
+580,0.28
+650,0.19
+750,0.10
+850,0.04

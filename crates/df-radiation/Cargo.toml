@@ -1,0 +1,16 @@
+[package]
+name = "df-radiation"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Radiation damage and aging models for silicon photomultipliers and scintillators in DetForge Studio."
+
+[dependencies]
+serde.workspace = true
+df-optics = { path = "../df-optics" }
+
+[dev-dependencies]
+serde_json.workspace = true
+df-optics = { path = "../df-optics" }

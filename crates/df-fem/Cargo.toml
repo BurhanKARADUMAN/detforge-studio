@@ -1,0 +1,16 @@
+[package]
+name = "df-fem"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "3D P1 tetrahedral finite-element solver for electrostatics, heat conduction, and linear elasticity in DetForge Studio."
+
+[dependencies]
+df-schema = { path = "../df-schema" }
+serde.workspace = true
+rayon = "1"
+
+[dev-dependencies]
+serde_json.workspace = true

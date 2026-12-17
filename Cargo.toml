@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/df-core",
+    "crates/df-schema",
+    "crates/df-optics",
+    "crates/df-opt",
+    "crates/df-daq",
+    "crates/df-catalog",
+    "crates/df-engine-lod0",
+    "crates/df-spice-bridge",
+    "crates/df-g4-bridge",
+    "crates/df-field-bridge",
+    "crates/df-fem",
+    "crates/df-coinc-engine",
+    "crates/df-academic",
+    "crates/df-spice-chain",
+    "crates/df-multiphysics",
+    "crates/df-cad",
+    "crates/df-cad-bridge",
+    "crates/df-neutron",
+    "crates/df-spectro",
+    "crates/df-pcb",
+    "crates/df-orchestrator",
+    "crates/df-analysis",
+    "crates/df-calib",
+    "crates/df-radiation",
+    "crates/df-imaging",
+    "crates/df-cli",
+    "crates/df-server",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+authors = ["Burhan Karaduman"]
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/BurhanKARADUMAN/detforge-studio"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"

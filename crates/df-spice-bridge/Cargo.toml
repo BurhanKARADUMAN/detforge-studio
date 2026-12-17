@@ -1,0 +1,15 @@
+[package]
+name = "df-spice-bridge"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "SPICE netlist generation, PWL pulse export, and ngspice/LTspice co-simulation bridge for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-catalog = { path = "../df-catalog" }
+df-engine-lod0 = { path = "../df-engine-lod0" }
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,23 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "scint.ej200",
+  "vendor": "Eljen Technology",
+  "part_number": "EJ-200",
+  "category": "scintillator",
+  "description": "Fast PVT plastic scintillator (1.023 g/cm^3, 425 nm peak, 2.1 ns decay)",
+  "datasheet_ref": "Eljen EJ-200 Datasheet",
+  "parameters": {
+    "density_g_cm3": 1.023,
+    "refractive_index": 1.58,
+    "light_yield_ph_per_mev": 10000.0,
+    "decay_time_ns": 2.1,
+    "mu_511kev_per_cm": 0.096,
+    "photofraction_511kev": 0.02,
+    "intrinsic_resolution_sigma": 0.04
+  },
+  "tables": {
+    "emission_spectrum": "tables/emission_spectrum.csv"
+  },
+  "spice_file": null,
+  "geometry_file": null
+}

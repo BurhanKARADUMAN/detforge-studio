@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "DetForge Studio"
+message: "If you use DetForge Studio in academic work, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Karaduman"
+    given-names: "Burhan"
+    affiliation: "Middle East Technical University (METU)"
+version: "1.0.0"
+date-released: "2026-12-17"
+license: "AGPL-3.0-or-later"
+repository-code: "https://github.com/BurhanKARADUMAN/detforge-studio"
+url: "https://github.com/BurhanKARADUMAN/detforge-studio"
+# doi: "10.5281/zenodo.XXXXXXX"  # Populate after enabling Zenodo-GitHub integration
+abstract: "An open-source workbench for simulating particle detectors together with their readout electronics."
+keywords:
+  - detector-physics
+  - geant4
+  - root
+  - rust
+  - simulation
+  - readout-electronics
+  - particle-physics
+  - medical-physics

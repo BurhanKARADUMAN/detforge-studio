@@ -1,0 +1,260 @@
+{
+  "schema_version": "detforge.studio.project/v1",
+  "name": "LYSO + SiPM + Fast TIA with 2-Layer FR-4 Carrier PCB",
+  "description": "511 keV LYSO/SiPM/TIA detector project with an embedded PCB board definition: symmetric 1.6 mm 2-layer FR-4 stackup, 35 x 25 mm rounded outline with 4x M2.5 mounting holes, and SiPM HV-bias / TIA / power net classes.",
+  "parameters": {
+    "E_gamma": {
+      "expr": "511.0",
+      "unit": "keV",
+      "description": "Incident gamma energy"
+    },
+    "L_scint": {
+      "expr": "20.0",
+      "unit": "mm",
+      "description": "LYSO crystal thickness"
+    },
+    "V_bias": {
+      "expr": "40.7",
+      "unit": "V",
+      "description": "SiPM bias voltage (V_br + 2.7 V)"
+    },
+    "R_f": {
+      "expr": "50.0",
+      "unit": "Ohm",
+      "description": "TIA feedback resistance"
+    },
+    "BW_tia": {
+      "expr": "150.0",
+      "unit": "MHz",
+      "description": "TIA -3 dB bandwidth"
+    },
+    "T_op": {
+      "expr": "300.0",
+      "unit": "K",
+      "description": "Operating temperature"
+    }
+  },
+  "geometry": [
+    {
+      "id": "lyso_crystal",
+      "role": "scintillator",
+      "component_ref": "scint.lyso_ce",
+      "shape": {
+        "kind": "box",
+        "x_mm": "3.0",
+        "y_mm": "3.0",
+        "z_mm": "L_scint"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "sipm_sensor",
+      "role": "sensor",
+      "component_ref": "hamamatsu.s14160_3050hs",
+      "shape": {
+        "kind": "box",
+        "x_mm": "3.0",
+        "y_mm": "3.0",
+        "z_mm": "1.35"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        10.675
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "source": {
+    "particle": "gamma",
+    "energy_kev": "E_gamma",
+    "events": 5000,
+    "seed": 2026
+  },
+  "scintillator_component_id": "scint.lyso_ce",
+  "sensor": {
+    "component_id": "hamamatsu.s14160_3050hs",
+    "bias_v": "V_bias",
+    "optical_collection_eff": 0.45
+  },
+  "electronics": {
+    "circuit_component_id": "circuit.tia_fast_ideal",
+    "feedback_r_ohm": "R_f",
+    "bandwidth_mhz": "BW_tia",
+    "temperature_k": "T_op",
+    "spice_event_subset": 50,
+    "rail_v": 3.3
+  },
+  "study": {
+    "fidelity": "auto",
+    "mca_bins": 48
+  },
+  "pcb": {
+    "name": "LYSO SiPM + Fast TIA 2-Layer Carrier",
+    "stackup": {
+      "layers": [
+        {
+          "name": "F.Mask",
+          "kind": "solder-mask",
+          "thickness_mm": 0.015,
+          "material": "LPI Solder Mask",
+          "epsilon_r": 3.5,
+          "loss_tangent": 0.025
+        },
+        {
+          "name": "F.Cu",
+          "kind": "copper",
+          "thickness_mm": 0.035,
+          "material": "Cu 1oz",
+          "conductivity_s_m": 58000000.0,
+          "role": "signal"
+        },
+        {
+          "name": "Core",
+          "kind": "dielectric",
+          "thickness_mm": 1.5,
+          "material": "FR-4",
+          "epsilon_r": 4.4,
+          "loss_tangent": 0.02
+        },
+        {
+          "name": "B.Cu",
+          "kind": "copper",
+          "thickness_mm": 0.035,
+          "material": "Cu 1oz",
+          "conductivity_s_m": 58000000.0,
+          "role": "plane"
+        },
+        {
+          "name": "B.Mask",
+          "kind": "solder-mask",
+          "thickness_mm": 0.015,
+          "material": "LPI Solder Mask",
+          "epsilon_r": 3.5,
+          "loss_tangent": 0.025
+        }
+      ],
+      "target_thickness_mm": 1.6
+    },
+    "outline": {
+      "kind": "rectangle",
+      "origin_mm": [
+        0.0,
+        0.0
+      ],
+      "width_mm": 35.0,
+      "height_mm": 25.0,
+      "corner_radius_mm": 2.0
+    },
+    "cutouts": [
+      {
+        "kind": "hole",
+        "id": "MH1",
+        "center_mm": [
+          3.5,
+          3.5
+        ],
+        "diameter_mm": 2.7,
+        "plated": false
+      },
+      {
+        "kind": "hole",
+        "id": "MH2",
+        "center_mm": [
+          31.5,
+          3.5
+        ],
+        "diameter_mm": 2.7,
+        "plated": false
+      },
+      {
+        "kind": "hole",
+        "id": "MH3",
+        "center_mm": [
+          31.5,
+          21.5
+        ],
+        "diameter_mm": 2.7,
+        "plated": false
+      },
+      {
+        "kind": "hole",
+        "id": "MH4",
+        "center_mm": [
+          3.5,
+          21.5
+        ],
+        "diameter_mm": 2.7,
+        "plated": false
+      }
+    ],
+    "design_rules": {
+      "min_trace_width_mm": 0.15,
+      "default_trace_width_mm": 0.25,
+      "min_clearance_mm": 0.15,
+      "min_hole_to_copper_mm": 0.25,
+      "edge_clearance_mm": 0.3,
+      "silkscreen_clearance_mm": 0.15,
+      "via": {
+        "min_drill_mm": 0.3,
+        "default_drill_mm": 0.3,
+        "min_annular_ring_mm": 0.125,
+        "min_diameter_mm": 0.6,
+        "default_diameter_mm": 0.6,
+        "max_aspect_ratio": 8.0,
+        "allow_blind_buried": false,
+        "allow_via_in_pad": false
+      },
+      "net_classes": {
+        "analog_tia": {
+          "description": "Sensitive TIA summing node and output",
+          "trace_width_mm": 0.2,
+          "clearance_mm": 0.25,
+          "max_voltage_v": 3.3,
+          "nets": [
+            "det_in",
+            "v_out"
+          ]
+        },
+        "hv_bias": {
+          "description": "SiPM reverse bias (up to 60 V)",
+          "trace_width_mm": 0.25,
+          "clearance_mm": 0.4,
+          "via_drill_mm": 0.3,
+          "via_diameter_mm": 0.65,
+          "max_voltage_v": 60.0,
+          "nets": [
+            "V_BIAS",
+            "HV_SIPM"
+          ]
+        },
+        "power": {
+          "description": "Low-impedance supply and ground return",
+          "trace_width_mm": 0.5,
+          "clearance_mm": 0.2,
+          "via_drill_mm": 0.35,
+          "via_diameter_mm": 0.7,
+          "max_voltage_v": 5.0,
+          "nets": [
+            "VCC",
+            "GND",
+            "0"
+          ]
+        }
+      }
+    }
+  }
+}

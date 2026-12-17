@@ -1,0 +1,5 @@
+* Hamamatsu R9880U-110 Anode Output Equivalent Subcircuit
+.subckt HAMAMATSU_R9880U_110 anode gnd
+Ca anode gnd 4p
+Ra anode gnd 10Meg
+.ends HAMAMATSU_R9880U_110

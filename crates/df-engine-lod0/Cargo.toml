@@ -1,0 +1,24 @@
+[package]
+name = "df-engine-lod0"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Fast analytical and Monte Carlo LOD-0 radiation transport, scintillation, sensor, shielding, dead-time, and MCA engine for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-schema = { path = "../df-schema" }
+df-catalog = { path = "../df-catalog" }
+serde.workspace = true
+serde_json.workspace = true
+rayon = "1"
+
+[dev-dependencies]
+criterion = { version = "0.5", default-features = false }
+df-catalog = { path = "../df-catalog" }
+
+[[bench]]
+name = "lod0"
+harness = false

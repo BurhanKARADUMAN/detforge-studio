@@ -1,0 +1,17 @@
+[package]
+name = "df-field-bridge"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "COMSOL and df-fem electric/weighting field grid interface and Shockley-Ramo semiconductor pulse simulator for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-fem = { path = "../df-fem" }
+df-spice-bridge = { path = "../df-spice-bridge" }
+serde.workspace = true
+
+[dev-dependencies]
+df-multiphysics = { path = "../df-multiphysics" }

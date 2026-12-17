@@ -1,0 +1,18 @@
+[package]
+name = "df-pcb"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Detector front-end PCB schematic, KiCad footprint, placement, routing, DRC, parasitic extraction, and Gerber/SVG export for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-schema = { path = "../df-schema" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+df-catalog = { path = "../df-catalog" }
+df-spice-bridge = { path = "../df-spice-bridge" }

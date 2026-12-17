@@ -1,0 +1,13 @@
+[package]
+name = "df-academic"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Academic export utilities (LaTeX reports, reproducible experiment bundles, VCD waveforms, spectroscopy, hardware DAQ ingest) for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "df-neutron"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Nötron taşınımı & PSD çekirdeği: çok gruplu difüzyon, yavaşlama, yakalama ve elasik kinematiği"
+
+[dependencies]
+df-core = { path = "../df-core" }
+
+[dev-dependencies]
+df-daq = { path = "../df-daq" }
+serde_json = { workspace = true }
+sha2 = { workspace = true }

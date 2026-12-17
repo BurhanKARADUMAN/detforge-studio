@@ -1,0 +1,16 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "circuit.tia_fast_ideal",
+  "vendor": "DetForge Standard Library",
+  "part_number": "TIA-FAST-1P",
+  "category": "circuit",
+  "description": "Parametric single-pole transimpedance amplifier subcircuit ready for ngspice/LTspice",
+  "datasheet_ref": "Built-in SPICE template",
+  "parameters": {
+    "default_rf_ohm": 1000.0,
+    "default_bw_mhz": 150.0
+  },
+  "tables": {},
+  "spice_file": "spice/tia_fast.cir",
+  "geometry_file": null
+}

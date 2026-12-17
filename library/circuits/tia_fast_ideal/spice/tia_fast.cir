@@ -1,0 +1,19 @@
+* DetForge Studio Universal SPICE3 Fast Transimpedance Amplifier (TIA)
+* Compatible with both LTspice (Windows) and ngspice (WSL2/Linux)
+* Pins: det_in v_out gnd
+.subckt DF_TIA_FAST det_in v_out gnd RF=1000 CF=1.06p VRAIL=3.3
+* Stage 1: High-gain inverting stage with internal rail clamp
+Eamp n_raw gnd gnd det_in 1e4
+Rint n_raw n_clamp 10k
+Vpos n_vpos gnd {VRAIL - 0.58}
+Vneg n_vneg gnd {-(VRAIL - 0.58)}
+Dhi n_clamp n_vpos DCLAMP
+Dlo n_vneg n_clamp DCLAMP
+.model DCLAMP D(Is=1e-12 N=1.0 Rs=0.01)
+* Stage 2: Unity-gain output buffer (strictly rail-limited)
+Ebuf n_buf gnd n_clamp gnd 1.0
+Rout n_buf v_out 10
+Rf det_in v_out {RF}
+Cf det_in v_out {CF}
+Rin det_in gnd 10Meg
+.ends DF_TIA_FAST

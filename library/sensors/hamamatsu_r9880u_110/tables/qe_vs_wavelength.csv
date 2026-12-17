@@ -1,0 +1,10 @@
+# Representative Hamamatsu R9880U-110 Super Bialkali spectral QE curve
+wavelength_nm,qe
+260,0.18
+300,0.32
+350,0.40
+400,0.35
+450,0.24
+500,0.14
+550,0.06
+620,0.01

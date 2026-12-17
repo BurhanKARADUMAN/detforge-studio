@@ -1,0 +1,11 @@
+[package]
+name = "df-spice-chain"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Multi-stage analog readout chain (TIA, shaper, comparator, coincidence) SPICE simulation engine for DetForge Studio."
+
+[dependencies]
+serde.workspace = true

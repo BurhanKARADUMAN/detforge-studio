@@ -1,0 +1,13 @@
+[package]
+name = "df-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Core utilities, version metadata, deterministic PRNG, SHA-256 hashing, and plot tick formatting for DetForge Studio."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true

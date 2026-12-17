@@ -1,0 +1,26 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "detforge"
+version = "1.0.0"
+description = "Native Rust-accelerated Python SDK for DetForge Studio — Multiphysics Radiation & Particle Detector Simulation"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Burhan Karaduman" }]
+keywords = ["radiation", "detector", "physics", "scintillator", "sipm", "tomography", "spectroscopy", "simulation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+[tool.maturin]
+python-source = "python"
+module-name = "detforge._detforge"
+features = ["pyo3/extension-module"]

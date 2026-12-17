@@ -1,0 +1,12 @@
+# Geant4 11.2.2 (opt4, G4RayleighScattering) coherent-scattering coefficient in LYSO [1/cm]; not XCOM.
+# 122/300/511 keV: first process of the primary in thin LYSO slabs (validation/g4_lyso_primary_interaction.csv),
+# mu_R = (n_rayl/n_interacted) * mu_total, mu_total from the interacted fraction. Other rows: power-law fit
+# to those three points (slope -1.867), i.e. extrapolated, not measured.
+E_keV,mu_rayleigh_per_cm
+20,19.06
+50,3.444
+122,0.6456
+300,0.1242
+511,0.04424
+1000,0.01282
+1500,0.006011

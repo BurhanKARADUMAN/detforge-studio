@@ -1,0 +1,278 @@
+{
+  "schema_version": "detforge.studio.pcb-placement/v1",
+  "board_name": "LYSO SiPM + Fast TIA 2-Layer Carrier",
+  "placement": {
+    "components": [
+      {
+        "refdes": "J_BIAS",
+        "position_mm": [3.0, 12.5],
+        "rotation_deg": 90.0,
+        "side": "top",
+        "locked": true,
+        "footprint": {
+          "package": "HDR-2P",
+          "width_mm": 3.6,
+          "height_mm": 2.6,
+          "pins": [
+            { "name": "+", "offset_mm": [-1.27, 0.0] },
+            { "name": "-", "offset_mm": [1.27, 0.0] }
+          ]
+        }
+      },
+      {
+        "refdes": "D_SIPM",
+        "position_mm": [11.0, 12.5],
+        "rotation_deg": 0.0,
+        "side": "top",
+        "locked": true,
+        "footprint": {
+          "package": "SIPM-3x3",
+          "width_mm": 3.8,
+          "height_mm": 3.8,
+          "pins": [
+            { "name": "K", "offset_mm": [-1.2, 0.0] },
+            { "name": "A", "offset_mm": [1.2, 0.0] }
+          ]
+        }
+      },
+      {
+        "refdes": "J_OUT",
+        "position_mm": [30.5, 12.5],
+        "rotation_deg": 0.0,
+        "side": "top",
+        "locked": true,
+        "footprint": {
+          "package": "SMA-EDGE",
+          "width_mm": 6.0,
+          "height_mm": 6.0,
+          "pins": [
+            { "name": "SIG", "offset_mm": [-2.0, 0.0] },
+            { "name": "GND", "offset_mm": [2.0, 0.0] }
+          ]
+        }
+      },
+      {
+        "refdes": "R_BIAS",
+        "position_mm": [6.8, 10.5],
+        "rotation_deg": 0.0,
+        "side": "top",
+        "locked": false,
+        "footprint": {
+          "package": "SMD-0603",
+          "width_mm": 2.6,
+          "height_mm": 1.4,
+          "pins": [
+            { "name": "1", "offset_mm": [-0.8, 0.0] },
+            { "name": "2", "offset_mm": [0.8, 0.0] }
+          ]
+        }
+      },
+      {
+        "refdes": "C_BIAS",
+        "position_mm": [6.8, 14.5],
+        "rotation_deg": 90.0,
+        "side": "top",
+        "locked": false,
+        "footprint": {
+          "package": "SMD-0805",
+          "width_mm": 3.2,
+          "height_mm": 1.8,
+          "pins": [
+            { "name": "1", "offset_mm": [-0.95, 0.0] },
+            { "name": "2", "offset_mm": [0.95, 0.0] }
+          ]
+        }
+      },
+      {
+        "refdes": "R_IN",
+        "position_mm": [13.8, 17.5],
+        "rotation_deg": 90.0,
+        "side": "top",
+        "locked": false,
+        "footprint": {
+          "package": "SMD-0603",
+          "width_mm": 2.6,
+          "height_mm": 1.4,
+          "pins": [
+            { "name": "1", "offset_mm": [-0.8, 0.0] },
+            { "name": "2", "offset_mm": [0.8, 0.0] }
+          ]
+        }
+      },
+      {
+        "refdes": "X_TIA",
+        "position_mm": [18.5, 12.5],
+        "rotation_deg": 0.0,
+        "side": "top",
+        "locked": false,
+        "footprint": {
+          "package": "SOIC-8",
+          "width_mm": 6.6,
+          "height_mm": 5.4,
+          "pins": [
+            { "name": "IN-", "offset_mm": [-2.6, 0.635] },
+            { "name": "IN+", "offset_mm": [-2.6, -0.635] },
+            { "name": "VEE", "offset_mm": [-2.6, -1.905] },
+            { "name": "VCC", "offset_mm": [2.6, 1.905] },
+            { "name": "OUT", "offset_mm": [2.6, -0.635] }
+          ]
+        }
+      },
+      {
+        "refdes": "R_F",
+        "position_mm": [18.5, 7.5],
+        "rotation_deg": 0.0,
+        "side": "top",
+        "locked": false,
+        "footprint": {
+          "package": "SMD-0603",
+          "width_mm": 2.6,
+          "height_mm": 1.4,
+          "pins": [
+            { "name": "1", "offset_mm": [-0.8, 0.0] },
+            { "name": "2", "offset_mm": [0.8, 0.0] }
+          ]
+        }
+      },
+      {
+        "refdes": "C_F",
+        "position_mm": [18.5, 5.0],
+        "rotation_deg": 0.0,
+        "side": "top",
+        "locked": false,
+        "footprint": {
+          "package": "SMD-0603",
+          "width_mm": 2.6,
+          "height_mm": 1.4,
+          "pins": [
+            { "name": "1", "offset_mm": [-0.8, 0.0] },
+            { "name": "2", "offset_mm": [0.8, 0.0] }
+          ]
+        }
+      },
+      {
+        "refdes": "R_OUT",
+        "position_mm": [24.5, 12.5],
+        "rotation_deg": 0.0,
+        "side": "top",
+        "locked": false,
+        "footprint": {
+          "package": "SMD-0603",
+          "width_mm": 2.6,
+          "height_mm": 1.4,
+          "pins": [
+            { "name": "1", "offset_mm": [-0.8, 0.0] },
+            { "name": "2", "offset_mm": [0.8, 0.0] }
+          ]
+        }
+      },
+      {
+        "refdes": "R_LOAD",
+        "position_mm": [24.5, 16.5],
+        "rotation_deg": 90.0,
+        "side": "top",
+        "locked": false,
+        "footprint": {
+          "package": "SMD-0603",
+          "width_mm": 2.6,
+          "height_mm": 1.4,
+          "pins": [
+            { "name": "1", "offset_mm": [-0.8, 0.0] },
+            { "name": "2", "offset_mm": [0.8, 0.0] }
+          ]
+        }
+      },
+      {
+        "refdes": "C_DEC",
+        "position_mm": [19.5, 17.5],
+        "rotation_deg": 0.0,
+        "side": "top",
+        "locked": false,
+        "footprint": {
+          "package": "SMD-0603",
+          "width_mm": 2.6,
+          "height_mm": 1.4,
+          "pins": [
+            { "name": "1", "offset_mm": [-0.8, 0.0] },
+            { "name": "2", "offset_mm": [0.8, 0.0] }
+          ]
+        }
+      }
+    ],
+    "nets": [
+      {
+        "name": "V_BIAS",
+        "is_ground": false,
+        "pins": [
+          ["J_BIAS", "+"],
+          ["R_BIAS", "1"]
+        ]
+      },
+      {
+        "name": "HV_SIPM",
+        "is_ground": false,
+        "weight": 1.5,
+        "pins": [
+          ["R_BIAS", "2"],
+          ["C_BIAS", "1"],
+          ["D_SIPM", "K"]
+        ]
+      },
+      {
+        "name": "det_in",
+        "is_ground": false,
+        "weight": 2.5,
+        "pins": [
+          ["D_SIPM", "A"],
+          ["R_IN", "1"],
+          ["X_TIA", "IN-"],
+          ["R_F", "1"],
+          ["C_F", "1"]
+        ]
+      },
+      {
+        "name": "v_out",
+        "is_ground": false,
+        "weight": 1.5,
+        "pins": [
+          ["X_TIA", "OUT"],
+          ["R_F", "2"],
+          ["C_F", "2"],
+          ["R_OUT", "1"]
+        ]
+      },
+      {
+        "name": "v_out_sma",
+        "is_ground": false,
+        "weight": 2.0,
+        "pins": [
+          ["R_OUT", "2"],
+          ["R_LOAD", "1"],
+          ["J_OUT", "SIG"]
+        ]
+      },
+      {
+        "name": "VCC",
+        "is_ground": false,
+        "pins": [
+          ["X_TIA", "VCC"],
+          ["C_DEC", "1"]
+        ]
+      },
+      {
+        "name": "0",
+        "is_ground": true,
+        "pins": [
+          ["J_BIAS", "-"],
+          ["C_BIAS", "2"],
+          ["R_IN", "2"],
+          ["X_TIA", "IN+"],
+          ["X_TIA", "VEE"],
+          ["C_DEC", "2"],
+          ["R_LOAD", "2"],
+          ["J_OUT", "GND"]
+        ]
+      }
+    ]
+  }
+}

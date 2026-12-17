@@ -1,0 +1,255 @@
+{
+  "schema_version": "detforge.studio.cad-feature-tree/v1",
+  "name": "Parametric Scintillator Array Housing & Mounting Flange",
+  "description": "Parametric radiation-detector housing combining 2D sketch extrude, top-edge chamfer, 2D grid-patterned scintillator crystal wells, revolved rear mounting collar, and circularly patterned through-bolt holes.",
+  "parameters": {
+    "cols": {
+      "expr": "2",
+      "unit": "1",
+      "description": "Crystal array column count along X"
+    },
+    "rows": {
+      "expr": "2",
+      "unit": "1",
+      "description": "Crystal array row count along Y"
+    },
+    "crystal_w": {
+      "expr": "4.0",
+      "unit": "mm",
+      "description": "Square scintillator crystal well width"
+    },
+    "crystal_gap": {
+      "expr": "1.0",
+      "unit": "mm",
+      "description": "Septum thickness between adjacent crystal wells"
+    },
+    "crystal_h": {
+      "expr": "12.0",
+      "unit": "mm",
+      "description": "Crystal well depth"
+    },
+    "pitch": {
+      "expr": "crystal_w + crystal_gap",
+      "unit": "mm",
+      "description": "Center-to-center crystal array pitch"
+    },
+    "wall": {
+      "expr": "3.0",
+      "unit": "mm",
+      "description": "Outer radiation-shield wall thickness around the crystal array"
+    },
+    "base_t": {
+      "expr": "4.0",
+      "unit": "mm",
+      "description": "Solid base thickness under the crystal wells"
+    },
+    "housing_x": {
+      "expr": "cols * pitch - crystal_gap + 2 * wall",
+      "unit": "mm",
+      "description": "Derived outer housing width along X"
+    },
+    "housing_y": {
+      "expr": "rows * pitch - crystal_gap + 2 * wall",
+      "unit": "mm",
+      "description": "Derived outer housing depth along Y"
+    },
+    "housing_h": {
+      "expr": "crystal_h + base_t",
+      "unit": "mm",
+      "description": "Derived total housing height along Z"
+    },
+    "chamfer_d": {
+      "expr": "1.2",
+      "unit": "mm",
+      "description": "Top-rim 45-degree chamfer distance"
+    },
+    "flange_r_in": {
+      "expr": "3.0",
+      "unit": "mm",
+      "description": "Inner bore radius of revolved rear mounting collar"
+    },
+    "flange_r_out": {
+      "expr": "13.0",
+      "unit": "mm",
+      "description": "Outer radius of revolved rear mounting collar"
+    },
+    "flange_t": {
+      "expr": "3.0",
+      "unit": "mm",
+      "description": "Axial thickness of revolved rear mounting collar"
+    },
+    "bolt_count": {
+      "expr": "4",
+      "unit": "1",
+      "description": "Number of mounting through-holes on the bolt circle"
+    },
+    "bolt_r": {
+      "expr": "1.0",
+      "unit": "mm",
+      "description": "Mounting bolt hole radius"
+    },
+    "bolt_pcd_r": {
+      "expr": "10.5",
+      "unit": "mm",
+      "description": "Bolt circle radius"
+    }
+  },
+  "features": [
+    {
+      "id": "housing_outer",
+      "op": {
+        "kind": "extrude",
+        "sketch": {
+          "plane": "xy",
+          "outer": [
+            ["-housing_x / 2", "-housing_y / 2"],
+            ["housing_x / 2", "-housing_y / 2"],
+            ["housing_x / 2", "housing_y / 2"],
+            ["-housing_x / 2", "housing_y / 2"]
+          ]
+        },
+        "depth_mm": "housing_h",
+        "centered": false
+      }
+    },
+    {
+      "id": "housing_chamfered",
+      "op": {
+        "kind": "chamfer",
+        "target": "housing_outer",
+        "distance_mm": "chamfer_d",
+        "selection": {
+          "mode": "top",
+          "tol_mm": 0.001
+        },
+        "min_angle_deg": 30.0
+      }
+    },
+    {
+      "id": "single_well_local",
+      "op": {
+        "kind": "extrude",
+        "sketch": {
+          "plane": "xy",
+          "outer": [
+            ["-crystal_w / 2", "-crystal_w / 2"],
+            ["crystal_w / 2", "-crystal_w / 2"],
+            ["crystal_w / 2", "crystal_w / 2"],
+            ["-crystal_w / 2", "crystal_w / 2"]
+          ]
+        },
+        "depth_mm": "crystal_h + 1.0",
+        "centered": false
+      }
+    },
+    {
+      "id": "single_well",
+      "op": {
+        "kind": "transform",
+        "target": "single_well_local",
+        "ops": [
+          {
+            "kind": "translate",
+            "offset_mm": [0.0, 0.0, "base_t"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "well_array",
+      "op": {
+        "kind": "grid-pattern",
+        "target": "single_well",
+        "count_u": "cols",
+        "count_v": "rows",
+        "step_u_mm": ["pitch", 0.0, 0.0],
+        "step_v_mm": [0.0, "pitch", 0.0],
+        "centered": true,
+        "merge": "union"
+      }
+    },
+    {
+      "id": "housing_with_wells",
+      "op": {
+        "kind": "boolean",
+        "op": "difference",
+        "left": "housing_chamfered",
+        "right": "well_array"
+      }
+    },
+    {
+      "id": "rear_collar",
+      "op": {
+        "kind": "revolve",
+        "sketch": {
+          "plane": "xy",
+          "outer": [
+            ["flange_r_in", "-flange_t"],
+            ["flange_r_out", "-flange_t"],
+            ["flange_r_out", 0.0],
+            ["flange_r_in", 0.0]
+          ]
+        },
+        "angle_deg": 360.0,
+        "segments": 24,
+        "axis": "z"
+      }
+    },
+    {
+      "id": "housing_with_collar",
+      "op": {
+        "kind": "boolean",
+        "op": "union",
+        "left": "housing_with_wells",
+        "right": "rear_collar"
+      }
+    },
+    {
+      "id": "bolt_hole_local",
+      "op": {
+        "kind": "primitive",
+        "primitive": {
+          "shape": "cylinder",
+          "radius_mm": "bolt_r",
+          "length_mm": "flange_t + 2.0",
+          "radial_segments": 16
+        }
+      }
+    },
+    {
+      "id": "bolt_hole",
+      "op": {
+        "kind": "transform",
+        "target": "bolt_hole_local",
+        "ops": [
+          {
+            "kind": "translate",
+            "offset_mm": ["bolt_pcd_r", 0.0, "-flange_t / 2"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bolt_pattern",
+      "op": {
+        "kind": "circular-pattern",
+        "target": "bolt_hole",
+        "count": "bolt_count",
+        "axis_origin_mm": [0.0, 0.0, 0.0],
+        "axis_dir": [0.0, 0.0, 1.0],
+        "total_angle_deg": 360.0,
+        "merge": "union"
+      }
+    },
+    {
+      "id": "final_housing",
+      "op": {
+        "kind": "boolean",
+        "op": "difference",
+        "left": "housing_with_collar",
+        "right": "bolt_pattern"
+      }
+    }
+  ],
+  "output_feature": "final_housing"
+}

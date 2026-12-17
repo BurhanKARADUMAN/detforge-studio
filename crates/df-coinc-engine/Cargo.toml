@@ -1,0 +1,17 @@
+[package]
+name = "df-coinc-engine"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Two-channel coincidence, TOF-PET timing, and cosmic-ray muon tomography PoCA simulation engine for DetForge Studio."
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-catalog = { path = "../df-catalog" }
+df-daq = { path = "../df-daq" }
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

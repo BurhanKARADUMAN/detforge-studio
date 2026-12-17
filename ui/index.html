@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Burhan Karaduman" />
+  <meta name="generator" content="DetForge Studio" />
+  <title>DetForge Studio — Multiphysics Detector Workbench</title>
+  <link rel="stylesheet" href="/vendor/codemirror/codemirror.min.css" />
+  <link rel="stylesheet" href="/vendor/codemirror/material-darker.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="dropOverlay" class="drop-overlay hidden">
+    <div class="drop-box">
+      <div class="drop-icon">⬇</div>
+      <h3 data-i18n="dropTitle">Herhangi Bir Dosyayı Buraya Bırakın</h3>
+      <p data-i18n="dropSub">.dfproj.json · .stl (CAD) · .lib/.cir (SPICE) · COMSOL .txt/.csv · .asc · .mph · .root · herhangi bir dosya</p>
+      <div translate="no" class="drop-author">DetForge Studio</div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <strong translate="no">DetForge Studio</strong>
+      <span id="versionBadge" class="badge">v1.0.0</span>
+      <button data-i18n-title="ttlPanels" id="btnTogglePanels" class="btn small-btn" data-i18n="btnPanels" title="Yan panelleri gizle / göster">◀ Paneller</button>
+    </div>
+
+    <div class="toolbar-controls">
+      <label class="inline-ctrl">
+        <span data-i18n="lblProject">Proje</span>
+        <select id="selProject"></select>
+      </label>
+      <label class="inline-ctrl">
+        <span data-i18n="lblGallery">Galeri</span>
+        <select id="selGallery" data-i18n-title="ttlGallery" title="Hazır örnekler"></select>
+      </label>
+      <button id="btnGalleryRun" class="btn" type="button" data-i18n="btnGalleryRun">▶ Örneği çalıştır</button>
+      <select id="selRecent"data-i18n-title="ttlRecent" title="Son projeler"></select>
+      <button id="btnDiag" class="btn" type="button" data-i18n-title="ttlDiag" title="Hata bildir: yerel tanılama ZIP'i oluşturur (hiçbir şey gönderilmez)">🐞</button>
+      <button id="btnUndo" class="btn" type="button" data-i18n-title="ttlUndo" title="Geri al (Ctrl+Z)" disabled>↶</button>
+      <button id="btnRedo" class="btn" type="button" data-i18n-title="ttlRedo" title="Yinele (Ctrl+Y)" disabled>↷</button>
+      <button id="btnRun" class="btn primary" data-i18n="btnRun">▶ Çalışmayı Hesapla</button>
+      <div id="runProgress" class="run-progress" hidden><div id="runProgressFill" class="run-progress-fill"></div></div>
+
+      <div class="dropdown-wrap">
+        <button id="btnEnginesMenu" class="btn dropdown-trigger" type="button">
+          <span id="enginesDot" class="status-dot"></span>
+          <span data-i18n="btnEnginesMenu">⚙ Motorlar ▾</span>
+        </button>
+        <div id="enginesPopover" class="dropdown-menu dropdown-wide hidden">
+          <div class="dropdown-head" data-i18n="popEnginesTitle">Çözücüler &amp; Motor Durumu</div>
+          <div class="dropdown-row">
+            <label class="inline-ctrl" style="width:100%; justify-content:space-between;">
+              <span data-i18n="lblFidelity">Doğruluk</span>
+              <select id="selLod" style="min-width:170px;">
+                <option value="auto" selected data-i18n="optAuto">Oto (Uyarlamalı)</option>
+                <option value="0" data-i18n="optLod0">LOD-0 (Hızlı Rust MC)</option>
+                <option value="1" data-i18n="optLod1">LOD-1 (Geant4 + SPICE)</option>
+                <option value="2" data-i18n="optLod2">LOD-2 (Geant4 Optik + SPICE)</option>
+              </select>
+            </label>
+          </div>
+          <div class="dropdown-row">
+            <label class="inline-ctrl" style="width:100%; justify-content:space-between;">
+              <span translate="no">SPICE</span>
+              <select id="selSpice" style="min-width:170px;">
+                <option value="auto" selected data-i18n="optSpiceAuto">Oto</option>
+                <option translate="no" value="ltspice">LTspice (Win)</option>
+                <option translate="no" value="ngspice">ngspice</option>
+                <option value="behavioral" data-i18n="optBehavioral">Davranışsal (LOD-0)</option>
+              </select>
+            </label>
+          </div>
+          <div class="dropdown-sep"></div>
+          <div data-i18n-init="hwProbing" id="hwPill" class="hw-pill" style="width:100%; text-align:center;">Probing engines...</div>
+          <div id="enginesPopoverList" class="popover-engines-list small"></div>
+        </div>
+      </div>
+
+      <div class="dropdown-wrap">
+        <button id="btnFileMenu" class="btn dropdown-trigger" type="button" data-i18n="btnFileMenu">📁 Dosya ▾</button>
+        <div id="filePopover" class="dropdown-menu hidden">
+          <div class="dropdown-head" data-i18n="popFileTitle">İçe &amp; Dışa Aktarma</div>
+          <button id="btnNewWizard" class="dropdown-item latex-btn" type="button" data-i18n="btnNewWizard">✨ + Yeni Deney Sihirbazı</button>
+          <button id="btnSaveProject" class="dropdown-item" type="button" data-i18n="btnSaveProject">💾 Projeyi Kaydet / Farklı Kaydet</button>
+          <div class="dropdown-sep"></div>
+          <label data-i18n-title="ttlAnyFile" class="dropdown-item import-btn" style="cursor:pointer;" title="Any file (.dfproj.json, .stl, .lib, .cir, COMSOL .txt, .csv, .asc, ...)">
+            <span data-i18n="btnImportAny">+ Dosya Ekle</span>
+            <input type="file" id="inpGlobalUpload" multiple style="display:none;" />
+          </label>
+          <button id="btnExportLatex" class="dropdown-item latex-btn" type="button" data-i18n="btnExportLatex">LaTeX (.tex)</button>
+          <button id="btnExportProj" class="dropdown-item" type="button" data-i18n="btnExport">Dışa Aktar .dfproj</button>
+          <button id="btnExportBundle" class="dropdown-item import-btn" type="button" data-i18n="btnExportBundle">📦 Deney Paketi (.dfbundle.zip)</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button translate="no" id="btnLangTr" class="lang-btn active">TR</button>
+        <button translate="no" id="btnLangEn" class="lang-btn">EN</button>
+      </div>
+      <button id="btnAbout" class="btn small-btn" data-i18n="btnAbout">Hakkında</button>
+      <button data-i18n-title="ttlShutdown" id="btnShutdown" class="btn small-btn stop-btn" data-i18n="btnShutdown" title="Sunucuyu temizce durdur / Stop server">⏻ Kapat</button>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <!-- Pane 1: COMSOL-style Model Builder Tree -->
+    <aside class="pane tree-pane">
+      <div class="pane-title" data-i18n="paneModelBuilder">Model Oluşturucu</div>
+      <div id="modelTree" class="tree-list"></div>
+      <button id="btnOpenAddComp" class="btn small-btn import-btn" type="button" style="width:100%; margin-top:6px;" data-i18n="btnOpenAddComp">+ Yeni Bileşen (Katalog)</button>
+
+      <details class="stages-details">
+        <summary class="pane-title stages-summary" data-i18n="paneStages">Boru Hattı Aşamaları (DAG Önbellek)</summary>
+        <div id="stageList" class="stage-list">
+          <div class="muted small" data-i18n="stagesHint">Boru hattını çalıştırmak için <b>Çalışmayı Hesapla</b>'ya tıklayın.</div>
+        </div>
+      </details>
+    </aside>
+
+    <!-- Pane 2: Settings Inspector -->
+    <section class="pane inspector-pane">
+      <div class="pane-title pane-title-row">
+        <span data-i18n-init="inspectorDefault" id="inspectorTitle">Ayarlar — Parametreler</span>
+        <button id="btnToggleInspector" class="btn small-btn inspector-close-btn" type="button" data-i18n="btnInspectorHide" data-i18n-title="ttlInspectorToggle" title="Ayarlar panelini gizle / göster">Ayarlar</button>
+      </div>
+      <div id="inspectorBody" class="inspector-body"></div>
+
+    </section>
+
+    <!-- Pane 3: Graphics & Results Viewport -->
+    <section class="pane viewport-pane">
+      <div class="cat-ribbon" role="tablist">
+        <button id="catBtnGeo" class="cat-btn active" type="button" data-cat="geo" data-i18n="catGeo">Geometri &amp; Fizik</button>
+        <button id="catBtnElec" class="cat-btn" type="button" data-cat="elec" data-i18n="catElec">Elektronik &amp; DAQ</button>
+        <button id="catBtnSpec" class="cat-btn" type="button" data-cat="spec" data-i18n="catSpec">Spektroskopi &amp; MCA</button>
+        <button id="catBtnAdv" class="cat-btn" type="button" data-cat="adv" data-i18n="catAdv">İleri Motorlar</button>
+        <button id="catBtnStudy" class="cat-btn" type="button" data-cat="study" data-i18n="catStudy">Tarama &amp; Doğrulama</button>
+        <button id="catBtnTools" class="cat-btn" type="button" data-cat="tools" data-i18n="catTools">Analiz &amp; Araçlar</button>
+        <div class="cat-spacer"></div>
+        <button id="catBtnAll" class="cat-btn cat-all-btn" type="button" data-cat="all" data-i18n="catAll" data-i18n-title="ttlCatAll" title="Tüm 22 sekmeyi birlikte göster / yalnız aktif kategoriyi göster">Tümü (22)</button>
+      </div>
+      <div class="tabbar">
+        <button class="tab active" data-tab="3d" data-i18n="tab3d">3B Geometri &amp; İzler</button>
+        <button class="tab" data-tab="spice" data-i18n="tabSpice">SPICE &amp; Netlist</button>
+        <button class="tab" data-tab="mca" data-i18n="tabMca">MCA Spektroskopi</button>
+        <button class="tab" data-tab="field" data-i18n="tabField">COMSOL &amp; Ramo</button>
+        <button class="tab" data-tab="sweep" data-i18n="tabSweep">Parametrik Tarama</button>
+        <button class="tab" data-tab="coinc" data-i18n="tabCoinc">Çakışma &amp; TOF</button>
+        <button class="tab" data-tab="chain" data-i18n="tabChain">SPICE Zinciri</button>
+        <button class="tab" data-tab="suite" data-i18n="tabSuite">Motorlar · 3B MCA</button>
+        <button class="tab" data-tab="calib" data-i18n="tabCalib">Kalibrasyon (EC)</button>
+        <button class="tab" data-tab="hw" data-i18n="tabHw">Donanım Köprüsü</button>
+        <button data-i18n-title="ttlTabFem" class="tab" data-tab="fem" data-i18n="tabFem" title="FEM heat / structural / electrostatics (project physics block)">FEM Fiziği</button>
+        <button data-i18n-title="ttlTabOptics" class="tab" data-tab="optics" data-i18n="tabOptics" title="Optical ray-tracing (LOD-1.5): crystal + wrap finish + SiPM">Optik (LOD-1.5)</button>
+        <button data-i18n-title="ttlTabDaq" class="tab" data-tab="daq" data-i18n="tabDaq" title="DAQ / DSP: analog TIA/SPICE → ADC → FPGA filter → TDC + M-of-N">DAQ / DSP</button>
+        <button data-i18n-title="ttlTabOptuq" class="tab" data-tab="optuq" data-i18n="tabOptuq" title="Design optimization (Bayesian) &amp; uncertainty quantification (Sobol, MC)">Optimizasyon &amp; UQ</button>
+        <button class="tab" data-tab="bench" data-i18n="tabBench">Doğrulama</button>
+        <button class="tab" data-tab="history" data-i18n="tabHistory">Geçmiş</button>
+        <button data-i18n-title="ttlTabAnalysis" class="tab" data-tab="analysis" data-i18n="tabAnalysis" title="Python / ROOT analysis of archived runs">Analiz</button>
+        <button data-i18n-title="ttlTabAssistant" class="tab" data-tab="assistant" data-i18n="tabAssistant" title="Local documentation assistant &amp; guided start (127.0.0.1 only)">Asistan</button>
+        <button data-i18n-title="ttlTabImaging" class="tab" data-tab="imaging" data-i18n="tabImaging" title="Tomografik reconstruction: FBP / OSEM / muon scattering (df-imaging)">Görüntüleme (Tomografi)</button>
+        <button data-i18n-title="ttlTabRadiation" class="tab" data-tab="radiation" data-i18n="tabRadiation" title="Radyasyon hasarı &amp; yaşlanma (df-radiation): akı/doz profili, DCR/LCE/çözünürlük/CTR, EOL eşiği">Radyasyon &amp; Yaşlanma</button>
+        <button data-i18n-title="ttlTabNeutron" class="tab" data-tab="neutron" data-i18n="tabNeutron" title="Nötron &amp; PSD (df-neutron): 2B PSD yoğunluk haritası, FoM hesaplayıcı ve moderatör kalınlık tarayıcı">Nötron &amp; PSD</button>
+        <button data-i18n-title="ttlTabSpectro" class="tab" data-tab="spectro" data-i18n="tabSpectro" title="İleri Spektroskopi &amp; ANSI N42.42 (df-spectro): etkileşimli pik etiketleme, Bayes izotop tanıma, N42.42 yükle/indir ve Currie MDA tablosu">İleri Spektroskopi &amp; N42.42</button>
+        <div class="tab-spacer"></div>
+        <span data-i18n-init="runMetaReady" id="runMeta" class="muted small">Ready</span>
+      </div>
+
+      <div id="tab-3d" class="tab-panel active">
+        <div class="canvas-toolbar">
+          <span class="small muted" data-i18n="hint3d">Döndürmek için sürükleyin · Yakınlaştırmak için tekerlek (Kutu / Silindir / Özel .stl CAD)</span>
+          <div class="legend">
+            <span translate="no" class="lg cyan">γ (gamma)</span>
+            <span data-i18n="lgElectron" class="lg amber">e⁻ (elektron)</span>
+            <span class="lg pink">e⁺</span>
+            <span class="lg green" data-i18n="lgOther">diğer</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span translate="no" id="cad3dRendererBadge" class="badge" data-i18n-title="ttlRendererBadge" title="Etkin 3B çizim motoru (WebGL1 veya 2B yedek)">WebGL</span>
+            <button id="btnToggle3dMode" class="btn small-btn" data-i18n="btnSolid3d">Katı Gölgeli</button>
+            <button translate="no" id="btn3dPng" class="btn small-btn">PNG</button>
+            <button id="btnResetCam" class="btn small-btn" data-i18n="btnResetView">Görünümü Sıfırla</button>
+            <button id="btnToggleFeatureTree" class="btn small-btn" data-i18n="btnFeatureTree" data-i18n-title="ttlFeatureTreeToggle" title="Parametrik özellik ağacı panelini aç / kapat">🌳 Özellik Ağacı</button>
+          </div>
+        </div>
+        <div id="viewport3dSplit" class="viewport-3d-split">
+          <canvas id="canvas3d" class="main-canvas"></canvas>
+          <aside id="featureTreePanel" class="feature-tree-panel hidden">
+            <div class="pane-title" data-i18n="paneFeatureTree">Özellik Ağacı</div>
+            <div id="featureTree" class="tree-list ft-scroll"></div>
+          </aside>
+        </div>
+        <div id="shieldMetrics" class="metrics-row hidden" style="margin-top:8px;"></div>
+        <div id="g4MetaBar" class="meta-bar muted small"></div>
+      </div>
+
+      <div id="tab-spice" class="tab-panel">
+        <div class="canvas-toolbar">
+          <span translate="no" id="spiceMeta" class="small muted">I_det(t) vs V_out(t)</span>
+          <div class="legend">
+            <span translate="no" class="lg cyan">V_out (mV)</span>
+            <span translate="no" class="lg amber">I_det (µA)</span>
+            <span translate="no" class="lg red">±V_rail</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button translate="no" id="btnSpiceCsv" class="btn small-btn">CSV</button>
+            <button translate="no" id="btnSpicePng" class="btn small-btn">PNG</button>
+          </div>
+        </div>
+        <canvas id="canvasSpice" class="main-canvas" style="height: 310px;"></canvas>
+        <details class="deck-box" open>
+          <summary data-i18n="sumSpiceDeck">Üretilen SPICE Netlist (.cir)</summary>
+          <pre id="spiceDeckPre" class="code-pre"></pre>
+        </details>
+      </div>
+
+      <div id="tab-mca" class="tab-panel">
+        <div class="metrics-row" id="mcaMetrics"></div>
+        <div id="resBudgetBar" class="budget-card"></div>
+        <div id="mcaHistoryBar" class="history-bar hidden">
+          <span class="small muted" data-i18n="lblRunHistory">Koşu Geçmişi (A/B/C):</span>
+          <div id="mcaHistoryPills" class="history-pills"></div>
+          <button id="btnToggleRunTable" class="btn small-btn" type="button" data-i18n="btnCompareTable">📊 Tablo</button>
+          <button translate="no" id="btnExportHistoryCsv" class="btn small-btn" type="button">CSV</button>
+          <button translate="no" id="btnExportHistoryLatex" class="btn small-btn latex-btn" type="button">LaTeX</button>
+          <button id="btnClearHistory" class="btn small-btn" type="button" data-i18n="btnClearHistory">Temizle</button>
+        </div>
+        <div id="mcaHistoryTableWrap" class="history-table-wrap hidden">
+          <div id="mcaHistoryTable"></div>
+        </div>
+        <div class="canvas-toolbar" style="flex-wrap:wrap; gap:6px;">
+          <span id="mcaMeta" class="small muted" data-i18n="mcaSubtitle">Darbe yüksekliği MCA histogramı &amp; Gauss fotopik uyumu</span>
+          <div class="legend">
+            <span class="lg cyan" data-i18n="lgMca">MCA Sayım</span>
+            <span class="lg amber" data-i18n="lgGauss">Gauss Uyum</span>
+            <span class="lg pink" data-i18n="lgExp">Deneysel Veri</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button translate="no" id="btnMcaAxisMode" class="btn small-btn" type="button">X: mV</button>
+            <button translate="no" id="btnMcaScale" class="btn small-btn" type="button">Y: Lin</button>
+            <label class="inline-ctrl"><input type="checkbox" id="chkMcaMarkers" checked /><span data-i18n="lblMcaMarkers">Pik Etiketleri</span></label>
+            <label class="btn small-btn import-btn" style="cursor:pointer;">
+              <span data-i18n="btnExpUpload">+ Lab CSV</span>
+              <input type="file" id="inpExpUpload" accept=".csv,.txt,.dat" style="display:none;" />
+            </label>
+            <button id="btnExpDemo" class="btn small-btn" data-i18n="btnExpDemo">Demo Lab</button>
+            <button id="btnExpClear" class="btn small-btn hidden" data-i18n="btnClear">Temizle</button>
+            <button translate="no" id="btnMcaCsv" class="btn small-btn">CSV</button>
+            <button translate="no" id="btnMcaPng" class="btn small-btn">PNG</button>
+          </div>
+        </div>
+        <canvas id="canvasMca" class="main-canvas" style="height: 270px;"></canvas>
+        <div id="expCompareBox" class="hidden" style="margin-top:6px;">
+          <div id="expFitBar" class="meta-bar small" style="color:#f472b6;"></div>
+          <canvas id="canvasMcaResid" class="main-canvas" style="height: 115px;"></canvas>
+        </div>
+        <div id="mcaSpecToolkit" class="plot-box" style="margin-top:8px; padding:8px;">
+          <div class="canvas-toolbar" style="flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <strong class="small" style="color:#34d399;" data-i18n="specToolkitTitle">Spektroskopi Analiz Araçları: Arkaplan Çıkarma · Çok-Pik Kalibrasyon · ROI &amp; Currie MDA</strong>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <button id="btnStoreBgRun" class="btn small-btn" type="button" data-i18n="btnStoreBgRun">📌 Arkaplan Olarak Sakla</button>
+              <span id="lblStoredBgInfo" class="small muted">—</span>
+              <label class="inline-ctrl"><span>α</span><input type="number" id="inpBgAlpha" value="1.0" step="0.1" min="0" style="width:54px;" /></label>
+              <button id="btnClearBgRun" class="btn small-btn hidden" type="button" data-i18n="btnClearBgRun">Arkaplanı Sil</button>
+            </div>
+          </div>
+          <div class="field-toolbar" style="flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <label class="inline-ctrl"><span data-i18n="lblCalibOrder">Kalibrasyon</span>
+              <select id="selSpecCalibOrder">
+                <option value="linear" selected data-i18n="optCalibLin">Doğrusal (a₀+a₁V)</option>
+                <option value="quadratic" data-i18n="optCalibQuad">Kuadratik (a₀+a₁V+a₂V²)</option>
+              </select>
+            </label>
+            <input data-i18n-placeholder="phCalibPeaks" type="text" id="inpSpecCalibPeaks" placeholder="mV:keV, mV:keV (ör. 310:661.7, 620:1332.5)" style="min-width:210px; flex:1;" />
+            <button id="btnAutoPickPeaks" class="btn small-btn" type="button" data-i18n="btnAutoPickPeaks">⚡ Pikleri Bul</button>
+            <label class="inline-ctrl"><span translate="no">ROI [keV]</span>
+              <input type="number" id="inpSpecRoiLow" placeholder="oto" data-i18n-placeholder="phRoiAuto" data-i18n-title="ttlRoiAuto" title="Boş = fotopik üzerinde otomatik ROI" step="10" style="width:62px;" />
+              <span>–</span>
+              <input type="number" id="inpSpecRoiHigh" placeholder="oto" data-i18n-placeholder="phRoiAuto" data-i18n-title="ttlRoiAuto" title="Boş = fotopik üzerinde otomatik ROI" step="10" style="width:62px;" />
+            </label>
+            <label class="inline-ctrl"><span>ε</span><input type="number" id="inpSpecEff" value="0.12" step="0.02" min="0.001" max="1" style="width:56px;" /></label>
+            <label class="inline-ctrl"><span>T (s)</span><input type="number" id="inpSpecLiveS" value="300" step="60" min="1" style="width:58px;" /></label>
+            <button id="btnRunSpecAnalyze" class="btn small-btn primary" type="button" data-i18n="btnRunSpecAnalyze">▶ ROI &amp; MDA Analiz Et</button>
+          </div>
+          <div id="specAnalyzeMetrics" class="metrics-row"></div>
+        </div>
+        <div id="mcaDeadTimeBox" class="plot-box" style="margin-top:8px; padding:8px;">
+          <div class="canvas-toolbar" style="flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <strong class="small" style="color:#7dd3fc;" data-i18n="deadTimePanelTitle">Yüksek Hız Sayım Verimi &amp; Ölü Zaman Eğrisi (Gerçek n vs Gözlenen m)</strong>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <label class="inline-ctrl"><span data-i18n="lblDtModel">Ölü Zaman</span>
+                <select id="selMcaDtModel">
+                  <option value="none" data-i18n="optDtNone">Yok (İdeal)</option>
+                  <option value="non-paralyzable" data-i18n="optDtNonPar">Non-Paralyzable</option>
+                  <option value="paralyzable" data-i18n="optDtPar">Paralyzable</option>
+                </select>
+              </label>
+              <label class="inline-ctrl"><span data-i18n="lblDtActMbq">Aktivite (MBq)</span>
+                <input type="number" id="inpMcaDtActMbq" placeholder="0" step="0.5" min="0" style="width:72px;" />
+              </label>
+              <label class="inline-ctrl"><span data-i18n="lblDtDistMm">Mesafe d (mm)</span>
+                <input type="number" id="inpMcaDtDistMm" value="25" step="5" min="1" style="width:58px;" />
+              </label>
+              <label class="inline-ctrl"><span translate="no">τ (ns)</span>
+                <input data-i18n-placeholder="phAuto" type="number" id="inpMcaDtTauNs" placeholder="auto" step="50" min="10" style="width:62px;" />
+              </label>
+              <button id="btnApplyDeadTime" class="btn small-btn primary" type="button" data-i18n="btnApplyDeadTime">▶ Yüksek Hız Hesapla</button>
+            </div>
+          </div>
+          <div id="mcaDeadTimeMetrics" class="metrics-row" style="margin-bottom:6px;"></div>
+          <div class="canvas-toolbar" style="margin-bottom:2px;">
+            <div class="legend">
+              <span class="lg cyan" data-i18n="lgDtNonPar">Non-Paralyzable m=n/(1+nτ)</span>
+              <span class="lg amber" data-i18n="lgDtPar">Paralyzable m=n·e⁻ⁿᵗ</span>
+              <span class="lg pink" data-i18n="lgDtLoss">Ölü Zaman Kaybı (%)</span>
+              <span class="lg green" data-i18n="lgDtOp">Çalışma Noktası</span>
+            </div>
+          </div>
+          <canvas id="canvasDeadTime" class="main-canvas" style="height: 195px;"></canvas>
+        </div>
+      </div>
+
+      <div id="tab-field" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="lblComsolField">COMSOL Alanı</span><select id="selFieldFile"></select></label>
+          <label class="inline-ctrl"><span data-i18n="lblMaterial">Malzeme</span>
+            <select id="selFieldMat">
+              <option translate="no" value="si" selected>Si (300K Canali)</option>
+              <option translate="no" value="cdte">CdTe (300K)</option>
+              <option translate="no" value="hpge">HPGe (77K)</option>
+            </select>
+          </label>
+          <label class="inline-ctrl"><span translate="no">E_dep (keV)</span><input type="number" id="inpFieldEdep" value="59.5" step="1" style="width:74px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="lblDepth">Derinlik z (µm)</span><input type="number" id="inpFieldDepth" value="150" step="10" style="width:70px;" /></label>
+          <label class="inline-ctrl"><span>R_f (Ω)</span><input type="number" id="inpFieldRf" value="100000" step="10000" style="width:84px;" /></label>
+          <label class="inline-ctrl"><span translate="no">SPICE</span>
+            <select id="selFieldSpice">
+              <option value="auto" selected data-i18n="optFieldSpiceAuto">Oto (LTspice/ngspice)</option>
+              <option value="none" data-i18n="optRamoOnly">Sadece Ramo</option>
+            </select>
+          </label>
+          <button id="btnRunField" class="btn primary" data-i18n="btnRunField">▶ Alan + Ramo Çalıştır</button>
+          <label class="btn small-btn" style="cursor:pointer;"><span data-i18n="btnUploadComsol">COMSOL .txt Yükle</span><input type="file" id="inpFieldUpload" accept=".txt,.csv" style="display:none;" /></label>
+        </div>
+
+        <div class="metrics-row" id="fieldMetrics"></div>
+
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="ramoCurrentTitle">Shockley–Ramo İndüklenen Akım i(t) [µA]</span>
+              <div class="legend">
+                <span class="lg cyan">i_e(t)</span>
+                <span class="lg amber">i_h(t)</span>
+                <span translate="no" class="lg green">i_total(t)</span>
+              </div>
+            </div>
+            <canvas id="canvasRamo" class="main-canvas" style="height: 250px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span translate="no" id="fieldRightTitle" class="small muted">COMSOL E_z(z) [kV/cm] &amp; Φ_w(z) / SPICE V_out(t)</span>
+              <div class="legend">
+                <span translate="no" class="lg cyan">V_out(t) / |E_z|</span>
+                <span class="lg pink">Φ_w(z)</span>
+              </div>
+            </div>
+            <canvas id="canvasFieldRight" class="main-canvas" style="height: 250px;"></canvas>
+          </div>
+        </div>
+
+        <details class="deck-box">
+          <summary data-i18n="sumFieldDeck">Shockley–Ramo → SPICE PWL Netlist (.cir)</summary>
+          <pre id="fieldDeckPre" class="code-pre"></pre>
+        </details>
+      </div>
+
+      <div id="tab-sweep" class="tab-panel">
+        <div class="field-toolbar" style="margin-bottom:6px; gap:6px;">
+          <div class="lang-switch" role="group" aria-label="Sweep Mode">
+            <button id="btnSweepMode1d" class="lang-btn active" type="button" data-i18n="btnSweep1d">1B Tarama</button>
+            <button id="btnSweepMode2d" class="lang-btn" type="button" data-i18n="btnSweep2d">2B Isı Haritası &amp; Pareto</button>
+          </div>
+          <span id="sweepMeta" class="small muted" data-i18n="sweepMetaHint">Üst aşama SHA-256 önbelleğini otomatik yeniden kullanır</span>
+        </div>
+
+        <div id="sweep1dPane">
+          <div class="field-toolbar">
+            <label class="inline-ctrl"><span data-i18n="lblParam">Parametre</span><select id="selSweepParam"></select></label>
+            <label class="inline-ctrl"><span data-i18n="lblValues">Değerler (virgülle)</span><input type="text" id="inpSweepVals" value="50, 100, 150, 200, 300" style="width:200px;" /></label>
+            <button id="btnRunSweep" class="btn primary" data-i18n="btnRunSweep">▶ Parametrik Tarama</button>
+          </div>
+          <canvas id="canvasSweep" class="main-canvas" style="height: 270px;"></canvas>
+          <div class="deck-box" style="overflow:auto; max-height:220px;">
+            <table id="sweepTable" style="width:100%; border-collapse:collapse; font-family:monospace; font-size:12px;">
+              <thead>
+                <tr style="text-align:right; color:#94a3b8; border-bottom:1px solid #243249;">
+                  <th style="padding:4px 8px;" data-i18n="thValue">Değer</th>
+                  <th style="padding:4px 8px;" data-i18n="thEff">Verim (%)</th>
+                  <th style="padding:4px 8px;" data-i18n="thPeak">Fotopik (mV)</th>
+                  <th style="padding:4px 8px;">R (%)</th>
+                  <th style="padding:4px 8px;" data-i18n="thClip">Kesim</th>
+                  <th style="padding:4px 8px;" data-i18n="thCache">Önbellek</th>
+                  <th style="padding:4px 8px;" data-i18n="thTime">Süre (ms)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sweep2dPane" class="hidden">
+          <div id="sweepBiasWarn" class="meta-bar warn-text small hidden" style="margin-bottom:6px;"></div>
+          <div class="field-toolbar" style="flex-wrap:wrap; gap:6px;">
+            <label class="inline-ctrl"><span>X</span><select id="selSweep2dX"></select></label>
+            <label class="inline-ctrl"><input type="text" id="inpSweep2dXVals" value="1.5, 2.5, 3.5, 4.5" style="width:135px;" /></label>
+            <label class="inline-ctrl"><span>Y</span><select id="selSweep2dY"></select></label>
+            <label class="inline-ctrl"><input type="text" id="inpSweep2dYVals" value="253.15, 273.15, 293.15, 313.15" style="width:165px;" /></label>
+            <label class="inline-ctrl"><span>Z</span>
+              <select id="selSweep2dMetric">
+                <option translate="no" value="resolution_pct" selected>FWHM (%)</option>
+                <option value="interaction_eff_pct" data-i18n="thEff">Verim (%)</option>
+                <option value="photopeak_mv" data-i18n="thPeak">Fotopik (mV)</option>
+                <option translate="no" value="snr">SNR</option>
+              </select>
+            </label>
+            <label data-i18n-title="ttlFastLod0" class="inline-ctrl" title="Fast LOD-0 analytic MC + behavioral TIA">
+              <input type="checkbox" id="chkSweep2dFast" checked />
+              <span data-i18n="lblFastLod0">Hızlı LOD-0</span>
+            </label>
+            <button translate="no" id="btnPresetVovTemp" class="btn small-btn" type="button">V_ov × T_op</button>
+            <button translate="no" id="btnPresetLscintFwhm" class="btn small-btn" type="button">L_scint × V_ov</button>
+            <button id="btnRunSweep2d" class="btn primary" type="button" data-i18n="btnRunSweep2d">▶ 2B Tarama &amp; Pareto</button>
+          </div>
+
+          <div class="metrics-row" id="sweep2dMetrics"></div>
+
+          <div class="split-plots">
+            <div class="plot-box">
+              <div class="canvas-toolbar">
+                <span id="sweepHeatmapTitle" class="small muted" data-i18n="sweepHeatmapTitle">2B Parametre Isı Haritası (★ = Pareto Optimum)</span>
+                <div class="legend"><span class="lg cyan" data-i18n="lgLow">Düşük</span><span class="lg amber" data-i18n="lgHigh">Yüksek</span><span translate="no" class="lg green">★ Pareto</span></div>
+              </div>
+              <canvas id="canvasSweepHeatmap" class="main-canvas" style="height: 270px;"></canvas>
+            </div>
+            <div class="plot-box">
+              <div class="canvas-toolbar">
+                <span id="sweepParetoTitle" class="small muted" data-i18n="sweepParetoTitle">Pareto Trade-Off Cephesi (FWHM ↓ vs Verim/SNR ↑)</span>
+                <div class="legend"><span class="lg green" data-i18n="lgParetoFront">Pareto Cephesi</span><span class="lg cyan" data-i18n="lgOtherGrid">Diğer Izgara</span></div>
+              </div>
+              <canvas id="canvasSweepPareto" class="main-canvas" style="height: 270px;"></canvas>
+            </div>
+          </div>
+
+          <div class="deck-box" style="overflow:auto; max-height:185px; margin-top:6px;">
+            <table id="sweep2dTable" style="width:100%; border-collapse:collapse; font-family:monospace; font-size:11px;">
+              <thead>
+                <tr style="text-align:right; color:#94a3b8; border-bottom:1px solid #243249;">
+                  <th style="padding:3px 6px;">X</th>
+                  <th style="padding:3px 6px;">Y</th>
+                  <th style="padding:3px 6px;" data-i18n="thEff">Verim (%)</th>
+                  <th style="padding:3px 6px;" data-i18n="thPeak">Fotopik (mV)</th>
+                  <th translate="no" style="padding:3px 6px;">FWHM (%)</th>
+                  <th translate="no" style="padding:3px 6px;">SNR</th>
+                  <th translate="no" style="padding:3px 6px;">Pareto</th>
+                  <th style="padding:3px 6px;" data-i18n="thCache">Önbellek</th>
+                  <th translate="no" style="padding:3px 6px;">LOD-1/SPICE</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-coinc" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="lblSetup">Düzenek</span>
+            <select id="selCoincMode">
+              <option value="muon-hodoscope" selected data-i18n="optMuon">Kozmik Müon Teleskopu (EJ-200 + PMT)</option>
+              <option value="pet-511" data-i18n="optPet">511 keV Sırt-Sırta PET Çifti (LYSO + SiPM)</option>
+              <option value="muon-tomography" data-i18n="optTomo">Kozmik Müon Saçılma Tomografisi (4-Katman + PoCA)</option>
+            </select>
+          </label>
+          <label class="inline-ctrl"><span data-i18n="lblSep">Mesafe (mm)</span><input type="number" id="inpCoincSep" value="300" step="20" style="width:68px;" /></label>
+          <label id="wrapCoincOff" class="inline-ctrl hidden"><span data-i18n="lblOffset">Kayma z (mm)</span><input type="number" id="inpCoincOff" value="0" step="10" style="width:62px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="lblGate">Kapı ±(ns)</span><input type="number" id="inpCoincWin" value="20" step="1" style="width:58px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="lblDisc">Ayrıştırıcı</span>
+            <select id="selCoincDisc">
+              <option value="cfd" data-i18n="optCfd">CFD (Time-Walk Yok)</option>
+              <option value="leading-edge" selected data-i18n="optLe">Leading-Edge</option>
+            </select>
+          </label>
+          <label class="inline-ctrl"><span data-i18n="lblEvents">Olay</span><input type="number" id="inpCoincEvents" value="10000" step="2000" style="width:72px;" /></label>
+          <button id="btnRunCoinc" class="btn primary" data-i18n="btnRunCoinc">▶ Çakışma Çalıştır</button>
+          <button translate="no" id="btnTofScale" class="btn small-btn">Y: Lin</button>
+          <button translate="no" id="btnCoincVcd" class="btn small-btn latex-btn" title="IEEE 1364 VCD (GTKWave/STM32/FPGA)">VCD</button>
+          <button translate="no" id="btnCoincCsv" class="btn small-btn">CSV</button>
+          <button translate="no" id="btnTofPng" class="btn small-btn">PNG</button>
+        </div>
+
+        <div class="field-toolbar" style="margin-top:4px; flex-wrap:wrap; gap:6px;">
+          <label class="inline-ctrl"><span translate="no">Det X (mm)</span><input type="number" id="inpCoincDetX" value="100" step="5" style="width:62px;" /></label>
+          <label class="inline-ctrl"><span translate="no">Det Y (mm)</span><input type="number" id="inpCoincDetY" value="100" step="5" style="width:62px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="lblThick">Kalınlık (mm)</span><input type="number" id="inpCoincThick" value="10" step="2" style="width:58px;" /></label>
+          <label id="wrapCoincPlanes" class="inline-ctrl"><span data-i18n="lblPlanes">Katman</span>
+            <select id="selCoincPlanes">
+              <option value="2" selected data-i18n="optPlanes2">2-Fold Çift</option>
+              <option value="3" data-i18n="optPlanes3">3-Fold Teleskop</option>
+            </select>
+          </label>
+          <label id="wrapCoincAct" class="inline-ctrl hidden"><span data-i18n="lblActivityKbq">Aktivite (kBq)</span><input type="number" id="inpCoincActKbq" value="370" step="50" style="width:68px;" /></label>
+          <label class="inline-ctrl"><span translate="no">R_bg (Hz)</span><input type="number" id="inpCoincBgHz" value="250" step="100" style="width:72px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="lblSensorStage">Sensör</span>
+            <select id="selCoincSensor">
+              <option translate="no" value="hamamatsu.r9880u_110" selected>Hamamatsu R9880U PMT</option>
+              <option translate="no" value="nnvt.n2014">NNVT N2014 PMT (EC)</option>
+              <option translate="no" value="hamamatsu.s14160_3050hs">Hamamatsu S14160 SiPM</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field-toolbar" style="margin-top:4px; flex-wrap:wrap; gap:6px;">
+          <span id="wrapTomoCtrls" class="hidden" style="display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <label class="inline-ctrl"><span data-i18n="lblTomoMat">Hedef</span>
+              <select id="selTomoMat">
+                <option translate="no" value="Pb" selected>Pb (Z=82, X₀=5.6mm)</option>
+                <option translate="no" value="W">W (Z=74, X₀=3.5mm)</option>
+                <option translate="no" value="Fe">Fe (Z=26, X₀=17.6mm)</option>
+                <option translate="no" value="Al">Al (Z=13, X₀=89.0mm)</option>
+                <option data-i18n="optConcrete" value="Concrete">Concrete (Z=11.1)</option>
+                <option data-i18n="optAirEmpty" value="Air">Air (Boş / Empty)</option>
+              </select>
+            </label>
+            <label class="inline-ctrl"><span data-i18n="lblTomoThick">Hedef X (mm)</span><input type="number" id="inpTomoThick" value="50" step="10" style="width:58px;" /></label>
+            <label class="inline-ctrl"><span data-i18n="lblTomoMom">p_μ (MeV/c)</span><input type="number" id="inpTomoMom" value="3000" step="500" style="width:68px;" /></label>
+            <label class="inline-ctrl"><span data-i18n="lblTomoTrkSep">İzleyici Δz (mm)</span><input type="number" id="inpTomoTrkSep" value="120" step="20" style="width:60px;" /></label>
+            <label class="inline-ctrl"><span data-i18n="lblTomoObjMat">Gömülü Nesne</span>
+              <select id="selTomoObjMat">
+                <option value="none" selected data-i18n="optTomoObjNone">Yok (Tekdüze Plaka)</option>
+                <option translate="no" value="Pb">Pb (Z=82)</option>
+                <option value="W">W (Z=74)</option>
+                <option translate="no" value="Fe">Fe (Z=26)</option>
+                <option translate="no" value="Al">Al (Z=13)</option>
+              </select>
+            </label>
+            <label class="inline-ctrl"><span>X/Y/Z</span>
+              <input data-i18n-title="ttlCenterX" type="number" id="inpTomoObjX" value="25" step="10" style="width:48px;" title="Center X (mm)" />
+              <input data-i18n-title="ttlCenterY" type="number" id="inpTomoObjY" value="0" step="10" style="width:48px;" title="Center Y (mm)" />
+              <input data-i18n-title="ttlCenterZ" type="number" id="inpTomoObjZ" value="10" step="10" style="width:48px;" title="Center Z (mm)" />
+            </label>
+            <label class="inline-ctrl"><span data-i18n="lblTomoObjSize">Boyut (mm)</span><input type="number" id="inpTomoObjSize" value="60" step="10" style="width:54px;" /></label>
+            <button id="btnTomoDemoEmbed" class="btn small-btn" type="button" data-i18n="btnTomoDemoEmbed">Demo Pb@Beton</button>
+          </span>
+          <label class="inline-ctrl"><span data-i18n="lblStretchNs">Stretcher τ (ns)</span><input type="number" id="inpCoincStretchNs" value="25" step="5" style="width:58px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="lblMcuUs">STM32 τ_MCU (µs)</span><input type="number" id="inpCoincMcuUs" value="2.5" step="0.5" style="width:58px;" /></label>
+        </div>
+
+        <div id="hwReadoutBar" class="budget-card hidden" style="margin-bottom:6px;"></div>
+
+        <div class="metrics-row metrics-5" id="coincMetrics"></div>
+
+        <div class="plot-box" style="margin-bottom:6px; padding:6px;">
+          <div class="canvas-toolbar">
+            <span id="coincGeoTitle" class="small muted" data-i18n="coincGeoTitle">Çoklu Dedektör Geometrisi · Katı Açı Ω &amp; Çakışma Hızları (R_true vs R_acc = 2τR₁R₂)</span>
+            <div class="legend">
+              <span class="lg cyan" data-i18n="lgDetectors">Dedektörler</span>
+              <span class="lg green" data-i18n="lgSolidAngle">Katı Açı Ω / LOR</span>
+              <span class="lg amber" data-i18n="lgSourceRays">Kaynak / Müon İzleri</span>
+            </div>
+          </div>
+          <canvas id="canvasCoincGeo" class="main-canvas" style="height: 150px;"></canvas>
+        </div>
+
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="tofTitle">Uçuş Zamanı (TOF) Δt = t₂ − t₁ Histogramı &amp; Gauss CTR Uyumu</span>
+              <div class="legend">
+                <span class="lg cyan" data-i18n="lgCoinc">Çakışma Sayımı</span>
+                <span class="lg amber" data-i18n="lgGauss">Gauss Uyum</span>
+              </div>
+            </div>
+            <canvas id="canvasTof" class="main-canvas" style="height: 270px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="scatterTitle">Ch1 – Ch2 Darbe Genliği Korelasyonu (Gerçek vs Rastgele)</span>
+              <div class="legend">
+                <span class="lg cyan" data-i18n="lgTrueCoinc">Gerçek Çakışma</span>
+                <span class="lg red" data-i18n="lgAccCoinc">Rastgele</span>
+              </div>
+            </div>
+            <canvas id="canvasCoincScatter" class="main-canvas" style="height: 270px;"></canvas>
+          </div>
+        </div>
+
+        <div id="tomoPanel" class="hidden" style="margin-top:8px;">
+          <div class="metrics-row metrics-5" id="tomoMetrics" style="margin-bottom:6px;"></div>
+          <div class="split-plots" style="margin-bottom:6px;">
+            <div class="plot-box">
+              <div class="canvas-toolbar">
+                <span class="small muted" data-i18n="tomo2dTitle">2B Saçılma Açısı Histogramı (Δθ_x, Δθ_y) [mrad]</span>
+              </div>
+              <canvas id="canvasTomo2d" class="main-canvas" style="height: 230px;"></canvas>
+            </div>
+            <div class="plot-box">
+              <div class="canvas-toolbar">
+                <span class="small muted" data-i18n="tomoRmsZTitle">PDG Highland θ_RMS vs Atom Numarası Z</span>
+              </div>
+              <canvas id="canvasTomoRmsZ" class="main-canvas" style="height: 230px;"></canvas>
+            </div>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="tomoPocaTitle">3B PoCA Z-Profili (Saçılma Gücü Σθ² vs Z [mm])</span>
+            </div>
+            <canvas id="canvasTomoPoca" class="main-canvas" style="height: 190px;"></canvas>
+          </div>
+          <div id="voxelPocaCard" class="field-card" style="margin-top:8px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <strong class="small" data-i18n="voxelPocaTitle">🧊 3B Voksel PoCA Saçılma Yoğunluğu Kesitleri — λ(x,y,z) [mrad²/cm]</strong>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;" class="small muted">
+                <label class="inline-ctrl"><span>Z:</span><input type="range" id="rngSliceZ" min="0" max="11" value="6" style="width:76px;" /><span translate="no" id="lblSliceZ" style="min-width:44px; font-family:monospace;">0 mm</span></label>
+                <label class="inline-ctrl"><span>Y:</span><input type="range" id="rngSliceY" min="0" max="15" value="8" style="width:76px;" /><span translate="no" id="lblSliceY" style="min-width:44px; font-family:monospace;">0 mm</span></label>
+                <label class="inline-ctrl"><span>X:</span><input type="range" id="rngSliceX" min="0" max="15" value="8" style="width:76px;" /><span translate="no" id="lblSliceX" style="min-width:44px; font-family:monospace;">0 mm</span></label>
+              </div>
+            </div>
+            <div class="metrics-row metrics-5" id="voxelPocaMetrics"></div>
+            <div class="split-3">
+              <div class="plot-box" style="padding:6px;">
+                <div class="canvas-toolbar"><span class="small muted" data-i18n="sliceXyTitle">XY Yatay Kesit (Z sabit)</span></div>
+                <canvas id="canvasPocaXY" class="main-canvas" style="height: 200px;"></canvas>
+              </div>
+              <div class="plot-box" style="padding:6px;">
+                <div class="canvas-toolbar"><span class="small muted" data-i18n="sliceXzTitle">XZ Düşey Kesit (Y sabit)</span></div>
+                <canvas id="canvasPocaXZ" class="main-canvas" style="height: 200px;"></canvas>
+              </div>
+              <div class="plot-box" style="padding:6px;">
+                <div class="canvas-toolbar"><span class="small muted" data-i18n="sliceYzTitle">YZ Düşey Kesit (X sabit)</span></div>
+                <canvas id="canvasPocaYZ" class="main-canvas" style="height: 200px;"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-chain" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="lblSensorStage">Sensör</span>
+            <select id="selChainSensor">
+              <option translate="no" value="corsi-sipm" selected>Corsi SiPM (NUV-MT .lib)</option>
+              <option translate="no" value="s14160-sipm">Hamamatsu S14160 SiPM (.lib)</option>
+              <option translate="no" value="r9880u-pmt">Hamamatsu R9880U PMT (.lib)</option>
+              <option data-i18n="optDirectPwl" value="direct-pwl">Direct PWL (15 pF)</option>
+            </select>
+          </label>
+          <label class="inline-ctrl"><span translate="no">Q₁ (pC)</span><input type="number" id="inpChainQ1" value="250" step="20" style="width:66px;" /></label>
+          <label class="inline-ctrl"><span translate="no">Q₂ (pC)</span><input type="number" id="inpChainQ2" value="220" step="20" style="width:66px;" /></label>
+          <label class="inline-ctrl"><span translate="no">Δt (ns)</span><input type="number" id="inpChainDt" value="2.0" step="0.5" style="width:58px;" /></label>
+          <label class="inline-ctrl"><span>R_f (Ω)</span><input type="number" id="inpChainRf" value="150" step="25" style="width:62px;" /></label>
+          <label class="inline-ctrl"><span translate="no">V_th (mV)</span><input type="number" id="inpChainVth" value="150" step="15" style="width:64px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="lblEngine">Motor</span>
+            <select id="selChainEng">
+              <option data-i18n="optAutoLtspice" value="auto" selected>Auto (LTspice)</option>
+              <option translate="no" value="ltspice">LTspice (Win)</option>
+              <option data-i18n="optBehavioralShort" value="behavioral">Behavioral</option>
+            </select>
+          </label>
+          <button data-i18n-title="ttlSyncG4" id="btnSyncG4Chain" class="btn small-btn import-btn" data-i18n="btnSyncG4" title="Aktif Geant4/MCA ortalama yükünü Q1/Q2 olarak aktar">G4 → Zincir</button>
+          <button id="btnRunChain" class="btn primary" data-i18n="btnRunChain">▶ Zincir Çalıştır</button>
+          <button translate="no" id="btnChainPng" class="btn small-btn">PNG</button>
+        </div>
+
+        <div class="metrics-row" id="chainMetrics"></div>
+
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="chainWaveTitle">Analog TIA (V_amp1/2) → TLV3601 (V_comp1/2) → SN74LVC1G08 (V_coinc)</span>
+              <div class="legend">
+                <span translate="no" class="lg cyan">V_amp1</span>
+                <span translate="no" class="lg amber">V_amp2</span>
+                <span translate="no" class="lg green">V_comp1/2</span>
+                <span translate="no" class="lg pink">V_coinc (AND)</span>
+              </div>
+            </div>
+            <canvas id="canvasChainWave" class="main-canvas" style="height: 255px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="chainWalkTitle">Gerçek Donanım Time-Walk (ps) &amp; Elektronik Jitter σ_t (ps)</span>
+              <div class="legend">
+                <span translate="no" class="lg cyan">Time-Walk (ps)</span>
+                <span translate="no" class="lg amber">Jitter σ_t (ps)</span>
+              </div>
+            </div>
+            <canvas id="canvasChainWalk" class="main-canvas" style="height: 255px;"></canvas>
+          </div>
+        </div>
+
+        <details class="deck-box">
+          <summary data-i18n="sumChainDeck">Üretilen Çok-Katlı Üretici SPICE Netlist (.cir)</summary>
+          <pre id="chainDeckPre" class="code-pre"></pre>
+        </details>
+      </div>
+
+      <div id="tab-suite" class="tab-panel">
+        <div id="engineMatrix" class="engine-grid"></div>
+
+        <div class="field-toolbar" style="margin-top:6px;">
+          <strong class="small" style="color:#7dd3fc;" data-i18n="semiMcaBadge">COMSOL 3B + Hecht MCA:</strong>
+          <label class="inline-ctrl"><span data-i18n="lblComsolField">COMSOL Alanı</span><select id="selSemiField"></select></label>
+          <label class="inline-ctrl"><span data-i18n="lblMaterial">Malzeme</span>
+            <select id="selSemiMat">
+              <option translate="no" value="si" selected>Si PIN (300 K)</option>
+              <option data-i18n="optCztLow" value="czt">CZT (300 K · düşük μτ_h)</option>
+              <option data-i18n="optCdteLow" value="cdte">CdTe (300 K · düşük μτ_h)</option>
+              <option translate="no" value="hpge">HPGe (77K)</option>
+            </select>
+          </label>
+          <label class="inline-ctrl"><span translate="no">E (keV)</span><input type="number" id="inpSemiE" value="59.5" step="5" style="width:66px;" /></label>
+          <label class="inline-ctrl"><span>τ_e (µs)</span><input data-i18n-placeholder="phAuto" type="number" id="inpSemiTe" placeholder="auto" step="0.5" style="width:58px;" /></label>
+          <label class="inline-ctrl"><span>τ_h (µs)</span><input data-i18n-placeholder="phAuto" type="number" id="inpSemiTh" placeholder="auto" step="0.1" style="width:58px;" /></label>
+          <label class="inline-ctrl"><span translate="no">ENC (e⁻)</span><input type="number" id="inpSemiEnc" value="120" step="20" style="width:62px;" /></label>
+          <label data-i18n-title="ttlOverride" class="inline-ctrl" title="Alan-malzeme uyuşmazlığında yine de çalıştır"><input type="checkbox" id="chkSemiOverride" /><span data-i18n="lblOverride">Override</span></label>
+          <button id="btnRunSemiMca" class="btn primary" data-i18n="btnRunSemiMca">▶ 3B Yarı İletken MCA</button>
+          <button translate="no" id="btnSemiPng" class="btn small-btn">PNG</button>
+        </div>
+
+        <div id="semiValBanner" class="meta-bar small hidden" style="margin:4px 0; padding:6px 10px; border-radius:6px;"></div>
+        <div class="metrics-row" id="semiMetrics"></div>
+
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="semiCceTitle">Derinlik z (µm) → CCE(z) [%]: Analitik Hecht vs Sayısal Ramo</span>
+              <div class="legend">
+                <span data-i18n="lgCceNum" class="lg green">Sayısal CCE(z)</span>
+                <span data-i18n="lgHecht" class="lg pink">Analitik Hecht</span>
+                <span data-i18n="lgEShare" class="lg cyan">e⁻ Payı</span>
+                <span data-i18n="lgHShare" class="lg amber">h⁺ Payı</span>
+                <label class="inline-ctrl" style="margin-left:4px;"><input type="checkbox" id="chkShowRamoPhi" checked /><span translate="no">Ramo Φ_w(z)</span></label>
+              </div>
+            </div>
+            <canvas id="canvasSemiCce" class="main-canvas" style="height: 215px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="semiMcaTitle">Yarı İletken MCA Spektrumu (Fano + ENC + Boşluk Kuyruklanması)</span>
+              <div class="legend">
+                <span translate="no" class="lg cyan">MCA (keV)</span>
+              </div>
+            </div>
+            <canvas id="canvasSemiMca" class="main-canvas" style="height: 215px;"></canvas>
+          </div>
+        </div>
+
+        <div class="split-plots" style="margin-top:8px;">
+          <div class="plot-box" style="padding:8px;">
+            <div class="canvas-toolbar" style="margin-bottom:6px;">
+              <strong class="small" style="color:#d8b4fe;" data-i18n="rootPanelTitle">CERN ROOT 6.36 Yerel Analiz (TTree + TH1D::Fit)</strong>
+              <button id="btnRunRoot" class="btn small-btn latex-btn" data-i18n="btnRunRoot">▶ ROOT Analiz Et</button>
+            </div>
+            <div class="field-toolbar" style="margin-bottom:6px;">
+              <input data-i18n-placeholder="phRootPath" type="text" id="inpRootPath" placeholder="Boş bırak = En son Geant4 step2_hits.root" style="flex:1; min-width:160px;" />
+            </div>
+            <div data-i18n-init="rootSummaryInit" id="rootSummaryBar" class="small muted" style="margin-bottom:6px;">Geant4 step2_hits.root dosyasını yerel WSL2 CERN ROOT ile inceleyin.</div>
+            <img id="imgRootPlot" class="root-img hidden" alt="CERN ROOT Native Spectrum" />
+          </div>
+
+          <div class="plot-box" style="padding:8px;">
+            <div class="canvas-toolbar" style="margin-bottom:6px;">
+              <strong class="small" style="color:#6ee7b7;" data-i18n="comsolBatchTitle">COMSOL Multiphysics 6.1 Canlı Batch Çözücü (.mph)</strong>
+              <button id="btnRunComsol" class="btn small-btn import-btn" data-i18n="btnRunComsol">▶ .mph Çöz</button>
+            </div>
+            <div class="field-toolbar" style="margin-bottom:6px;">
+              <input translate="no" type="text" id="inpMphPath" placeholder="C:\...\model.mph" style="flex:1; min-width:140px;" />
+              <label class="inline-ctrl"><span translate="no">-np</span><input type="number" id="inpComsolNp" value="8" min="1" max="16" style="width:48px;" /></label>
+              <input data-i18n-placeholder="phComsolStudy" type="text" id="inpComsolStudy" placeholder="std1 (ops.)" style="width:80px;" />
+            </div>
+            <pre data-i18n-init="comsolLogInit" id="comsolLogPre" class="code-pre" style="max-height:190px;">COMSOL 6.1 comsolbatch.exe hazır. Bir .mph dosya yolu girip çalıştırın.</pre>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-calib" class="tab-panel">
+        <div class="field-toolbar" style="margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+          <label class="inline-ctrl">
+            <span data-i18n="lblCalibMode">Model</span>
+            <select id="selCalibMode">
+              <option translate="no" value="dcr-temp" selected>SiPM DCR(T) (#3 FleX-RAY)</option>
+              <option data-i18n="optCalSat" value="sipm-saturation">SiPM Saturation (#1 Hamburg)</option>
+              <option data-i18n="optCalWalk" value="timing-walk">Leading-Edge Walk (#4 LYSO CTR)</option>
+              <option data-i18n="optCalHv" value="pmt-hv">PMT HV Gain (#5 NNVT N2014)</option>
+              <option translate="no" value="pmt-tts">PMT TTS (#5 NNVT N2014 · 950 V)</option>
+              <option data-i18n="optCalDcrThr" value="pmt-dcr">PMT DCR Threshold (#5 NNVT N2014 · 800 V)</option>
+              <option data-i18n="optCalPeak" value="spectrum-scale">Gamma Photopeak (#6/#7/#8)</option>
+            </select>
+          </label>
+          <button id="btnCalibPreset" class="btn small-btn" data-i18n="btnCalibPreset">FleX-RAY Gerçek Veri Yükle</button>
+          <label class="btn small-btn import-btn" style="cursor:pointer;">
+            <span data-i18n="btnCalibUpload">CSV / NPESv2 Yükle</span>
+            <input type="file" id="inpCalibFile" accept=".csv,.txt,.json" style="display:none;" />
+          </label>
+          <button id="btnRunCalibFit" class="btn primary" data-i18n="btnRunCalibFit">▶ Kalibre Et (Fit)</button>
+          <button id="btnRunHoldout" class="btn small-btn" data-i18n="btnRunHoldout">Holdout Doğrula</button>
+          <button id="btnApplyCalib" class="btn small-btn latex-btn" data-i18n="btnApplyCalib">✓ Projeye Uygula &amp; Önce/Sonra</button>
+        </div>
+
+        <div class="metrics-row" id="calibMetrics"></div>
+        <div class="metrics-row" id="calibBeforeAfter" style="margin-top:6px;"></div>
+
+        <div class="split-2" style="margin-top:6px;">
+          <div class="plot-box" style="padding:8px;">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="calibFitTitle">Ölçüm vs Kalibre Model (Heckbert Eksen)</span>
+              <div class="legend"><span class="lg cyan" data-i18n="lgMeas">Ölçüm</span><span class="lg green" data-i18n="lgModelFit">Model Fit</span></div>
+            </div>
+            <canvas id="canvasCalibFit" height="230"></canvas>
+          </div>
+          <div class="plot-box" style="padding:8px;">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="calibResidTitle">Artıklar (y_ölçüm − y_model)</span>
+              <div class="legend"><span class="lg amber" data-i18n="lgResid">Artık</span></div>
+            </div>
+            <canvas id="canvasCalibResid" height="230"></canvas>
+          </div>
+        </div>
+
+        <div class="split-2" style="margin-top:8px;">
+          <div class="plot-box" style="padding:8px;">
+            <strong class="small" data-i18n="calibDataInputTitle">Ölçüm Noktaları (x, y — CSV veya NPESv2)</strong>
+            <textarea id="txtCalibPoints" class="code-pre" style="width:100%; height:140px; margin-top:4px; resize:vertical; background:#0b1220; color:#e2e8f0; border:1px solid var(--border); padding:8px;"></textarea>
+          </div>
+          <div class="plot-box" style="padding:8px; overflow:auto; min-height:175px; max-height:210px;">
+            <strong class="small" data-i18n="calibCatalogTitle">Açık Kaynak Veri Seti Kataloğu (DATASETS.md)</strong>
+            <div data-i18n-init="loadingDots" id="calibDatasetList" class="small muted" style="margin-top:4px;">Yükleniyor...</div>
+          </div>
+        </div>
+
+        <div class="plot-box" style="padding:10px; margin-top:8px; overflow:auto; min-height:210px; max-height:280px;">
+          <div class="canvas-toolbar" style="margin-bottom:4px;">
+            <strong class="small" data-i18n="evBenchTitle">Harici MC Çapraz Kontrolü (EV — 13 Geant4 TOF-PET Çalışması)</strong>
+            <span class="badge" style="background:rgba(168,85,247,0.18); color:#d8b4fe;" data-i18n="evPolicyBadge">EV · Kalibrasyona Dahil Değil</span>
+          </div>
+          <table id="evBenchTable" style="width:100%; border-collapse:collapse; font-family:monospace; font-size:11px;">
+            <thead>
+              <tr style="text-align:right; color:#94a3b8; border-bottom:1px solid #243249;">
+                <th data-i18n="thStudyG4" style="text-align:left; padding:4px;">Study (Geant4 v2_Detailed)</th>
+                <th data-i18n="thReadoutSurface" style="text-align:left; padding:4px;">Readout / Surface</th>
+                <th translate="no" style="padding:4px;">LCE (%)</th>
+                <th translate="no" style="padding:4px;">FWHM (%)</th>
+                <th style="padding:4px;" data-i18n="thMeanPe">Ort. PE</th>
+                <th translate="no" style="padding:4px;">CTR Stg4 (ps)</th>
+                <th translate="no" style="padding:4px;">CTR+DOI (ps)</th>
+                <th translate="no" style="padding:4px;">DOI FWHM (mm)</th>
+              </tr>
+            </thead>
+            <tbody id="evBenchBody"></tbody>
+          </table>
+        </div>
+      
+        <div id="labScanCard" class="field-card" style="margin-top:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <strong data-i18n="labScanTitle">🧪 Laboratuvar Kalibrasyon Protokolü (EC): HV Plato &amp; Eşik Taraması</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <select id="selLabScanMode" class="small">
+                <option value="hv-plateau" data-i18n="optLabHv">HV Çalışma Platosu (HV_V, rate_hz)</option>
+                <option value="threshold-scan" data-i18n="optLabTh">İntegral Eşik Taraması (V_th_mV, rate_hz)</option>
+              </select>
+              <button translate="no" id="btnLabDemoHv" class="btn small-btn" type="button">Demo HV</button>
+              <button id="btnLabDemoTh" class="btn small-btn" type="button" data-i18n="btnDemoTh">Demo Eşik</button>
+              <label class="btn small-btn" style="cursor:pointer;">
+                <span data-i18n="btnUploadCsv">📂 CSV Yükle</span>
+                <input id="inpLabScanCsv" type="file" accept=".csv,.txt,.tsv" style="display:none;" />
+              </label>
+              <button id="btnRunLabScan" class="btn primary small-btn" type="button" data-i18n="btnRunLabScan">▶ Analiz Et (EC)</button>
+              <button id="btnApplyLabHv" class="btn small-btn hidden" type="button" data-i18n="btnApplyLabHv">✓ HV'yi Projeye Uygula</button>
+            </div>
+          </div>
+          <div class="metrics-row" id="labScanMetrics" style="margin-bottom:6px;"></div>
+          <div class="split-2" style="gap:8px;">
+            <div class="plot-box" style="padding:8px;">
+              <div class="canvas-toolbar">
+                <span id="labScanPlotTitle" class="small muted" data-i18n="labScanPlotTitle">HV Plato / İntegral-Diferansiyel Tarama (EC)</span>
+              </div>
+              <canvas id="canvasLabScan" class="main-canvas" style="width:100%; height:220px;"></canvas>
+            </div>
+            <div class="plot-box" style="padding:8px; display:flex; flex-direction:column;">
+              <span class="small muted" style="margin-bottom:4px;" data-i18n="labScanCsvHint">CSV: `HV_V, rate_hz, err_hz` veya `threshold_mV, rate_hz` (yalnızca EC gerçek ölçüm)</span>
+              <textarea id="txtLabScanCsv" rows="10" style="width:100%; height:220px; resize:vertical; background:#0b1220; color:#e2e8f0; border:1px solid var(--border); border-radius:6px; padding:8px; font-family:monospace; font-size:11px; box-sizing:border-box;"></textarea>
+            </div>
+          </div>
+        </div>
+</div>
+
+      <div id="tab-hw" class="tab-panel">
+        <div class="field-toolbar" style="flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <label class="inline-ctrl"><span data-i18n="lblHwSource">Kaynak</span>
+            <select id="selHwFormat">
+              <option value="auto" selected data-i18n="optHwAuto">Oto (Osiloskop / PMT1-PMT2 / STM32)</option>
+              <option value="pmt-pair" data-i18n="optHwPmtPair">PMT1-PMT2 Osiloskop CSV</option>
+              <option value="oscilloscope" data-i18n="optHwScope">Tek Kanal Osiloskop CSV</option>
+              <option value="stm32" data-i18n="optHwStm32">STM32 Zaman Damgalı Olay CSV</option>
+            </select>
+          </label>
+          <label class="inline-ctrl"><span data-i18n="lblPolarity">Polarite</span>
+            <select id="selHwPolarity">
+              <option value="auto" selected data-i18n="optSpiceAuto">Oto</option>
+              <option value="positive" data-i18n="optPolPos">Pozitif (+)</option>
+              <option value="negative" data-i18n="optPolNeg">Negatif (−)</option>
+            </select>
+          </label>
+          <label class="inline-ctrl"><span translate="no">V_th (mV)</span><input type="number" id="inpHwThresh" value="25" step="5" style="width:62px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="lblGate">Kapı ±(ns)</span><input type="number" id="inpHwWin" value="15" step="1" style="width:58px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="lblCompareAgainst">Karşılaştır</span>
+            <select id="selHwTarget">
+              <option value="mca" selected data-i18n="optCmpMca">Aktif MCA Spektrumu</option>
+              <option value="tof" data-i18n="optCmpTof">Aktif TOF Δt Histogramı</option>
+            </select>
+          </label>
+          <label class="btn small-btn import-btn" style="cursor:pointer;">
+            <span data-i18n="btnUploadHwCsv">+ Donanım CSV Yükle</span>
+            <input type="file" id="inpHwCsvFile" accept=".csv,.txt,.dat" style="display:none;" />
+          </label>
+          <button translate="no" id="btnHwDemoPmt" class="btn small-btn" type="button">Demo PMT1-PMT2</button>
+          <button translate="no" id="btnHwDemoStm32" class="btn small-btn" type="button">Demo STM32</button>
+          <button id="btnRunHwBridge" class="btn primary" type="button" data-i18n="btnRunHwBridge">▶ Eşik-Çakışma &amp; χ²/dof</button>
+        </div>
+
+        <div class="metrics-row" id="hwMetrics"></div>
+
+        <div class="split-plots" style="margin-top:6px;">
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span id="hwCompareTitle" class="small muted" data-i18n="hwCompareTitle">Donanım Sayımı vs Simülasyon (Canlı Ölçekli Overlay)</span>
+              <div class="legend">
+                <span class="lg pink" data-i18n="lgHwCsv">Donanım CSV</span>
+                <span class="lg cyan" data-i18n="lgSim">Simülasyon</span>
+              </div>
+            </div>
+            <canvas id="canvasHwCompare" class="main-canvas" style="height: 235px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <span id="hwResidTitle" class="small muted" data-i18n="hwResidTitle">Canlı Pull Artıkları (O − E) / √σ² &amp; χ²/dof</span>
+              <div class="legend">
+                <span class="lg amber" data-i18n="lgPullResid">Pull Artık (σ)</span>
+                <span class="lg green">±1σ / ±2σ</span>
+              </div>
+            </div>
+            <canvas id="canvasHwResid" class="main-canvas" style="height: 235px;"></canvas>
+          </div>
+        </div>
+
+        <div class="split-plots" style="margin-top:8px;">
+          <div class="plot-box" style="padding:8px;">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="hwWaveTitle">Osiloskop / PMT1-PMT2 Dalga Formu Önizleme (V_th eşik çizgisi)</span>
+              <div class="legend"><span translate="no" class="lg cyan">Ch1 (mV)</span><span translate="no" class="lg amber">Ch2 (mV)</span><span translate="no" class="lg red">V_th</span></div>
+            </div>
+            <canvas id="canvasHwWave" class="main-canvas" style="height: 155px;"></canvas>
+          </div>
+          <div class="plot-box" style="padding:8px;">
+            <strong class="small" data-i18n="hwRawCsvTitle">Ham Donanım CSV (Osiloskop `t_ns, V1, V2` veya STM32 `event_id, t1_ns, v1_mv, t2_ns, v2_mv`)</strong>
+            <textarea id="txtHwCsv" class="code-pre" style="width:100%; height:135px; margin-top:4px; resize:vertical; background:#0b1220; color:#e2e8f0; border:1px solid var(--border); padding:8px;"></textarea>
+          </div>
+        </div>
+
+        <div id="hwLiveCard" class="field-card" style="margin-top:8px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <strong class="small" data-i18n="hwLiveTitle">📡 Canlı STM32 / Seri Port DAQ Akışı (Web Serial + Simülatör)</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <label class="inline-ctrl"><span translate="no">Baud</span>
+                <select id="selLiveBaud">
+                  <option value="115200" selected>115200</option>
+                  <option value="230400">230400</option>
+                  <option value="921600">921600</option>
+                  <option value="9600">9600</option>
+                </select>
+              </label>
+              <button id="btnLiveSerial" class="btn small-btn" type="button" data-i18n="btnLiveSerial">🔌 Seri Port Bağla</button>
+              <button id="btnLiveSim" class="btn primary small-btn" type="button" data-i18n="btnLiveSim">▶ Canlı STM32 Simülatörü</button>
+              <button id="btnLiveClear" class="btn small-btn" type="button" data-i18n="btnLiveClear">Temizle</button>
+              <button id="btnLiveToHv" class="btn small-btn latex-btn" type="button" data-i18n="btnLiveToHv">→ EC HV Platoya Aktar</button>
+            </div>
+          </div>
+          <div class="metrics-row metrics-5" id="hwLiveMetrics"></div>
+          <div class="plot-box" style="padding:6px;">
+            <div class="canvas-toolbar">
+              <span class="small muted" data-i18n="hwLivePlotTitle">Canlı Sayım Hızı &amp; Çakışma Akışı (Ch1 / Ch2 / Coinc [Hz])</span>
+              <div class="legend">
+                <span translate="no" class="lg cyan">Ch1 (Hz)</span>
+                <span translate="no" class="lg amber">Ch2 (Hz)</span>
+                <span translate="no" class="lg green">Coinc (Hz)</span>
+              </div>
+            </div>
+            <canvas id="canvasHwLive" class="main-canvas" style="height: 185px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-fem" class="tab-panel">
+        <div class="field-toolbar">
+          <button id="btnRunFem" class="btn primary" data-i18n="btnRunFem">▶ Yalnız FEM Çalıştır</button>
+          <span id="femStatus" class="small muted"></span>
+        </div>
+        <div id="femEmpty" class="fem-empty small"></div>
+        <div id="femBody" style="display:none;">
+          <div class="metrics-row" id="femMetrics"></div>
+          <div class="split-plots">
+            <div class="plot-box">
+              <div class="canvas-toolbar"><select id="selFemSlice" class="small"></select></div>
+              <canvas id="canvasFemSlice" class="main-canvas" style="height: 300px;"></canvas>
+            </div>
+            <div class="plot-box">
+              <div class="canvas-toolbar"><select id="selFemLine" class="small"></select></div>
+              <canvas id="canvasFemLine" class="main-canvas" style="height: 300px;"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-optics" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="opticsLblCrystal">Kristal</span><select id="selOpticsCrystal" translate="no"><option value="lyso">LYSO</option><option value="bgo">BGO</option><option value="nai">NaI(Tl)</option><option value="ej200">EJ-200</option><option value="custom">Custom</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="opticsLblFinish">Sargı Yüzeyi</span><select id="selOpticsFinish" translate="no"><option value="polished">polished</option><option value="ground">ground</option><option value="teflon" selected>teflon</option><option value="esr">esr</option><option value="lut_davis">lut_davis</option></select></label>
+          <label class="inline-ctrl" data-i18n-title="ttlOpticsGrease" title="Index-matched optical grease on the detector face"><input type="checkbox" id="chkOpticsGrease" /><span data-i18n="opticsLblGrease">Yağ</span></label>
+          <label class="inline-ctrl" data-i18n-title="ttlOpticsDetector" title="SiPM/PMT detector on the +Z face"><input type="checkbox" id="chkOpticsDetector" checked /><span data-i18n="opticsLblDetector">Dedektör</span></label>
+          <label class="inline-ctrl"><span data-i18n="opticsLblPhotons">Foton</span><input type="number" id="numOpticsPhotons" min="1" max="1000000" value="2000" style="width:90px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="opticsLblPde">PDE</span><input type="number" id="numOpticsPde" min="0" max="1" step="0.05" value="0.3" style="width:70px;" /></label>
+          <button id="btnRunOptics" class="btn primary" data-i18n="btnRunOptics">▶ Optik Çalıştır</button>
+          <button id="btnCompareOptics" class="btn" data-i18n="btnCompareOptics">Yüzeyleri Karşılaştır</button>
+          <span id="opticsStatus" class="small muted"></span>
+        </div>
+        <div class="metrics-row" id="opticsMetrics"></div>
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar"><strong data-i18n="opticsArrivalTitle">İlk Foton Varış Histogramı</strong></div>
+            <canvas id="canvasOpticsHist" class="main-canvas" style="height: 300px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar"><strong data-i18n="opticsCompareTitle">Sargı Yüzeyi Karşılaştırması</strong></div>
+            <div id="opticsCompareTable"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-daq" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="daqLblSource">Kaynak</span><select id="selDaqSource"><option value="synthetic_tia" data-i18n="daqSrcSynthetic" selected>TIA/Müon Darbe Dizisi</option><option value="analog_trace" data-i18n="daqSrcStudy">Aktif Çalışma TIA/SPICE</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblFs">ADC f_s (MSPS)</span><input type="number" id="numDaqFsMhz" min="10" max="5000" step="10" value="100" style="width:74px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblBits">Bit (N)</span><select id="selDaqBits" translate="no"><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="14">14</option><option value="16">16</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblFsr">FSR (V)</span><input type="number" id="numDaqFsrV" min="0.1" max="20" step="0.5" value="2.0" style="width:62px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblNoise">Gürültü (mV)</span><input type="number" id="numDaqNoiseMv" min="0" max="200" step="0.1" value="0.8" style="width:64px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblJitter">Jitter (ps)</span><input type="number" id="numDaqJitterPs" min="0" max="1000" step="1" value="5" style="width:62px;" /></label>
+        </div>
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="daqLblFilter">FPGA Filtre</span><select id="selDaqFilter"><option value="trapezoid" data-i18n="daqFiltTrap" selected>Trapezoid (f64)</option><option value="trapezoid_fixed" data-i18n="daqFiltTrapFixed">Trapezoid (Q24 Sabit)</option><option value="cr_rc_n" data-i18n="daqFiltCrRc">CR-RC^n Şekillendirici</option><option value="moving_average" data-i18n="daqFiltMa">Hareketli Ortalama</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblRise">Yükseliş</span><input type="number" id="numDaqTrapRise" min="1" max="128" value="6" style="width:54px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblFlat">Düz Tepe</span><input type="number" id="numDaqTrapFlat" min="0" max="128" value="4" style="width:54px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblTrig">Tetikleme</span><select id="selDaqTrigKind"><option value="dcfd" data-i18n="daqTrigDcfd" selected>dCFD (Sabit Oran)</option><option value="leading_edge" data-i18n="daqTrigLed">Yükselen Kenar</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblThresh">Eşik (mV)</span><input type="number" id="numDaqThreshMv" min="0" max="5000" step="5" value="60" style="width:64px;" /></label>
+          <label class="inline-ctrl" data-i18n-title="ttlDaqBlr" title="Üstel taban hattı düzeltici (BLR)"><input type="checkbox" id="chkDaqBlr" checked /><span data-i18n="daqLblBlr">BLR</span></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblTdcPs">TDC LSB (ps)</span><input type="number" id="numDaqTdcPs" min="5" max="1000" step="5" value="50" style="width:64px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblMofN">M / 4</span><input type="number" id="numDaqMofN" min="1" max="4" value="3" style="width:50px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="daqLblCoincWin">Pencere (ns)</span><input type="number" id="numDaqCoincWinNs" min="1" max="1000" step="5" value="20" style="width:62px;" /></label>
+          <label class="inline-ctrl" data-i18n-title="ttlDaqVeto" title="Karşıt-çakışma veto kanalı"><input type="checkbox" id="chkDaqVeto" checked /><span data-i18n="daqLblVeto">Veto</span></label>
+          <button id="btnRunDaq" class="btn primary" data-i18n="btnRunDaq">▶ DAQ / DSP Çalıştır</button>
+          <button id="btnDaqUseSpice" class="btn" data-i18n="btnDaqUseSpice" data-i18n-title="ttlDaqUseSpice" title="Aktif çalışmanın TIA/SPICE dalga formunu ADC→FPGA→TDC hattına aktar">SPICE Dalga Formunu Aktar</button>
+          <button translate="no" id="btnDaqPng" class="btn small-btn">PNG</button>
+          <span id="daqStatus" class="small muted"></span>
+        </div>
+        <div class="metrics-row" id="daqMetrics"></div>
+        <div class="plot-box" style="margin-bottom:10px;">
+          <div class="canvas-toolbar">
+            <strong data-i18n="daqWaveTitle">Ham Analog vs ADC Sayısallaştırılmış vs FPGA Filtrelenmiş Dalga Formu</strong>
+            <div class="legend">
+              <span class="lg amber" data-i18n="daqLgRaw">Ham Analog (mV)</span>
+              <span class="lg cyan" data-i18n="daqLgDigitized">ADC Sayısallaştırılmış</span>
+              <span class="lg green" data-i18n="daqLgFiltered">FPGA Filtrelenmiş</span>
+              <span class="lg pink" data-i18n="daqLgTriggers">Tetik (dCFD/LED)</span>
+            </div>
+          </div>
+          <canvas id="canvasDaqWave" class="main-canvas" style="height: 250px;"></canvas>
+        </div>
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar"><strong data-i18n="daqEnergyTitle">Enerji / Darbe Yüksekliği Histogramı</strong></div>
+            <canvas id="canvasDaqEnergyHist" class="main-canvas" style="height: 240px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar"><strong data-i18n="daqTimeTitle">TDC Varış Zamanı Histogramı</strong></div>
+            <canvas id="canvasDaqTimeHist" class="main-canvas" style="height: 240px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-optuq" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="optuqLblMode">Mod</span><select id="selOptuqMode"><option value="bayes" data-i18n="optuqModeBayes" selected>Bayesian Optimizasyon</option><option value="uq" data-i18n="optuqModeUq">MC UQ (Sobol)</option><option value="pareto" data-i18n="optuqModePareto">Pareto Frontu</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="optuqLblBench">Benchmark</span><select id="selOptuqBench" translate="no"><option value="branin">Branin (2D)</option><option value="hartmann6">Hartmann-6D</option><option value="ishigami">Ishigami (3D)</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="optuqLblSeed">Seed</span><input type="number" id="numOptuqSeed" min="0" max="999999" value="12345" style="width:80px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="optuqLblNInit">n_init</span><input type="number" id="numOptuqNInit" min="2" max="64" value="8" style="width:56px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="optuqLblNIter">n_iter</span><input type="number" id="numOptuqNIter" min="4" max="256" value="24" style="width:56px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="optuqLblNSamples">n_samples</span><input type="number" id="numOptuqNSamples" min="256" max="8192" step="256" value="4096" style="width:66px;" /></label>
+        </div>
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="optuqLblSampling">Sampling</span><select id="selOptuqSampling" translate="no"><option value="mcm">MC</option><option value="lhs">LHS</option><option value="sobol" selected>Sobol</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="optuqLblAcq">Acquisition</span><select id="selOptuqAcq" translate="no"><option value="ei" selected>EI</option><option value="ucb">UCB</option><option value="poi">POI</option></select></label>
+          <label class="inline-ctrl" data-i18n-title="ttlOptuqRho" title="GP kernel length scale for Bayesian mode"><span data-i18n="optuqLblRho">rho</span><input type="number" id="numOptuqRho" min="0.01" max="2" step="0.05" value="0.3" style="width:60px;" /></label>
+          <button id="btnRunOptuq" class="btn primary" data-i18n="btnRunOptuq">▶ Çalıştır</button>
+          <span id="optuqStatus" class="small muted"></span>
+        </div>
+        <div class="metrics-row" id="optuqMetrics"></div>
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar"><strong data-i18n="optuqConvTitle">İyileşme Eğrisi / Dağılım</strong></div>
+            <canvas id="canvasOptuqConv" class="main-canvas" style="height: 280px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar"><strong data-i18n="optuqDistTitle">Adaylar / Sobol İlkeler</strong></div>
+            <canvas id="canvasOptuqDist" class="main-canvas" style="height: 280px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-bench" class="tab-panel">
+        <div class="field-toolbar">
+          <strong data-i18n="benchTitle">Doğrulama panosu</strong>
+          <button id="benchRefresh" class="btn" data-i18n="histRefresh">Yenile</button>
+          <span id="benchSummary" class="small"></span>
+        </div>
+        <p class="small muted" data-i18n="benchNote">Doğrulama çalışmaları sürmektedir; benchmark veri setleri bu açık kaynak sürümde yer almaz (bkz. scripts/fetch_and_calibrate.py).</p>
+        <div id="benchTable"></div>
+      </div>
+
+      <div id="tab-history" class="tab-panel">
+        <div class="field-toolbar">
+          <strong data-i18n="histTitle">Son 20 çalıştırma</strong>
+          <button id="histRefresh" class="btn" data-i18n="histRefresh">Yenile</button>
+          <button id="histCompare" class="btn primary" data-i18n="histCompare">Karşılaştır</button>
+          <label class="inline-ctrl"><input type="checkbox" id="histOnlyDiff" checked /><span data-i18n="histOnlyDiff">Yalnız farklılar</span></label>
+        </div>
+        <div id="histMsg" class="small muted" data-i18n-init="histHint">İki çalıştırma seçip Karşılaştır'a bas.</div>
+        <div id="histJobs" class="small"></div>
+        <div id="histList"></div>
+        <div id="histCmp"></div>
+      </div>
+
+      <div id="tab-analysis" class="tab-panel">
+        <div class="field-toolbar an-toolbar">
+          <label class="inline-ctrl"><span data-i18n="anLblRun">Run</span><select id="anRun" style="max-width:300px;"></select></label>
+          <button data-i18n-title="ttlReloadRuns" id="anRunsRefresh" class="btn" title="Reload the run archive">↻</button>
+          <label class="inline-ctrl"><span data-i18n="anLblTemplate">Template</span><select id="anTemplate" style="max-width:280px;"></select></label>
+          <div class="an-lang" role="group" aria-label="Language">
+            <button translate="no" id="anLangPy" class="btn an-lang-btn active" data-lang="python">Python</button>
+            <button translate="no" id="anLangCpp" class="btn an-lang-btn" data-lang="cpp">C++ / ROOT</button>
+          </div>
+          <label data-i18n-title="ttlWallClock" class="inline-ctrl" title="Wall-clock limit"><span data-i18n="anLblTimeout">Timeout (s)</span><input type="number" id="anTimeout" min="1" style="width:70px;" /></label>
+          <label data-i18n-title="ttlMemLimit" class="inline-ctrl" title="Memory limit of the script process (RLIMIT_DATA)"><span data-i18n="anLblMem">Memory (MB)</span><input type="number" id="anMem" min="512" style="width:80px;" /></label>
+          <button data-i18n-init="anRunBtn" id="anRunBtn" class="btn primary">▶ Run analysis</button>
+          <div class="tab-spacer"></div>
+          <button data-i18n-title="ttlSaveCopy" data-i18n="anSaveCopy" id="anSave" class="btn" title="Save the editor contents as your own copy (analysis/user/)">Save copy…</button>
+          <button data-i18n-title="ttlDeleteCopy" data-i18n="anDeleteCopy" id="anDelete" class="btn" title="Delete this user copy" hidden>Delete copy</button>
+          <a data-i18n-title="ttlRunZip" data-i18n="anRunData" id="anRunZip" class="btn" href="#" title="All data of the selected run as a zip">⬇ Run data</a>
+          <a data-i18n-title="ttlRunReport" data-i18n="anRunReport" id="anRunReport" class="btn" href="#" title="Report of the selected run (Markdown): seed, versions, project SHA-256, summary">⬇ Report</a>
+          <a data-i18n-title="ttlRunPlot" data-i18n="anRunPlot" id="anRunPlot" class="btn" href="#" title="Plot of the selected run (PNG)" hidden>⬇ Plot</a>
+          <a data-i18n-title="ttlResultZip" data-i18n="anResultData" id="anResultZip" class="btn" href="#" title="Script, outputs, plots and report of the shown analysis" hidden>⬇ Analysis result</a>
+        </div>
+        <div data-i18n-init="anLoadingTemplates" id="anInfo" class="an-info small muted">Loading templates…</div>
+        <div class="an-main">
+          <div class="an-editor-col">
+            <div class="an-editor-head small muted"><span translate="no" id="anFileLabel">analysis.py</span><span data-i18n="anModified" id="anDirty" class="warn-text" hidden>● modified</span></div>
+            <textarea id="anEditor"></textarea>
+          </div>
+          <div class="an-result-col">
+            <div class="an-status-row">
+              <span data-i18n-init="anNoAnalysis" id="anStatus" class="small muted">No analysis yet.</span>
+              <div id="anProgress" class="run-progress" hidden><div id="anProgressFill" class="run-progress-fill"></div></div>
+            </div>
+            <div class="an-subtabs">
+              <button data-i18n="anSubPlots" class="an-subtab active" data-sub="plots">Plots</button>
+              <button data-i18n="anSubTables" class="an-subtab" data-sub="tables">Tables</button>
+              <button data-i18n="anSubConsole" class="an-subtab" data-sub="console">Console</button>
+              <button data-i18n="anSubReport" class="an-subtab" data-sub="report">Report</button>
+              <button data-i18n="anSubHistory" class="an-subtab" data-sub="history">History</button>
+            </div>
+            <div id="anSub-plots" class="an-sub active"><div data-i18n="anPlotsHint" class="muted small">Plots saved with <code>detforge.save_figure</code> / <code>detforge::save_canvas</code> appear here.</div></div>
+            <div id="anSub-tables" class="an-sub"><div data-i18n="anTablesHint" class="muted small">Tables saved with <code>save_table</code> appear here.</div></div>
+            <div id="anSub-console" class="an-sub">
+              <div translate="no" class="small muted">stdout</div><pre id="anStdout" class="code-pre an-log"></pre>
+              <div translate="no" class="small muted">stderr</div><pre id="anStderr" class="code-pre an-log err-text"></pre>
+            </div>
+            <div id="anSub-report" class="an-sub"><pre id="anReport" class="code-pre an-log"></pre></div>
+            <div id="anSub-history" class="an-sub"><div id="anHistory"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-assistant" class="tab-panel">
+        <div class="asst-privacy small" data-i18n="asstPrivacy">🔒 Tamamen yerel (127.0.0.1): Bilgi tabanı (BM25) ve isteğe bağlı Ollama bu bilgisayarda çalışır; dış ağa hiçbir veri gönderilmez.</div>
+        <div class="asst-grid">
+          <div class="asst-card">
+            <div class="field-toolbar">
+              <strong data-i18n="asstChatTitle">Yerel Belge Asistanı (BM25 + Ollama)</strong>
+              <span id="asstStatus" class="small muted" data-i18n-init="asstReady">Hazır (yerel arama + isteğe bağlı Ollama).</span>
+            </div>
+            <div class="asst-row">
+              <label class="inline-ctrl"><span data-i18n="asstLblModel">Model</span><input translate="no" type="text" id="asstModel" value="qwen2.5:7b" style="width:130px;" /></label>
+              <label class="inline-ctrl"><span data-i18n="asstLblUrl">Yerel Sunucu</span><input translate="no" type="text" id="asstOllamaUrl" value="http://127.0.0.1:11434" style="width:185px;" /></label>
+            </div>
+            <textarea id="asstQuery" rows="3" data-i18n-placeholder="asstQueryPh" placeholder="Örn: SiPM satürasyonu veya bias_mismatch eşiği nedir?"></textarea>
+            <div class="asst-row">
+              <button id="btnAsstAsk" class="btn primary" type="button" data-i18n="btnAsstAsk">💬 Sor &amp; Kaynakları Göster</button>
+            </div>
+            <pre id="asstAnswer" class="code-pre asst-answer" data-i18n-init="asstAnswerInit">Belgeye dayalı yanıt burada görünür. Belgelerde yoksa "Belgede yok" döner.</pre>
+            <div class="small muted" data-i18n="asstSourcesTitle">Kaynak Belgeler (BM25):</div>
+            <div id="asstSources" class="asst-sources small"></div>
+          </div>
+          <div class="asst-card">
+            <div class="field-toolbar">
+              <strong data-i18n="asstGuideTitle">Rehberli Başlangıç Sihirbazı (Kural Tabanlı)</strong>
+            </div>
+            <p class="small muted" data-i18n="asstGuideDesc">Ollama olmadan da çalışır; öneri yalnız "Uygula"ya bastığınızda etkinleşir.</p>
+            <div class="form-grid">
+              <label><span data-i18n="asstLblMeas">Ne Ölçülecek?</span>
+                <select id="asstMeas">
+                  <option value="gamma_spec" data-i18n="asstMeasGamma">Gama Spektroskopisi (511 / 662 keV)</option>
+                  <option value="tof_pet" data-i18n="asstMeasPet">TOF-PET Çift Foton</option>
+                  <option value="muon_coinc" data-i18n="asstMeasMuon">Kozmik Müon Çakışma</option>
+                  <option value="other" data-i18n="asstMeasOther">Genel 3B / Tarama</option>
+                </select>
+              </label>
+              <label><span data-i18n="asstLblCrystal">Kristal / Sintilatör</span>
+                <select id="asstCrystal">
+                  <option value="lyso" translate="no">LYSO:Ce</option>
+                  <option value="ej200" translate="no">EJ-200</option>
+                  <option value="nai" translate="no">NaI(Tl)</option>
+                  <option value="any" data-i18n="asstAny">Fark etmez</option>
+                </select>
+              </label>
+              <label><span data-i18n="asstLblSensor">Sensör</span>
+                <select id="asstSensor">
+                  <option value="sipm" translate="no">SiPM</option>
+                  <option value="pmt" translate="no">PMT</option>
+                  <option value="any" data-i18n="asstAny">Fark etmez</option>
+                </select>
+              </label>
+              <label><span data-i18n="asstLblElec">Elektronik</span>
+                <select id="asstElec">
+                  <option value="tia" data-i18n="asstElecTia">Hızlı TIA / SPICE</option>
+                  <option value="coinc" data-i18n="asstElecCoinc">Çakışma &amp; TOF</option>
+                  <option value="behavioral" data-i18n="asstElecBehav">Davranışsal (LOD-0)</option>
+                </select>
+              </label>
+            </div>
+            <div class="asst-row">
+              <button id="btnAsstGuide" class="btn" type="button" data-i18n="btnAsstGuide">🧭 Öneri Al</button>
+              <button id="btnAsstApply" class="btn primary" type="button" disabled data-i18n="btnAsstApply">▶ Uygula</button>
+            </div>
+            <div id="asstGuideOut" class="asst-guide-out small" data-i18n-init="asstGuideInit">Ölçüm, kristal, sensör ve elektronik seçip "Öneri Al"a tıklayın.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-imaging" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="imgLblMode">Mod</span><select id="selImgMode" translate="no"><option value="osem2d">OSEM 2D</option><option value="fbp2d">FBP 2D</option><option value="muon3d">Muon 3D</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="imgLblN">Boyut (px)</span><input type="number" id="numImgN" min="8" max="256" value="64" style="width:64px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="imgLblAngles">Açı</span><input type="number" id="numImgAngles" min="8" max="360" value="90" style="width:60px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="imgLblFilter">Filtre</span><select id="selImgFilter" translate="no"><option value="shepp_logan">Shepp-Logan</option><option value="ramlak">Ram-Lak</option><option value="hann">Hann</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="imgLblMethod">Yöntem</span><select id="selImgMethod" translate="no"><option value="osem">OSEM</option><option value="mlem">MLEM</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="imgLblIter">İterasyon</span><input type="number" id="numImgIter" min="1" max="200" value="20" style="width:60px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="imgLblSubsets">Alt küme</span><input type="number" id="numImgSubsets" min="1" max="64" value="8" style="width:54px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="imgLblSeed">Seed</span><input type="number" id="numImgSeed" min="0" value="42" style="width:70px;" /></label>
+          <span id="imgMuonCtrls" class="hidden">
+            <label class="inline-ctrl"><span data-i18n="imgLblVoxel">Voxel (mm)</span><input type="number" id="numImgVoxel" min="0.5" max="50" step="0.5" value="5" style="width:64px;" /></label>
+            <label class="inline-ctrl"><span data-i18n="imgLblMomentum">Muon p (MeV/c)</span><input type="number" id="numImgMomentum" min="100" max="1000000" value="3000" style="width:80px;" /></label>
+            <label class="inline-ctrl"><span data-i18n="imgLblTracks">İz sayısı</span><input type="number" id="numImgTracks" min="100" max="20000" step="100" value="2000" style="width:74px;" /></label>
+          </span>
+          <button id="btnRunImaging" class="btn primary" data-i18n="btnRunImaging">▶ Görüntüleme Çalıştır</button>
+          <span id="imgStatus" class="small muted"></span>
+        </div>
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="imgLblColormap">Renk skalası</span><select id="selImgColormap" translate="no"><option value="viridis">Viridis</option><option value="gray">Gray</option><option value="jet">Jet</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="imgLblAxis">Kesit ekseni</span><select id="selImgAxis" translate="no"><option value="xy">XY</option><option value="xz">XZ</option><option value="yz">YZ</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="imgLblSlice">Kesit</span><input type="range" id="rngImgSlice" min="0" max="0" value="0" style="width:160px;" /><span id="imgSliceLabel" class="small muted">0 / 0</span></label>
+          <button translate="no" id="btnImgPng" class="btn small-btn">PNG</button>
+          <button translate="no" id="btnImgCsv" class="btn small-btn">CSV</button>
+        </div>
+        <div class="metrics-row" id="imgMetrics"></div>
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar"><strong data-i18n="imgViewTitle">Yeniden Yapılandırılmış Görüntü (kesit)</strong></div>
+            <canvas id="canvasImgView" class="main-canvas" style="height: 340px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar"><strong data-i18n="imgProfilesTitle">Satır / Sütun Profilleri</strong></div>
+            <canvas id="canvasImgProfiles" class="main-canvas" style="height: 340px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-radiation" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="radLblScint">Sintilatör</span><select id="selRadScint" translate="no"><option value="lyso" selected>LYSO:Ce</option><option value="bgo">BGO</option><option value="pwo4">PbWO4</option><option value="csi_tl">CsI(Tl)</option><option value="nai_tl">NaI(Tl)</option><option value="ej_200">EJ-200</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="radLblParticle">Parçacık</span><select id="selRadParticle"><option value="neutron1mev" data-i18n="radPartNeutron" selected>1 MeV Nötron</option><option value="proton" data-i18n="radPartProton">Proton</option><option value="gamma" data-i18n="radPartGamma">Gama</option><option value="electron" data-i18n="radPartElectron">Elektron</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="radLblAlpha">α_ref</span><input type="number" id="numRadAlpha" min="0" max="1000000" step="0.01" value="0.08" style="width:72px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblTauRef">τ_ref (s)</span><input type="number" id="numRadTau" min="0" max="1e15" step="1e6" value="5e7" style="width:82px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblEa">E_a (eV)</span><input type="number" id="numRadEa" min="0" max="3" step="0.05" value="0.5" style="width:58px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblSigma">σ_peak (1/cm·Gy)</span><input type="number" id="numRadSigma" min="0" max="1000" step="1e-6" value="2e-5" style="width:78px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblKly">k_LY (1/Gy)</span><input type="number" id="numRadKly" min="0" max="1000" step="1e-6" value="3e-5" style="width:78px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblPathCm">Yol (cm)</span><input type="number" id="numRadPathCm" min="0.01" max="100" step="0.5" value="2.0" style="width:58px;" /></label>
+          <button id="btnRunRadiation" class="btn primary" type="button" data-i18n="btnRunRadiation">▶ Yaşlanma Hesapla</button>
+          <button id="btnRadPreset5yr" class="btn" type="button" data-i18n="btnRadPreset5yr">5 Yıl LYSO+SiPM</button>
+          <button translate="no" id="btnRadCsv" class="btn small-btn" type="button">CSV</button>
+          <button translate="no" id="btnRadPng" class="btn small-btn" type="button">PNG</button>
+          <span id="radStatus" class="small muted"></span>
+        </div>
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="radLblLce0">LCE₀</span><input type="number" id="numRadLce0" min="0.01" max="1" step="0.05" value="0.65" style="width:62px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblRes0">FWHM₀ (%)</span><input type="number" id="numRadRes0" min="0.1" max="100" step="0.5" value="10.0" style="width:62px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblCtr0">CTR₀ (ps)</span><input type="number" id="numRadCtr0" min="1" max="10000" step="10" value="180" style="width:66px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblEolDcr">EOL DCR (kHz)</span><input type="number" id="numRadEolDcr" min="0" max="1e12" step="100" value="1000" style="width:76px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblEolLce">EOL LCE Oranı</span><input type="number" id="numRadEolLce" min="0" max="1" step="0.05" value="0.50" style="width:62px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblEolRes">EOL FWHM (%)</span><input type="number" id="numRadEolRes" min="0" max="1000" step="0.5" value="15.0" style="width:64px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="radLblEolCtr">EOL CTR (ps)</span><input type="number" id="numRadEolCtr" min="0" max="1e6" step="10" value="270" style="width:66px;" /></label>
+        </div>
+        <div id="radEolBanner" class="meta-bar small hidden"></div>
+        <div class="field-card">
+          <div class="canvas-toolbar">
+            <div>
+              <strong data-i18n="radProfileTitle">Akı / Doz Zaman Profili Editörü</strong>
+              <span class="small muted" style="margin-left:8px;" data-i18n="radProfileHint">Satır başına bir adım: süre_gün, akı_[1/cm²·s], doz_hızı_[Gy/s], sıcaklık_K</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button id="btnRadAddStep" class="btn small-btn" type="button" data-i18n="btnRadAddStep">+ Adım Ekle</button>
+              <button id="btnRadResetSteps" class="btn small-btn" type="button" data-i18n="btnRadResetSteps">Profili Sıfırla</button>
+            </div>
+          </div>
+          <textarea id="txtRadProfile" rows="4" translate="no" data-i18n-placeholder="radProfilePh" placeholder="duration_days, flux_cm2_s, dose_rate_gy_s, temp_K" style="width:100%; font-family:monospace; font-size:11px; background:#0b1220; color:#e2e8f0; border:1px solid var(--border); border-radius:6px; padding:6px;"></textarea>
+          <div class="small muted" data-i18n="radSyntheticNote">Not: Varsayılan hasar katsayıları sentetik 5 yıllık senaryo parametreleridir; kütüphane ön ayarları kalibre edilmedikçe 0.0 (ÖLÇÜLMEDİ) değerindedir.</div>
+        </div>
+        <div class="metrics-row metrics-5" id="radMetrics"></div>
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <strong data-i18n="radDcrTitle">Zamanla SiPM DCR Bozunması (kHz)</strong>
+              <div class="legend">
+                <span translate="no" class="lg amber">DCR(T_ref)</span>
+                <span class="lg red" data-i18n="radLgEol">EOL Eşiği</span>
+              </div>
+            </div>
+            <canvas id="canvasRadDcr" class="main-canvas" style="height: 230px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <strong data-i18n="radLceTitle">Zamanla LCE / LY / PDE Bozunması</strong>
+              <div class="legend">
+                <span translate="no" class="lg cyan">LCE / LCE₀</span>
+                <span translate="no" class="lg green">LY / LY₀</span>
+                <span translate="no" class="lg pink">PDE / PDE₀</span>
+                <span class="lg red" data-i18n="radLgEol">EOL Eşiği</span>
+              </div>
+            </div>
+            <canvas id="canvasRadLce" class="main-canvas" style="height: 230px;"></canvas>
+          </div>
+        </div>
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <strong data-i18n="radResTitle">Enerji Çözünürlüğü FWHM (%) Bozunması</strong>
+              <div class="legend">
+                <span translate="no" class="lg cyan">FWHM (%)</span>
+                <span class="lg red" data-i18n="radLgEol">EOL Eşiği</span>
+              </div>
+            </div>
+            <canvas id="canvasRadRes" class="main-canvas" style="height: 230px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <strong data-i18n="radCtrTitle">Zamanlama Çözünürlüğü CTR (ps) Bozunması</strong>
+              <div class="legend">
+                <span translate="no" class="lg pink">CTR (ps)</span>
+                <span class="lg red" data-i18n="radLgEol">EOL Eşiği</span>
+              </div>
+            </div>
+            <canvas id="canvasRadCtr" class="main-canvas" style="height: 230px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-neutron" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="neutLblMode">Mod</span><select id="selNeutMode">
+            <option value="psd_density" data-i18n="neutModePsd" selected>2B PSD Yoğunluk Haritası</option>
+            <option value="fom" data-i18n="neutModeFom">FoM Hesaplayıcı</option>
+            <option value="moderator_scan" data-i18n="neutModeMod">Moderatör Kalınlık Tarayıcı</option>
+          </select></label>
+          <span id="neutPsdCtrls" style="display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <label class="inline-ctrl"><span data-i18n="neutLblEvents">Olay / Sınıf</span><input type="number" id="numNeutEvents" min="100" max="20000" step="100" value="2000" style="width:74px;" /></label>
+            <label class="inline-ctrl"><span data-i18n="neutLblNoise">Gürültü σ</span><input type="number" id="numNeutNoise" min="0" max="1" step="0.01" value="0.05" style="width:62px;" /></label>
+            <label class="inline-ctrl"><span translate="no">E_min (MeV)</span><input type="number" id="numNeutEMin" min="0.05" max="500" step="0.1" value="0.5" style="width:62px;" /></label>
+            <label class="inline-ctrl"><span translate="no">E_max (MeV)</span><input type="number" id="numNeutEMax" min="0.1" max="1000" step="0.5" value="5.0" style="width:62px;" /></label>
+            <label class="inline-ctrl"><span data-i18n="neutLblEBins">E Bin</span><input type="number" id="numNeutEBins" min="4" max="256" value="48" style="width:54px;" /></label>
+            <label class="inline-ctrl"><span data-i18n="neutLblRBins">Oran Bin</span><input type="number" id="numNeutRBins" min="4" max="256" value="48" style="width:54px;" /></label>
+          </span>
+          <span id="neutModCtrls" class="hidden" style="display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <label class="inline-ctrl"><span data-i18n="neutLblMat">Moderatör</span><select id="selNeutMat">
+              <option value="hdpe" translate="no" selected>HDPE</option>
+              <option value="su" data-i18n="neutMatWater">Su (H₂O)</option>
+              <option value="grafit" data-i18n="neutMatGraphite">Grafit</option>
+              <option value="custom" data-i18n="neutMatCustom">Özel</option>
+            </select></label>
+            <span id="neutCustomSigma" class="hidden" style="display:inline-flex; gap:6px; align-items:center;">
+              <label class="inline-ctrl"><span translate="no">Σ_s (cm⁻¹)</span><input type="number" id="numNeutSigmaS" min="0.0001" max="10" step="0.01" value="0.05" style="width:68px;" /></label>
+              <label class="inline-ctrl"><span translate="no">Σ_a (cm⁻¹)</span><input type="number" id="numNeutSigmaA" min="0" max="10" step="0.001" value="0.002" style="width:68px;" /></label>
+            </span>
+            <label class="inline-ctrl"><span translate="no">d_min (cm)</span><input type="number" id="numNeutDMin" min="0" max="499" step="1" value="0" style="width:58px;" /></label>
+            <label class="inline-ctrl"><span translate="no">d_max (cm)</span><input type="number" id="numNeutDMax" min="1" max="500" step="5" value="50" style="width:60px;" /></label>
+            <label class="inline-ctrl"><span data-i18n="neutLblPoints">Nokta</span><input type="number" id="numNeutDPoints" min="2" max="200" value="40" style="width:54px;" /></label>
+            <label class="inline-ctrl"><span translate="no">E₀ (MeV)</span><input type="number" id="numNeutE0" min="0.01" max="100" step="0.5" value="2.0" style="width:60px;" /></label>
+          </span>
+          <label class="inline-ctrl"><span data-i18n="neutLblSeed">Seed</span><input type="number" id="numNeutSeed" min="0" value="42" style="width:66px;" /></label>
+          <button id="btnRunNeutron" class="btn primary" type="button" data-i18n="btnRunNeutron">▶ Nötron / PSD Çalıştır</button>
+          <button translate="no" id="btnNeutPng" class="btn small-btn" type="button">PNG</button>
+          <button translate="no" id="btnNeutCsv" class="btn small-btn" type="button">CSV</button>
+          <span id="neutStatus" class="small muted"></span>
+        </div>
+
+        <div id="neutFomCard" class="field-card hidden">
+          <div class="canvas-toolbar">
+            <div>
+              <strong data-i18n="neutFomTitle">FoM Hesaplayıcı Girdileri (Q_tail / Q_total Değerleri)</strong>
+              <span class="small muted" style="margin-left:8px;" data-i18n="neutFomHint">Virgül, boşluk veya yeni satır ile ayrılmış sayılar girin</span>
+            </div>
+            <button id="btnNeutFomDemo" class="btn small-btn" type="button" data-i18n="btnNeutFomDemo">Örnek EJ-309 / CLYC Doldur</button>
+          </div>
+          <div class="split-plots">
+            <div>
+              <label class="small muted" data-i18n="neutLblFomN">Nötron Değerleri (örn. EJ-309)</label>
+              <textarea id="txtNeutFomN" rows="3" translate="no" data-i18n-placeholder="neutFomPh" placeholder="0.41, 0.43, 0.42, ..." style="width:100%; font-family:monospace; font-size:11px; background:#0b1220; color:#e2e8f0; border:1px solid var(--border); border-radius:6px; padding:6px;"></textarea>
+            </div>
+            <div>
+              <label class="small muted" data-i18n="neutLblFomG">Gama Değerleri (örn. CLYC)</label>
+              <textarea id="txtNeutFomG" rows="3" translate="no" data-i18n-placeholder="neutFomPh" placeholder="0.06, 0.08, 0.07, ..." style="width:100%; font-family:monospace; font-size:11px; background:#0b1220; color:#e2e8f0; border:1px solid var(--border); border-radius:6px; padding:6px;"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-row" id="neutMetrics"></div>
+
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <strong id="neutMainTitle" data-i18n-init="neutMainTitlePsd">2B PSD Yoğunluk Haritası (Q_tail / Q_total vs Enerji [MeV])</strong>
+            </div>
+            <canvas id="canvasNeutMain" class="main-canvas" style="height: 340px;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <strong id="neutSideTitle" data-i18n-init="neutSideTitlePsd">Q_tail / Q_total Projeksiyonu (Nötron vs Gama)</strong>
+            </div>
+            <canvas id="canvasNeutSide" class="main-canvas" style="height: 340px;"></canvas>
+          </div>
+        </div>
+        <div class="small muted" style="margin-top:6px;" data-i18n="neutSyntheticNote">Not: 2B PSD haritası düz [E_min, E_max] enerji spektrumu ve sentetik EJ-309/CLYC darbe şekilleri kullanır; Bonner küresi tepkisi henüz ÖLÇÜLMEDİ.</div>
+      </div>
+
+      <div id="tab-spectro" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="specAdvLblPreset">Kaynak</span><select id="selSpectroPreset">
+            <option value="cs137_co60" data-i18n="specAdvPresetCsCo" selected>Cs-137 + Co-60 (Karışım)</option>
+            <option value="cs137" data-i18n="specAdvPresetCs">Cs-137 (661.7 keV)</option>
+            <option value="co60" data-i18n="specAdvPresetCo">Co-60 (1173 / 1332 keV)</option>
+            <option value="eu152" data-i18n="specAdvPresetEu">Eu-152 (Çoklu Çizgi)</option>
+            <option value="ba133" data-i18n="specAdvPresetBa">Ba-133 (81–356 keV)</option>
+            <option value="am241" data-i18n="specAdvPresetAm">Am-241 (59.5 keV)</option>
+            <option value="norm" data-i18n="specAdvPresetNorm">NORM (K-40 + Th-232 + Ra-226)</option>
+            <option value="bg_only" data-i18n="specAdvPresetBg">Yalnız Arka Plan (Yanlış Alarm Testi)</option>
+          </select></label>
+          <label class="inline-ctrl"><span data-i18n="specAdvLblPeakCounts">Pik Sayımı</span><input type="number" id="numSpectroPeakCounts" min="0" max="5000000" step="5000" value="80000" style="width:82px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="specAdvLblBgCounts">Arka Plan</span><input type="number" id="numSpectroBgCounts" min="0" max="5000000" step="1000" value="8000" style="width:74px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="specAdvLblCompton">Compton</span><input type="number" id="numSpectroCompton" min="0" max="100000" step="2500" value="15000" style="width:74px;" /></label>
+          <label class="inline-ctrl"><span translate="no">keV/ch</span><input type="number" id="numSpectroKevCh" min="0.1" max="10" step="0.05" value="0.73" style="width:60px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="specAdvLblSeed">Seed</span><input type="number" id="numSpectroSeed" min="0" value="42" style="width:62px;" /></label>
+          <button id="btnRunSpectro" class="btn primary" type="button" data-i18n="btnRunSpectro">▶ Spektrum Analiz Et</button>
+          <button id="btnSpectroScale" class="btn small-btn" type="button" data-i18n-init="specAdvScaleLin">Ölçek: Lin</button>
+          <button translate="no" id="btnSpectroPng" class="btn small-btn" type="button">PNG</button>
+          <button translate="no" id="btnSpectroCsv" class="btn small-btn" type="button">CSV</button>
+          <span id="spectroStatus" class="small muted"></span>
+        </div>
+
+        <div class="field-toolbar" style="margin-top:4px;">
+          <label class="inline-ctrl"><span data-i18n="specAdvLblTol">±Tol (keV)</span><input type="number" id="numSpectroTol" min="1" max="100" step="1" value="12" style="width:56px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="specAdvLblEff">Verim ε</span><input type="number" id="numSpectroEff" min="0.0001" max="1" step="0.01" value="0.05" style="width:62px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="specAdvLblLive">Canlı Süre (s)</span><input type="number" id="numSpectroLive" min="1" max="864000" step="60" value="300" style="width:68px;" /></label>
+          <label class="inline-ctrl"><span data-i18n="specAdvLblArea">Alan (cm²)</span><input type="number" id="numSpectroArea" min="0.1" max="10000" step="5" value="45" style="width:60px;" /></label>
+          <label class="inline-ctrl"><input type="checkbox" id="chkSpectroHypermet" checked /><span data-i18n="specAdvLblHypermet">Hypermet EMG Uyum</span></label>
+          <input type="file" id="inpSpectroN42File" accept=".n42,.xml" style="display:none;" />
+          <button id="btnSpectroN42Upload" class="btn small-btn" type="button" data-i18n="btnSpectroN42Upload">↑ N42.42 Yükle</button>
+          <button id="btnSpectroN42Download" class="btn small-btn" type="button" data-i18n="btnSpectroN42Download">↓ N42.42 İndir</button>
+          <button id="btnSpectroN42Parse" class="btn small-btn" type="button" data-i18n="btnSpectroN42Parse">XML Doğrula</button>
+        </div>
+
+        <div id="spectroAlarmBanner" class="field-card hidden" style="margin:6px 0; padding:8px 12px; font-size:12px;"></div>
+        <div class="metrics-row" id="spectroMetrics"></div>
+
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <div>
+                <strong data-i18n="specAdvSpecTitle">Gama Spektrumu &amp; Etkileşimli Pik Etiketleme</strong>
+                <span class="small muted" style="margin-left:8px;" data-i18n="specAdvSpecHint">Pik seçmek için grafiğe veya tabloya tıklayın</span>
+              </div>
+              <div class="legend">
+                <span class="lg cyan" data-i18n="specAdvLgCounts">Ham Sayım</span>
+                <span class="lg amber" data-i18n="specAdvLgSmooth">SG Düzgün</span>
+                <span class="lg green" data-i18n="specAdvLgPeaks">Pik</span>
+                <span class="lg pink" data-i18n="specAdvLgCompton">Compton / Geri Saçılma</span>
+              </div>
+            </div>
+            <canvas id="canvasSpectroSpec" class="main-canvas" style="height: 320px; cursor: crosshair;"></canvas>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <strong data-i18n="specAdvConfTitle">İzotop Güven Çubukları (Bayes Sonsal Olasılığı)</strong>
+              <span class="small muted" data-i18n="specAdvConfThreshold">Eşik: %50</span>
+            </div>
+            <canvas id="canvasSpectroConf" class="main-canvas" style="height: 320px;"></canvas>
+          </div>
+        </div>
+
+        <div class="field-card" style="margin-top:8px;">
+          <div class="canvas-toolbar" style="flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong data-i18n="specAdvPeaksTitle">Etkileşimli Pik Etiketleme Tablosu</strong>
+              <span class="small muted" style="margin-left:8px;" data-i18n="specAdvPeaksHint">Satıra tıklayarak piki seçin; izotop veya özel etiket atayın</span>
+            </div>
+            <div style="display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <span class="small muted" data-i18n="specAdvLblSelectedPeak">Seçili:</span>
+              <span id="spectroSelectedPeakInfo" class="small" style="font-family:monospace; color:#38bdf8;" data-i18n-init="specAdvPeakNone">—</span>
+              <label class="inline-ctrl"><span data-i18n="specAdvLblAssignIso">İzotop</span><select id="selSpectroPeakIso">
+                <option value="" data-i18n="specAdvIsoCustom">Özel / Serbest</option>
+                <option value="Am-241" translate="no">Am-241</option>
+                <option value="Cs-137" translate="no">Cs-137</option>
+                <option value="Ba-133" translate="no">Ba-133</option>
+                <option value="K-40" translate="no">K-40</option>
+                <option value="Na-22" translate="no">Na-22</option>
+                <option value="Co-60" translate="no">Co-60</option>
+                <option value="Eu-152" translate="no">Eu-152</option>
+                <option value="U-235" translate="no">U-235</option>
+                <option value="U-238" translate="no">U-238</option>
+                <option value="Th-232" translate="no">Th-232</option>
+                <option value="Ra-226" translate="no">Ra-226</option>
+              </select></label>
+              <label class="inline-ctrl"><span data-i18n="specAdvLblCustomLabel">Etiket</span><input type="text" id="inpSpectroPeakLabel" data-i18n-placeholder="specAdvPhCustomLabel" placeholder="örn. Cs-137 (662)" style="width:130px;" /></label>
+              <button id="btnSpectroApplyLabel" class="btn small-btn" type="button" data-i18n="btnSpectroApplyLabel">Etiketi Uygula</button>
+              <button id="btnSpectroClearLabels" class="btn small-btn" type="button" data-i18n="btnSpectroClearLabels">Sıfırla</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto; max-height:210px;">
+            <table class="hist-table" style="width:100%;">
+              <thead>
+                <tr>
+                  <th data-i18n="specAdvColIdx">#</th>
+                  <th data-i18n="specAdvColEnergy">Enerji [keV]</th>
+                  <th data-i18n="specAdvColArea">Alan [sayım]</th>
+                  <th data-i18n="specAdvColFwhm">FWHM [keV]</th>
+                  <th data-i18n="specAdvColFit">Hypermet</th>
+                  <th data-i18n="specAdvColLabel">Etiket / İzotop</th>
+                  <th data-i18n="specAdvColCompton">Compton / Geri Saçılma [keV]</th>
+                </tr>
+              </thead>
+              <tbody id="spectroPeaksBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="split-plots" style="margin-top:8px;">
+          <div class="field-card">
+            <div class="canvas-toolbar">
+              <strong data-i18n="specAdvMdaTitle">Currie MDA Tablosu (1968, %95 Güven)</strong>
+              <span class="small muted" data-i18n="specAdvMdaHint">L_C = 1.645√(2B) · L_D = 2.71 + 4.65√B</span>
+            </div>
+            <div style="overflow-x:auto; max-height:240px;">
+              <table class="hist-table" style="width:100%;">
+                <thead>
+                  <tr>
+                    <th data-i18n="specAdvColIso">İzotop</th>
+                    <th translate="no">E [keV]</th>
+                    <th data-i18n="specAdvColYield">Verim I_γ</th>
+                    <th data-i18n="specAdvColBg">Arka Plan B</th>
+                    <th translate="no">L_C</th>
+                    <th translate="no">L_D</th>
+                    <th translate="no">MDA [Bq]</th>
+                    <th data-i18n="specAdvColStatus">Durum</th>
+                  </tr>
+                </thead>
+                <tbody id="spectroMdaBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="field-card">
+            <div class="canvas-toolbar">
+              <div>
+                <strong data-i18n="specAdvN42Title">ANSI N42.42 XML (Çift Yönlü)</strong>
+                <span class="small muted" style="margin-left:8px;" data-i18n="specAdvN42Hint">İçe aktarmak için düzenleyin veya dosya yükleyin</span>
+              </div>
+              <span id="spectroN42Status" class="small muted"></span>
+            </div>
+            <textarea id="txtSpectroN42Xml" rows="11" translate="no" data-i18n-placeholder="specAdvN42Ph" placeholder="&lt;N42_42_Spectra source=&quot;DetForge&quot;&gt;...&lt;/N42_42_Spectra&gt;" style="width:100%; font-family:monospace; font-size:11px; background:#0b1220; color:#e2e8f0; border:1px solid var(--border); border-radius:6px; padding:6px; resize:vertical;"></textarea>
+          </div>
+        </div>
+        <div class="small muted" style="margin-top:6px;" data-i18n="specAdvSyntheticNote">Not: Varsayılan spektrum sentetik Poisson + Klein–Nishina Compton modelidir; mutlak H*(10) ve gerçek dedektör N42.42 doğrulaması saha kalibrasyonu gerektirir (gerçek deneysel spektrum henüz ÖLÇÜLMEDİ).</div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <button translate="no" id="btnDiagBadge" class="diag-badge diag-ok hidden" type="button" data-i18n-title="diagTitle" title="Fizik Denetimi">🩺 OK</button>
+    <div translate="no" id="advisoryBar" class="advisory-bar">DetForge Studio</div>
+    <div translate="no" class="author-footer">DetForge Studio · Burhan Karaduman · AGPL-3.0-or-later</div>
+  </footer>
+
+  <!-- Real-Time Physics Sanity & Diagnostics Drawer -->
+  <div id="diagDrawer" class="diag-drawer hidden" role="dialog" aria-label="Physics Diagnostics">
+    <div class="diag-drawer-head">
+      <strong data-i18n="diagTitle">🩺 Gerçek Zamanlı Fizik Denetimi</strong>
+      <button id="btnCloseDiag" class="btn small-btn" type="button">✕</button>
+    </div>
+    <div id="diagDrawerBody" class="diag-drawer-body small"></div>
+  </div>
+
+  <div id="plotTooltip" class="plot-tooltip hidden"></div>
+  <script src="/vendor/codemirror/codemirror.min.js"></script>
+  <script src="/vendor/codemirror/python.min.js"></script>
+  <script src="/vendor/codemirror/clike.min.js"></script>
+  <script src="/vendor/codemirror/matchbrackets.min.js"></script>
+  <script type="module" src="/app.js"></script>
+  <script type="module" src="/cad3d.js"></script>
+  <script type="module" src="/analysis.js"></script>
+  <script type="module" src="/fem.js"></script>
+
+  <!-- New Experiment Wizard Modal -->
+  <div id="wizardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wizardTitle">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-head">
+        <strong id="wizardTitle" data-i18n="wizardTitle">Yeni Deney Sihirbazı</strong>
+        <button id="btnCloseWizard" class="btn small-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body small">
+        <div class="form-grid">
+          <label><span data-i18n="lblWizTemplate">Deney Şablonu</span>
+            <select id="selWizTemplate">
+              <option value="gamma-spec" data-i18n="wizGamma">Gamma Spektrometre (Cs-137 · 661.7 keV)</option>
+              <option value="tof-pet" data-i18n="wizPet">TOF-PET Çift Foton (Na-22 · LYSO + SiPM)</option>
+              <option value="muon-hodoscope" data-i18n="wizMuon">Kozmik Müon Hodoskopu (EJ-200 + NNVT N2014 PMT)</option>
+              <option value="semi-czt" data-i18n="wizSemi">Yarı İletken / X-Işını (Am-241 · 59.5 keV)</option>
+              <option value="shielding" data-i18n="wizShield">Zırhlama &amp; Yüksek Enerji (Co-60 · 1173 / 1332 keV)</option>
+            </select>
+          </label>
+          <label><span data-i18n="lblWizName">Çalışma Adı</span>
+            <input type="text" id="inpWizName" value="Gamma Spectroscopy Study" />
+          </label>
+          <label><span data-i18n="lblWizFile">Dosya Adı (.dfproj.json)</span>
+            <input type="text" id="inpWizFile" value="gamma_spec_study" />
+          </label>
+          <label><span data-i18n="lblWizEvents">Olay Sayısı (N)</span>
+            <input type="number" id="inpWizEvents" value="5000" min="500" max="200000" step="500" />
+          </label>
+        </div>
+        <div id="wizPreviewNote" class="muted small" style="margin-top:8px;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <label class="inline-ctrl"><input type="checkbox" id="chkWizSaveDisk" checked /> <span data-i18n="chkWizSaveDisk">Diske kaydet (library/user_projects)</span></label>
+          <button id="btnCreateWizard" class="btn primary" type="button" data-i18n="btnCreateWizard">▶ Oluştur &amp; Çalıştır</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Project Modal -->
+  <div id="saveProjectModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="saveProjTitle">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <strong id="saveProjTitle" data-i18n="saveProjTitle">Projeyi Kaydet / Farklı Kaydet</strong>
+        <button id="btnCloseSaveProj" class="btn small-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body small">
+        <div class="form-grid">
+          <label><span data-i18n="lblSaveProjName">Proje Başlığı</span>
+            <input type="text" id="inpSaveProjName" />
+          </label>
+          <label><span data-i18n="lblSaveProjFile">Dosya Adı (.dfproj.json)</span>
+            <input type="text" id="inpSaveProjFile" />
+          </label>
+        </div>
+        <p class="muted small" style="margin-top:8px;" data-i18n="saveProjHint">library/user_projects/ klasörüne kaydedilir ve üstteki Proje menüsüne eklenir.</p>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button id="btnConfirmSaveProj" class="btn primary" type="button" data-i18n="btnConfirmSaveProj">💾 Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Catalog Component Modal -->
+  <div id="addCompModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addCompTitle">
+    <div class="modal-card" style="max-width:580px;">
+      <div class="modal-head">
+        <strong id="addCompTitle" data-i18n="addCompTitle">Kataloğa Yeni Bileşen Ekle (.dfcomp)</strong>
+        <button id="btnCloseAddComp" class="btn small-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body small">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <span class="muted" data-i18n="lblCompPresets">Hızlı Şablon:</span>
+          <button translate="no" type="button" class="btn small-btn" data-comp-preset="labr3">LaBr3:Ce</button>
+          <button translate="no" type="button" class="btn small-btn" data-comp-preset="bgo">BGO</button>
+          <button translate="no" type="button" class="btn small-btn" data-comp-preset="gagg">GAGG:Ce</button>
+          <button translate="no" type="button" class="btn small-btn" data-comp-preset="nuvmt">FBK NUV-MT SiPM</button>
+          <button translate="no" type="button" class="btn small-btn" data-comp-preset="r9420">Hamamatsu R9420 PMT</button>
+        </div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+          <label><span data-i18n="lblCompCat">Kategori</span>
+            <select id="selCompCategory">
+              <option value="scintillator" data-i18n="optCatScint">Sintilatör (Kristal / Plastik)</option>
+              <option translate="no" value="sipm">SiPM</option>
+              <option translate="no" value="pmt">PMT</option>
+            </select>
+          </label>
+          <label><span data-i18n="lblCompPeakNm">Tepe Dalga Boyu (nm)</span>
+            <input type="number" id="inpCompPeakNm" value="380" min="200" max="950" />
+          </label>
+          <label><span data-i18n="lblCompVendor">Üretici (Vendor)</span>
+            <input type="text" id="inpCompVendor" value="Saint-Gobain" />
+          </label>
+          <label><span data-i18n="lblCompPart">Model (Part Number)</span>
+            <input type="text" id="inpCompPart" value="LaBr3:Ce" />
+          </label>
+        </div>
+        <label style="display:block; margin-top:6px;"><span data-i18n="lblCompDesc">Açıklama / Datasheet Referansı</span>
+          <input type="text" id="inpCompDesc" value="Ultra-fast high light-yield Lanthanum Bromide scintillator" style="width:100%;" />
+        </label>
+        <div id="compParamFields" class="form-grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:8px;"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px;">
+          <label class="inline-ctrl"><input type="checkbox" id="chkCompAssignNow" checked /> <span data-i18n="chkCompAssignNow">Aktif projeye hemen ata</span></label>
+          <button id="btnConfirmAddComp" class="btn primary" type="button" data-i18n="btnConfirmAddComp">+ Kataloğa Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="aboutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-card about-card">
+      <div class="modal-head">
+        <div>
+          <strong translate="no" id="aboutTitle" style="font-size:15px;">DetForge Studio</strong>
+          <div class="small muted" data-i18n="aboutSubtitle">Çok-Fizikli Radyasyon &amp; Parçacık Dedektörü Çalışma Ortamı</div>
+        </div>
+        <button id="btnCloseAbout" class="btn small-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body about-stack small">
+        <div class="about-item">
+          <span class="about-label" data-i18n="lblVersion">Sürüm</span>
+          <div class="about-val"><span id="aboutVersion" class="badge">v1.0.0</span></div>
+        </div>
+        <div class="about-item">
+          <span class="about-label" data-i18n="lblBuild">Yapı:</span>
+          <div translate="no" class="about-val"><code id="aboutBuild">…</code></div>
+        </div>
+        <div class="about-item">
+          <span class="about-label" data-i18n="lblWhatsNew">Yenilikler:</span>
+          <div id="aboutChangelog" class="about-val small muted" data-i18n="lblLoading">yükleniyor…</div>
+        </div>
+        <div class="about-item">
+          <span class="about-label" data-i18n="lblAuthor">Geliştirici</span>
+          <div translate="no" class="about-val">Burhan Karaduman</div>
+        </div>
+        <div class="about-item">
+          <span class="about-label" data-i18n="lblLicense">Lisans</span>
+          <div translate="no" class="about-val">AGPL-3.0-or-later</div>
+        </div>
+        <div class="about-item">
+          <span class="about-label" data-i18n="lblRepo">Kaynak Kod</span>
+          <div translate="no" class="about-val" style="font-family:monospace; color:#93c5fd;">github.com/BurhanKARADUMAN/detforge-studio</div>
+        </div>
+        <div class="about-item">
+          <div class="about-cite-head">
+            <span class="about-label" data-i18n="lblCitation">Atıf (CITATION.cff)</span>
+            <button id="btnCopyCitation" class="btn small-btn" type="button" data-i18n="btnCopyCitation">Kopyala</button>
+          </div>
+          <pre translate="no" id="aboutCitationText" class="code-pre about-cite-box">Karaduman, B. (2026). DetForge Studio: Multiphysics Radiation and Particle Detector Workbench (v1.0.0) [Computer software]. AGPL-3.0-or-later. https://github.com/BurhanKARADUMAN/detforge-studio</pre>
+        </div>
+        <label class="about-toggle-box">
+          <input type="checkbox" id="chkPlotWatermark" />
+          <span data-i18n="lblShowWatermark">Ekrandaki grafiklerde filigran göster (PNG/LaTeX çıktılarında kapalıdır)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

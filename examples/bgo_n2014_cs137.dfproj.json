@@ -1,0 +1,104 @@
+{
+  "schema_version": "detforge.studio.project/v1",
+  "name": "BGO 5x5x5mm + NNVT N2014 PMT (Cs-137 661.657 keV)",
+  "description": "Benchmark (d) Cs-137 energy resolution chain matching #5 dinot_pmt_n2014 README section 3.7 (5x5x5 mm^3 Teflon-wrapped BGO + NNVT N2014 PMT at HV=950 V, 293.15 K, 50 Ohm digitizer input)",
+  "parameters": {
+    "E_gamma": {
+      "expr": "661.657",
+      "unit": "keV",
+      "description": "Cs-137 full-energy gamma line (ENSDF)"
+    },
+    "L_scint": {
+      "expr": "5.0",
+      "unit": "mm",
+      "description": "BGO cube thickness (N2014 README section 3.7)"
+    },
+    "V_bias": {
+      "expr": "950.0",
+      "unit": "V",
+      "description": "N2014 PMT operating HV (N2014 README section 3.7)"
+    },
+    "R_f": {
+      "expr": "50.0",
+      "unit": "Ohm",
+      "description": "CAEN DT5751 50 Ohm digitizer input impedance"
+    },
+    "BW_tia": {
+      "expr": "300.0",
+      "unit": "MHz",
+      "description": "CAEN DT5751 front-end analog bandwidth"
+    },
+    "T_op": {
+      "expr": "293.15",
+      "unit": "K",
+      "description": "Dark-box operating temperature (20 +/- 5 C)"
+    }
+  },
+  "geometry": [
+    {
+      "id": "bgo_crystal",
+      "role": "scintillator",
+      "component_ref": "scint.bgo",
+      "shape": {
+        "kind": "box",
+        "x_mm": "5.0",
+        "y_mm": "5.0",
+        "z_mm": "L_scint"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "n2014_pmt",
+      "role": "sensor",
+      "component_ref": "nnvt.n2014",
+      "shape": {
+        "kind": "cylinder",
+        "radius_mm": "10.5",
+        "length_mm": "2.0"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        3.5
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "source": {
+    "particle": "gamma",
+    "energy_kev": "E_gamma",
+    "events": 50000,
+    "seed": 2026
+  },
+  "scintillator_component_id": "scint.bgo",
+  "sensor": {
+    "component_id": "nnvt.n2014",
+    "bias_v": "V_bias",
+    "optical_collection_eff": 0.30
+  },
+  "electronics": {
+    "circuit_component_id": "circuit.tia_fast_ideal",
+    "feedback_r_ohm": "R_f",
+    "bandwidth_mhz": "BW_tia",
+    "temperature_k": "T_op",
+    "spice_event_subset": 20,
+    "rail_v": 5.0
+  },
+  "study": {
+    "fidelity": "auto",
+    "mca_bins": 96
+  }
+}

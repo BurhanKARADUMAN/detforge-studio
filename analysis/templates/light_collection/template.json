@@ -1,0 +1,12 @@
+{
+  "id": "light_collection",
+  "title": "Işık toplama verimi ve fotoelektron istatistiği",
+  "description": "Olay başına üretilen optik foton ve fotoelektron sayılarından ışık verimini (foton/keV), fotoelektron verimini (p.e./keV) ve toplam algılama verimini (p.e./foton = ışık toplama × PDE) etkileşim türüne göre hesaplar; projedeki optik toplama verimiyle etkin PDE'yi ayırır. Fotopik olaylarında p.e. sayısının Poisson sınırını (2.355/√N) ve fazlalık gürültü faktörünü ölçülen çözünürlükle karşılaştırır.",
+  "applies_to": ["study"],
+  "requires": ["events.csv", "project.dfproj.json", "report.json"],
+  "languages": ["python", "cpp"],
+  "outputs": ["light_collection.csv", "light_by_interaction.csv", "light_collection.png", "light_collection.svg", "report.md"],
+  "settings": {
+    "PHOTOPEAK_WINDOW_KEV": "Fotopik olayları: |E − E_kaynak| < pencere (varsayılan 5 keV)"
+  }
+}

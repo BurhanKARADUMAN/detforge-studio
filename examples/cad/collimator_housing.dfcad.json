@@ -1,0 +1,102 @@
+{
+  "schema_version": "detforge.studio.cad-csg/v1",
+  "name": "Shielded Collimator Housing with Crystal Well",
+  "description": "30x30x25 mm radiation-detector shield block with recessed 10x10x15 mm crystal well, 6 mm diameter front collimator bore, and two 3 mm mounting through-holes (genus 3).",
+  "root": {
+    "node": "boolean",
+    "op": "difference",
+    "left": {
+      "node": "boolean",
+      "op": "difference",
+      "left": {
+        "node": "boolean",
+        "op": "difference",
+        "left": {
+          "node": "boolean",
+          "op": "difference",
+          "left": {
+            "node": "primitive",
+            "primitive": {
+              "kind": "box",
+              "x_mm": 30.0,
+              "y_mm": 30.0,
+              "z_mm": 25.0
+            }
+          },
+          "right": {
+            "node": "transform",
+            "ops": [
+              {
+                "kind": "translate",
+                "offset_mm": [0.0, 0.0, 5.0]
+              }
+            ],
+            "child": {
+              "node": "primitive",
+              "primitive": {
+                "kind": "box",
+                "x_mm": 10.0,
+                "y_mm": 10.0,
+                "z_mm": 15.0
+              }
+            }
+          }
+        },
+        "right": {
+          "node": "transform",
+          "ops": [
+            {
+              "kind": "translate",
+              "offset_mm": [0.0, 0.0, -8.0]
+            }
+          ],
+          "child": {
+            "node": "primitive",
+            "primitive": {
+              "kind": "cylinder",
+              "radius_mm": 3.0,
+              "length_mm": 14.0,
+              "radial_segments": 24
+            }
+          }
+        }
+      },
+      "right": {
+        "node": "transform",
+        "ops": [
+          {
+            "kind": "translate",
+            "offset_mm": [11.0, 0.0, 0.0]
+          }
+        ],
+        "child": {
+          "node": "primitive",
+          "primitive": {
+            "kind": "cylinder",
+            "radius_mm": 1.5,
+            "length_mm": 30.0,
+            "radial_segments": 16
+          }
+        }
+      }
+    },
+    "right": {
+      "node": "transform",
+      "ops": [
+        {
+          "kind": "translate",
+          "offset_mm": [-11.0, 0.0, 0.0]
+        }
+      ],
+      "child": {
+        "node": "primitive",
+        "primitive": {
+          "kind": "cylinder",
+          "radius_mm": 1.5,
+          "length_mm": 30.0,
+          "radial_segments": 16
+        }
+      }
+    }
+  }
+}

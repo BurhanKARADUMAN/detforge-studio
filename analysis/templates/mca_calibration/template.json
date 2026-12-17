@@ -1,0 +1,14 @@
+{
+  "id": "mca_calibration",
+  "title": "MCA enerji kalibrasyonu (mV → keV)",
+  "description": "Olay başına darbe yüksekliği ile biriken enerji arasındaki ilişkiyi doğrusal ve ikinci dereceden fit eder (kırpılmış olaylar hariç); kazanç, ofset, integral doğrusalsızlık ve artıkları raporlar. Ölçümdeki gibi bilinen çizgilerle (varsayılan: kaynak enerjisi fotopiki + orijin) iki noktalı kalibrasyonu da hesaplayıp karşılaştırır ve keV ölçekli spektrum üretir.",
+  "applies_to": ["study"],
+  "requires": ["events.csv", "report.json"],
+  "languages": ["python", "cpp"],
+  "outputs": ["calibration.csv", "calibrated_spectrum.csv", "calibration.png", "calibration.svg", "report.md"],
+  "settings": {
+    "LINES_KEV": "Kalibrasyon çizgileri (keV); boşsa kaynak enerjisi kullanılır",
+    "BIN_KEV": "keV spektrumu kutu genişliği (varsayılan 5)",
+    "CLIP_MARGIN": "Ray değerinin bu oranından büyük tepe değerleri kırpılmış sayılır (varsayılan 0.995)"
+  }
+}

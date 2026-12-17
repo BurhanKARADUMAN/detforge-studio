@@ -1,0 +1,22 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "hamamatsu.r9880u_110",
+  "vendor": "Hamamatsu Photonics",
+  "part_number": "R9880U-110",
+  "category": "pmt",
+  "description": "Fast 10-stage metal-package PMT, Super Bialkali photocathode, 0.57 ns rise time",
+  "datasheet_ref": "Hamamatsu R9880U-110 Datasheet (V_op = -1000 V)",
+  "parameters": {
+    "cathode_diameter_mm": 8.0,
+    "gain": 2000000.0,
+    "gain_spread_sigma": 0.35,
+    "tau_rise_ns": 0.57,
+    "tau_fall_ns": 2.0,
+    "anode_capacitance_pf": 4.0
+  },
+  "tables": {
+    "qe_vs_wavelength": "tables/qe_vs_wavelength.csv"
+  },
+  "spice_file": "spice/r9880u_equiv.lib",
+  "geometry_file": null
+}

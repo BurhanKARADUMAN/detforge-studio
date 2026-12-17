@@ -1,0 +1,59 @@
+{
+  "schema_version": "detforge.studio.pcb-placement/v1",
+  "board_name": "Deliberate Faulty DRC Test Board",
+  "placement": {
+    "components": [
+      { "refdes": "TP_W1", "position_mm": [3.0, 4.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_W2", "position_mm": [11.0, 4.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_C1", "position_mm": [3.0, 7.5], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_C2", "position_mm": [11.0, 7.5], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_C3", "position_mm": [3.0, 9.5], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_C4", "position_mm": [11.0, 9.5], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_S1", "position_mm": [3.0, 14.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_S2", "position_mm": [11.0, 14.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_S3", "position_mm": [7.0, 12.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_S4", "position_mm": [7.0, 16.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_O1", "position_mm": [14.0, 4.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_O2", "position_mm": [18.0, 4.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_O3", "position_mm": [22.0, 4.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_U1", "position_mm": [14.0, 7.5], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_U2", "position_mm": [22.0, 7.5], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_V1", "position_mm": [14.0, 12.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_V2", "position_mm": [22.0, 12.0], "rotation_deg": 0.0, "side": "bottom", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_H1", "position_mm": [12.5, 18.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_H2", "position_mm": [19.5, 18.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_E1", "position_mm": [24.0, 20.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      { "refdes": "TP_E2", "position_mm": [30.0, 20.0], "rotation_deg": 0.0, "side": "top", "locked": true, "footprint": { "package": "TP-1", "width_mm": 1.0, "height_mm": 1.0, "pins": [{ "name": "1", "offset_mm": [0.0, 0.0] }] } },
+      {
+        "refdes": "J_CLOSE",
+        "position_mm": [27.5, 14.0],
+        "rotation_deg": 0.0,
+        "side": "top",
+        "locked": true,
+        "footprint": {
+          "package": "HDR-2P-TIGHT",
+          "width_mm": 2.4,
+          "height_mm": 1.4,
+          "pins": [
+            { "name": "1", "offset_mm": [-0.275, 0.0] },
+            { "name": "2", "offset_mm": [0.275, 0.0] }
+          ]
+        }
+      }
+    ],
+    "nets": [
+      { "name": "NET_WIDTH", "is_ground": false, "pins": [["TP_W1", "1"], ["TP_W2", "1"]] },
+      { "name": "NET_CLR_A", "is_ground": false, "pins": [["TP_C1", "1"], ["TP_C2", "1"]] },
+      { "name": "NET_CLR_B", "is_ground": false, "pins": [["TP_C3", "1"], ["TP_C4", "1"]] },
+      { "name": "NET_SHORT_A", "is_ground": false, "pins": [["TP_S1", "1"], ["TP_S2", "1"]] },
+      { "name": "NET_SHORT_B", "is_ground": false, "pins": [["TP_S3", "1"], ["TP_S4", "1"]] },
+      { "name": "NET_OPEN", "is_ground": false, "pins": [["TP_O1", "1"], ["TP_O2", "1"], ["TP_O3", "1"]] },
+      { "name": "NET_UNCONN", "is_ground": false, "pins": [["TP_U1", "1"], ["TP_U2", "1"]] },
+      { "name": "NET_BAD_VIA", "is_ground": false, "pins": [["TP_V1", "1"], ["TP_V2", "1"]] },
+      { "name": "NET_HOLE", "is_ground": false, "pins": [["TP_H1", "1"], ["TP_H2", "1"]] },
+      { "name": "NET_EDGE", "is_ground": false, "pins": [["TP_E1", "1"], ["TP_E2", "1"]] },
+      { "name": "HV_LINE", "is_ground": false, "pins": [["J_CLOSE", "1"]] },
+      { "name": "NET_PAD_ADJ", "is_ground": false, "pins": [["J_CLOSE", "2"]] }
+    ]
+  }
+}

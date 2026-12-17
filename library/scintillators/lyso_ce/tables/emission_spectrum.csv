@@ -1,0 +1,11 @@
+# LYSO:Ce normalized optical emission spectrum (peak ~420 nm)
+wavelength_nm,rel_intensity
+370,0.02
+390,0.35
+410,0.88
+420,1.00
+440,0.82
+460,0.52
+490,0.24
+530,0.08
+580,0.01

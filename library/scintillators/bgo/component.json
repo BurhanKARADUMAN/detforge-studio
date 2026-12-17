@@ -1,0 +1,30 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "scint.bgo",
+  "vendor": "Luxium Solutions / Saint-Gobain Crystals",
+  "part_number": "BGO (Bi4Ge3O12)",
+  "category": "scintillator",
+  "description": "Bismuth germanate (Bi4Ge3O12) crystal (7.13 g/cm^3, 480 nm peak, 300 ns decay, 9000 ph/MeV)",
+  "datasheet_ref": "Luxium Solutions / Saint-Gobain Crystals BGO Scintillation Material Datasheet (density 7.13 g/cm^3, n=2.15, 8-10 ph/keV, 300 ns decay, 480 nm peak); attenuation tables from NIST SRD 126 (public domain) Bi/Ge/O",
+  "parameters": {
+    "density_g_cm3": 7.13,
+    "refractive_index": 2.15,
+    "light_yield_ph_per_mev": 9000.0,
+    "decay_time_ns": 300.0,
+    "mu_511kev_per_cm": 0.9643,
+    "photofraction_511kev": 0.448,
+    "intrinsic_resolution_sigma": 0.017,
+    "escape_path_mm": 1.8,
+    "mass_fraction_z83": 0.6710,
+    "mass_fraction_z32": 0.1749,
+    "mass_fraction_z8": 0.1541
+  },
+  "tables": {
+    "emission_spectrum": "tables/emission_spectrum.csv",
+    "mu_pe_per_cm": "tables/mu_pe_per_cm.csv",
+    "mu_compton_per_cm": "tables/mu_compton_per_cm.csv",
+    "mu_rayleigh_per_cm": "tables/mu_rayleigh_per_cm.csv"
+  },
+  "spice_file": null,
+  "geometry_file": null
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": "detforge.studio.project/v1",
+  "name": "LYSO 2x2x3mm + Broadcom AFBR-S4N44P014M (511 keV CTR, Yakymenko 2025)",
+  "description": "Benchmark (e) CTR setup matching Yakymenko et al., East Eur. J. Phys. 4, 661-666 (2025), doi:10.26565/2312-4334-2025-4-71 (CC-BY-4.0, companion to #4 Zenodo 21915527): Saint-Gobain 2x2x3 mm^3 polished LYSO:Ce, 300 um PTFE, Cargille Meltmount, Broadcom AFBR-S4N44P014M at 39 V, ADA4960-1 18 dB RF diff amp + LeCroy WP7300A 3 GHz, 511 keV Na-22.",
+  "parameters": {
+    "E_gamma": { "expr": "511.0", "unit": "keV", "description": "Na-22 annihilation line" },
+    "L_scint": { "expr": "3.0", "unit": "mm", "description": "LYSO crystal length (2x2x3 mm^3)" },
+    "V_bias": { "expr": "39.0", "unit": "V", "description": "AFBR-S4N44P014M bias voltage (Sec. 2)" },
+    "R_f": { "expr": "50.0", "unit": "Ohm", "description": "LeCroy WP7300A 50 Ohm input (511 keV photopeak ~125 mV, Fig. 9-10)" },
+    "BW_tia": { "expr": "3000.0", "unit": "MHz", "description": "LeCroy WP7300A full 3 GHz analog bandwidth (Sec. 2)" },
+    "T_op": { "expr": "293.15", "unit": "K", "description": "Dark-box operating temperature with LM94021 feedback" }
+  },
+  "geometry": [
+    {
+      "id": "lyso_crystal",
+      "role": "scintillator",
+      "component_ref": "scint.lyso_ce",
+      "shape": { "kind": "box", "x_mm": "2.0", "y_mm": "2.0", "z_mm": "L_scint" },
+      "position_mm": [0.0, 0.0, 0.0],
+      "rotation_deg": [0.0, 0.0, 0.0]
+    },
+    {
+      "id": "afbr_sipm",
+      "role": "sensor",
+      "component_ref": "broadcom.afbr_s4n44p014m",
+      "shape": { "kind": "box", "x_mm": "4.0", "y_mm": "4.0", "z_mm": "0.5" },
+      "position_mm": [0.0, 0.0, 1.75],
+      "rotation_deg": [0.0, 0.0, 0.0]
+    }
+  ],
+  "source": {
+    "particle": "gamma",
+    "energy_kev": "E_gamma",
+    "events": 25000,
+    "seed": 2026
+  },
+  "scintillator_component_id": "scint.lyso_ce",
+  "sensor": {
+    "component_id": "broadcom.afbr_s4n44p014m",
+    "bias_v": "V_bias",
+    "optical_collection_eff": 0.45
+  },
+  "electronics": {
+    "circuit_component_id": "circuit.tia_fast_ideal",
+    "feedback_r_ohm": "R_f",
+    "bandwidth_mhz": "BW_tia",
+    "temperature_k": "T_op",
+    "spice_event_subset": 20,
+    "rail_v": 5.0
+  },
+  "study": {
+    "fidelity": "lod0",
+    "mca_bins": 96,
+    "timing": {
+      "enabled": true,
+      "photopeak_only": true,
+      "max_events": 1500,
+      "le_threshold_mv": 20.0,
+      "cfd_fraction": 0.02,
+      "dt_ns": 0.01
+    }
+  }
+}
