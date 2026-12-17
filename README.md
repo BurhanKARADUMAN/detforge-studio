@@ -2,7 +2,9 @@
 
 An open-source workbench for simulating particle detectors together with their readout electronics.
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25344485.svg)](https://doi.org/10.5281/zenodo.25344485)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25344485.svg)](https://doi.org/10.5281/zenodo.25344485) [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/BurhanKARADUMAN/detforge-studio?quickstart=1)
+
+Runs the full workbench in a cloud container (GitHub account required; first start builds the project, ~5–10 min). Geant4/ROOT-dependent features are unavailable there.
 
 ![DetForge Studio main workbench](docs/img/ui-main.png)
 
@@ -60,6 +62,8 @@ Start the local web workbench server and open it in your browser:
 ```
 
 Open `http://127.0.0.1:7878`, select `lyso_sipm_tia.dfproj.json` from the project menu, and click **Compute Study** to run the transport, sensor, and readout pipeline.
+
+> **Security note (`DF_ALLOWED_HOSTS`):** Both `df-studio serve` and `df-server` bind exclusively to `127.0.0.1` and reject non-loopback `Host` headers and cross-origin `POST` requests by default. To run behind a trusted port forwarder such as GitHub Codespaces (`.devcontainer/devcontainer.json`), set `DF_ALLOWED_HOSTS` to a comma-separated list of trusted hostnames or leading-wildcard patterns (for example `DF_ALLOWED_HOSTS="*.app.github.dev"`). Only enable `DF_ALLOWED_HOSTS` behind trusted proxies, and keep patterns as narrow as possible; state-changing requests still enforce same-host `Origin` checks.
 
 For additional CLI commands, optional WSL2 Geant4 runner compilation, Python bindings, and calibration scripts, see [docs/getting-started.md](docs/getting-started.md). User manuals (docs/manual) are currently in Turkish; English versions are in progress.
 

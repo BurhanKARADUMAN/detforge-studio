@@ -495,35 +495,172 @@ pub fn read_body_limited(r: &mut dyn std::io::Read, max: usize) -> Result<String
     String::from_utf8(buf).map_err(|_| BodyError::NotUtf8)
 }
 
+/// Validates a DNS hostname (without port): non-empty ASCII labels of `[A-Za-z0-9-]`,
+/// no empty labels, no leading/trailing `-` per label, no `@`, `/`, or whitespace.
+fn is_valid_dns_host(host: &str) -> bool {
+    if host.is_empty() || host.len() > 253 {
+        return false;
+    }
+    for label in host.split('.') {
+        if label.is_empty() || label.len() > 63 {
+            return false;
+        }
+        let bytes = label.as_bytes();
+        if bytes[0] == b'-' || bytes[bytes.len() - 1] == b'-' {
+            return false;
+        }
+        if !bytes
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || *b == b'-')
+        {
+            return false;
+        }
+    }
+    true
+}
+
+/// Splits an HTTP `Host` authority into `(hostname, optional_port)` while rejecting
+/// malformed ports, credentials (`@`), paths (`/`), or invalid characters.
+fn split_host_port(authority: &str) -> Option<(&str, Option<u16>)> {
+    if authority.is_empty()
+        || authority.contains('@')
+        || authority.contains('/')
+        || authority.contains('\\')
+        || authority.bytes().any(|b| b.is_ascii_whitespace())
+    {
+        return None;
+    }
+    if let Some((h, p)) = authority.rsplit_once(':') {
+        if h.contains(':') {
+            return None;
+        }
+        let port = p.parse::<u16>().ok()?;
+        if !is_valid_dns_host(h) {
+            return None;
+        }
+        Some((h, Some(port)))
+    } else if is_valid_dns_host(authority) {
+        Some((authority, None))
+    } else {
+        None
+    }
+}
+
+/// Matches a validated `Host` authority against one `DF_ALLOWED_HOSTS` pattern.
+///
+/// Supported patterns:
+/// - Leading wildcard subdomain: `*.app.github.dev` (requires a non-empty valid subdomain
+///   prefix and at least one dot in the suffix, so bare `*` or `*.` are rejected).
+/// - Exact hostname (with optional `:port`): `preview.example.org` or `preview.example.org:7878`.
+fn host_matches_extra_pattern(authority: &str, raw_pattern: &str) -> bool {
+    let pat = raw_pattern.trim();
+    if pat.is_empty() {
+        return false;
+    }
+    let Some((req_host, req_port)) = split_host_port(authority) else {
+        return false;
+    };
+    if let Some(suffix_with_opt_port) = pat.strip_prefix("*.") {
+        // Reject nested wildcards or single-label TLDs like "*.dev" or bare "*."
+        if suffix_with_opt_port.contains('*') {
+            return false;
+        }
+        let Some((pat_suffix, pat_port)) = split_host_port(suffix_with_opt_port) else {
+            return false;
+        };
+        if !pat_suffix.contains('.') {
+            return false;
+        }
+        if let Some(pp) = pat_port {
+            if req_port != Some(pp) {
+                return false;
+            }
+        }
+        let dot_suffix = format!(".{pat_suffix}");
+        let req_low = req_host.to_ascii_lowercase();
+        let suf_low = dot_suffix.to_ascii_lowercase();
+        let Some(prefix) = req_low.strip_suffix(&suf_low) else {
+            return false;
+        };
+        return is_valid_dns_host(prefix);
+    }
+    if pat.contains('*') {
+        return false;
+    }
+    let Some((pat_host, pat_port)) = split_host_port(pat) else {
+        return false;
+    };
+    if !req_host.eq_ignore_ascii_case(pat_host) {
+        return false;
+    }
+    match pat_port {
+        Some(pp) => req_port == Some(pp),
+        None => true,
+    }
+}
+
+/// Core Host + Origin/CSRF guard with an explicit optional `DF_ALLOWED_HOSTS` value.
+///
+/// When `extra_hosts` is `None` or empty, only `127.0.0.1:{port}` and `localhost:{port}`
+/// (with `http://` same-origin for mutating methods) are accepted.
+/// When `extra_hosts` matches a request `Host` (for example `*.app.github.dev` behind
+/// GitHub Codespaces port forwarding), state-changing requests with an `Origin` header must
+/// match `http://{host}` or `https://{host}` for that exact validated `Host`.
+pub fn local_guard_with_extra(
+    method: &str,
+    host: Option<&str>,
+    origin: Option<&str>,
+    port: u16,
+    extra_hosts: Option<&str>,
+) -> Result<(), String> {
+    let loopback = [format!("127.0.0.1:{port}"), format!("localhost:{port}")];
+    let Some(h) = host else {
+        return Err(format!(
+            "Host header must be 127.0.0.1:{port} or localhost:{port}"
+        ));
+    };
+
+    let is_loopback = loopback.iter().any(|a| a.eq_ignore_ascii_case(h));
+    let is_extra = !is_loopback
+        && extra_hosts
+            .is_some_and(|raw| raw.split(',').any(|pat| host_matches_extra_pattern(h, pat)));
+
+    if !is_loopback && !is_extra {
+        return Err(format!(
+            "Host header must be 127.0.0.1:{port} or localhost:{port}"
+        ));
+    }
+
+    if !method.eq_ignore_ascii_case("GET") && !method.eq_ignore_ascii_case("HEAD") {
+        if let Some(o) = origin {
+            let origin_ok = if is_loopback {
+                loopback
+                    .iter()
+                    .any(|a| o.eq_ignore_ascii_case(&format!("http://{a}")))
+            } else {
+                o.eq_ignore_ascii_case(&format!("https://{h}"))
+                    || o.eq_ignore_ascii_case(&format!("http://{h}"))
+            };
+            if !origin_ok {
+                return Err("cross-origin request refused".to_string());
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Rejects requests that did not come from this server's own pages: the Host header must
-/// name the loopback address (DNS-rebinding guard) and state-changing requests must not
-/// carry a foreign Origin (CSRF guard). Both servers bind to 127.0.0.1 only.
+/// name the loopback address (or a host allowed via `DF_ALLOWED_HOSTS`, e.g. `*.app.github.dev`
+/// behind GitHub Codespaces port forwarding) and state-changing requests must not carry a
+/// foreign Origin (CSRF guard). Both servers bind to 127.0.0.1 only.
 pub fn local_guard(
     method: &str,
     host: Option<&str>,
     origin: Option<&str>,
     port: u16,
 ) -> Result<(), String> {
-    let allowed = [format!("127.0.0.1:{port}"), format!("localhost:{port}")];
-    match host {
-        Some(h) if allowed.iter().any(|a| a.eq_ignore_ascii_case(h)) => {}
-        _ => {
-            return Err(format!(
-                "Host header must be 127.0.0.1:{port} or localhost:{port}"
-            ))
-        }
-    }
-    if !method.eq_ignore_ascii_case("GET") && !method.eq_ignore_ascii_case("HEAD") {
-        if let Some(o) = origin {
-            if !allowed
-                .iter()
-                .any(|a| o.eq_ignore_ascii_case(&format!("http://{a}")))
-            {
-                return Err("cross-origin request refused".to_string());
-            }
-        }
-    }
-    Ok(())
+    let extra = std::env::var("DF_ALLOWED_HOSTS").ok();
+    local_guard_with_extra(method, host, origin, port, extra.as_deref())
 }
 
 #[derive(Debug)]
@@ -2759,6 +2896,127 @@ mod tests {
         }
         assert!(local_guard("DELETE", Some("localhost:8790"), Some("http://evil"), 8790).is_err());
         assert!(local_guard("POST", Some("localhost:8790"), None, 8790).is_ok());
+    }
+
+    #[test]
+    fn local_guard_df_allowed_hosts_wildcard_and_origin() {
+        // 1. Unset or empty DF_ALLOWED_HOSTS keeps strict loopback-only behavior
+        for extra in [None, Some(""), Some("   ,  ")] {
+            assert!(local_guard_with_extra(
+                "GET",
+                Some("demo-7878.app.github.dev"),
+                None,
+                7878,
+                extra
+            )
+            .is_err());
+            assert!(
+                local_guard_with_extra("GET", Some("127.0.0.1:7878"), None, 7878, extra).is_ok()
+            );
+        }
+
+        // 2. Wildcard pattern *.app.github.dev allows valid subdomains on GET and same-origin POST
+        let cs = Some("*.app.github.dev");
+        assert!(local_guard_with_extra(
+            "GET",
+            Some("my-space-7878.app.github.dev"),
+            None,
+            7878,
+            cs
+        )
+        .is_ok());
+        assert!(local_guard_with_extra(
+            "POST",
+            Some("my-space-7878.app.github.dev"),
+            Some("https://my-space-7878.app.github.dev"),
+            7878,
+            cs
+        )
+        .is_ok());
+        assert!(local_guard_with_extra(
+            "POST",
+            Some("my-space-7878.app.github.dev"),
+            Some("http://my-space-7878.app.github.dev"),
+            7878,
+            cs
+        )
+        .is_ok());
+        // Loopback still works alongside DF_ALLOWED_HOSTS
+        assert!(local_guard_with_extra("GET", Some("localhost:7878"), None, 7878, cs).is_ok());
+
+        // 3. Disallowed hosts and spoofing attempts must be rejected
+        for bad_host in [
+            "app.github.dev",
+            ".app.github.dev",
+            "evilapp.github.dev",
+            "my-space.app.github.dev.evil.example",
+            "my-space.app.github.dev@evil.example",
+            "my-space.app.github.dev/path",
+            "-bad.app.github.dev",
+            "bad..app.github.dev",
+            "evil.example",
+        ] {
+            assert!(
+                local_guard_with_extra("GET", Some(bad_host), None, 7878, cs).is_err(),
+                "expected reject for host {bad_host:?}"
+            );
+        }
+
+        // 4. Cross-origin and cross-Codespace CSRF must be refused
+        for bad_origin in [
+            "https://evil.example",
+            "https://other-space-7878.app.github.dev",
+            "https://my-space-7878.app.github.dev.evil.example",
+            "null",
+            "",
+        ] {
+            assert!(
+                local_guard_with_extra(
+                    "POST",
+                    Some("my-space-7878.app.github.dev"),
+                    Some(bad_origin),
+                    7878,
+                    cs
+                )
+                .is_err(),
+                "expected CSRF reject for origin {bad_origin:?}"
+            );
+        }
+
+        // 5. Overly broad / invalid patterns (*, *.dev, a*b.example) are rejected
+        for bad_pat in ["*", "*.", "*.dev", "foo*bar.example.com"] {
+            assert!(
+                local_guard_with_extra("GET", Some("sub.dev"), None, 7878, Some(bad_pat)).is_err(),
+                "pattern {bad_pat:?} must never match"
+            );
+        }
+
+        // 6. Comma-separated list with exact host + wildcard
+        let multi = Some("preview.lab.internal:7878, *.app.github.dev");
+        assert!(local_guard_with_extra(
+            "GET",
+            Some("preview.lab.internal:7878"),
+            None,
+            7878,
+            multi
+        )
+        .is_ok());
+        assert!(local_guard_with_extra(
+            "GET",
+            Some("preview.lab.internal:9999"),
+            None,
+            7878,
+            multi
+        )
+        .is_err());
+        assert!(local_guard_with_extra(
+            "POST",
+            Some("space-7878.app.github.dev"),
+            Some("https://space-7878.app.github.dev"),
+            7878,
+            multi
+        )
+        .is_ok());
     }
 
     #[test]

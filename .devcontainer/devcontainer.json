@@ -1,0 +1,18 @@
+{
+  "name": "DetForge Studio",
+  "image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
+  "hostRequirements": {
+    "cpus": 4
+  },
+  "postCreateCommand": "cargo build --release -p df-cli",
+  "postAttachCommand": "DF_ALLOWED_HOSTS=\"*.app.github.dev\" ./target/release/df-studio serve --port 7878",
+  "forwardPorts": [
+    7878
+  ],
+  "portsAttributes": {
+    "7878": {
+      "label": "DetForge Studio",
+      "onAutoForward": "openBrowser"
+    }
+  }
+}
