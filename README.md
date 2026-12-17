@@ -18,7 +18,9 @@ An open-source workbench for simulating particle detectors together with their r
 
 ## Demo Video
 
-[DEMO_VIDEO_LINK]
+[![DetForge Studio demo](docs/img/demo.gif)](https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.0/detforge-demo.mp4)
+
+Full demo video (MP4, ~1 min): https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.0/detforge-demo.mp4
 
 ## Requirements
 
