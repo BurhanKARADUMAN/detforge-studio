@@ -394,3 +394,120 @@ fn no_dead_buttons_and_every_tab_has_panel() {
         );
     }
 }
+
+fn has_turkish_char(s: &str) -> bool {
+    s.chars().any(|c| {
+        matches!(
+            c,
+            'ı' | 'İ' | 'ş' | 'Ş' | 'ğ' | 'Ğ' | 'ü' | 'Ü' | 'ö' | 'Ö' | 'ç' | 'Ç'
+        )
+    })
+}
+
+#[test]
+fn en_dictionary_has_no_turkish_characters() {
+    let app = ui("app.js");
+    let start = app.find("\n  en: {\n").expect("en block");
+    let body = &app[start..];
+    let end = body.find("\n  },").expect("en block end");
+    let mut bad = Vec::new();
+    for (idx, line) in body[..end].lines().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("//") {
+            continue;
+        }
+        if has_turkish_char(trimmed) {
+            bad.push(format!("en block +{idx}: {trimmed}"));
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "Turkish characters found inside I18N.en:\n{}",
+        bad.join("\n")
+    );
+}
+
+#[test]
+fn builtin_analysis_templates_have_en_translations() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let tpl_dir = root.join("analysis/templates");
+    let analysis_js = ui("analysis.js");
+    let app = ui("app.js");
+    let (en_keys, _) = dict_keys(&app, "en");
+    let mut checked_templates = 0usize;
+    let mut checked_settings = 0usize;
+    for entry in fs::read_dir(&tpl_dir).expect("analysis/templates dir") {
+        let dir = entry.unwrap().path();
+        if !dir.is_dir() {
+            continue;
+        }
+        let meta_path = dir.join("template.json");
+        let raw = fs::read_to_string(&meta_path).unwrap();
+        let meta: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        let id = meta["id"].as_str().unwrap();
+        assert!(
+            analysis_js.contains(&format!("{id}:")) || analysis_js.contains(&format!("\"{id}\":")),
+            "built-in template '{id}' missing from BUILTIN_TPL_I18N in ui/analysis.js"
+        );
+        checked_templates += 1;
+        if let Some(settings) = meta["settings"].as_object() {
+            for k in settings.keys() {
+                assert!(
+                    analysis_js.contains(&format!("{k}:")),
+                    "setting '{k}' of template '{id}' missing from BUILTIN_SETTING_I18N in ui/analysis.js"
+                );
+                checked_settings += 1;
+            }
+        }
+    }
+    assert!(checked_templates >= 5, "expected >= 5 built-in templates");
+    assert!(checked_settings >= 10, "expected >= 10 template settings");
+    // Every anTpl* key referenced in ui/analysis.js must exist in I18N.en.
+    for lit in literals(&analysis_js) {
+        if lit.starts_with("anTpl") {
+            assert!(
+                en_keys.contains(&lit),
+                "analysis template key '{lit}' missing from I18N.en"
+            );
+        }
+    }
+}
+
+#[test]
+fn ui_scripts_have_no_unguarded_turkish_strings() {
+    for file in ["analysis.js", "fem.js", "cad3d.js"] {
+        let src = ui(file);
+        for (i, line) in src.lines().enumerate() {
+            let t = line.trim();
+            if t.starts_with("//") || t.starts_with('*') || t.starts_with("/*") {
+                continue;
+            }
+            assert!(
+                !has_turkish_char(t),
+                "Turkish character in ui/{file} line {}: {t}",
+                i + 1
+            );
+        }
+    }
+    // In ui/app.js, outside the I18N.tr block and localizeDiagnosticItem() TR branch,
+    // verify known previously-leaked Turkish phrases are gone.
+    let app = ui("app.js");
+    let tr_start = app.find("\n  tr: {\n").expect("tr block");
+    let tr_end = tr_start + app[tr_start..].find("\n  },").expect("tr block end");
+    let after_tr = &app[tr_end..];
+    for forbidden in [
+        "Desteklenen dosya türleri",
+        "Shape / Şekil",
+        "Unit / Birim",
+        "Donanım CSV yüklendi",
+        "Kataloğa eklendi",
+        "HV Plato CSV",
+        "CHANGELOG.md bulunamadı",
+        "Sürüm bilgisi alınamadı",
+    ] {
+        assert!(
+            !after_tr.contains(forbidden),
+            "hardcoded Turkish string '{forbidden}' still present in ui/app.js outside I18N.tr"
+        );
+    }
+}

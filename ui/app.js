@@ -1039,6 +1039,47 @@ const I18N = {
     ttlInspectorToggle: "Ayarlar panelini gizle / göster",
     msgRootNoFile: "Henüz Geant4 step2_hits.root dosyası yok — önce Doğruluk → LOD-1 veya LOD-2 ile bir koşu yapın ya da geçerli .root yolu girin.",
     msgSpecOnePoint: "1-nokta orantılı ölçekleme (0 → {kev} keV) ile analiz tamamlandı.",
+    anTplLightCollectionTitle: "Işık toplama verimi ve fotoelektron istatistiği",
+    anTplLightCollectionDesc: "Olay başına üretilen optik foton ve fotoelektron sayılarından ışık verimini (foton/keV), fotoelektron verimini (p.e./keV) ve toplam algılama verimini (p.e./foton = ışık toplama × PDE) etkileşim türüne göre hesaplar; projedeki optik toplama verimiyle etkin PDE'yi ayırır. Fotopik olaylarında p.e. sayısının Poisson sınırını (2.355/√N) ve fazlalık gürültü faktörünü ölçülen çözünürlükle karşılaştırır.",
+    anTplMcaCalibrationTitle: "MCA enerji kalibrasyonu (mV → keV)",
+    anTplMcaCalibrationDesc: "Olay başına darbe yüksekliği ile biriken enerji arasındaki ilişkiyi doğrusal ve ikinci dereceden fit eder (kırpılmış olaylar hariç); kazanç, ofset, integral doğrusalsızlık ve artıkları raporlar. Ölçümdeki gibi bilinen çizgilerle (varsayılan: kaynak enerjisi fotopiki + orijin) iki noktalı kalibrasyonu da hesaplayıp karşılaştırır ve keV ölçekli spektrum üretir.",
+    anTplPhotopeakFwhmTitle: "Fotopik Gauss fiti ve enerji çözünürlüğü (FWHM)",
+    anTplPhotopeakFwhmDesc: "MCA spektrumunda en yüksek enerjili belirgin tepeyi bulur; olay başına darbe yüksekliklerini σ başına sabit kutu sayısıyla yeniden histogramlayıp Gauss + doğrusal arka plan ile fit eder (Poisson ağırlıklı, pencere fite göre üç kez güncellenir); ortalama, σ, FWHM, çözünürlük (FWHM/ortalama), belirsizlikler ve χ²/ndf raporlar, motorun kendi fitiyle karşılaştırır.",
+    anTplPulseShapeTitle: "Darbe şekli: yükselme/düşme süresi ve CFD zamanlama",
+    anTplPulseShapeDesc: "Örnek dalga biçiminden taban çizgisi, genlik, %10–90 yükselme ve %90–10 düşme süresi, eşik üstü süre (ToT), önde kenar ve gecikmeli-zayıflatılmış CFD sıfır geçiş zamanını hesaplar; geçişteki eğimden gürültü başına zaman titreşimini (ns/mV) verir. Olay başına τ_rise/τ_fall dağılımlarını da çizer.",
+    anTplSweepCompareTitle: "Sweep karşılaştırma grafikleri",
+    anTplSweepCompareDesc: "Bir parametre taramasının noktalarını (fotopik konumu, FWHM, çözünürlük, ortalama yük, kırpılan olaylar) parametreye karşı çizer; her nokta için log-log duyarlılığı (d ln y / d ln x) hesaplar, kırpılmayan noktalar arasında en iyi çözünürlüğü işaretler. COMPARE_RUNS ile aynı parametrenin başka sweep run'larını aynı grafiklere bindirir.",
+    anTplSetPhotopeakWindowKev: "Fotopik olayları: |E − E_kaynak| < pencere (varsayılan 5 keV)",
+    anTplSetLinesKev: "Kalibrasyon çizgileri (keV); boşsa kaynak enerjisi kullanılır",
+    anTplSetBinKev: "keV spektrumu kutu genişliği (varsayılan 5)",
+    anTplSetClipMargin: "Ray değerinin bu oranından büyük tepe değerleri kırpılmış sayılır (varsayılan 0.995)",
+    anTplSetWindowSigma: "Fit penceresi: tepe ± WINDOW_SIGMA·σ (varsayılan 2.5)",
+    anTplSetMinPeakFraction: "Tepe adayı en az bu kadar yüksek olmalı (en yüksek kutuya oranla, varsayılan 0.2)",
+    anTplSetBinsPerSigma: "Fit histogramının σ başına kutu sayısı (varsayılan 4); sonuç projenin MCA kutu sayısından bağımsızdır",
+    anTplSetCfdFraction: "CFD zayıflatma oranı f (varsayılan 0.3)",
+    anTplSetCfdDelayNs: "CFD gecikmesi; boşsa (None/≤0) ölçülen yükselme süresi kullanılır",
+    anTplSetLeThresholdMv: "Önde kenar ve ToT eşiği (varsayılan genliğin %5'i)",
+    anTplSetCompareRuns: "Bindirilecek başka sweep run id'leri (aynı runs/ dizininden), varsayılan boş",
+    anTplSetLogX: "Parametre ekseni logaritmik mi (varsayılan: değerler 10 kattan fazla yayılıyorsa)",
+    anTplSetMaxNearRailPct: "Tepelerin bu yüzdesinden fazlası raya yakınsa nokta kırpılmış sayılır (varsayılan 1)",
+    ftTitle: "Desteklenen dosya türleri",
+    ftLoading: "yükleniyor…",
+    ftColType: "Tür",
+    ftColExt: "Uzantı",
+    ftColUsage: "Kullanım",
+    ftColNote: "Not / örnek",
+    ftUnsupported: "desteklenmiyor",
+    ftFooterNote: "Desteklenmeyen dosya yüklenirse hata mesajı bu listeyi gösterir. Ayrıntı: docs/manual/dosya-turleri.md",
+    ftLoadFailed: "Liste alınamadı (sunucu çalışıyor mu?).",
+    geoShapeLabel: "Şekil",
+    geoUnitLabel: "Birim",
+    shieldApertureTitle: "Boş = tam plaka",
+    msgHwCsvLoaded: "✓ Donanım CSV yüklendi: {name}",
+    msgCatalogAdded: "✓ Kataloğa eklendi: {id} ({path})",
+    hwHvPlateauCsv: "HV Plato CSV",
+    aboutChangelogMissing: "CHANGELOG.md bulunamadı.",
+    aboutChangelogEmpty: "(boş)",
+    aboutVersionLoadFailed: "Sürüm bilgisi alınamadı (sunucu çalışıyor mu?).",
   },
   en: {
     dropTitle: "Drop Any External File Here",
@@ -2063,6 +2104,47 @@ const I18N = {
     ttlInspectorToggle: "Hide / show Settings panel",
     msgRootNoFile: "No Geant4 step2_hits.root found yet — run Fidelity → LOD-1 or LOD-2 first, or enter a .root file path.",
     msgSpecOnePoint: "Analyzed with 1-point proportional scale (0 → {kev} keV).",
+    anTplLightCollectionTitle: "Light collection efficiency & photoelectron statistics",
+    anTplLightCollectionDesc: "Computes optical photon yield (ph/keV), photoelectron yield (p.e./keV), and total detection efficiency (p.e./ph = LCE × PDE) per interaction type from per-event counts, separating effective PDE from project LCE. Compares the photopeak Poisson limit (2.355/√N) and excess noise factor against measured energy resolution.",
+    anTplMcaCalibrationTitle: "MCA energy calibration (mV → keV)",
+    anTplMcaCalibrationDesc: "Fits linear and quadratic pulse-height vs. deposited-energy curves (excluding rail-clipped events), reporting gain, offset, integral non-linearity, and residuals. Also computes a two-point calibration using known gamma lines (default: source photopeak + origin) and exports a keV-calibrated spectrum.",
+    anTplPhotopeakFwhmTitle: "Photopeak Gaussian fit & energy resolution (FWHM)",
+    anTplPhotopeakFwhmDesc: "Locates the highest-energy prominent peak in the MCA spectrum, re-histograms per-event pulse heights with fixed bins per σ, and fits a Gaussian + linear background (Poisson-weighted, window updated over 3 passes); reports mean, σ, FWHM, resolution (FWHM/mean), uncertainties, and χ²/ndf alongside the engine fit.",
+    anTplPulseShapeTitle: "Pulse shape: rise/fall time & CFD timing",
+    anTplPulseShapeDesc: "Extracts baseline, amplitude, 10–90% rise time, 90–10% fall time, time-over-threshold (ToT), leading-edge, and delayed-attenuated CFD zero-crossing times from the sample waveform, plus timing jitter per unit noise (ns/mV) from slope and per-event τ_rise/τ_fall distributions.",
+    anTplSweepCompareTitle: "Parameter sweep comparison plots",
+    anTplSweepCompareDesc: "Plots parameter-sweep metrics (photopeak centroid, FWHM, energy resolution, mean charge, clipped events) versus the swept variable, computes log-log sensitivity (d ln y / d ln x), and marks the best unclipped resolution. Overlays additional sweep runs via COMPARE_RUNS.",
+    anTplSetPhotopeakWindowKev: "Photopeak event selection: |E − E_source| < window (default 5 keV)",
+    anTplSetLinesKev: "Calibration lines (keV); defaults to the source energy when empty",
+    anTplSetBinKev: "Calibrated keV spectrum bin width (default 5)",
+    anTplSetClipMargin: "Peaks above this fraction of the rail voltage count as clipped (default 0.995)",
+    anTplSetWindowSigma: "Fit window: peak ± WINDOW_SIGMA·σ (default 2.5)",
+    anTplSetMinPeakFraction: "Minimum peak candidate height relative to the tallest bin (default 0.2)",
+    anTplSetBinsPerSigma: "Fit histogram bins per σ (default 4); independent of project MCA binning",
+    anTplSetCfdFraction: "CFD attenuation fraction f (default 0.3)",
+    anTplSetCfdDelayNs: "CFD delay in ns; uses measured rise time when empty (None/≤0)",
+    anTplSetLeThresholdMv: "Leading-edge and ToT threshold (default 5% of amplitude)",
+    anTplSetCompareRuns: "Additional sweep run IDs to overlay (from the same runs/ directory), default empty",
+    anTplSetLogX: "Use logarithmic parameter axis (default: auto when values span >10×)",
+    anTplSetMaxNearRailPct: "Points with more than this percentage of peaks near rail count as clipped (default 1)",
+    ftTitle: "Supported file types",
+    ftLoading: "loading…",
+    ftColType: "Type",
+    ftColExt: "Extensions",
+    ftColUsage: "Used in",
+    ftColNote: "Note / example",
+    ftUnsupported: "unsupported",
+    ftFooterNote: "Uploading an unsupported file reports this table in the error message. Details: docs/manual/dosya-turleri.md",
+    ftLoadFailed: "Failed to load list (is the server running?).",
+    geoShapeLabel: "Shape",
+    geoUnitLabel: "Unit",
+    shieldApertureTitle: "Empty = full slab",
+    msgHwCsvLoaded: "✓ Hardware CSV loaded: {name}",
+    msgCatalogAdded: "✓ Added to catalog: {id} ({path})",
+    hwHvPlateauCsv: "HV Plateau CSV",
+    aboutChangelogMissing: "CHANGELOG.md not found.",
+    aboutChangelogEmpty: "(empty)",
+    aboutVersionLoadFailed: "Failed to load version info (is the server running?).",
   },
 };
 
@@ -2169,6 +2251,12 @@ function applyLanguage(lang) {
   });
   // fem.js / analysis.js re-render their generated text
   document.dispatchEvent(new CustomEvent("detforge:lang", { detail: currentLang }));
+
+  const adv = $("advisoryBar");
+  if (adv && [I18N.tr.readyMsg, I18N.en.readyMsg, "DetForge Studio"].includes(adv.textContent.trim())) {
+    adv.innerHTML = t("readyMsg");
+  }
+  if (lastPhysicsDiagnostics) renderPhysicsDiagnostics(lastPhysicsDiagnostics);
 
   renderTree();
   renderInspector();
@@ -2746,15 +2834,31 @@ function renderInspectorCore() {
 
     const typesCard = document.createElement("div");
     typesCard.className = "field-card small";
-    typesCard.innerHTML = `<h4>Desteklenen dosya türleri</h4><div class="muted">yükleniyor…</div>`;
+    typesCard.innerHTML = `<h4>${t("ftTitle")}</h4><div class="muted">${t("ftLoading")}</div>`;
     body.appendChild(typesCard);
+    const FT_EN = {
+      dfproj: { label: "DetForge project", used_in: "Files node / project selector (POST /api/upload-file)", note: "JSON files not matching the schema are rejected." },
+      "csv-spectrum": { label: "Spectrum CSV", used_in: "User measurement comparison (POST /api/user-compare)", note: "First column energy or channel, second column counts; header row required." },
+      npes: { label: "NPES JSON (v2)", used_in: "User measurement comparison, NPES import (POST /api/import-npes)", note: "NPESv2 only; reads the first energy spectrum." },
+      mca: { label: "Amptek PMCA .mca", used_in: "User measurement comparison (POST /api/user-compare)", note: "<<PMCA SPECTRUM>> ... <<DATA>> ... <<END>> text format." },
+      xlsx: { label: "Excel workbook", used_in: "Calibration import (df-calib import_file; first sheet, first row header)", note: "Legacy .xls unsupported; save as .xlsx. Macro/encrypted files are rejected." },
+      "scope-csv": { label: "Oscilloscope / DAQ CSV", used_in: "Hardware bridge (POST /api/hardware-bridge)", note: "t_ns, ch1_mv[, ch2_mv]; at least 4 numeric rows. Seconds are converted to ns." },
+      spice: { label: "SPICE deck / subcircuit", used_in: "Electronics node (POST /api/upload-file, /api/import-spice)", note: "Requires at least one .subckt definition." },
+      stl: { label: "STL (CAD mesh)", used_in: "Geometry node, 3D tab (POST /api/upload-file)", note: "ASCII or binary STL; unit defaults to mm." },
+      "comsol-field": { label: "COMSOL field table", used_in: "Field tab (POST /api/upload-file)", note: "Regular grid with x, y, and potential columns." },
+      "kicad-mod": { label: "KiCad footprint (.kicad_mod)", used_in: "—", note: "Unsupported: PCB footprints are not imported. Enter dimensions in Geometry." },
+      gdml: { label: "GDML geometry", used_in: "—", note: "Unsupported: export geometry as STL and upload." },
+    };
     fetch("/api/file-types").then((r) => r.json()).then((d) => {
       const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-      const row = (x) => `<tr><td>${esc(x.label)}</td><td><code>${esc(x.extensions.join(" "))}</code></td><td>${x.status === "supported" ? esc(x.used_in) : "<b>desteklenmiyor</b>"}</td><td class="muted">${esc(x.note)}<br><code>${esc(x.example)}</code></td></tr>`;
-      typesCard.innerHTML = `<h4>Desteklenen dosya türleri</h4>
-        <table class="small" style="width:100%; border-collapse:collapse;"><tr><th>Tür</th><th>Uzantı</th><th>Kullanım</th><th>Not / örnek</th></tr>${(d.types || []).map(row).join("")}</table>
-        <div class="muted" style="margin-top:4px;">Desteklenmeyen dosya yüklenirse hata mesajı bu listeyi gösterir. Ayrıntı: docs/manual/dosya-turleri.md</div>`;
-    }).catch(() => { typesCard.innerHTML = `<h4>Desteklenen dosya türleri</h4><div class="muted">Liste alınamadı (sunucu çalışıyor mu?).</div>`; });
+      const row = (x) => {
+        const loc = currentLang === "en" && FT_EN[x.id] ? FT_EN[x.id] : x;
+        return `<tr><td>${esc(loc.label)}</td><td><code>${esc(x.extensions.join(" "))}</code></td><td>${x.status === "supported" ? esc(loc.used_in) : `<b>${t("ftUnsupported")}</b>`}</td><td class="muted">${esc(loc.note)}<br><code>${esc(x.example)}</code></td></tr>`;
+      };
+      typesCard.innerHTML = `<h4>${t("ftTitle")}</h4>
+        <table class="small" style="width:100%; border-collapse:collapse;"><tr><th>${t("ftColType")}</th><th>${t("ftColExt")}</th><th>${t("ftColUsage")}</th><th>${t("ftColNote")}</th></tr>${(d.types || []).map(row).join("")}</table>
+        <div class="muted" style="margin-top:4px;">${t("ftFooterNote")}</div>`;
+    }).catch(() => { typesCard.innerHTML = `<h4>${t("ftTitle")}</h4><div class="muted">${t("ftLoadFailed")}</div>`; });
 
     const listCard = document.createElement("div");
     listCard.className = "field-card";
@@ -2803,7 +2907,7 @@ function renderInspectorCore() {
       card.innerHTML = `
         <h4>${node.id} (${node.role})</h4>
         <div class="field-row">
-          <label><span>Shape / Şekil</span></label>
+          <label><span>${t("geoShapeLabel")}</span></label>
           <select data-gkind="${idx}">
             <option value="box" ${isBox ? "selected" : ""}>Box (x, y, z)</option>
             <option value="cylinder" ${isCyl ? "selected" : ""}>Cylinder (r, length)</option>
@@ -2843,7 +2947,7 @@ function renderInspectorCore() {
             </select>
           </div>
           <div class="field-row">
-            <label><span>Unit / Birim</span></label>
+            <label><span>${t("geoUnitLabel")}</span></label>
             <select data-cadunit="${idx}">
               ${["mm", "cm", "m", "um", "in"].map((u) => `<option value="${u}" ${u === curUnit ? "selected" : ""}>${u}</option>`).join("")}
             </select>
@@ -2912,7 +3016,7 @@ function renderInspectorCore() {
         rowsHtml += `<div class="shield-row">
           <select data-sh-mat="${li}">${opts}</select>
           <input type="number" step="0.5" min="0" max="5000" data-sh-thick="${li}" value="${lay.thickness_mm}" />
-          <input type="number" step="0.5" min="0" max="500" data-sh-aper="${li}" value="${aperVal}" placeholder="—" title="Boş = tam plaka / Empty = full slab" />
+          <input type="number" step="0.5" min="0" max="500" data-sh-aper="${li}" value="${aperVal}" placeholder="—" title="${t("shieldApertureTitle")}" />
           <button type="button" class="btn small-btn" data-sh-del="${li}" style="padding:2px 5px;">✕</button>
         </div>`;
       });
@@ -7694,7 +7798,7 @@ function setupViewportInteractions() {
     const f = ev.target?.files?.[0];
     if (!f) return;
     if ($("txtHwCsv")) $("txtHwCsv").value = await f.text();
-    setAdvisory(`✓ Donanım CSV yüklendi: ${f.name}`);
+    setAdvisory(tf("msgHwCsvLoaded", { name: f.name }));
     runHardwareBridgeUi();
   });
   $("btnEnginesMenu")?.addEventListener("click", (ev) => {
@@ -9729,7 +9833,7 @@ async function confirmAddCatalogComponent() {
     }
     $("addCompModal")?.classList.add("hidden");
     renderInspector();
-    setAdvisory(`✓ Kataloğa eklendi: ${d.component_id} (${d.rel_path})`);
+    setAdvisory(tf("msgCatalogAdded", { id: d.component_id, path: d.rel_path }));
   } catch (e) {
     setAdvisory(`${tf("errOf", { what: t("lblCatalog") })}: ${e.message}`, "err-text");
   }
@@ -11138,7 +11242,7 @@ function renderHwLiveMetrics() {
     <div class="metric-card"><span>Ch2 (${currentLang === "tr" ? "Ort." : "Mean"})</span><strong>${d.mean_ch2_hz.toFixed(1)} Hz</strong><small>T = ${d.live_time_s.toFixed(1)} s</small></div>
     <div class="metric-card"><span>${currentLang === "tr" ? "Çakışma (Toplam)" : "Coinc (Total)"}</span><strong>${d.mean_coinc_hz.toFixed(2)} Hz</strong><small>Net: ${d.net_true_coinc_hz.toFixed(2)} Hz</small></div>
     <div class="metric-card"><span>R_acc (2τR₁R₂)</span><strong>${d.estimated_accidental_hz.toExponential(2)} Hz</strong><small>${d.label}</small></div>
-    <div class="metric-card"><span>HV Plato CSV</span><strong>${d.hv_plateau_csv ? "✓ Ready" : "—"}</strong><small>${d.hv_plateau_csv ? (currentLang === "tr" ? "EC'ye aktarıma hazır" : "Ready for EC") : "No HV column"}</small></div>`;
+    <div class="metric-card"><span>${t("hwHvPlateauCsv")}</span><strong>${d.hv_plateau_csv ? "✓ Ready" : "—"}</strong><small>${d.hv_plateau_csv ? (currentLang === "tr" ? "EC'ye aktarıma hazır" : "Ready for EC") : "No HV column"}</small></div>`;
 }
 
 function drawHwLivePlot() {
@@ -11193,9 +11297,9 @@ function loadAboutVersion() {
     if ($("aboutBuild")) $("aboutBuild").textContent = `v${d.version} · ${d.build}`;
     const box = $("aboutChangelog");
     if (!box) return;
-    if (!d.changelog_available) { box.textContent = "CHANGELOG.md bulunamadı."; return; }
-    box.innerHTML = d.changelog.map((e) => `<details><summary><b>${esc(e.version)}</b> ${esc(e.date)}</summary><pre class="code-pre" style="white-space:pre-wrap;max-height:180px;overflow:auto;">${esc(e.body || "(boş)")}</pre></details>`).join("");
-  }).catch(() => { if ($("aboutChangelog")) $("aboutChangelog").textContent = "Sürüm bilgisi alınamadı (sunucu çalışıyor mu?)."; });
+    if (!d.changelog_available) { box.textContent = t("aboutChangelogMissing"); return; }
+    box.innerHTML = d.changelog.map((e) => `<details><summary><b>${esc(e.version)}</b> ${esc(e.date)}</summary><pre class="code-pre" style="white-space:pre-wrap;max-height:180px;overflow:auto;">${esc(e.body || t("aboutChangelogEmpty"))}</pre></details>`).join("");
+  }).catch(() => { if ($("aboutChangelog")) $("aboutChangelog").textContent = t("aboutVersionLoadFailed"); });
 }
 
 let lastAssistantGuide = null;

@@ -11,6 +11,41 @@ const MAX_TABLE_ROWS = 200;
 // translated text from app.js; `{name}` placeholders filled from vars
 const tr = (key, vars) => (window.dfT ? window.dfT(key, vars) : key);
 
+const BUILTIN_TPL_I18N = {
+  light_collection: { title: "anTplLightCollectionTitle", desc: "anTplLightCollectionDesc" },
+  mca_calibration: { title: "anTplMcaCalibrationTitle", desc: "anTplMcaCalibrationDesc" },
+  photopeak_fwhm: { title: "anTplPhotopeakFwhmTitle", desc: "anTplPhotopeakFwhmDesc" },
+  pulse_shape: { title: "anTplPulseShapeTitle", desc: "anTplPulseShapeDesc" },
+  sweep_compare: { title: "anTplSweepCompareTitle", desc: "anTplSweepCompareDesc" },
+};
+const BUILTIN_SETTING_I18N = {
+  PHOTOPEAK_WINDOW_KEV: "anTplSetPhotopeakWindowKev",
+  LINES_KEV: "anTplSetLinesKev",
+  BIN_KEV: "anTplSetBinKev",
+  CLIP_MARGIN: "anTplSetClipMargin",
+  WINDOW_SIGMA: "anTplSetWindowSigma",
+  MIN_PEAK_FRACTION: "anTplSetMinPeakFraction",
+  BINS_PER_SIGMA: "anTplSetBinsPerSigma",
+  CFD_FRACTION: "anTplSetCfdFraction",
+  CFD_DELAY_NS: "anTplSetCfdDelayNs",
+  LE_THRESHOLD_MV: "anTplSetLeThresholdMv",
+  COMPARE_RUNS: "anTplSetCompareRuns",
+  LOG_X: "anTplSetLogX",
+  MAX_NEAR_RAIL_PCT: "anTplSetMaxNearRailPct",
+};
+function tplTitle(t) {
+  const m = t && t.origin === "builtin" ? BUILTIN_TPL_I18N[t.id] : null;
+  return m ? tr(m.title) : (t?.title ?? "");
+}
+function tplDesc(t) {
+  const m = t && t.origin === "builtin" ? BUILTIN_TPL_I18N[t.id] : null;
+  return m ? tr(m.desc) : (t?.description ?? "");
+}
+function tplSettingDesc(t, key, fallback) {
+  const k = t && t.origin === "builtin" ? BUILTIN_SETTING_I18N[key] : null;
+  return k ? tr(k) : fallback;
+}
+
 const SCRATCH = {
   python: `# Empty analysis. The run of the selected archive is available as:
 import detforge as df
@@ -206,7 +241,7 @@ function loadTemplatesLabels() {
     const items = state.templates.filter((t) => t.origin === origin);
     if (!items.length) return "";
     return `<optgroup label="${title}">${items
-      .map((t) => `<option value="${origin}:${esc(t.id)}">${esc(t.title)} [${t.applies_to.join("/")}]</option>`)
+      .map((t) => `<option value="${origin}:${esc(t.id)}">${esc(tplTitle(t))} [${t.applies_to.join("/")}]</option>`)
       .join("")}</optgroup>`;
   };
   $("anTemplate").innerHTML =
@@ -263,7 +298,7 @@ function renderInfo() {
   const parts = [];
   if (t) {
     const copy = t.derived_from ? tr("anYourCopyOf", { src: esc(t.derived_from) }) : tr("anYourCopy");
-    parts.push(`<b>${esc(t.title)}</b>${t.origin === "user" ? ` <span class="muted">(${copy})</span>` : ""} — ${esc(t.description)}`);
+    parts.push(`<b>${esc(tplTitle(t))}</b>${t.origin === "user" ? ` <span class="muted">(${copy})</span>` : ""} — ${esc(tplDesc(t))}`);
     if (run && run.kind && !t.applies_to.includes(run.kind)) {
       parts.push(`<span class="warn-text">${tr("anKindMismatch", { want: esc(t.applies_to.join(" / ")), got: esc(run.kind) })}</span>`);
     }
@@ -271,7 +306,7 @@ function renderInfo() {
     if (settings.length) {
       parts.push(
         `<details><summary>${tr("anSettings")}</summary>${settings
-          .map(([k, v]) => `<div><code>${esc(k)}</code> — ${esc(v)}</div>`)
+          .map(([k, v]) => `<div><code>${esc(k)}</code> — ${esc(tplSettingDesc(t, k, v))}</div>`)
           .join("")}</details>`
       );
     }

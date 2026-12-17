@@ -689,7 +689,7 @@ pub fn run(req: &RadiationRequest) -> Result<Value, (u16, String)> {
         "particle": particle.as_str(),
         "niel_factor": niel.factor(particle),
         "t_ref_k": req.t_ref_k,
-        "synthetic_warning": "Default damage coefficients are synthetic scenario parameters; library presets default to 0.0 (ÖLÇÜLMEDİ) pending calibrated irradiation campaigns.",
+        "synthetic_warning": "Default damage coefficients are synthetic scenario parameters; library presets default to 0.0 (NOT MEASURED) pending calibrated irradiation campaigns.",
         "summary": {
             "total_days": t_days[last],
             "total_years": t_years[last],
