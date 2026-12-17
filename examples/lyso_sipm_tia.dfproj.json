@@ -1,7 +1,7 @@
 {
   "schema_version": "detforge.studio.project/v1",
   "name": "LYSO 3x3x20mm + Hamamatsu S14160-3015PS + Fast TIA",
-  "description": "511 keV annihilation gamma detector benchmark with wide-dynamic-range 15 um pitch SiPM (TE-cooled) & TIA readout",
+  "description": "511 keV annihilation gamma detector benchmark with wide-dynamic-range 15 um pitch SiPM & TIA readout",
   "parameters": {
     "E_gamma": {
       "expr": "511.0",
@@ -14,9 +14,9 @@
       "description": "LYSO crystal thickness"
     },
     "V_bias": {
-      "expr": "40.64",
+      "expr": "42.0",
       "unit": "V",
-      "description": "SiPM bias voltage (V_br(258.15 K) + 4.0 V recommended overvoltage)"
+      "description": "SiPM bias voltage (V_br(25 C) + 4.0 V recommended overvoltage)"
     },
     "R_f": {
       "expr": "330.0",
@@ -29,9 +29,9 @@
       "description": "TIA -3 dB bandwidth"
     },
     "T_op": {
-      "expr": "258.15",
+      "expr": "298.15",
       "unit": "K",
-      "description": "TE-cooled SiPM operating temperature (-15 C)"
+      "description": "Room-temperature operating point (25 C)"
     }
   },
   "geometry": [
