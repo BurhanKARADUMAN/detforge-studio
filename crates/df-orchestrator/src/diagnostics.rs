@@ -48,7 +48,53 @@ pub struct PhysicsDiagnostics {
     /// Numbers behind the `sipm_saturation` item (SiPM sensors only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sipm_saturation: Option<SipmSaturation>,
+    /// Separate baseline dark-count metrics (mean dark p.e. in shaping window and
+    /// energy-resolution contribution √μ_dark / N_pe), decoupled from dead-time triggers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dcr_baseline: Option<DcrBaselineImpact>,
     pub items: Vec<DiagnosticItem>,
+}
+
+/// Separate baseline dark-count contribution inside the pulse shaping window.
+///
+/// Single-p.e. dark counts below the trigger threshold do not create trigger dead time or
+/// pulse pile-up; instead they add a small Poisson dark-charge pedestal `μ_dark = DCR · τ_shaping`
+/// and shot-noise resolution term `√μ_dark / N_pe`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DcrBaselineImpact {
+    pub raw_dcr_hz: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trigger_threshold_pe: Option<f64>,
+    pub above_threshold_rate_hz: f64,
+    pub shaping_window_ns: f64,
+    pub mu_dark_pe: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub photopeak_pe: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub baseline_ratio: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolution_contrib_frac: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolution_contrib_pct: Option<f64>,
+    pub summary: String,
+}
+
+/// Above-threshold dark trigger rate: `DCR · P(≥ N_th p.e.)` under geometric optical crosstalk
+/// cascade `P(≥ N_th) = P_ct^(N_th − 1)` for `N_th > 1` (and `1` for `N_th ≤ 1`).
+pub fn above_threshold_dark_rate_hz(
+    raw_dcr_hz: f64,
+    threshold_pe: f64,
+    crosstalk_prob: f64,
+) -> f64 {
+    let dcr = raw_dcr_hz.max(0.0);
+    if threshold_pe <= 1.0 {
+        return dcr;
+    }
+    let p_ct = crosstalk_prob.clamp(0.0, 0.99);
+    if p_ct <= 0.0 {
+        return 0.0;
+    }
+    dcr * p_ct.powf(threshold_pe - 1.0)
 }
 
 /// Microcell occupancy above which the SiPM check warns / turns critical (fraction of cells
@@ -142,6 +188,14 @@ pub struct DiagnosticsInput<'a> {
     pub calibrated_dcr_kcps: Option<f64>,
     pub calibrated_dcr_alpha: Option<f64>,
     pub dead_time: Option<&'a df_engine_lod0::DeadTimeReport>,
+    /// Trigger discriminator threshold [mV] (e.g. timing leading-edge threshold), if known.
+    pub trigger_threshold_mv: Option<f64>,
+    /// Single-photoelectron pulse amplitude [mV] at the discriminator input, if known.
+    pub single_pe_mv: Option<f64>,
+    /// Effective SiPM optical crosstalk probability at the operating point (falls back to manifest).
+    pub crosstalk_prob: Option<f64>,
+    /// Mean photopeak photoelectron count `N_pe` for baseline dark-noise ratio `√μ_dark / N_pe`.
+    pub photopeak_pe: Option<f64>,
 }
 
 fn percentile_u64(values: &[u64], frac: f64) -> f64 {
@@ -393,7 +447,7 @@ pub fn evaluate_physics_diagnostics(inp: &DiagnosticsInput<'_>) -> PhysicsDiagno
     };
     items.push(sat_item);
 
-    // 4. Dead Time & Dark-Count Pile-Up (R * tau_dead)
+    // 4. Dead Time & Dark-Count Pile-Up (threshold-aware R_trig * tau_dead)
     let decay_ns = scint_params.get("decay_time_ns").copied().unwrap_or(40.0);
     let tau_fall_ns = sen_params.get("tau_fall_ns").copied().unwrap_or(30.0);
     let tia_tau_ns = 1000.0 / (2.0 * PI * inp.bw_mhz.max(1.0));
@@ -439,9 +493,75 @@ pub fn evaluate_physics_diagnostics(inp: &DiagnosticsInput<'_>) -> PhysicsDiagno
     } else {
         base_dcr_kcps * 1e3
     };
-    let r_tau = eff_dcr_hz * tau_dead_ns * 1e-9;
+
+    // (a) Above-threshold dark trigger rate: DCR * P(>= N_th p.e.) using crosstalk cascade.
+    //     When trigger threshold or single-p.e. amplitude is unknown, fall back conservatively
+    //     to raw DCR and state this explicitly in the diagnostic message.
+    let threshold_pe = match (inp.trigger_threshold_mv, inp.single_pe_mv) {
+        (Some(v_th), Some(v_spe))
+            if v_th.is_finite() && v_spe.is_finite() && v_th > 0.0 && v_spe > 0.0 =>
+        {
+            Some(v_th / v_spe)
+        }
+        _ => None,
+    };
+    let p_ct = inp.crosstalk_prob.unwrap_or_else(|| {
+        if *sen_cat == ComponentCategory::Sipm {
+            sen_params.get("crosstalk_prob").copied().unwrap_or(0.0)
+        } else {
+            0.0
+        }
+    });
+    let above_thresh_dcr_hz = match threshold_pe {
+        Some(n_th) => above_threshold_dark_rate_hz(eff_dcr_hz, n_th, p_ct),
+        None => eff_dcr_hz,
+    };
+    let r_tau = above_thresh_dcr_hz * tau_dead_ns * 1e-9;
     let dcr_pileup_pct = 100.0 * (1.0 - (-r_tau).exp());
     let max_linear_khz = (0.05 / (tau_dead_ns * 1e-9)) / 1e3;
+
+    // (b) Separate baseline dark-count contribution inside the pulse shaping window:
+    //     mu_dark = DCR * tau_shaping [p.e.], resolution contribution = sqrt(mu_dark) / N_pe.
+    let mu_dark_pe = eff_dcr_hz * tau_dead_ns * 1e-9;
+    let ref_pe = inp
+        .photopeak_pe
+        .filter(|v| v.is_finite() && *v > 0.0)
+        .or_else(|| {
+            let p = percentile_u64(inp.fired_counts, 0.90);
+            (p > 0.0).then_some(p)
+        });
+    let baseline_ratio = ref_pe.map(|n| mu_dark_pe / n);
+    let resolution_contrib_frac = ref_pe.map(|n| mu_dark_pe.sqrt() / n);
+    let resolution_contrib_pct = resolution_contrib_frac.map(|f| 100.0 * f);
+    let baseline_summary = match (ref_pe, baseline_ratio, resolution_contrib_pct) {
+        (Some(n_pe), Some(ratio), Some(res_pct)) => format!(
+            "Baseline dark noise: μ_dark = {mu_dark_pe:.3} p.e. in {tau_dead_ns:.0} ns ({:.4}% of {n_pe:.0} p.e. photopeak; √μ_dark/N_pe = {res_pct:.4}%).",
+            ratio * 100.0
+        ),
+        _ => format!("Baseline dark noise: μ_dark = {mu_dark_pe:.3} p.e. in {tau_dead_ns:.0} ns."),
+    };
+    let dcr_baseline = Some(DcrBaselineImpact {
+        raw_dcr_hz: eff_dcr_hz,
+        trigger_threshold_pe: threshold_pe,
+        above_threshold_rate_hz: above_thresh_dcr_hz,
+        shaping_window_ns: tau_dead_ns,
+        mu_dark_pe,
+        photopeak_pe: ref_pe,
+        baseline_ratio,
+        resolution_contrib_frac,
+        resolution_contrib_pct,
+        summary: baseline_summary.clone(),
+    });
+    let conservative_note = if threshold_pe.is_none() {
+        " (trigger threshold unknown — conservative estimate)"
+    } else {
+        ""
+    };
+    let thresh_suffix = match threshold_pe {
+        Some(n_th) => format!(" · N_th={n_th:.1} p.e."),
+        None => String::new(),
+    };
+
     let src_dt = inp.dead_time.filter(|d| {
         d.true_rate_hz > 0.0
             && (d.model != df_schema::DeadTimeModel::None || d.pileup_resolving_ns > 0.0)
@@ -497,7 +617,7 @@ pub fn evaluate_physics_diagnostics(inp: &DiagnosticsInput<'_>) -> PhysicsDiagno
                     "n={:.2} kHz · loss {loss:.2}% · pile-up {pu:.2}%",
                     dt.true_rate_hz / 1e3
                 ),
-                message: "Source count rate and dark occupancy are well inside the linear (<5% dead-time) regime.".to_string(),
+                message: "Source count rate and dark trigger occupancy are well inside the linear (<5% dead-time) regime.".to_string(),
                 recommendation: "No action required.".to_string(),
             }
         }
@@ -506,22 +626,29 @@ pub fn evaluate_physics_diagnostics(inp: &DiagnosticsInput<'_>) -> PhysicsDiagno
             code: "pileup_deadtime".to_string(),
             title: "Dead Time & Dark Pile-Up".to_string(),
             severity: DiagnosticSeverity::Critical,
-            measured: format!("R·τ = {r_tau:.3} ({dcr_pileup_pct:.1}% @ τ_d={tau_dead_ns:.0} ns)"),
-            message: format!(
-                "Dark-count occupancy ({:.0} kcps) causes {dcr_pileup_pct:.1}% pulse overlap in the {tau_dead_ns:.0} ns window.",
-                eff_dcr_hz / 1e3
+            measured: format!(
+                "R_trig·τ = {r_tau:.3} ({dcr_pileup_pct:.1}% @ τ_d={tau_dead_ns:.0} ns{thresh_suffix})"
             ),
-            recommendation: "Cool the SiPM (lower T_op), reduce V_ov, or use a faster scintillator/shaping window.".to_string(),
+            message: format!(
+                "Above-threshold dark trigger rate ({:.1} kHz) causes {dcr_pileup_pct:.1}% pulse overlap in the {tau_dead_ns:.0} ns window{conservative_note}. {baseline_summary}",
+                above_thresh_dcr_hz / 1e3
+            ),
+            recommendation: "Raise the trigger threshold above single-p.e. crosstalk, cool the SiPM (lower T_op), reduce V_ov, or use a faster shaping window.".to_string(),
         }
     } else if dcr_pileup_pct >= 2.0 {
         DiagnosticItem {
             code: "pileup_deadtime".to_string(),
             title: "Dead Time & Dark Pile-Up".to_string(),
             severity: DiagnosticSeverity::Warning,
-            measured: format!("R·τ = {r_tau:.3} ({dcr_pileup_pct:.2}% @ τ_d={tau_dead_ns:.0} ns)"),
-            message: "Moderate dark-count occupancy inside the pulse integration window.".to_string(),
+            measured: format!(
+                "R_trig·τ = {r_tau:.3} ({dcr_pileup_pct:.2}% @ τ_d={tau_dead_ns:.0} ns{thresh_suffix})"
+            ),
+            message: format!(
+                "Moderate above-threshold dark-trigger occupancy ({:.1} kHz) inside the pulse window{conservative_note}. {baseline_summary}",
+                above_thresh_dcr_hz / 1e3
+            ),
             recommendation: format!(
-                "Keep source rate below {max_linear_khz:.0} kHz (5% dead-time budget) or cool sensor."
+                "Raise trigger threshold above dark crosstalk, keep source rate below {max_linear_khz:.0} kHz (5% dead-time budget), or cool sensor."
             ),
         }
     } else {
@@ -529,9 +656,12 @@ pub fn evaluate_physics_diagnostics(inp: &DiagnosticsInput<'_>) -> PhysicsDiagno
             code: "pileup_deadtime".to_string(),
             title: "Dead Time & Dark Pile-Up".to_string(),
             severity: DiagnosticSeverity::Ok,
-            measured: format!("τ_d = {tau_dead_ns:.0} ns · DCR pile-up {dcr_pileup_pct:.2}%"),
+            measured: format!(
+                "τ_d = {tau_dead_ns:.0} ns · dark trig pile-up {dcr_pileup_pct:.2}%{thresh_suffix}"
+            ),
             message: format!(
-                "Low dark occupancy; 5% dead-time linear rate limit is {max_linear_khz:.0} kHz."
+                "Low above-threshold dark trigger occupancy ({:.2} kHz); 5% dead-time linear rate limit is {max_linear_khz:.0} kHz{conservative_note}. {baseline_summary}",
+                above_thresh_dcr_hz / 1e3
             ),
             recommendation: "No action required.".to_string(),
         }
@@ -646,6 +776,7 @@ pub fn evaluate_physics_diagnostics(inp: &DiagnosticsInput<'_>) -> PhysicsDiagno
         dead_time_loss_pct: inp.dead_time.map(|d| d.dead_time_loss_pct),
         pileup_fraction_pct: inp.dead_time.map(|d| d.pileup_probability_pct),
         sipm_saturation,
+        dcr_baseline,
         items,
     }
 }
@@ -686,6 +817,10 @@ mod tests {
             calibrated_dcr_kcps: None,
             calibrated_dcr_alpha: None,
             dead_time: None,
+            trigger_threshold_mv: None,
+            single_pe_mv: None,
+            crosstalk_prob: None,
+            photopeak_pe: None,
         });
         assert_eq!(diag.overall_status, DiagnosticSeverity::Critical);
         let bias = diag
@@ -718,6 +853,10 @@ mod tests {
             calibrated_dcr_kcps: None,
             calibrated_dcr_alpha: None,
             dead_time: None,
+            trigger_threshold_mv: None,
+            single_pe_mv: None,
+            crosstalk_prob: None,
+            photopeak_pe: None,
         });
         let rail = diag
             .items
@@ -750,6 +889,10 @@ mod tests {
             calibrated_dcr_kcps: None,
             calibrated_dcr_alpha: None,
             dead_time: None,
+            trigger_threshold_mv: None,
+            single_pe_mv: None,
+            crosstalk_prob: None,
+            photopeak_pe: None,
         });
         let sat = diag
             .items
@@ -825,6 +968,10 @@ mod tests {
             calibrated_dcr_kcps: Some(120.0),
             calibrated_dcr_alpha: Some(0.0525),
             dead_time: None,
+            trigger_threshold_mv: None,
+            single_pe_mv: None,
+            crosstalk_prob: None,
+            photopeak_pe: None,
         });
         assert_eq!(diag.overall_status, DiagnosticSeverity::Ok);
         assert_eq!(diag.ok_count, 6);
@@ -875,6 +1022,10 @@ mod tests {
             calibrated_dcr_kcps: Some(120.0),
             calibrated_dcr_alpha: Some(0.0525),
             dead_time: Some(&dt_rep),
+            trigger_threshold_mv: None,
+            single_pe_mv: None,
+            crosstalk_prob: None,
+            photopeak_pe: None,
         });
         assert_eq!(diag.overall_status, DiagnosticSeverity::Critical);
         assert!((diag.dead_time_loss_pct.unwrap() - 71.35).abs() < 1e-6);
@@ -909,6 +1060,10 @@ mod tests {
             calibrated_dcr_kcps: None,
             calibrated_dcr_alpha: None,
             dead_time: None,
+            trigger_threshold_mv: None,
+            single_pe_mv: None,
+            crosstalk_prob: None,
+            photopeak_pe: None,
         });
         let item = diag
             .items
@@ -945,6 +1100,10 @@ mod tests {
             calibrated_dcr_kcps: None,
             calibrated_dcr_alpha: None,
             dead_time: None,
+            trigger_threshold_mv: None,
+            single_pe_mv: None,
+            crosstalk_prob: None,
+            photopeak_pe: None,
         });
         let item = diag
             .items
@@ -979,6 +1138,185 @@ mod tests {
         assert_eq!(diag.ok_count, 6);
         assert_eq!(diag.warning_count, 0);
         assert_eq!(diag.critical_count, 0);
+    }
+
+    #[test]
+    fn high_threshold_lyso_700kcps_dcr_is_ok() {
+        let cat = load_test_catalog();
+        let lyso = cat.get("scint.lyso_ce").unwrap();
+        let sipm = cat.get("hamamatsu.s14160_3015ps").unwrap();
+        // 511 keV LYSO (~2075 p.e.) + 700 kcps @ 298.15 K, trigger threshold = 100 p.e.
+        let spe_mv = 0.42;
+        let diag = evaluate_physics_diagnostics(&DiagnosticsInput {
+            scint: lyso,
+            sensor: sipm,
+            bias_v: 42.0,
+            temp_k: 298.15,
+            rf_ohm: 330.0,
+            bw_mhz: 150.0,
+            rail_mv: 3300.0,
+            clipped_fraction_pct: 0.0,
+            mean_peak_mv: 850.0,
+            fit_mean_mv: Some(850.0),
+            baseline_noise_rms_mv: 0.2,
+            effective_qe_or_pde: 0.29,
+            fired_counts: &[2000, 2050, 2100, 2150],
+            calibrated_dcr_kcps: None,
+            calibrated_dcr_alpha: None,
+            dead_time: None,
+            trigger_threshold_mv: Some(100.0 * spe_mv),
+            single_pe_mv: Some(spe_mv),
+            crosstalk_prob: Some(0.02),
+            photopeak_pe: Some(2075.0),
+        });
+        let item = diag
+            .items
+            .iter()
+            .find(|i| i.code == "pileup_deadtime")
+            .unwrap();
+        assert_eq!(item.severity, DiagnosticSeverity::Ok, "{}", item.message);
+        assert_eq!(diag.overall_status, DiagnosticSeverity::Ok);
+        assert!(!item.message.contains("conservative estimate"));
+        let base = diag.dcr_baseline.as_ref().expect("dcr_baseline present");
+        assert!((base.trigger_threshold_pe.unwrap() - 100.0).abs() < 1e-9);
+        assert!(base.above_threshold_rate_hz < 1e-12);
+        // mu_dark = 700 kcps * 120 ns = 0.084 p.e.
+        assert!(
+            (base.mu_dark_pe - 0.084).abs() < 1e-4,
+            "{}",
+            base.mu_dark_pe
+        );
+        let expect_res = (0.084_f64).sqrt() / 2075.0;
+        assert!(
+            (base.resolution_contrib_frac.unwrap() - expect_res).abs() < 1e-6,
+            "{base:?}"
+        );
+        assert!(base.summary.contains("√μ_dark/N_pe"), "{}", base.summary);
+    }
+
+    #[test]
+    fn low_threshold_half_pe_high_dcr_warns_or_critical() {
+        let cat = load_test_catalog();
+        let lyso = cat.get("scint.lyso_ce").unwrap();
+        let sipm = cat.get("hamamatsu.s14160_3015ps").unwrap();
+        let spe_mv = 0.42;
+        // 0.5 p.e. threshold -> P(>= 0.5 p.e.) = 1.0 -> full 700 kcps triggers -> 8.06% (Warning)
+        let diag_warn = evaluate_physics_diagnostics(&DiagnosticsInput {
+            scint: lyso,
+            sensor: sipm,
+            bias_v: 42.0,
+            temp_k: 298.15,
+            rf_ohm: 330.0,
+            bw_mhz: 150.0,
+            rail_mv: 3300.0,
+            clipped_fraction_pct: 0.0,
+            mean_peak_mv: 850.0,
+            fit_mean_mv: Some(850.0),
+            baseline_noise_rms_mv: 0.2,
+            effective_qe_or_pde: 0.29,
+            fired_counts: &[2000, 2050, 2100],
+            calibrated_dcr_kcps: None,
+            calibrated_dcr_alpha: None,
+            dead_time: None,
+            trigger_threshold_mv: Some(0.5 * spe_mv),
+            single_pe_mv: Some(spe_mv),
+            crosstalk_prob: Some(0.02),
+            photopeak_pe: Some(2050.0),
+        });
+        let item_w = diag_warn
+            .items
+            .iter()
+            .find(|i| i.code == "pileup_deadtime")
+            .unwrap();
+        assert_eq!(
+            item_w.severity,
+            DiagnosticSeverity::Warning,
+            "{}",
+            item_w.measured
+        );
+        let base_w = diag_warn.dcr_baseline.as_ref().unwrap();
+        assert!((base_w.above_threshold_rate_hz - 700e3).abs() < 1.0);
+
+        // 0.5 p.e. threshold + 1500 kcps -> 16.5% -> Critical
+        let diag_crit = evaluate_physics_diagnostics(&DiagnosticsInput {
+            scint: lyso,
+            sensor: sipm,
+            bias_v: 42.0,
+            temp_k: 298.15,
+            rf_ohm: 330.0,
+            bw_mhz: 150.0,
+            rail_mv: 3300.0,
+            clipped_fraction_pct: 0.0,
+            mean_peak_mv: 850.0,
+            fit_mean_mv: Some(850.0),
+            baseline_noise_rms_mv: 0.2,
+            effective_qe_or_pde: 0.29,
+            fired_counts: &[2000, 2050, 2100],
+            calibrated_dcr_kcps: Some(1500.0),
+            calibrated_dcr_alpha: Some(0.0),
+            dead_time: None,
+            trigger_threshold_mv: Some(0.5 * spe_mv),
+            single_pe_mv: Some(spe_mv),
+            crosstalk_prob: Some(0.02),
+            photopeak_pe: Some(2050.0),
+        });
+        let item_c = diag_crit
+            .items
+            .iter()
+            .find(|i| i.code == "pileup_deadtime")
+            .unwrap();
+        assert_eq!(
+            item_c.severity,
+            DiagnosticSeverity::Critical,
+            "{}",
+            item_c.measured
+        );
+    }
+
+    #[test]
+    fn unknown_threshold_uses_conservative_dcr_estimate() {
+        let cat = load_test_catalog();
+        let lyso = cat.get("scint.lyso_ce").unwrap();
+        let sipm = cat.get("hamamatsu.s14160_3015ps").unwrap();
+        let diag = evaluate_physics_diagnostics(&DiagnosticsInput {
+            scint: lyso,
+            sensor: sipm,
+            bias_v: 42.0,
+            temp_k: 298.15,
+            rf_ohm: 330.0,
+            bw_mhz: 150.0,
+            rail_mv: 3300.0,
+            clipped_fraction_pct: 0.0,
+            mean_peak_mv: 850.0,
+            fit_mean_mv: Some(850.0),
+            baseline_noise_rms_mv: 0.2,
+            effective_qe_or_pde: 0.29,
+            fired_counts: &[2000, 2050, 2100],
+            calibrated_dcr_kcps: None,
+            calibrated_dcr_alpha: None,
+            dead_time: None,
+            trigger_threshold_mv: None,
+            single_pe_mv: None,
+            crosstalk_prob: Some(0.02),
+            photopeak_pe: Some(2050.0),
+        });
+        let item = diag
+            .items
+            .iter()
+            .find(|i| i.code == "pileup_deadtime")
+            .unwrap();
+        assert_eq!(
+            item.severity,
+            DiagnosticSeverity::Warning,
+            "{}",
+            item.measured
+        );
+        assert!(
+            item.message
+                .contains("trigger threshold unknown — conservative estimate"),
+            "{}",
+            item.message
+        );
     }
 }
 

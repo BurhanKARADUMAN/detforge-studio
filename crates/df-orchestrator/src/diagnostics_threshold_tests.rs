@@ -102,6 +102,10 @@ fn diagnostics_thresholds_match_documentation() {
             calibrated_dcr_kcps: Some(i.dcr_kcps),
             calibrated_dcr_alpha: Some(0.0),
             dead_time: dtr.as_ref(),
+            trigger_threshold_mv: None,
+            single_pe_mv: None,
+            crosstalk_prob: None,
+            photopeak_pe: None,
         })
     };
     assert_eq!(run(&base).ok_count, 6, "nominal setup must pass all six");

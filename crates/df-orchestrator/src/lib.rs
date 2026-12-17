@@ -1284,6 +1284,13 @@ impl Orchestrator {
             calibrated_dcr_kcps: project.sensor.calibrated_dcr_kcps,
             calibrated_dcr_alpha: project.sensor.calibrated_dcr_temp_coeff_per_k,
             dead_time: anl_art.dead_time.as_ref(),
+            trigger_threshold_mv: timing
+                .as_ref()
+                .map(|t| t.summary.le_threshold_mv)
+                .or(project.study.timing.le_threshold_mv),
+            single_pe_mv: timing.as_ref().map(|t| t.summary.single_pe_amplitude_mv),
+            crosstalk_prob: sen_art.operating_point.as_ref().map(|op| op.crosstalk_prob),
+            photopeak_pe: timing.as_ref().map(|t| t.summary.mean_pe),
         }));
         let electronics = elec_bundle.electronics;
         let report = StudyReport {
