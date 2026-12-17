@@ -402,16 +402,40 @@ pub fn evaluate_physics_diagnostics(inp: &DiagnosticsInput<'_>) -> PhysicsDiagno
         sen_params
             .get("dark_count_rate_kcps")
             .copied()
+            .or_else(|| {
+                sen_params
+                    .get("dark_count_rate_hz")
+                    .copied()
+                    .map(|hz| hz.max(0.0) * 1e-3)
+            })
             .unwrap_or(100.0)
     });
     let eff_dcr_hz = if *sen_cat == ComponentCategory::Sipm {
-        let alpha = inp.calibrated_dcr_alpha.unwrap_or_else(|| {
-            sen_params
-                .get("dcr_temp_coeff_per_k")
+        let alpha = inp
+            .calibrated_dcr_alpha
+            .unwrap_or_else(|| {
+                sen_params
+                    .get("dcr_temp_coeff_per_k")
+                    .copied()
+                    .unwrap_or(0.0525)
+            })
+            .clamp(0.0, 0.25);
+        let temp_scale = if inp.calibrated_dcr_kcps.is_some() {
+            df_engine_lod0::sipm_dcr_temp_scale(inp.temp_k, alpha)
+        } else if alpha <= 0.0 {
+            1.0
+        } else {
+            let t_ref = sen_params
+                .get("reference_temperature_k")
                 .copied()
-                .unwrap_or(0.0525)
-        });
-        base_dcr_kcps * 1e3 * df_engine_lod0::sipm_dcr_temp_scale(inp.temp_k, alpha)
+                .unwrap_or(298.15);
+            df_engine_lod0::dcr_temperature_factor(
+                inp.temp_k.clamp(70.0, 420.0),
+                t_ref,
+                std::f64::consts::LN_2 / alpha,
+            )
+        };
+        base_dcr_kcps * 1e3 * temp_scale
     } else {
         base_dcr_kcps * 1e3
     };
@@ -861,6 +885,73 @@ mod tests {
             .find(|i| i.code == "pileup_deadtime")
             .unwrap();
         assert_eq!(item.severity, DiagnosticSeverity::Critical);
+    }
+
+    #[test]
+    fn pmt_dcr_reads_dark_count_rate_hz() {
+        let cat = load_test_catalog();
+        let bgo = cat.get("scint.bgo").unwrap();
+        let pmt = cat.get("nnvt.n2014").unwrap();
+        let diag = evaluate_physics_diagnostics(&DiagnosticsInput {
+            scint: bgo,
+            sensor: pmt,
+            bias_v: 950.0,
+            temp_k: 293.15,
+            rf_ohm: 50.0,
+            bw_mhz: 300.0,
+            rail_mv: 5000.0,
+            clipped_fraction_pct: 0.0,
+            mean_peak_mv: 500.0,
+            fit_mean_mv: Some(500.0),
+            baseline_noise_rms_mv: 1.0,
+            effective_qe_or_pde: 0.16,
+            fired_counts: &[200, 220, 240],
+            calibrated_dcr_kcps: None,
+            calibrated_dcr_alpha: None,
+            dead_time: None,
+        });
+        let item = diag
+            .items
+            .iter()
+            .find(|i| i.code == "pileup_deadtime")
+            .unwrap();
+        assert_eq!(item.severity, DiagnosticSeverity::Ok, "{}", item.measured);
+        assert_eq!(diag.overall_status, DiagnosticSeverity::Ok);
+    }
+
+    #[test]
+    fn sipm_datasheet_dcr_uses_reference_temperature_k() {
+        let cat = load_test_catalog();
+        let lyso = cat.get("scint.lyso_ce").unwrap();
+        let sipm = cat.get("hamamatsu.s14160_3050hs").unwrap();
+        // S14160-3050HS datasheet: 500 kcps at reference_temperature_k = 298.15 K.
+        // At T = 273.15 K (dT = -25 K, alpha = 0.0525 /K): DCR = 500 * exp(-1.3125) = 134.6 kcps,
+        // tau_dead = 135 ns -> 1 - exp(-0.01817) = 1.80% (< 2% OK).
+        // With the old hardcoded 293.15 K reference, dT = -20 K gave 175.0 kcps -> 2.33% (false Warn).
+        let diag = evaluate_physics_diagnostics(&DiagnosticsInput {
+            scint: lyso,
+            sensor: sipm,
+            bias_v: 40.7,
+            temp_k: 273.15,
+            rf_ohm: 50.0,
+            bw_mhz: 150.0,
+            rail_mv: 3300.0,
+            clipped_fraction_pct: 0.0,
+            mean_peak_mv: 650.0,
+            fit_mean_mv: Some(650.0),
+            baseline_noise_rms_mv: 1.0,
+            effective_qe_or_pde: 0.38,
+            fired_counts: &[220, 260, 280, 310],
+            calibrated_dcr_kcps: None,
+            calibrated_dcr_alpha: None,
+            dead_time: None,
+        });
+        let item = diag
+            .items
+            .iter()
+            .find(|i| i.code == "pileup_deadtime")
+            .unwrap();
+        assert_eq!(item.severity, DiagnosticSeverity::Ok, "{}", item.measured);
     }
 }
 
