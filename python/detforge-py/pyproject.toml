@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "detforge"
-version = "1.0.0"
+version = "1.0.1"
 description = "Native Rust-accelerated Python SDK for DetForge Studio — Multiphysics Radiation & Particle Detector Simulation"
 readme = "README.md"
 requires-python = ">=3.9"

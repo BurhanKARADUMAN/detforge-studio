@@ -1,4 +1,4 @@
-# Motor sınırları ve önerilen ayarlar (E0–E11, 1.0.0)
+# Motor sınırları ve önerilen ayarlar (E0–E11, 1.0.1)
 
 Her madde bir benchmark veya doğrulama testine dayanır; ayrıntı ve sayılar yakında yayımlanacak doğrulama makalesi. Ölçülmeyen şey **`ÖLÇÜLMEDİ`** diye yazılır. Motor bazlı kılavuz haritası: [`docs/manual/README.md`](README.md).
 
