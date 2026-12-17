@@ -142,6 +142,10 @@ cargo test -p df-g4-bridge --features geant4-tests
 - File formats, HTTP API endpoints, and internal crate APIs may evolve between releases.
 - Detailed calibration/validation benchmark datasets and fit outputs are not included in the public release (see `scripts/fetch_and_calibrate.py`).
 
+## Related Project
+
+[PhysForge](https://github.com/BurhanKARADUMAN/physforge): browser-based (Rust/WebAssembly) lab tools by the same author: optical instrument reader, physics LaTeX linter, WebSerial DAQ, uncertainty budgets, signal-chain and tomography labs. [Live demo](https://burhankaraduman.github.io/physforge/)
+
 ## Development Notes
 
 Parts of the codebase were developed with the assistance of AI coding tools; design, physics modelling decisions and validation are by the author.
