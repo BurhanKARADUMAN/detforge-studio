@@ -953,6 +953,33 @@ mod tests {
             .unwrap();
         assert_eq!(item.severity, DiagnosticSeverity::Ok, "{}", item.measured);
     }
+
+    #[test]
+    fn default_lyso_sipm_tia_example_passes_all_physics_checks() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let cat = Catalog::load_from_dir(&root.join("library")).unwrap();
+        let raw = std::fs::read_to_string(root.join("examples/lyso_sipm_tia.dfproj.json")).unwrap();
+        let proj: df_schema::ProjectFile = serde_json::from_str(&raw).unwrap();
+        let cache = std::env::temp_dir().join("df_test_lyso_example_diag_clean");
+        let _ = std::fs::remove_dir_all(&cache);
+        let orch = crate::Orchestrator::new(cache.clone(), crate::HardwareSummary::default());
+        let opts = crate::RunOptions {
+            lod_override: Some(df_schema::FidelityLevel::Lod0),
+            spice_preference: Some("behavioral".to_string()),
+        };
+        let rep = orch.run(&proj, &cat, &opts).unwrap();
+        let _ = std::fs::remove_dir_all(&cache);
+        let diag = rep.diagnostics.expect("diagnostics present");
+        assert_eq!(
+            diag.overall_status,
+            DiagnosticSeverity::Ok,
+            "expected all 6 physics checks OK, got: {:#?}",
+            diag.items
+        );
+        assert_eq!(diag.ok_count, 6);
+        assert_eq!(diag.warning_count, 0);
+        assert_eq!(diag.critical_count, 0);
+    }
 }
 
 #[cfg(test)]

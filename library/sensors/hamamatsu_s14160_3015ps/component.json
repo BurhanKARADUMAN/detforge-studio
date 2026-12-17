@@ -1,0 +1,32 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "hamamatsu.s14160_3015ps",
+  "vendor": "Hamamatsu Photonics",
+  "part_number": "S14160-3015PS",
+  "category": "sipm",
+  "description": "3x3 mm wide-dynamic-range MPPC SiPM, 15 um pitch, 39984 microcells, 460 nm peak PDE",
+  "datasheet_ref": "Hamamatsu S14160-1310PS/1315PS/3010PS/3015PS Datasheet (V_br = 38 V, V_op = V_br + 4 V, 39984 pixels, C_t = 530 pF, DCR = 700 kcps typ at 25 C)",
+  "parameters": {
+    "active_area_mm": 3.0,
+    "num_microcells": 39984.0,
+    "gain": 360000.0,
+    "gain_spread_sigma": 0.08,
+    "crosstalk_prob": 0.02,
+    "tau_rise_ns": 1.0,
+    "tau_fall_ns": 15.0,
+    "terminal_capacitance_pf": 530.0,
+    "breakdown_v": 38.0,
+    "breakdown_temp_coeff_mv_per_k": 34.0,
+    "reference_temperature_k": 298.15,
+    "nominal_overvoltage_v": 4.0,
+    "pde_saturation_voltage_v": 3.5,
+    "dark_count_rate_kcps": 700.0,
+    "afterpulse_prob": 0.01,
+    "afterpulse_charge_weight": 0.5
+  },
+  "tables": {
+    "pde_vs_wavelength": "tables/pde_vs_wavelength.csv"
+  },
+  "spice_file": "spice/s14160_3015ps_equiv.lib",
+  "geometry_file": null
+}

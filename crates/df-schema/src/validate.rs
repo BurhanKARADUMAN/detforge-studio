@@ -679,10 +679,15 @@ mod tests {
     #[test]
     fn component_refs_check_existence_and_category() {
         let p = example();
-        let lookup = |id: &str| match id {
-            "scint.lyso_ce" => Some(ComponentCategory::Scintillator),
-            "hamamatsu.s14160_3050hs" => Some(ComponentCategory::Circuit),
-            _ => None,
+        let sensor_id = p.sensor.component_id.clone();
+        let lookup = |id: &str| {
+            if id == "scint.lyso_ce" {
+                Some(ComponentCategory::Scintillator)
+            } else if id == sensor_id {
+                Some(ComponentCategory::Circuit)
+            } else {
+                None
+            }
         };
         let issues = p.check_component_refs(lookup);
         let ps = paths(&issues);

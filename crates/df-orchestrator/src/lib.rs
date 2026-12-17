@@ -1471,6 +1471,11 @@ mod tests {
         let proj_text =
             fs::read_to_string(root.join("examples/lyso_sipm_tia.dfproj.json")).unwrap();
         let mut proj: ProjectFile = serde_json::from_str(&proj_text).unwrap();
+        // Exercise temperature-shifted V_br and overrides on the 50 um S14160-3050HS datasheet.
+        proj.sensor.component_id = "hamamatsu.s14160_3050hs".to_string();
+        proj.parameters.get_mut("V_bias").unwrap().expr = "40.7".to_string();
+        proj.parameters.get_mut("T_op").unwrap().expr = "300.0".to_string();
+        proj.parameters.get_mut("R_f").unwrap().expr = "50.0".to_string();
         let cache_dir = std::env::temp_dir().join("df_studio_cache_test_e04_overrides");
         let _ = fs::remove_dir_all(&cache_dir);
         let orch = Orchestrator::new(cache_dir.clone(), HardwareSummary::default());

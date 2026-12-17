@@ -1,7 +1,7 @@
 {
   "schema_version": "detforge.studio.project/v1",
-  "name": "LYSO 3x3x20mm + Hamamatsu S14160-3050HS + Fast TIA",
-  "description": "511 keV annihilation gamma detector benchmark with vendor PDE curve & TIA readout",
+  "name": "LYSO 3x3x20mm + Hamamatsu S14160-3015PS + Fast TIA",
+  "description": "511 keV annihilation gamma detector benchmark with wide-dynamic-range 15 um pitch SiPM (TE-cooled) & TIA readout",
   "parameters": {
     "E_gamma": {
       "expr": "511.0",
@@ -14,12 +14,12 @@
       "description": "LYSO crystal thickness"
     },
     "V_bias": {
-      "expr": "40.7",
+      "expr": "40.64",
       "unit": "V",
-      "description": "SiPM bias voltage (V_br + 2.7 V)"
+      "description": "SiPM bias voltage (V_br(258.15 K) + 4.0 V recommended overvoltage)"
     },
     "R_f": {
-      "expr": "50.0",
+      "expr": "330.0",
       "unit": "Ohm",
       "description": "TIA feedback resistance"
     },
@@ -29,9 +29,9 @@
       "description": "TIA -3 dB bandwidth"
     },
     "T_op": {
-      "expr": "300.0",
+      "expr": "258.15",
       "unit": "K",
-      "description": "Operating temperature"
+      "description": "TE-cooled SiPM operating temperature (-15 C)"
     }
   },
   "geometry": [
@@ -59,7 +59,7 @@
     {
       "id": "sipm_sensor",
       "role": "sensor",
-      "component_ref": "hamamatsu.s14160_3050hs",
+      "component_ref": "hamamatsu.s14160_3015ps",
       "shape": {
         "kind": "box",
         "x_mm": "3.0",
@@ -86,7 +86,7 @@
   },
   "scintillator_component_id": "scint.lyso_ce",
   "sensor": {
-    "component_id": "hamamatsu.s14160_3050hs",
+    "component_id": "hamamatsu.s14160_3015ps",
     "bias_v": "V_bias",
     "optical_collection_eff": 0.45
   },

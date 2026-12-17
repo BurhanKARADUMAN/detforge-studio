@@ -1,0 +1,8 @@
+* Hamamatsu S14160-3015PS Simplified Corsi Electrical Equivalent Subcircuit (15 um pitch, Ct = 530 pF)
+* Pins: anode cathode i_avalanche_in
+.subckt HAMAMATSU_S14160_3015PS anode cathode i_in
+Rq  i_in  n_junc 500k
+Cq  i_in  n_junc 4f
+Cd  n_junc cathode 530p
+Rs  n_junc anode 12
+.ends HAMAMATSU_S14160_3015PS
