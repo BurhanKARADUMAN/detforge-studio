@@ -2,6 +2,8 @@
 
 An open-source workbench for simulating particle detectors together with their readout electronics.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25344485.svg)](https://doi.org/10.5281/zenodo.25344485)
+
 ![DetForge Studio main workbench](docs/img/ui-main.png)
 
 ## Features
@@ -146,7 +148,9 @@ Parts of the codebase were developed with the assistance of AI coding tools; des
 
 ## Citing
 
-If you use DetForge Studio in academic work, please cite it using the metadata in [CITATION.cff](CITATION.cff).
+If you use DetForge Studio in academic work, please cite it using the metadata in [CITATION.cff](CITATION.cff):
+
+> Karaduman, B. (2026). *DetForge Studio* (v1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25344485
 
 ## License
 
