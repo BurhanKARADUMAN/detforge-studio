@@ -22,7 +22,24 @@ Runs the full workbench in a cloud container (GitHub account required; first sta
 
 [![DetForge Studio demo](docs/img/demo.gif)](https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.1/detforge-demo.mp4)
 
-Full demo video (MP4, ~1 min): https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.1/detforge-demo.mp4
+Full demo video (MP4, ~72 s): https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.1/detforge-demo.mp4
+
+## Visual Showcase
+
+| Cosmic-Ray Muon 3D Voxel PoCA Tomography | Iterative PET OSEM 2D Reconstruction |
+| :---: | :---: |
+| ![Cosmic-ray muon 3D voxel PoCA tomography](docs/img/showcase-muon-poca.png) | ![PET OSEM 2D tomographic image reconstruction](docs/img/showcase-imaging.png) |
+| 4-plane muon scattering & orthogonal XY/XZ/YZ PoCA slices locating an embedded 60 mm Pb block in concrete (`df-coinc-engine`) | 64×64 OSEM iterative reconstruction with Viridis colormap, PSNR/SSIM metrics, and row/column intensity profiles (`df-imaging`) |
+
+| 2D Neutron / Gamma PSD Density Map | Multi-Isotope Gamma Spectroscopy & Nuclide ID |
+| :---: | :---: |
+| ![2D neutron/gamma PSD density map](docs/img/showcase-neutron-psd.png) | ![Multi-isotope gamma spectroscopy and Bayesian nuclide ID](docs/img/showcase-spectro-id.png) |
+| 2D `Q_tail / Q_total` vs energy density heatmap, bimodal neutron/gamma projection, and separation FoM (`df-neutron`) | Multi-line Eu-152 spectrum, Hypermet EMG peak fitting, Bayesian posterior confidence bars, Currie MDA & ANSI N42.42 (`df-spectro`) |
+
+| 5-Year Radiation Damage & Thermal Annealing | 12-Bit ADC, FPGA Trapezoidal DSP & TDC Chain |
+| :---: | :---: |
+| ![5-year SiPM and scintillator radiation aging](docs/img/showcase-radiation.png) | ![12-bit ADC, FPGA trapezoidal DSP and TDC chain](docs/img/showcase-daq.png) |
+| Multi-year SiPM DCR, LCE/LY/PDE, energy FWHM, and CTR aging curves with annealing steps and EOL thresholds (`df-radiation`) | Analog pulse train vs 12-bit ADC digitization, FPGA trapezoidal shaping, dCFD triggers, and M-of-N/veto logic (`df-daq`) |
 
 ## Requirements
 
@@ -58,10 +75,10 @@ Run an example detector project from the CLI:
 Start the local web workbench server and open it in your browser:
 
 ```bash
-./target/release/df-studio serve --port 7878
+./target/release/df-server --port 7878
 ```
 
-Open `http://127.0.0.1:7878`, select `lyso_sipm_tia.dfproj.json` from the project menu, and click **Compute Study** to run the transport, sensor, and readout pipeline.
+Open `http://127.0.0.1:7878`, select `lyso_sipm_tia.dfproj.json` from the project menu, and click **Compute Study** to run the transport, sensor, and readout pipeline. (A lightweight CLI-launched server is also available via `./target/release/df-studio serve --port 7878`.)
 
 > **Security note (`DF_ALLOWED_HOSTS`):** Both `df-studio serve` and `df-server` bind exclusively to `127.0.0.1` and reject non-loopback `Host` headers and cross-origin `POST` requests by default. To run behind a trusted port forwarder such as GitHub Codespaces (`.devcontainer/devcontainer.json`), set `DF_ALLOWED_HOSTS` to a comma-separated list of trusted hostnames or leading-wildcard patterns (for example `DF_ALLOWED_HOSTS="*.app.github.dev"`). Only enable `DF_ALLOWED_HOSTS` behind trusted proxies, and keep patterns as narrow as possible; state-changing requests still enforce same-host `Origin` checks.
 
