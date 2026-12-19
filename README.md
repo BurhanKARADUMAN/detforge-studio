@@ -4,7 +4,10 @@ An open-source workbench for simulating particle detectors together with their r
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25344485.svg)](https://doi.org/10.5281/zenodo.25344485) [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/BurhanKARADUMAN/detforge-studio?quickstart=1)
 
-Runs the full workbench in a cloud container (GitHub account required; first start builds the project, ~5–10 min). Geant4/ROOT-dependent features are unavailable there.
+**Run in GitHub Codespaces (3 steps, GitHub account required):**
+1. Click **Open in GitHub Codespaces** above and wait for the container to start (downloads the prebuilt Linux release binary; falls back to a local Rust build if unavailable).
+2. DetForge Studio starts automatically on port `7878` and opens in the editor preview pane on the right (no browser popup required).
+3. If the preview does not open automatically, open the **Ports** tab and click port **7878 (`DetForge Studio`)** — see [CODESPACES.md](CODESPACES.md). Geant4/ROOT-dependent features are unavailable in Codespaces.
 
 ![DetForge Studio main workbench](docs/img/ui-main.png)
 

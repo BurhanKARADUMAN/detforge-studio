@@ -4,15 +4,22 @@
   "hostRequirements": {
     "cpus": 4
   },
-  "postCreateCommand": "cargo build --release -p df-server",
-  "postAttachCommand": "bash -lc 'pgrep -x df-server >/dev/null || (nohup env DF_ALLOWED_HOSTS=\"*.app.github.dev,*.githubpreview.dev,*.preview.app.github.dev\" ./target/release/df-server --port 7878 </dev/null >/tmp/df-server.log 2>&1 &)'",
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "postStartCommand": "bash .devcontainer/post-start.sh",
   "forwardPorts": [
     7878
   ],
   "portsAttributes": {
     "7878": {
       "label": "DetForge Studio",
-      "onAutoForward": "openBrowser"
+      "onAutoForward": "openPreview"
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "CODESPACES.md"
+      ]
     }
   }
 }
