@@ -29,20 +29,20 @@ Full demo video (MP4, ~72 s): https://github.com/BurhanKARADUMAN/detforge-studio
 
 ## Visual Showcase
 
-| Cosmic-Ray Muon 3D Voxel PoCA Tomography | Iterative PET OSEM 2D Reconstruction |
+| 12-Bit ADC, FPGA Trapezoidal DSP & TDC · core | Optical Photon Transport (LOD-1.5) · core |
 | :---: | :---: |
-| ![Cosmic-ray muon 3D voxel PoCA tomography](docs/img/showcase-muon-poca.png) | ![PET OSEM 2D tomographic image reconstruction](docs/img/showcase-imaging.png) |
-| 4-plane muon scattering & orthogonal XY/XZ/YZ PoCA slices locating an embedded 60 mm Pb block in concrete (`df-coinc-engine`) | 64×64 OSEM iterative reconstruction with Viridis colormap, PSNR/SSIM metrics, and row/column intensity profiles (`df-imaging`) |
+| ![12-bit ADC, FPGA trapezoidal DSP and TDC chain](docs/img/showcase-daq.png) | ![Ray-traced optical photon transport LOD-1.5](docs/img/showcase-optics.png) |
+| Analog pulse train vs 12-bit ADC digitization, FPGA trapezoidal shaping, dCFD triggers, and M-of-N/veto logic (`df-daq`) | Ray-traced crystal photon collection, first-photon arrival histogram, and 5-finish wrap comparison (`df-optics`) |
 
-| 2D Neutron / Gamma PSD Density Map | Multi-Isotope Gamma Spectroscopy & Nuclide ID |
+| Two-Channel 511 keV TOF-PET Coincidence · core | PET OSEM 2D Reconstruction · experimental, synthetic phantom |
 | :---: | :---: |
-| ![2D neutron/gamma PSD density map](docs/img/showcase-neutron-psd.png) | ![Multi-isotope gamma spectroscopy and Bayesian nuclide ID](docs/img/showcase-spectro-id.png) |
-| 2D `Q_tail / Q_total` vs energy density heatmap, bimodal neutron/gamma projection, and separation FoM (`df-neutron`) | Multi-line Eu-152 spectrum, Hypermet EMG peak fitting, Bayesian posterior confidence bars, Currie MDA & ANSI N42.42 (`df-spectro`) |
+| ![Two-channel 511 keV TOF-PET coincidence and CTR](docs/img/showcase-coinc-tof.png) | ![PET OSEM 2D tomographic image reconstruction](docs/img/showcase-imaging.png) |
+| Back-to-back 511 keV LYSO+SiPM coincidence timing histogram, Gaussian CTR fit, and Ch1–Ch2 amplitude scatter (`df-coinc-engine`) | 64×64 OSEM iterative reconstruction on a synthetic phantom with Viridis colormap and row/column intensity profiles (`df-imaging`) |
 
-| 5-Year Radiation Damage & Thermal Annealing | 12-Bit ADC, FPGA Trapezoidal DSP & TDC Chain |
+| 2D Neutron / Gamma PSD · experimental, synthetic default waveforms | 5-Year Radiation Damage & Annealing · experimental, synthetic default coefficients |
 | :---: | :---: |
-| ![5-year SiPM and scintillator radiation aging](docs/img/showcase-radiation.png) | ![12-bit ADC, FPGA trapezoidal DSP and TDC chain](docs/img/showcase-daq.png) |
-| Multi-year SiPM DCR, LCE/LY/PDE, energy FWHM, and CTR aging curves with annealing steps and EOL thresholds (`df-radiation`) | Analog pulse train vs 12-bit ADC digitization, FPGA trapezoidal shaping, dCFD triggers, and M-of-N/veto logic (`df-daq`) |
+| ![2D neutron/gamma PSD density map](docs/img/showcase-neutron-psd.png) | ![5-year SiPM and scintillator radiation aging](docs/img/showcase-radiation.png) |
+| 2D `Q_tail / Q_total` vs energy density map and bimodal projection using synthetic default waveforms (`df-neutron`) | Multi-year SiPM DCR, LCE/LY/PDE, FWHM, and CTR aging curves with annealing steps using synthetic default coefficients (`df-radiation`) |
 
 ## Requirements
 
@@ -89,20 +89,20 @@ For additional CLI commands, optional WSL2 Geant4 runner compilation, Python bin
 
 ## Engines
 
-| Engine | Crates | Scope |
-| --- | --- | --- |
-| **E0** | `df-engine-lod0`, `df-g4-bridge`, `df-spice-bridge`, `df-spice-chain`, `df-coinc-engine`, `df-academic`, `df-analysis`, `df-calib` | Core LOD-0 transport, optional Geant4 bridge, SiPM/PMT sensor response, SPICE readout co-simulation, coincidence/TOF-PET, muon tomography, run archival, and open-data calibration |
-| **E1** | `df-fem`, `df-field-bridge`, `df-multiphysics` | Built-in 3D P1 tetrahedral FEM (electrostatics, heat conduction, linear elasticity) and Shockley-Ramo semiconductor pulse simulation |
-| **E2** | `df-pcb` | Front-end PCB schematic/netlist conversion, KiCad footprints, placement, A*/Lee routing, DRC, parasitic extraction, and Gerber/Excellon/SVG export |
-| **E3** | `df-cad`, `df-cad-bridge` | Parametric 3D CAD primitives, CSG booleans, feature tree, assemblies, STL/GDML export, and WebGL1 viewport |
-| **E4** | `df-optics` | Ray-traced LOD-1.5 optical photon transport, surface reflection models, and light collection timing |
-| **E5** | `df-daq` | Digital acquisition chain: ADC digitizer, FPGA-style DSP pulse shaping, TDC, and M-of-N/veto trigger logic |
-| **E6** | `df-opt` | Bayesian/LHS/Pareto design optimization and Monte Carlo / Sobol uncertainty quantification |
-| **E7** | `df-radiation` | SiPM and scintillator radiation damage, NIEL scaling, annealing, and aging models |
-| **E8** | `df-imaging` | 2D parallel-beam FBP, PET OSEM/MLEM, Compton camera LM-MLEM, and muon tomography reconstruction |
-| **E9** | `df-neutron` | Neutron interaction modeling, 2D pulse-shape discrimination (PSD), and moderator thickness sweeps |
-| **E10** | `df-spectro` | Advanced gamma spectroscopy, nuclide identification, Currie MDA, ambient dose rate, and ANSI N42.42 XML import/export |
-| **E11** | `df-cli` (`batch`), `df-schema` (`migrate`), `python/detforge-py` | Deterministic batch matrix runner, project schema migration, and optional PyO3 Python bindings (`detforge`) |
+| Engine | Maturity | Crates | Scope |
+| --- | --- | --- | --- |
+| **E0** | Core *(SPICE chain & PoCA: experimental)* | `df-engine-lod0`, `df-g4-bridge`, `df-spice-bridge`, `df-spice-chain`, `df-coinc-engine`, `df-academic`, `df-analysis`, `df-calib` | Core LOD-0 transport, optional Geant4 bridge, SiPM/PMT sensor response, SPICE readout co-simulation, coincidence/TOF-PET, muon tomography, run archival, and open-data calibration |
+| **E1** | Experimental | `df-fem`, `df-field-bridge`, `df-multiphysics` | Built-in 3D P1 tetrahedral FEM (electrostatics, heat conduction, linear elasticity) and Shockley-Ramo semiconductor pulse simulation |
+| **E2** | Experimental | `df-pcb` | Front-end PCB schematic/netlist conversion, KiCad footprints, placement, A*/Lee routing, DRC, parasitic extraction, and Gerber/Excellon/SVG export |
+| **E3** | Core viewport *(CAD tree/CSG: experimental)* | `df-cad`, `df-cad-bridge` | Parametric 3D CAD primitives, CSG booleans, feature tree, assemblies, STL/GDML export, and WebGL1 viewport |
+| **E4** | Core | `df-optics` | Ray-traced LOD-1.5 optical photon transport, surface reflection models, and light collection timing |
+| **E5** | Core | `df-daq` | Digital acquisition chain: ADC digitizer, FPGA-style DSP pulse shaping, TDC, and M-of-N/veto trigger logic |
+| **E6** | Experimental | `df-opt` | Bayesian/LHS/Pareto design optimization and Monte Carlo / Sobol uncertainty quantification |
+| **E7** | Experimental | `df-radiation` | SiPM and scintillator radiation damage, NIEL scaling, annealing, and aging models |
+| **E8** | Experimental | `df-imaging` | 2D parallel-beam FBP, PET OSEM/MLEM, Compton camera LM-MLEM, and muon tomography reconstruction |
+| **E9** | Experimental | `df-neutron` | Neutron interaction modeling, 2D pulse-shape discrimination (PSD), and moderator thickness sweeps |
+| **E10** | Experimental | `df-spectro` | Advanced gamma spectroscopy, nuclide identification, Currie MDA, ambient dose rate, and ANSI N42.42 XML import/export |
+| **E11** | Core | `df-cli` (`batch`), `df-schema` (`migrate`), `python/detforge-py` | Deterministic batch matrix runner, project schema migration, and optional PyO3 Python bindings (`detforge`) |
 
 ## Project Structure
 
