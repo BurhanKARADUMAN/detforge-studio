@@ -633,10 +633,19 @@ pub fn local_guard_with_extra(
 
     if !method.eq_ignore_ascii_case("GET") && !method.eq_ignore_ascii_case("HEAD") {
         if let Some(o) = origin {
+            let origin_matches_extra = extra_hosts.is_some_and(|raw| {
+                o.strip_prefix("https://")
+                    .or_else(|| o.strip_prefix("http://"))
+                    .is_some_and(|orig_auth| {
+                        raw.split(',')
+                            .any(|pat| host_matches_extra_pattern(orig_auth, pat))
+                    })
+            });
             let origin_ok = if is_loopback {
                 loopback
                     .iter()
                     .any(|a| o.eq_ignore_ascii_case(&format!("http://{a}")))
+                    || origin_matches_extra
             } else {
                 o.eq_ignore_ascii_case(&format!("https://{h}"))
                     || o.eq_ignore_ascii_case(&format!("http://{h}"))
@@ -3017,6 +3026,42 @@ mod tests {
             multi
         )
         .is_ok());
+
+        // 7. Codespaces / port-forward proxy rewriting Host to localhost while preserving Origin
+        assert!(local_guard_with_extra(
+            "POST",
+            Some("localhost:7878"),
+            Some("https://my-space-7878.app.github.dev"),
+            7878,
+            cs
+        )
+        .is_ok());
+        assert!(local_guard_with_extra(
+            "POST",
+            Some("127.0.0.1:7878"),
+            Some("https://my-space-7878.app.github.dev"),
+            7878,
+            cs
+        )
+        .is_ok());
+        // Must still reject Codespaces Origin when DF_ALLOWED_HOSTS is unset
+        assert!(local_guard_with_extra(
+            "POST",
+            Some("localhost:7878"),
+            Some("https://my-space-7878.app.github.dev"),
+            7878,
+            None
+        )
+        .is_err());
+        // Must still reject foreign Origin even when DF_ALLOWED_HOSTS is set
+        assert!(local_guard_with_extra(
+            "POST",
+            Some("localhost:7878"),
+            Some("https://evil.example"),
+            7878,
+            cs
+        )
+        .is_err());
     }
 
     #[test]
