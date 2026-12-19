@@ -247,7 +247,7 @@ dependencies = [
 
 [[package]]
 name = "df-academic"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-core",
  "serde",
@@ -256,7 +256,7 @@ dependencies = [
 
 [[package]]
 name = "df-analysis"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-calib",
  "df-catalog",
@@ -272,7 +272,7 @@ dependencies = [
 
 [[package]]
 name = "df-cad"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-cad-bridge",
  "df-core",
@@ -283,7 +283,7 @@ dependencies = [
 
 [[package]]
 name = "df-cad-bridge"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-core",
  "serde",
@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "df-calib"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-catalog",
  "df-core",
@@ -305,7 +305,7 @@ dependencies = [
 
 [[package]]
 name = "df-catalog"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-core",
  "df-schema",
@@ -315,7 +315,7 @@ dependencies = [
 
 [[package]]
 name = "df-cli"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-academic",
  "df-analysis",
@@ -338,7 +338,7 @@ dependencies = [
 
 [[package]]
 name = "df-coinc-engine"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-catalog",
  "df-core",
@@ -349,7 +349,7 @@ dependencies = [
 
 [[package]]
 name = "df-core"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -358,7 +358,7 @@ dependencies = [
 
 [[package]]
 name = "df-daq"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-core",
  "serde",
@@ -367,7 +367,7 @@ dependencies = [
 
 [[package]]
 name = "df-engine-lod0"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "criterion",
  "df-catalog",
@@ -380,7 +380,7 @@ dependencies = [
 
 [[package]]
 name = "df-fem"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-schema",
  "rayon",
@@ -390,7 +390,7 @@ dependencies = [
 
 [[package]]
 name = "df-field-bridge"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-core",
  "df-fem",
@@ -401,7 +401,7 @@ dependencies = [
 
 [[package]]
 name = "df-g4-bridge"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-core",
  "df-engine-lod0",
@@ -412,11 +412,11 @@ dependencies = [
 
 [[package]]
 name = "df-imaging"
-version = "1.0.1"
+version = "1.0.2"
 
 [[package]]
 name = "df-multiphysics"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -424,7 +424,7 @@ dependencies = [
 
 [[package]]
 name = "df-neutron"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-core",
  "df-daq",
@@ -434,7 +434,7 @@ dependencies = [
 
 [[package]]
 name = "df-opt"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-catalog",
  "df-core",
@@ -444,7 +444,7 @@ dependencies = [
 
 [[package]]
 name = "df-optics"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "assert_approx_eq",
  "df-core",
@@ -455,7 +455,7 @@ dependencies = [
 
 [[package]]
 name = "df-orchestrator"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-academic",
  "df-cad-bridge",
@@ -475,7 +475,7 @@ dependencies = [
 
 [[package]]
 name = "df-pcb"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-catalog",
  "df-core",
@@ -487,7 +487,7 @@ dependencies = [
 
 [[package]]
 name = "df-radiation"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-optics",
  "serde",
@@ -496,7 +496,7 @@ dependencies = [
 
 [[package]]
 name = "df-schema"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-core",
  "serde",
@@ -505,7 +505,7 @@ dependencies = [
 
 [[package]]
 name = "df-server"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-academic",
  "df-analysis",
@@ -537,7 +537,7 @@ dependencies = [
 
 [[package]]
 name = "df-spectro"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-core",
  "serde_json",
@@ -545,7 +545,7 @@ dependencies = [
 
 [[package]]
 name = "df-spice-bridge"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "df-catalog",
  "df-core",
@@ -556,7 +556,7 @@ dependencies = [
 
 [[package]]
 name = "df-spice-chain"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "serde",
 ]

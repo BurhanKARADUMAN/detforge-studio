@@ -1,6 +1,6 @@
-# DetForge Studio — Kullanıcı Kılavuzu İndeksi (E0–E11, v1.0.1)
+# DetForge Studio — Kullanıcı Kılavuzu İndeksi (E0–E11, v1.0.2)
 
-Bu dizin DetForge Studio (`v1.0.1`) içindeki tüm fizik ve mühendislik motorlarının (**E0–E11** ve **Yerel Asistan**) Türkçe kullanıcı kılavuzlarını, çalışan örneklerini ve bilinen sınırlarını toplar.
+Bu dizin DetForge Studio (`v1.0.2`) içindeki tüm fizik ve mühendislik motorlarının (**E0–E11** ve **Yerel Asistan**) Türkçe kullanıcı kılavuzlarını, çalışan örneklerini ve bilinen sınırlarını toplar.
 
 - Doğrulama sonuçları yakında yayımlanacak doğrulama makalesinde raporlanacaktır; açık benchmark ve ham kalibrasyon veri setleri bu açık kaynak sürümde dağıtılmaz (bkz. `scripts/fetch_and_calibrate.py`).
 - Motor bazlı kodda zorlanan girdi sınırları ve çalıştırılabilir denetim tablosu: [`motor-sinirlari.md`](motor-sinirlari.md).
