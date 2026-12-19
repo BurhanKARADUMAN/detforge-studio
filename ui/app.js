@@ -2246,6 +2246,14 @@ function applyLanguage(lang) {
     el.title = t(el.getAttribute("data-i18n-title"));
   });
   if (typeof renderGallerySelector === "function") renderGallerySelector();
+  const selRec = $("selRecent");
+  if (selRec && selRec.options.length > 0 && selRec.options[0].value === "") {
+    selRec.options[0].textContent = currentLang === "tr" ? "Son projeler…" : "Recent projects…";
+  }
+  if (typeof lastEngines !== "undefined" && lastEngines) {
+    renderEngineMatrix();
+    renderEnginesPopover();
+  }
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
   });
