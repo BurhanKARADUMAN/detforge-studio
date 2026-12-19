@@ -2,9 +2,8 @@
 set -euo pipefail
 
 REPO="BurhanKARADUMAN/detforge-studio"
-TAG="v1.0.1"
-ASSET="detforge-1.0.1-linux-x86_64.tar.gz"
-URL="https://github.com/${REPO}/releases/download/${TAG}/${ASSET}"
+ASSET="detforge-linux-x86_64.tar.gz"
+URL="https://github.com/${REPO}/releases/latest/download/${ASSET}"
 TMP_TAR="/tmp/${ASSET}"
 TMP_DIR="/tmp/detforge-pkg-extract"
 
@@ -13,7 +12,7 @@ mkdir -p target/release
 download_pkg() {
   rm -f "$TMP_TAR"
   if command -v gh >/dev/null 2>&1; then
-    if gh release download "$TAG" --repo "$REPO" --pattern "$ASSET" --output "$TMP_TAR" --clobber 2>/dev/null; then
+    if gh release download --repo "$REPO" --pattern "$ASSET" --output "$TMP_TAR" --clobber 2>/dev/null; then
       return 0
     fi
   fi
@@ -38,12 +37,12 @@ if download_pkg; then
     done
     rm -rf "$TMP_DIR" "$TMP_TAR"
     if [ -x target/release/df-server ] || [ -x target/release/df-studio ]; then
-      echo "Installed prebuilt Linux binaries from ${TAG} (${ASSET})."
+      echo "Installed prebuilt Linux binaries from latest release (${ASSET})."
       exit 0
     fi
   fi
   rm -rf "$TMP_DIR" "$TMP_TAR"
 fi
 
-echo "Prebuilt Linux package unavailable; falling back to cargo build --release -p df-cli..."
-cargo build --release -p df-cli
+echo "Prebuilt Linux package unavailable; falling back to cargo build --release -p df-server -p df-cli..."
+cargo build --release -p df-server -p df-cli
