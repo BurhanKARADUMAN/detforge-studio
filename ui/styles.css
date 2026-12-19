@@ -1790,6 +1790,30 @@ tr:hover td {
 .ft-pill-ok { color: #059669; }
 .ft-pill-warn { color: #d97706; }
 
+/* Subtle maturity pill for experimental engine tabs & CAD feature tree */
+.tab-exp-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: #92400e;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  vertical-align: middle;
+}
+.ft-exp-note {
+  padding: 6px 10px;
+  background: #fffbeb;
+  border-bottom: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
 /* Modals (Clean Light Dialogs) */
 .modal-card, .modal-content, .dialog-box {
   background: #ffffff;

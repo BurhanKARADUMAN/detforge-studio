@@ -541,3 +541,56 @@ fn default_language_uses_navigator_and_safe_local_storage() {
         }
     }
 }
+
+#[test]
+fn experimental_badges_and_hidden_validation_tab_match_maturity_policy() {
+    let html = ui("index.html");
+    // Validation ("bench") tab is hidden in the public UI.
+    assert!(
+        !html.contains("data-tab=\"bench\"") && !html.contains("id=\"tab-bench\""),
+        "bench (Validation) tab must be hidden in the public UI"
+    );
+
+    // 3D tab stays core (only its CAD feature tree carries an inline experimental badge).
+    let tab3d_line = html
+        .lines()
+        .find(|l| l.contains("data-tab=\"3d\""))
+        .expect("3d tab button");
+    assert!(
+        !tab3d_line.contains("tab-exp-badge"),
+        "3d tab must stay core without a tab-level experimental badge"
+    );
+    let ft_start = html
+        .find("id=\"featureTreePanel\"")
+        .expect("featureTreePanel");
+    let ft_slice = &html[ft_start..(ft_start + 500).min(html.len())];
+    assert!(
+        ft_slice.contains("tab-exp-badge") && ft_slice.contains("cadExpNote"),
+        "CAD feature tree panel must include inline experimental badge and note"
+    );
+
+    // Approved experimental tabs carry the experimental badge and tooltip key.
+    for tab in [
+        "field",
+        "chain",
+        "suite",
+        "fem",
+        "optuq",
+        "imaging",
+        "radiation",
+        "neutron",
+        "spectro",
+    ] {
+        let needle = format!("data-tab=\"{tab}\"");
+        let line = html
+            .lines()
+            .find(|l| l.contains(&needle))
+            .unwrap_or_else(|| panic!("missing tab button {tab}"));
+        assert!(
+            line.contains("tab-exp-badge")
+                && line.contains("ttlExpModel")
+                && line.contains(">experimental<"),
+            "experimental tab '{tab}' missing badge or tooltip: {line}"
+        );
+    }
+}

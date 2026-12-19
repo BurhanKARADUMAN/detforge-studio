@@ -143,31 +143,30 @@
         <button id="catBtnStudy" class="cat-btn" type="button" data-cat="study" data-i18n="catStudy">Tarama &amp; Doğrulama</button>
         <button id="catBtnTools" class="cat-btn" type="button" data-cat="tools" data-i18n="catTools">Analiz &amp; Araçlar</button>
         <div class="cat-spacer"></div>
-        <button id="catBtnAll" class="cat-btn cat-all-btn" type="button" data-cat="all" data-i18n="catAll" data-i18n-title="ttlCatAll" title="Tüm 22 sekmeyi birlikte göster / yalnız aktif kategoriyi göster">Tümü (22)</button>
+        <button id="catBtnAll" class="cat-btn cat-all-btn" type="button" data-cat="all" data-i18n="catAll" data-i18n-title="ttlCatAll" title="Tüm 21 sekmeyi birlikte göster / yalnız aktif kategoriyi göster">Tümü (21)</button>
       </div>
       <div class="tabbar">
         <button class="tab active" data-tab="3d" data-i18n="tab3d">3B Geometri &amp; İzler</button>
         <button class="tab" data-tab="spice" data-i18n="tabSpice">SPICE &amp; Netlist</button>
         <button class="tab" data-tab="mca" data-i18n="tabMca">MCA Spektroskopi</button>
-        <button class="tab" data-tab="field" data-i18n="tabField">COMSOL &amp; Ramo</button>
+        <button class="tab" data-tab="field" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements."><span data-i18n="tabField">COMSOL &amp; Ramo</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
         <button class="tab" data-tab="sweep" data-i18n="tabSweep">Parametrik Tarama</button>
         <button class="tab" data-tab="coinc" data-i18n="tabCoinc">Çakışma &amp; TOF</button>
-        <button class="tab" data-tab="chain" data-i18n="tabChain">SPICE Zinciri</button>
-        <button class="tab" data-tab="suite" data-i18n="tabSuite">Motorlar · 3B MCA</button>
+        <button class="tab" data-tab="chain" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements."><span data-i18n="tabChain">SPICE Zinciri</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
+        <button class="tab" data-tab="suite" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements."><span data-i18n="tabSuite">Motorlar · 3B MCA</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
         <button class="tab" data-tab="calib" data-i18n="tabCalib">Kalibrasyon (EC)</button>
         <button class="tab" data-tab="hw" data-i18n="tabHw">Donanım Köprüsü</button>
-        <button data-i18n-title="ttlTabFem" class="tab" data-tab="fem" data-i18n="tabFem" title="FEM heat / structural / electrostatics (project physics block)">FEM Fiziği</button>
+        <button data-i18n-title="ttlExpModel" class="tab" data-tab="fem" title="Early-stage model; not validated against measurements."><span data-i18n="tabFem">FEM Fiziği</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
         <button data-i18n-title="ttlTabOptics" class="tab" data-tab="optics" data-i18n="tabOptics" title="Optical ray-tracing (LOD-1.5): crystal + wrap finish + SiPM">Optik (LOD-1.5)</button>
         <button data-i18n-title="ttlTabDaq" class="tab" data-tab="daq" data-i18n="tabDaq" title="DAQ / DSP: analog TIA/SPICE → ADC → FPGA filter → TDC + M-of-N">DAQ / DSP</button>
-        <button data-i18n-title="ttlTabOptuq" class="tab" data-tab="optuq" data-i18n="tabOptuq" title="Design optimization (Bayesian) &amp; uncertainty quantification (Sobol, MC)">Optimizasyon &amp; UQ</button>
-        <button class="tab" data-tab="bench" data-i18n="tabBench">Doğrulama</button>
+        <button data-i18n-title="ttlExpModel" class="tab" data-tab="optuq" title="Early-stage model; not validated against measurements."><span data-i18n="tabOptuq">Optimizasyon &amp; UQ</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
         <button class="tab" data-tab="history" data-i18n="tabHistory">Geçmiş</button>
         <button data-i18n-title="ttlTabAnalysis" class="tab" data-tab="analysis" data-i18n="tabAnalysis" title="Python / ROOT analysis of archived runs">Analiz</button>
         <button data-i18n-title="ttlTabAssistant" class="tab" data-tab="assistant" data-i18n="tabAssistant" title="Local documentation assistant &amp; guided start (127.0.0.1 only)">Asistan</button>
-        <button data-i18n-title="ttlTabImaging" class="tab" data-tab="imaging" data-i18n="tabImaging" title="Tomografik reconstruction: FBP / OSEM / muon scattering (df-imaging)">Görüntüleme (Tomografi)</button>
-        <button data-i18n-title="ttlTabRadiation" class="tab" data-tab="radiation" data-i18n="tabRadiation" title="Radyasyon hasarı &amp; yaşlanma (df-radiation): akı/doz profili, DCR/LCE/çözünürlük/CTR, EOL eşiği">Radyasyon &amp; Yaşlanma</button>
-        <button data-i18n-title="ttlTabNeutron" class="tab" data-tab="neutron" data-i18n="tabNeutron" title="Nötron &amp; PSD (df-neutron): 2B PSD yoğunluk haritası, FoM hesaplayıcı ve moderatör kalınlık tarayıcı">Nötron &amp; PSD</button>
-        <button data-i18n-title="ttlTabSpectro" class="tab" data-tab="spectro" data-i18n="tabSpectro" title="İleri Spektroskopi &amp; ANSI N42.42 (df-spectro): etkileşimli pik etiketleme, Bayes izotop tanıma, N42.42 yükle/indir ve Currie MDA tablosu">İleri Spektroskopi &amp; N42.42</button>
+        <button data-i18n-title="ttlExpModel" class="tab" data-tab="imaging" title="Early-stage model; not validated against measurements."><span data-i18n="tabImaging">Görüntüleme (Tomografi)</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
+        <button data-i18n-title="ttlExpModel" class="tab" data-tab="radiation" title="Early-stage model; not validated against measurements."><span data-i18n="tabRadiation">Radyasyon &amp; Yaşlanma</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
+        <button data-i18n-title="ttlExpModel" class="tab" data-tab="neutron" title="Early-stage model; not validated against measurements."><span data-i18n="tabNeutron">Nötron &amp; PSD</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
+        <button data-i18n-title="ttlExpModel" class="tab" data-tab="spectro" title="Early-stage model; not validated against measurements."><span data-i18n="tabSpectro">İleri Spektroskopi &amp; N42.42</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
         <div class="tab-spacer"></div>
         <span data-i18n-init="runMetaReady" id="runMeta" class="muted small">Ready</span>
       </div>
@@ -192,7 +191,11 @@
         <div id="viewport3dSplit" class="viewport-3d-split">
           <canvas id="canvas3d" class="main-canvas"></canvas>
           <aside id="featureTreePanel" class="feature-tree-panel hidden">
-            <div class="pane-title" data-i18n="paneFeatureTree">Özellik Ağacı</div>
+            <div class="pane-title pane-title-row">
+              <span data-i18n="paneFeatureTree">Özellik Ağacı</span>
+              <span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span>
+            </div>
+            <div class="ft-exp-note" data-i18n="cadExpNote">Parametrik CAD özellik ağacı ve CSG işlemleri deneysel aşamadadır.</div>
             <div id="featureTree" class="tree-list ft-scroll"></div>
           </aside>
         </div>
@@ -1130,16 +1133,6 @@
             <canvas id="canvasOptuqDist" class="main-canvas" style="height: 280px;"></canvas>
           </div>
         </div>
-      </div>
-
-      <div id="tab-bench" class="tab-panel">
-        <div class="field-toolbar">
-          <strong data-i18n="benchTitle">Doğrulama panosu</strong>
-          <button id="benchRefresh" class="btn" data-i18n="histRefresh">Yenile</button>
-          <span id="benchSummary" class="small"></span>
-        </div>
-        <p class="small muted" data-i18n="benchNote">Doğrulama çalışmaları sürmektedir; benchmark veri setleri bu açık kaynak sürümde yer almaz (bkz. scripts/fetch_and_calibrate.py).</p>
-        <div id="benchTable"></div>
       </div>
 
       <div id="tab-history" class="tab-panel">

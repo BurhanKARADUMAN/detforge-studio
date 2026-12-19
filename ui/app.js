@@ -1031,10 +1031,12 @@ const I18N = {
     catElec: "Elektronik & DAQ",
     catSpec: "Spektroskopi & MCA",
     catAdv: "İleri Motorlar",
-    catStudy: "Tarama & Doğrulama",
+    catStudy: "Tarama & Kalibrasyon",
     catTools: "Analiz & Araçlar",
-    catAll: "Tümü (22)",
-    ttlCatAll: "Tüm 22 sekmeyi birlikte göster / yalnız aktif kategoriyi göster",
+    catAll: "Tümü (21)",
+    ttlCatAll: "Tüm 21 sekmeyi birlikte göster / yalnız aktif kategoriyi göster",
+    ttlExpModel: "Erken aşama model; deneysel ölçümlerle henüz doğrulanmadı.",
+    cadExpNote: "Parametrik CAD özellik ağacı ve CSG işlemleri deneysel aşamadadır.",
     btnInspectorHide: "Ayarlar",
     ttlInspectorToggle: "Ayarlar panelini gizle / göster",
     msgRootNoFile: "Henüz Geant4 step2_hits.root dosyası yok — önce Doğruluk → LOD-1 veya LOD-2 ile bir koşu yapın ya da geçerli .root yolu girin.",
@@ -2096,10 +2098,12 @@ const I18N = {
     catElec: "Electronics & DAQ",
     catSpec: "Spectroscopy & MCA",
     catAdv: "Advanced Engines",
-    catStudy: "Studies & Validation",
+    catStudy: "Studies & Calibration",
     catTools: "Analysis & Tools",
-    catAll: "All (22)",
-    ttlCatAll: "Show all 22 tabs together / show active category only",
+    catAll: "All (21)",
+    ttlCatAll: "Show all 21 tabs together / show active category only",
+    ttlExpModel: "Early-stage model; not validated against measurements.",
+    cadExpNote: "Parametric CAD feature tree and CSG booleans are experimental.",
     btnInspectorHide: "Settings",
     ttlInspectorToggle: "Hide / show Settings panel",
     msgRootNoFile: "No Geant4 step2_hits.root found yet — run Fidelity → LOD-1 or LOD-2 first, or enter a .root file path.",
@@ -2392,7 +2396,7 @@ const TAB_CATEGORIES = {
   elec: ["spice", "chain", "daq", "hw"],
   spec: ["mca", "spectro", "coinc"],
   adv: ["imaging", "radiation", "neutron", "suite"],
-  study: ["sweep", "optuq", "calib", "bench"],
+  study: ["sweep", "optuq", "calib"],
   tools: ["analysis", "history", "assistant"],
 };
 let activeCategory = "geo";
@@ -7609,10 +7613,10 @@ async function compareSelectedRuns() {
 }
 
 function setupHistory() {
-  $("histRefresh").addEventListener("click", loadHistory);
-  $("benchRefresh").addEventListener("click", loadBenchmarks);
+  $("histRefresh")?.addEventListener("click", loadHistory);
+  $("benchRefresh")?.addEventListener("click", loadBenchmarks);
   document.addEventListener("detforge:lang", () => {
-    if ($("benchTable").firstChild) loadBenchmarks();
+    if ($("benchTable")?.firstChild) loadBenchmarks();
   });
   $("histCompare").addEventListener("click", compareSelectedRuns);
   $("histList").addEventListener("change", (e) => {
