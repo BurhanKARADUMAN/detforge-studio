@@ -511,3 +511,33 @@ fn ui_scripts_have_no_unguarded_turkish_strings() {
         );
     }
 }
+
+#[test]
+fn default_language_uses_navigator_and_safe_local_storage() {
+    let app = ui("app.js");
+    assert!(
+        app.contains("function detectInitialLang()"),
+        "expected detectInitialLang() helper in ui/app.js"
+    );
+    assert!(
+        app.contains("navigator.language") && app.contains("startsWith(\"tr\")"),
+        "default language must follow navigator.language.startsWith(\"tr\")"
+    );
+    // Every localStorage access must be inside a try block (embedded preview safety).
+    for (idx, line) in app.lines().enumerate() {
+        if line.contains("localStorage.") {
+            let start = idx.saturating_sub(3);
+            let window: String = app
+                .lines()
+                .skip(start)
+                .take(idx - start + 1)
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(
+                window.contains("try {"),
+                "localStorage call on line {} must be guarded by try/catch",
+                idx + 1
+            );
+        }
+    }
+}

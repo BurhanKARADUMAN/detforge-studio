@@ -1247,7 +1247,9 @@ html, body {
 }
 
 body {
-  grid-template-rows: 48px 1fr 32px;
+  grid-template-rows: auto 1fr 32px;
+  max-width: 100vw;
+  overflow-x: hidden;
 }
 
 /* --- Top COMSOL-Inspired Navy Ribbon --- */
@@ -1255,12 +1257,13 @@ body {
   background: linear-gradient(180deg, #163b61 0%, #0f2b48 100%);
   border-bottom: 1px solid #091d33;
   color: #f8fafc;
-  padding: 0 10px;
+  padding: 5px 10px;
   gap: 6px;
-  flex-wrap: nowrap;
-  height: 48px;
-  overflow-x: auto;
-  overflow-y: visible;
+  row-gap: 5px;
+  flex-wrap: wrap;
+  min-height: 48px;
+  height: auto;
+  overflow: visible;
 }
 .topbar .brand {
   color: #ffffff;
@@ -1280,8 +1283,17 @@ body {
 }
 .topbar .toolbar-controls {
   gap: 6px;
-  flex-wrap: nowrap;
+  row-gap: 5px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
   min-width: 0;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 .topbar .inline-ctrl {
   color: #cbd5e1;
@@ -1797,7 +1809,44 @@ tr:hover td {
 .err-text { color: #dc2626 !important; }
 .ok-text { color: #047857 !important; }
 
-/* Responsive Safety: Never Starve Viewport on Medium/Narrow Windows */
+/* Responsive Safety: Never Starve Viewport or Overflow Topbar on 900–1280px Windows */
+.workbench, .viewport-pane {
+  min-width: 0;
+}
+.cat-ribbon {
+  flex-wrap: wrap;
+}
+@media (max-width: 1380px) {
+  .topbar {
+    padding: 5px 10px;
+    gap: 6px;
+    row-gap: 5px;
+  }
+  .topbar .brand {
+    order: 1;
+  }
+  .topbar .topbar-actions {
+    order: 2;
+    margin-left: auto;
+  }
+  .topbar .toolbar-controls {
+    order: 3;
+    flex: 1 0 100%;
+    gap: 5px;
+    row-gap: 5px;
+  }
+  .topbar .btn {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+  .topbar select {
+    padding: 3px 5px;
+    font-size: 11.5px;
+  }
+  #selProject { max-width: 145px; }
+  #selGallery { max-width: 140px; }
+  #selRecent { max-width: 105px; }
+}
 @media (max-width: 1180px) {
   .workbench {
     grid-template-columns: 205px 250px minmax(0, 1fr);

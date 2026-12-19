@@ -2150,7 +2150,18 @@ const I18N = {
 
 const _dfUrlParams = new URLSearchParams(window.location.search);
 const _dfUrlLang = _dfUrlParams.get("lang");
-let currentLang = (_dfUrlLang === "tr" || _dfUrlLang === "en") ? _dfUrlLang : (localStorage.getItem("df_studio_lang") || "tr");
+function detectInitialLang() {
+  if (_dfUrlLang === "tr" || _dfUrlLang === "en") return _dfUrlLang;
+  try {
+    const saved = localStorage.getItem("df_studio_lang");
+    if (saved === "tr" || saved === "en") return saved;
+  } catch (_) {
+    /* ignore storage restrictions in embedded previews */
+  }
+  const nav = typeof navigator !== "undefined" && navigator.language ? String(navigator.language).toLowerCase() : "";
+  return nav.startsWith("tr") ? "tr" : "en";
+}
+let currentLang = detectInitialLang();
 const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
 /** Translated text with `{name}` placeholders filled from `vars`; shared with fem.js / analysis.js. */
 const tf = (key, vars = {}) => t(key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
@@ -2222,7 +2233,11 @@ function getTreeSections() {
 
 function applyLanguage(lang) {
   currentLang = lang === "en" ? "en" : "tr";
-  localStorage.setItem("df_studio_lang", currentLang);
+  try {
+    localStorage.setItem("df_studio_lang", currentLang);
+  } catch (_) {
+    /* ignore storage restrictions in embedded previews */
+  }
   document.documentElement.lang = currentLang;
   $("btnLangTr")?.classList.toggle("active", currentLang === "tr");
   $("btnLangEn")?.classList.toggle("active", currentLang === "en");
@@ -8564,6 +8579,15 @@ async function runComsolBatchStudy() {
 }
 
 async function init() {
+  document.documentElement.lang = currentLang;
+  $("btnLangTr")?.classList.toggle("active", currentLang === "tr");
+  $("btnLangEn")?.classList.toggle("active", currentLang === "en");
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.innerHTML = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.getAttribute("data-i18n-title"));
+  });
   setupViewportInteractions();
   $("btnRun").addEventListener("click", onRunButtonClick);
   $("btnExportProj").addEventListener("click", () => {
