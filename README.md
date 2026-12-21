@@ -2,7 +2,7 @@
 
 An open-source workbench for simulating particle detectors together with their readout electronics.
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25344485.svg)](https://doi.org/10.5281/zenodo.25344485) [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/BurhanKARADUMAN/detforge-studio?quickstart=1)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25344484-1682D4)](https://doi.org/10.5281/zenodo.25344484) [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/BurhanKARADUMAN/detforge-studio?quickstart=1)
 
 **Run in GitHub Codespaces (3 steps, GitHub account required):**
 1. Click **Open in GitHub Codespaces** above and wait for the container to start (downloads the prebuilt Linux release binary; falls back to a local Rust build if unavailable).
@@ -185,7 +185,9 @@ Parts of the codebase were developed with the assistance of AI coding tools; des
 
 If you use DetForge Studio in academic work, please cite it using the metadata in [CITATION.cff](CITATION.cff):
 
-> Karaduman, B. (2026). *DetForge Studio* (v1.0.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25344485
+> Karaduman, B. (2026). *DetForge Studio* (v1.0.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25500920
+
+That DOI is for v1.0.3. To cite the project across all versions, use https://doi.org/10.5281/zenodo.25344484, which always resolves to the latest release.
 
 ## License
 

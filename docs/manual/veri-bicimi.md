@@ -240,7 +240,7 @@ df-studio report <run_id> [-o <dizin>]         # <run_id>-report.md (+ .png), va
 
 Rapor her istekte arşivden yeniden üretilir; run dizinine hiçbir şey yazılmaz. UI'de Analiz sekmesinde
 "⬇ Rapor" ve (grafik varsa) "⬇ Grafik" düğmeleri, "⬇ Koşu verisi" ise raporu da içeren zip'i indirir.
-Örnek: [`ornek-rapor/`](ornek-rapor/20261209-185845-000-report.md) (LYSO örneği, LOD-0, behavioral SPICE).
+Örnek üretmek için `df-studio run examples/lyso_sipm_tia.dfproj.json` komutunu çalıştırın (LYSO örneği, LOD-0, behavioral SPICE).
 
 İçerik:
 
