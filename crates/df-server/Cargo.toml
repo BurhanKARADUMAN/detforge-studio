@@ -30,6 +30,7 @@ df-optics = { path = "../df-optics" }
 df-daq = { path = "../df-daq" }
 df-imaging = { path = "../df-imaging" }
 df-neutron = { path = "../df-neutron" }
+df-pcb = { path = "../df-pcb" }
 df-spectro = { path = "../df-spectro" }
 df-opt = { path = "../df-opt" }
 df-radiation = { path = "../df-radiation" }
