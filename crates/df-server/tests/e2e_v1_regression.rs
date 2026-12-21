@@ -30,7 +30,7 @@ fn call_json(method: &str, path: &str, body: Value) -> (u16, Value) {
 
 #[test]
 fn api_metadata_static_ui_and_v1_0_0_versioning() {
-    assert_eq!(env!("CARGO_PKG_VERSION"), "1.0.2");
+    assert_eq!(env!("CARGO_PKG_VERSION"), "1.0.3");
 
     let (code_state, state) = call_json("GET", "/api/state", json!({}));
     assert_eq!(code_state, 200);

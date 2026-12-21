@@ -1,6 +1,6 @@
 ; Inno Setup. Compile after tools/package_win.py:  ISCC tools\detforge.iss
 ; Not signed, not published.
-#define AppVer "1.0.2"
+#define AppVer "1.0.3"
 [Setup]
 AppName=DetForge Studio
 AppVersion={#AppVer}

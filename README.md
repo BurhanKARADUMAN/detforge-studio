@@ -23,9 +23,9 @@ An open-source workbench for simulating particle detectors together with their r
 
 ## Demo Video
 
-[![DetForge Studio demo](docs/img/demo.gif)](https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.2/detforge-demo.mp4)
+[![DetForge Studio demo](docs/img/demo.gif)](https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.3/detforge-demo.mp4)
 
-Full demo video (MP4, ~1 min): https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.2/detforge-demo.mp4
+Full demo video (MP4, ~1 min): https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.3/detforge-demo.mp4
 
 ## Visual Showcase
 
@@ -180,7 +180,7 @@ Parts of the codebase were developed with the assistance of AI coding tools; des
 
 If you use DetForge Studio in academic work, please cite it using the metadata in [CITATION.cff](CITATION.cff):
 
-> Karaduman, B. (2026). *DetForge Studio* (v1.0.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25344485
+> Karaduman, B. (2026). *DetForge Studio* (v1.0.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25344485
 
 ## License
 

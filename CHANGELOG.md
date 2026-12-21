@@ -5,6 +5,20 @@ All notable changes to DetForge Studio will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-12-21
+
+### Added
+- **PCB Design tab (`df-pcb`, experimental; `POST /api/pcb`, `ui/pcb.js`):** the built-in LYSO SiPM + fast TIA 2-layer carrier is placed, shown with its rat's-nest airwires, routed (A* or Lee grid router), checked by the DRC, and its trace/via parasitics are extracted and fed into a behavioural TIA pulse model; the pulse is compared with the ideal case and with the same placement routed on a 4-layer stackup, and the RS-274X Gerber + Excellon drill output is listed with a top-copper preview. A deliberately faulty board shows DRC markers and the violation list.
+- **Compton camera mode in Imaging (`compton2d`, experimental):** synthetic two-plane camera (Klein–Nishina scattering, energy and position blur) imaging two Cs-137 point sources, with single-pass cone back-projection, list-mode LM-MLEM and the angular resolution measure (ARM) distribution.
+- **Analytic planar field maps for CZT, CdTe and HPGe (`examples/fields/*_analytic.txt`):** closed-form uniform-field files (not COMSOL solves) so the semiconductor 3D MCA and the Shockley–Ramo tab can run every listed material without the mismatch override.
+- **Gallery:** BGO + NNVT N2014 PMT + Cs-137 example.
+
+### Fixed
+- **Compton cone convention (`df-imaging`):** the cone axis now points from the absorber back through the scatter point (reversed scattered-photon direction), so the source lies at the Compton angle from the incident direction; the previous scatter→absorber axis placed reconstructed sources on the wrong side for physical events. Test events are now generated with physical kinematics.
+- **Imaging grid size per mode:** switching to Muon 3D (max 40) or Compton (max 64) resets the size field instead of failing with an out-of-range error.
+- **Field file / material matching:** choosing a material selects the matching field file; the default field file stays the Si PIN example.
+- **Gallery selector:** examples blocked by a missing library component are no longer listed as runnable entries (the guided assistant still explains them).
+
 ## [1.0.2] - 2026-12-19
 
 ### Added

@@ -48,6 +48,7 @@ pub mod imaging_api;
 pub mod neutron_api;
 pub mod opt_api;
 pub mod optics_api;
+pub mod pcb_api;
 pub mod radiation_api;
 pub mod session;
 pub mod spectro_api;
@@ -2662,6 +2663,13 @@ pub fn workbench_route(method: &str, path: &str, body: &[u8], root: &Path) -> Op
             },
             Err(e) => error_response(400, &format!("Invalid UTF-8 body for /api/neutron: {e}")),
         },
+        ("POST", "/api/pcb") => match std::str::from_utf8(body) {
+            Ok(text) => match pcb_api::handle(text) {
+                Ok(v) => reply(Ok::<_, String>(v), 500),
+                Err((code, msg)) => error_response(code, &msg),
+            },
+            Err(e) => error_response(400, &format!("Invalid UTF-8 body for /api/pcb: {e}")),
+        },
         ("POST", "/api/spectro") => match std::str::from_utf8(body) {
             Ok(text) => match spectro_api::handle(text) {
                 Ok(v) => reply(Ok::<_, String>(v), 500),
@@ -3132,7 +3140,15 @@ mod tests {
         let v: serde_json::Value = serde_json::from_slice(&resp.body).unwrap();
         let entries = v["entries"].as_array().unwrap();
         let ids: Vec<&str> = entries.iter().map(|e| e["id"].as_str().unwrap()).collect();
-        assert_eq!(ids, ["lyso_sipm_tia", "muon_telescope", "nai_cs137"]);
+        assert_eq!(
+            ids,
+            [
+                "lyso_sipm_tia",
+                "muon_telescope",
+                "nai_cs137",
+                "bgo_pmt_cs137"
+            ]
+        );
         let catalog = Catalog::load_from_dir(&root.join("library")).unwrap();
         for e in entries {
             let id = e["id"].as_str().unwrap();

@@ -24,7 +24,7 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <strong translate="no">DetForge Studio</strong>
-      <span id="versionBadge" class="badge">v1.0.2</span>
+      <span id="versionBadge" class="badge">v1.0.3</span>
       <button data-i18n-title="ttlPanels" id="btnTogglePanels" class="btn small-btn" data-i18n="btnPanels" title="Yan panelleri gizle / göster">◀ Paneller</button>
     </div>
 
@@ -143,7 +143,7 @@
         <button id="catBtnStudy" class="cat-btn" type="button" data-cat="study" data-i18n="catStudy">Tarama &amp; Doğrulama</button>
         <button id="catBtnTools" class="cat-btn" type="button" data-cat="tools" data-i18n="catTools">Analiz &amp; Araçlar</button>
         <div class="cat-spacer"></div>
-        <button id="catBtnAll" class="cat-btn cat-all-btn" type="button" data-cat="all" data-i18n="catAll" data-i18n-title="ttlCatAll" title="Tüm 21 sekmeyi birlikte göster / yalnız aktif kategoriyi göster">Tümü (21)</button>
+        <button id="catBtnAll" class="cat-btn cat-all-btn" type="button" data-cat="all" data-i18n="catAll" data-i18n-title="ttlCatAll" title="Tüm 22 sekmeyi birlikte göster / yalnız aktif kategoriyi göster">Tümü (22)</button>
       </div>
       <div class="tabbar">
         <button class="tab active" data-tab="3d" data-i18n="tab3d">3B Geometri &amp; İzler</button>
@@ -156,6 +156,7 @@
         <button class="tab" data-tab="suite" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements."><span data-i18n="tabSuite">Motorlar · 3B MCA</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
         <button class="tab" data-tab="calib" data-i18n="tabCalib">Kalibrasyon (EC)</button>
         <button class="tab" data-tab="hw" data-i18n="tabHw">Donanım Köprüsü</button>
+        <button data-i18n-title="ttlExpModel" class="tab" data-tab="pcb" title="Early-stage model; not validated against measurements."><span data-i18n="tabPcb">PCB Tasarımı</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
         <button data-i18n-title="ttlExpModel" class="tab" data-tab="fem" title="Early-stage model; not validated against measurements."><span data-i18n="tabFem">FEM Fiziği</span><span class="tab-exp-badge" translate="no" data-i18n-title="ttlExpModel" title="Early-stage model; not validated against measurements.">experimental</span></button>
         <button data-i18n-title="ttlTabOptics" class="tab" data-tab="optics" data-i18n="tabOptics" title="Optical ray-tracing (LOD-1.5): crystal + wrap finish + SiPM">Optik (LOD-1.5)</button>
         <button data-i18n-title="ttlTabDaq" class="tab" data-tab="daq" data-i18n="tabDaq" title="DAQ / DSP: analog TIA/SPICE → ADC → FPGA filter → TDC + M-of-N">DAQ / DSP</button>
@@ -1266,7 +1267,7 @@
 
       <div id="tab-imaging" class="tab-panel">
         <div class="field-toolbar">
-          <label class="inline-ctrl"><span data-i18n="imgLblMode">Mod</span><select id="selImgMode" translate="no"><option value="osem2d">OSEM 2D</option><option value="fbp2d">FBP 2D</option><option value="muon3d">Muon 3D</option></select></label>
+          <label class="inline-ctrl"><span data-i18n="imgLblMode">Mod</span><select id="selImgMode" translate="no"><option value="osem2d">OSEM 2D</option><option value="fbp2d">FBP 2D</option><option value="muon3d">Muon 3D</option><option value="compton2d">Compton camera</option></select></label>
           <label class="inline-ctrl"><span data-i18n="imgLblN">Boyut (px)</span><input type="number" id="numImgN" min="8" max="256" value="64" style="width:64px;" /></label>
           <label class="inline-ctrl"><span data-i18n="imgLblAngles">Açı</span><input type="number" id="numImgAngles" min="8" max="360" value="90" style="width:60px;" /></label>
           <label class="inline-ctrl"><span data-i18n="imgLblFilter">Filtre</span><select id="selImgFilter" translate="no"><option value="shepp_logan">Shepp-Logan</option><option value="ramlak">Ram-Lak</option><option value="hann">Hann</option></select></label>
@@ -1278,6 +1279,10 @@
             <label class="inline-ctrl"><span data-i18n="imgLblVoxel">Voxel (mm)</span><input type="number" id="numImgVoxel" min="0.5" max="50" step="0.5" value="5" style="width:64px;" /></label>
             <label class="inline-ctrl"><span data-i18n="imgLblMomentum">Muon p (MeV/c)</span><input type="number" id="numImgMomentum" min="100" max="1000000" value="3000" style="width:80px;" /></label>
             <label class="inline-ctrl"><span data-i18n="imgLblTracks">İz sayısı</span><input type="number" id="numImgTracks" min="100" max="20000" step="100" value="2000" style="width:74px;" /></label>
+          </span>
+          <span id="imgComptonCtrls" class="hidden">
+            <label class="inline-ctrl"><span data-i18n="imgLblEvents">Olay</span><input type="number" id="numImgEvents" min="50" max="5000" step="50" value="800" style="width:70px;" /></label>
+            <label class="inline-ctrl"><span data-i18n="imgLblEres">ΔE FWHM @662 keV (%)</span><input type="number" id="numImgEres" min="0.1" max="20" step="0.5" value="2" style="width:58px;" /></label>
           </span>
           <button id="btnRunImaging" class="btn primary" data-i18n="btnRunImaging">▶ Görüntüleme Çalıştır</button>
           <span id="imgStatus" class="small muted"></span>
@@ -1292,11 +1297,11 @@
         <div class="metrics-row" id="imgMetrics"></div>
         <div class="split-plots">
           <div class="plot-box">
-            <div class="canvas-toolbar"><strong data-i18n="imgViewTitle">Yeniden Yapılandırılmış Görüntü (kesit)</strong></div>
+            <div class="canvas-toolbar"><strong id="imgViewTitle" data-i18n-init="imgViewTitle">Yeniden Yapılandırılmış Görüntü (kesit)</strong></div>
             <canvas id="canvasImgView" class="main-canvas" style="height: 340px;"></canvas>
           </div>
           <div class="plot-box">
-            <div class="canvas-toolbar"><strong data-i18n="imgProfilesTitle">Satır / Sütun Profilleri</strong></div>
+            <div class="canvas-toolbar"><strong id="imgProfilesTitle" data-i18n-init="imgProfilesTitle">Satır / Sütun Profilleri</strong></div>
             <canvas id="canvasImgProfiles" class="main-canvas" style="height: 340px;"></canvas>
           </div>
         </div>
@@ -1389,6 +1394,54 @@
             <canvas id="canvasRadCtr" class="main-canvas" style="height: 230px;"></canvas>
           </div>
         </div>
+      </div>
+
+      <div id="tab-pcb" class="tab-panel">
+        <div class="field-toolbar">
+          <label class="inline-ctrl"><span data-i18n="pcbLblBoard">Kart</span><select id="selPcbBoard">
+            <option value="carrier" data-i18n="pcbBoardCarrier" selected>LYSO SiPM + Hızlı TIA taşıyıcı (2 katman)</option>
+            <option value="faulty" data-i18n="pcbBoardFaulty">Kasıtlı hatalı kart (DRC gösterimi)</option>
+          </select></label>
+          <label class="inline-ctrl"><span data-i18n="pcbLblRouter">Yönlendirici</span><select id="selPcbRouter">
+            <option value="astar" translate="no" selected>A*</option>
+            <option value="lee" translate="no">Lee</option>
+          </select></label>
+          <label class="inline-ctrl"><span translate="no">R_f (Ω)</span><input type="number" id="numPcbRf" min="10" max="1000000" step="100" value="1000" style="width:70px;" /></label>
+          <label class="inline-ctrl"><span translate="no">BW (MHz)</span><input type="number" id="numPcbBw" min="1" max="5000" step="10" value="150" style="width:62px;" /></label>
+          <label class="inline-ctrl"><input type="checkbox" id="chkPcbTop" checked /><span translate="no">F.Cu</span></label>
+          <label class="inline-ctrl"><input type="checkbox" id="chkPcbBottom" checked /><span translate="no">B.Cu</span></label>
+          <label class="inline-ctrl"><input type="checkbox" id="chkPcbSilk" checked /><span data-i18n="pcbLblSilk">Serigrafi</span></label>
+          <button id="btnRunPcb" class="btn primary" type="button" data-i18n="btnRunPcb">▶ Yerleştir, Yönlendir &amp; Denetle</button>
+          <span id="pcbStatus" class="small muted"></span>
+        </div>
+        <div id="pcbSteps" class="pcb-steps"></div>
+        <div class="metrics-row" id="pcbMetrics"></div>
+        <div class="split-plots pcb-split">
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <strong data-i18n="pcbLayoutTitle">Kart yerleşimi · hava telleri → yönlendirilmiş bakır</strong>
+              <span class="small muted" data-i18n="pcbLegend">kırmızı F.Cu · mavi B.Cu · beyaz via · turuncu ped</span>
+            </div>
+            <div id="pcbBoardView" class="pcb-board-view"></div>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar">
+              <strong id="pcbPulseTitle" data-i18n-init="pcbPulseTitle">TIA çıkış darbesi: ideal vs çıkarılan parazitiklerle</strong>
+            </div>
+            <canvas id="canvasPcbPulse" class="main-canvas" style="height: 340px;"></canvas>
+          </div>
+        </div>
+        <div class="split-plots">
+          <div class="plot-box">
+            <div class="canvas-toolbar"><strong id="pcbTableTitle" data-i18n-init="pcbNetsTitle">Net parazitikleri (iz + via R/L/C)</strong></div>
+            <div id="pcbTable" class="pcb-table"></div>
+          </div>
+          <div class="plot-box">
+            <div class="canvas-toolbar"><strong data-i18n="pcbGerberTitle">Üretim çıktıları · RS-274X Gerber + Excellon</strong></div>
+            <div id="pcbGerber" class="pcb-gerber"></div>
+          </div>
+        </div>
+        <div class="small muted" style="margin-top:6px;" data-i18n="pcbNote">Not: Kart, yerleşim ve katman dizilimi yerleşik örneklerdir; parazitikler analitik iz/via modellerinden çıkarılır ve TIA darbesi davranışsal bir modelle hesaplanır. Ölçümle henüz doğrulanmadı.</div>
       </div>
 
       <div id="tab-neutron" class="tab-panel">
@@ -1622,7 +1675,7 @@
   <footer class="statusbar">
     <button translate="no" id="btnDiagBadge" class="diag-badge diag-ok hidden" type="button" data-i18n-title="diagTitle" title="Fizik Denetimi">🩺 OK</button>
     <div translate="no" id="advisoryBar" class="advisory-bar">DetForge Studio</div>
-    <div translate="no" class="author-footer">DetForge Studio v1.0.2 · Burhan Karaduman · AGPL-3.0-or-later</div>
+    <div translate="no" class="author-footer">DetForge Studio v1.0.3 · Burhan Karaduman · AGPL-3.0-or-later</div>
   </footer>
 
   <!-- Real-Time Physics Sanity & Diagnostics Drawer -->
@@ -1643,6 +1696,7 @@
   <script type="module" src="/cad3d.js"></script>
   <script type="module" src="/analysis.js"></script>
   <script type="module" src="/fem.js"></script>
+  <script type="module" src="/pcb.js"></script>
 
   <!-- New Experiment Wizard Modal -->
   <div id="wizardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wizardTitle">
@@ -1763,7 +1817,7 @@
       <div class="modal-body about-stack small">
         <div class="about-item">
           <span class="about-label" data-i18n="lblVersion">Sürüm</span>
-          <div class="about-val"><span id="aboutVersion" class="badge">v1.0.2</span></div>
+          <div class="about-val"><span id="aboutVersion" class="badge">v1.0.3</span></div>
         </div>
         <div class="about-item">
           <span class="about-label" data-i18n="lblBuild">Yapı:</span>
@@ -1790,7 +1844,7 @@
             <span class="about-label" data-i18n="lblCitation">Atıf (CITATION.cff)</span>
             <button id="btnCopyCitation" class="btn small-btn" type="button" data-i18n="btnCopyCitation">Kopyala</button>
           </div>
-          <pre translate="no" id="aboutCitationText" class="code-pre about-cite-box">Karaduman, B. (2026). DetForge Studio: Multiphysics Radiation and Particle Detector Workbench (v1.0.2) [Computer software]. AGPL-3.0-or-later. https://github.com/BurhanKARADUMAN/detforge-studio</pre>
+          <pre translate="no" id="aboutCitationText" class="code-pre about-cite-box">Karaduman, B. (2026). DetForge Studio: Multiphysics Radiation and Particle Detector Workbench (v1.0.3) [Computer software]. AGPL-3.0-or-later. https://github.com/BurhanKARADUMAN/detforge-studio</pre>
         </div>
         <label class="about-toggle-box">
           <input type="checkbox" id="chkPlotWatermark" />

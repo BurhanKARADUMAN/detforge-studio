@@ -1885,3 +1885,29 @@ tr:hover td {
   }
 }
 
+
+/* ---- PCB design tab (df-pcb, experimental) ---- */
+.pcb-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 4px; font-size: 12px; }
+.pcb-step { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: rgba(148,163,184,0.06); transition: all .25s; }
+.pcb-step b { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(148,163,184,0.25); color: #0f172a; font-size: 11px; }
+.pcb-step.active { color: #0c4a6e; font-weight: 600; border-color: #0284c7; background: #e0f2fe; box-shadow: 0 0 10px rgba(56,189,248,0.45); }
+.pcb-step.active b { background: #38bdf8; color: #0b1220; }
+.pcb-step.done { color: #065f46; border-color: #34d399; background: #ecfdf5; }
+.pcb-step.done b { background: #34d399; color: #0b1220; }
+.pcb-step-arrow { color: var(--muted); }
+.pcb-board-view { height: 340px; background: #0f172a; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.pcb-board-view svg { width: 100%; height: 100%; }
+.pcb-drc-marker { animation: pcbPulse 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pcbPulse { 0%, 100% { stroke-opacity: 1; transform: scale(1); } 50% { stroke-opacity: 0.35; transform: scale(1.6); } }
+.pcb-table { max-height: 260px; overflow: auto; font-size: 12px; }
+.pcb-table table { width: 100%; border-collapse: collapse; }
+.pcb-table th, .pcb-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.pcb-table td:last-child { white-space: normal; }
+.pcb-table tr.hl td { background: rgba(56,189,248,0.10); }
+.pcb-table code.bad { color: #f87171; }
+.pcb-table code.warn { color: #fbbf24; }
+.pcb-files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.pcb-file { font-family: monospace; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: rgba(56,189,248,0.10); border: 1px solid rgba(56,189,248,0.35); }
+.pcb-file.bad { background: rgba(244,63,94,0.12); border-color: rgba(244,63,94,0.45); }
+.pcb-file small { color: var(--muted); }
+.pcb-gerber-pre { margin: 6px 0 0; max-height: 200px; overflow: auto; background: #0b1220; color: #a7f3d0; font-size: 11px; line-height: 1.35; padding: 8px; border-radius: 6px; }

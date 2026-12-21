@@ -899,6 +899,60 @@ const I18N = {
     neutLblPoints: "Nokta",
     neutLblSeed: "Seed",
     btnRunNeutron: "▶ Nötron / PSD Çalıştır",
+    imgLblEvents: "Olay",
+    imgLblEres: "ΔE FWHM @662 keV (%)",
+    imgViewTitleCompton: "LM-MLEM görüntüsü (kaynak düzlemi, + gerçek kaynaklar)",
+    imgProfilesTitleCompton: "Tek geçişli koni geri izdüşümü + ARM dağılımı",
+    imgArmTitle: "Açısal çözünürlük ölçüsü (ARM)",
+    imgMetricCones: "Compton konisi",
+    imgMetricGenerated: "üretilen foton",
+    imgMetricArm: "ARM FWHM",
+    imgMetricPeakErr: "Tepe → en yakın kaynak",
+    tabPcb: "PCB Tasarımı",
+    pcbLblBoard: "Kart",
+    pcbBoardCarrier: "LYSO SiPM + Hızlı TIA taşıyıcı (2 katman)",
+    pcbBoardFaulty: "Kasıtlı hatalı kart (DRC gösterimi)",
+    pcbLblRouter: "Yönlendirici",
+    pcbLblSilk: "Serigrafi",
+    btnRunPcb: "▶ Yerleştir, Yönlendir &amp; Denetle",
+    pcbLayoutTitle: "Kart yerleşimi · hava telleri → yönlendirilmiş bakır",
+    pcbLegend: "kırmızı F.Cu · mavi B.Cu · beyaz via · turuncu ped",
+    pcbPulseTitle: "TIA çıkış darbesi: ideal vs çıkarılan parazitiklerle",
+    pcbPulseTitleFaulty: "DRC ihlalleri (kural, net, ölçülen / gereken)",
+    pcbNetsTitle: "Net parazitikleri (iz + via R/L/C)",
+    pcbViolTitle: "DRC ihlal listesi",
+    pcbGerberTitle: "Üretim çıktıları · RS-274X Gerber + Excellon",
+    pcbNote: "Not: Kart, yerleşim ve katman dizilimi yerleşik örneklerdir; parazitikler analitik iz/via modellerinden çıkarılır ve TIA darbesi davranışsal bir modelle hesaplanır. Ölçümle henüz doğrulanmadı.",
+    pcbMsgRunning: "Yerleştiriliyor, yönlendiriliyor ve denetleniyor…",
+    pcbMsgDone: "Tamamlandı",
+    pcbStepPlace: "Yerleşim",
+    pcbStepAir: "Hava telleri",
+    pcbStepRoute: "Yönlendirme",
+    pcbStepDrc: "DRC",
+    pcbStepPar: "Parazitikler",
+    pcbStepPulse: "Darbe etkisi",
+    pcbStepGerber: "Gerber",
+    pcbMBoard: "Kart",
+    pcbMRouting: "Yönlendirme",
+    pcbMDrc: "DRC",
+    pcbMDetIn: "det_in neti",
+    pcbMImpact2: "2 katman: CFD zaman kayması",
+    pcbMImpact4: "4 katman (GND düzlemi)",
+    pcbDrcPass: "GEÇTİ",
+    pcbDrcFail: "KALDI",
+    pcbErrors: "hata",
+    pcbWarnings: "uyarı",
+    pcbColNet: "Net",
+    pcbColLen: "Uzunluk (mm)",
+    pcbColSeg: "Parça",
+    pcbColVia: "Via",
+    pcbColRule: "Kural",
+    pcbColMsg: "Ayrıntı",
+    pcbCurveIdeal: "ideal (parazitik yok)",
+    pcbCurve2: "2 katman parazitikleri",
+    pcbCurve4: "4 katman parazitikleri",
+    pcbFiles: "dosya",
+    pcbDrillHits: "delik",
     neutFomTitle: "FoM Hesaplayıcı Girdileri (Q_tail / Q_total Değerleri)",
     neutFomHint: "Virgül, boşluk veya yeni satır ile ayrılmış sayılar girin",
     btnNeutFomDemo: "Örnek EJ-309 / CLYC Doldur",
@@ -1033,8 +1087,8 @@ const I18N = {
     catAdv: "İleri Motorlar",
     catStudy: "Tarama & Kalibrasyon",
     catTools: "Analiz & Araçlar",
-    catAll: "Tümü (21)",
-    ttlCatAll: "Tüm 21 sekmeyi birlikte göster / yalnız aktif kategoriyi göster",
+    catAll: "Tümü (22)",
+    ttlCatAll: "Tüm 22 sekmeyi birlikte göster / yalnız aktif kategoriyi göster",
     ttlExpModel: "Erken aşama model; deneysel ölçümlerle henüz doğrulanmadı.",
     cadExpNote: "Parametrik CAD özellik ağacı ve CSG işlemleri deneysel aşamadadır.",
     btnInspectorHide: "Ayarlar",
@@ -1966,6 +2020,60 @@ const I18N = {
     neutLblPoints: "Points",
     neutLblSeed: "Seed",
     btnRunNeutron: "▶ Run Neutron / PSD",
+    imgLblEvents: "Events",
+    imgLblEres: "ΔE FWHM @662 keV (%)",
+    imgViewTitleCompton: "LM-MLEM image (source plane, + true sources)",
+    imgProfilesTitleCompton: "Single-pass cone back-projection + ARM distribution",
+    imgArmTitle: "Angular resolution measure (ARM)",
+    imgMetricCones: "Compton cones",
+    imgMetricGenerated: "photons generated",
+    imgMetricArm: "ARM FWHM",
+    imgMetricPeakErr: "Peak → nearest source",
+    tabPcb: "PCB Design",
+    pcbLblBoard: "Board",
+    pcbBoardCarrier: "LYSO SiPM + fast TIA carrier (2-layer)",
+    pcbBoardFaulty: "Deliberately faulty board (DRC demo)",
+    pcbLblRouter: "Router",
+    pcbLblSilk: "Silkscreen",
+    btnRunPcb: "▶ Place, Route &amp; Check",
+    pcbLayoutTitle: "Board layout · airwires → routed copper",
+    pcbLegend: "red F.Cu · blue B.Cu · white via · orange pad",
+    pcbPulseTitle: "TIA output pulse: ideal vs with extracted parasitics",
+    pcbPulseTitleFaulty: "DRC violations (rule, net, measured / required)",
+    pcbNetsTitle: "Net parasitics (trace + via R/L/C)",
+    pcbViolTitle: "DRC violation list",
+    pcbGerberTitle: "Fabrication output · RS-274X Gerber + Excellon",
+    pcbNote: "Note: the board, placement and stackup are built-in examples; parasitics come from analytic trace/via models and the TIA pulse from a behavioural model. Not yet validated against measurements.",
+    pcbMsgRunning: "Placing, routing and checking…",
+    pcbMsgDone: "Done",
+    pcbStepPlace: "Placement",
+    pcbStepAir: "Airwires",
+    pcbStepRoute: "Routing",
+    pcbStepDrc: "DRC",
+    pcbStepPar: "Parasitics",
+    pcbStepPulse: "Pulse impact",
+    pcbStepGerber: "Gerber",
+    pcbMBoard: "Board",
+    pcbMRouting: "Routing",
+    pcbMDrc: "DRC",
+    pcbMDetIn: "det_in net",
+    pcbMImpact2: "2-layer: CFD timing shift",
+    pcbMImpact4: "4-layer (GND plane)",
+    pcbDrcPass: "PASS",
+    pcbDrcFail: "FAIL",
+    pcbErrors: "errors",
+    pcbWarnings: "warnings",
+    pcbColNet: "Net",
+    pcbColLen: "Length (mm)",
+    pcbColSeg: "Segments",
+    pcbColVia: "Vias",
+    pcbColRule: "Rule",
+    pcbColMsg: "Detail",
+    pcbCurveIdeal: "ideal (no parasitics)",
+    pcbCurve2: "2-layer parasitics",
+    pcbCurve4: "4-layer parasitics",
+    pcbFiles: "files",
+    pcbDrillHits: "drill hits",
     neutFomTitle: "FoM Calculator Inputs (Q_tail / Q_total Values)",
     neutFomHint: "Enter numbers separated by commas, spaces, or newlines",
     btnNeutFomDemo: "Load EJ-309 / CLYC Sample",
@@ -2100,8 +2208,8 @@ const I18N = {
     catAdv: "Advanced Engines",
     catStudy: "Studies & Calibration",
     catTools: "Analysis & Tools",
-    catAll: "All (21)",
-    ttlCatAll: "Show all 21 tabs together / show active category only",
+    catAll: "All (22)",
+    ttlCatAll: "Show all 22 tabs together / show active category only",
     ttlExpModel: "Early-stage model; not validated against measurements.",
     cadExpNote: "Parametric CAD feature tree and CSG booleans are experimental.",
     btnInspectorHide: "Settings",
@@ -2298,6 +2406,7 @@ function applyLanguage(lang) {
   if (lastRadiation) renderRadiationSummary();
   if (lastNeutron) renderNeutronSummary();
   syncNeutronMode();
+  if (typeof syncImagingMode === "function") syncImagingMode();
   if (lastSpectro) {
     renderSpectroSummary();
     renderSpectroPeaksTable();
@@ -2393,7 +2502,7 @@ function drawAllPlots() {
 
 const TAB_CATEGORIES = {
   geo: ["3d", "optics", "field", "fem"],
-  elec: ["spice", "chain", "daq", "hw"],
+  elec: ["spice", "chain", "daq", "hw", "pcb"],
   spec: ["mca", "spectro", "coinc"],
   adv: ["imaging", "radiation", "neutron", "suite"],
   study: ["sweep", "optuq", "calib"],
@@ -2561,11 +2670,11 @@ function renderGallerySelector() {
   const sel = $("selGallery");
   if (!sel) return;
   const prev = sel.value;
+  // blocked entries (missing library components) stay in gallery.json for the guided
+  // assistant, but are not offered as runnable examples in the selector
   sel.innerHTML = galleryEntries
-    .map((e) => {
-      const tag = e.status === "blocked" ? `[${t("galleryBlockedTag")}] ` : "";
-      return `<option value="${e.id}">${tag}${galleryText(e, "title")}</option>`;
-    })
+    .filter((e) => e.status !== "blocked")
+    .map((e) => `<option value="${e.id}">${galleryText(e, "title")}</option>`)
     .join("");
   if (prev) sel.value = prev;
 }
@@ -2622,6 +2731,30 @@ function populateFieldSelector(selectedPath) {
   sel.innerHTML = opts;
   const sSemi = $("selSemiField");
   if (sSemi) sSemi.innerHTML = opts;
+  if (!selectedPath) matchFieldFileToMaterial("selFieldFile", "selFieldMat");
+  matchFieldFileToMaterial("selSemiField", "selSemiMat");
+}
+
+/** Material token a field file name declares (si / czt / cdte / hpge), or null. */
+function fieldFileMaterial(path) {
+  const low = String(path || "").toLowerCase().split("/").pop();
+  if (low.includes("czt") || low.includes("cdznte")) return "czt";
+  if (low.includes("cdte")) return "cdte";
+  if (low.includes("hpge")) return "hpge";
+  if (low.startsWith("si_") || low.includes("si_pin") || low.includes("silicon")) return "si";
+  return null;
+}
+
+/** Selects the first field file whose material matches the chosen material, so the
+ * field/material consistency check passes without an override; keeps the current
+ * file when it already matches or when no example exists for that material. */
+function matchFieldFileToMaterial(fileSelId, matSelId) {
+  const fileSel = $(fileSelId);
+  const mat = $(matSelId)?.value;
+  if (!fileSel || !mat) return;
+  if (fieldFileMaterial(fileSel.value) === mat) return;
+  const hit = [...fileSel.options].find((o) => fieldFileMaterial(o.value) === mat);
+  if (hit) fileSel.value = hit.value;
 }
 
 async function uploadExternalFiles(fileList) {
@@ -5221,6 +5354,8 @@ function imagingRequestFromUi() {
     voxel_mm: num("numImgVoxel", 5),
     muon_momentum_mev_c: num("numImgMomentum", 3000),
     tracks: Math.round(num("numImgTracks", 2000)),
+    events: Math.round(num("numImgEvents", 800)),
+    energy_res_pct: num("numImgEres", 2),
     seed: Math.round(num("numImgSeed", 42)),
   };
 }
@@ -5315,13 +5450,94 @@ function drawImagingView() {
   const side = Math.min(w - 24, h - 24);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(off, (w - side) / 2, (h - side) / 2, side, side);
+  if (lastImaging.mode === "compton2d") drawComptonSourceMarkers(ctx, (w - side) / 2, (h - side) / 2, side);
   ctx.font = "11px monospace";
   ctx.fillStyle = "#94a3b8";
   ctx.fillText(`${cols}×${rows} · [${lo.toPrecision(4)}, ${hi.toPrecision(4)}]`, 8, h - 8);
   drawWatermark(ctx, w, h);
 }
 
+/** True source positions of the compton2d demo as crosses on a square image of `side` px. */
+function drawComptonSourceMarkers(ctx, x0, y0, side) {
+  const r = lastImaging;
+  const fov = r.fov_mm || 80;
+  ctx.strokeStyle = "#f8fafc";
+  ctx.lineWidth = 1.5;
+  ctx.font = "11px monospace";
+  ctx.fillStyle = "#f8fafc";
+  (r.sources || []).forEach((s, k) => {
+    const x = x0 + ((s.x_mm + fov / 2) / fov) * side;
+    const y = y0 + ((s.y_mm + fov / 2) / fov) * side;
+    ctx.beginPath();
+    ctx.moveTo(x - 7, y); ctx.lineTo(x - 3, y); ctx.moveTo(x + 3, y); ctx.lineTo(x + 7, y);
+    ctx.moveTo(x, y - 7); ctx.lineTo(x, y - 3); ctx.moveTo(x, y + 3); ctx.lineTo(x, y + 7);
+    ctx.stroke();
+    ctx.fillText(`S${k + 1}`, x + 9, y - 6);
+  });
+}
+
+/** Right-hand compton2d panel: single-pass cone back-projection + ARM histogram inset. */
+function drawComptonBackprojection() {
+  const canvas = $("canvasImgProfiles");
+  if (!canvas || !lastImaging?.backprojection) return;
+  const r = lastImaging;
+  const n = r.dims[0];
+  const bp = r.backprojection;
+  const { ctx, w, h } = prepCanvas(canvas);
+  ctx.fillStyle = "#0b1220";
+  ctx.fillRect(0, 0, w, h);
+  let lo = Infinity, hi = -Infinity;
+  for (const v of bp) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const span = hi > lo ? hi - lo : 1;
+  const cmap = $("selImgColormap")?.value || "viridis";
+  const off = document.createElement("canvas");
+  off.width = n; off.height = n;
+  const octx = off.getContext("2d");
+  const img = octx.createImageData(n, n);
+  for (let k = 0; k < n * n; k++) {
+    const [cr, cg, cb] = imagingColor(cmap, (bp[k] - lo) / span);
+    img.data[4 * k] = cr; img.data[4 * k + 1] = cg; img.data[4 * k + 2] = cb; img.data[4 * k + 3] = 255;
+  }
+  octx.putImageData(img, 0, 0);
+  const side = Math.min(w * 0.58, h - 24);
+  const x0 = 12, y0 = (h - side) / 2;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, x0, y0, side, side);
+  drawComptonSourceMarkers(ctx, x0, y0, side);
+  // ARM histogram
+  const arm = r.arm || {};
+  const c = arm.centers_deg || [];
+  const cnt = arm.counts || [];
+  const ax = x0 + side + 28, aw = w - ax - 12, ay = y0 + 20, ah = side - 50;
+  if (c.length && aw > 60) {
+    const cmax = Math.max(1, ...cnt);
+    ctx.strokeStyle = "rgba(148,163,184,0.3)";
+    ctx.strokeRect(ax, ay, aw, ah);
+    ctx.fillStyle = "#fbbf24";
+    const bw = aw / c.length;
+    cnt.forEach((v, i) => {
+      const bh = (v / cmax) * ah;
+      ctx.fillRect(ax + i * bw, ay + ah - bh, Math.max(1, bw - 0.5), bh);
+    });
+    ctx.font = "11px monospace";
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillText(t("imgArmTitle"), ax, ay - 6);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(`${c[0].toFixed(0)}°`, ax, ay + ah + 14);
+    ctx.fillText(`+${c[c.length - 1].toFixed(0)}°`, ax + aw - 28, ay + ah + 14);
+    if (arm.fwhm_deg != null) {
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillText(`FWHM ${Number(arm.fwhm_deg).toFixed(1)}°`, ax + 4, ay + 14);
+    }
+  }
+  drawWatermark(ctx, w, h);
+}
+
 function drawImagingProfiles() {
+  if (lastImaging?.mode === "compton2d") {
+    drawComptonBackprojection();
+    return;
+  }
   const canvas = $("canvasImgProfiles");
   if (!canvas) return;
   const m = imagingSliceMatrix();
@@ -5385,6 +5601,10 @@ function renderImagingSummary() {
     <div class="metric-card"><span>${escapeHtml(t("imgMetricIterations"))}</span><strong>${r.iterations_done ?? r.extra?.iterations_done ?? "—"}</strong></div>`;
   if (r.mode === "muon3d") {
     cards += `<div class="metric-card"><span>${escapeHtml(t("imgMetricMuons"))}</span><strong>${(r.tracks_total ?? 0).toLocaleString()} / ${(r.vertices ?? 0).toLocaleString()}</strong></div>`;
+  } else if (r.mode === "compton2d") {
+    cards += `<div class="metric-card"><span>${escapeHtml(t("imgMetricCones"))}</span><strong>${(r.events_accepted ?? 0).toLocaleString()}</strong><small>${(r.events_generated ?? 0).toLocaleString()} ${escapeHtml(t("imgMetricGenerated"))}</small></div>`;
+    cards += `<div class="metric-card"><span>${escapeHtml(t("imgMetricArm"))}</span><strong>${r.arm?.fwhm_deg != null ? Number(r.arm.fwhm_deg).toFixed(1) + "°" : "—"}</strong><small>σθ ${Number(r.angular_sigma_deg ?? NaN).toFixed(1)}°</small></div>`;
+    cards += `<div class="metric-card"><span>${escapeHtml(t("imgMetricPeakErr"))}</span><strong>${Number(r.peak?.nearest_source_mm ?? NaN).toFixed(1)} mm</strong><small>${Number(r.pixel_mm ?? NaN).toFixed(1)} mm/px</small></div>`;
   } else {
     const p = r.metrics?.psnr_db, s = r.metrics?.ssim;
     cards += `<div class="metric-card"><span>${escapeHtml(t("imgMetricPsnr"))}</span><strong>${p != null ? Number(p).toFixed(2) : "—"}</strong></div>`;
@@ -5401,17 +5621,36 @@ function exportImagingCsv() {
   downloadBlob("detforge_imaging_slice.csv", lines.join("\n"), "text/csv;charset=utf-8");
 }
 
+var IMG_MODE_SIZE = { osem2d: [64, 256], fbp2d: [64, 256], muon3d: [24, 40], compton2d: [40, 64] };
+var imgLastMode = null;
+
 function syncImagingMode() {
-  const muon = $("selImgMode")?.value === "muon3d";
+  const mode = $("selImgMode")?.value || "osem2d";
+  const muon = mode === "muon3d";
+  const compton = mode === "compton2d";
   $("imgMuonCtrls")?.classList.toggle("hidden", !muon);
+  $("imgComptonCtrls")?.classList.toggle("hidden", !compton);
+  const [defN, maxN] = IMG_MODE_SIZE[mode] || [64, 256];
   const nIn = $("numImgN");
-  if (nIn) nIn.max = muon ? "40" : "256";
+  if (nIn) {
+    nIn.max = String(maxN);
+    // each mode has its own grid limit: reset the size when the mode changes or the
+    // current value is out of range (muon3d caps at 40, compton2d at 64)
+    if (imgLastMode !== mode || Number(nIn.value) > maxN) nIn.value = String(defN);
+  }
+  imgLastMode = mode;
   const angIn = $("numImgAngles");
-  if (angIn) angIn.disabled = muon;
+  if (angIn) angIn.disabled = muon || compton;
   const filIn = $("selImgFilter");
-  if (filIn) filIn.disabled = muon;
+  if (filIn) filIn.disabled = muon || compton;
   const metIn = $("selImgMethod");
-  if (metIn) metIn.disabled = muon;
+  if (metIn) metIn.disabled = muon || compton;
+  const subIn = $("numImgSubsets");
+  if (subIn) subIn.disabled = muon || compton;
+  const vt = $("imgViewTitle");
+  if (vt) vt.textContent = t(compton ? "imgViewTitleCompton" : "imgViewTitle");
+  const pt = $("imgProfilesTitle");
+  if (pt) pt.textContent = t(compton ? "imgProfilesTitleCompton" : "imgProfilesTitle");
 }
 
 async function runImagingStudy() {
@@ -5439,7 +5678,9 @@ async function runImagingStudy() {
     drawImagingProfiles();
     const extra = data.mode === "muon3d"
       ? `${(data.tracks_total ?? 0).toLocaleString()} tracks · ${(data.vertices ?? 0).toLocaleString()} PoCA`
-      : `PSNR ${Number(data.metrics?.psnr_db ?? NaN).toFixed(2)} dB`;
+      : data.mode === "compton2d"
+        ? `${(data.events_accepted ?? 0).toLocaleString()} cones · ARM ${Number(data.arm?.fwhm_deg ?? NaN).toFixed(1)}°`
+        : `PSNR ${Number(data.metrics?.psnr_db ?? NaN).toFixed(2)} dB`;
     $("imgStatus").textContent = `${t("imgMsgDone")} · ${extra}`;
   } catch (err) {
     $("imgStatus").textContent = `${tf("errOf", { what: t("tabImaging") })}: ${err.message}`;
@@ -7722,6 +7963,8 @@ function setupViewportInteractions() {
   $("btnRunImaging")?.addEventListener("click", runImagingStudy);
   $("btnImgPng")?.addEventListener("click", () => exportCanvasPng("canvasImgView", "detforge_imaging_view.png"));
   $("btnImgCsv")?.addEventListener("click", exportImagingCsv);
+  $("selSemiMat")?.addEventListener("change", () => matchFieldFileToMaterial("selSemiField", "selSemiMat"));
+  $("selFieldMat")?.addEventListener("change", () => matchFieldFileToMaterial("selFieldFile", "selFieldMat"));
   $("selImgMode")?.addEventListener("change", () => { syncImagingMode(); if (lastImaging) runImagingStudy(); });
   $("rngImgSlice")?.addEventListener("input", () => {
     const lbl = $("imgSliceLabel");
@@ -7730,7 +7973,7 @@ function setupViewportInteractions() {
     drawImagingProfiles();
   });
   $("selImgAxis")?.addEventListener("change", () => { drawImagingView(); drawImagingProfiles(); });
-  $("selImgColormap")?.addEventListener("change", drawImagingView);
+  $("selImgColormap")?.addEventListener("change", () => { drawImagingView(); drawImagingProfiles(); });
   syncImagingMode();
   $("btnRunRadiation")?.addEventListener("click", runRadiationStudy);
   $("btnRadPreset5yr")?.addEventListener("click", loadRadPreset5yr);
@@ -8674,7 +8917,7 @@ async function init() {
     }
   });
 
-  populateFieldSelector(appState.sample_field_files?.[0] || "");
+  populateFieldSelector("");
   populateSweepParams();
   syncDeadTimeUiFromProject();
   populateCoincSensors();

@@ -301,6 +301,7 @@ fn no_dead_buttons_and_every_tab_has_panel() {
         ui("fem.js"),
         ui("analysis.js"),
         ui("cad3d.js"),
+        ui("pcb.js"),
     ]
     .join("\n");
 
@@ -580,6 +581,7 @@ fn experimental_badges_and_hidden_validation_tab_match_maturity_policy() {
         "radiation",
         "neutron",
         "spectro",
+        "pcb",
     ] {
         let needle = format!("data-tab=\"{tab}\"");
         let line = html

@@ -10,7 +10,10 @@
       "kind": "dfproj",
       "status": "ok",
       "project": "lyso_sipm_tia.dfproj.json",
-      "args": { "lod": "auto", "spice": "behavioral" }
+      "args": {
+        "lod": "auto",
+        "spice": "behavioral"
+      }
     },
     {
       "id": "muon_telescope",
@@ -36,9 +39,25 @@
       "desc_en": "The Cs-137 source is ready; the NaI(Tl) component is missing from the library.",
       "kind": "dfproj",
       "status": "blocked",
-      "requires": ["scint.nai_tl"],
+      "requires": [
+        "scint.nai_tl"
+      ],
       "blocked_reason_tr": "ENGELLİ: scint.nai_tl bileşeni yok; XCOM soğurma/saçılma tabloları gelince eklenecek (K17).",
       "blocked_reason_en": "BLOCKED: component scint.nai_tl is missing; it will be added once the XCOM attenuation/scattering tables are available (K17)."
+    },
+    {
+      "id": "bgo_pmt_cs137",
+      "title_tr": "BGO + PMT + Cs-137 (662 keV spektrumu)",
+      "title_en": "BGO + PMT + Cs-137 (662 keV spectrum)",
+      "desc_tr": "5×5×5 mm BGO kristali, NNVT N2014 PMT ve 50 Ω sayısallaştırıcı girişiyle Cs-137 spektrumu.",
+      "desc_en": "5×5×5 mm BGO crystal read by an NNVT N2014 PMT into a 50 Ω digitizer input; Cs-137 spectrum.",
+      "kind": "dfproj",
+      "status": "ok",
+      "project": "bgo_n2014_cs137.dfproj.json",
+      "args": {
+        "lod": "auto",
+        "spice": "behavioral"
+      }
     }
   ]
 }

@@ -8,8 +8,8 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 
 def test_version():
-    assert detforge.version() == "1.0.1"
-    assert detforge.__version__ == "1.0.1"
+    assert detforge.version() == "1.0.3"
+    assert detforge.__version__ == "1.0.3"
 
 
 def test_simulate_optics_deterministic_and_fast():
