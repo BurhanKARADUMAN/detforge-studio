@@ -1845,4 +1845,53 @@ mod tests {
             "CZT must show hole-trapping CCE drop near anode: cath={cce_cath}, anod={cce_anod}"
         );
     }
+
+    #[test]
+    fn parses_and_simulates_czt_cdte_hpge_analytic_fields_without_mismatch() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for (rel, mat, expected_um) in [
+            ("examples/fields/czt_planar_5mm_analytic.txt", "czt", 5000.0),
+            (
+                "examples/fields/cdte_planar_1mm_analytic.txt",
+                "cdte",
+                1000.0,
+            ),
+            (
+                "examples/fields/hpge_planar_10mm_analytic.txt",
+                "hpge",
+                10000.0,
+            ),
+        ] {
+            let txt = fs::read_to_string(root.join(rel)).expect(rel);
+            let rep = run_semiconductor_3d_mca_from_text(
+                &txt,
+                &SemiMcaRequest {
+                    field_path: rel.to_string(),
+                    material: mat.to_string(),
+                    energy_kev: 59.5,
+                    events: 2000,
+                    tau_e_us: None,
+                    tau_h_us: None,
+                    enc_electrons: 120.0,
+                    bins: 64,
+                    expected_thickness_um: Some(expected_um),
+                    allow_mismatch: false,
+                },
+            )
+            .unwrap_or_else(|e| panic!("{mat} failed: {e}"));
+            assert!(
+                rep.validation_issues.is_empty(),
+                "{mat} had unexpected validation issues: {:?}",
+                rep.validation_issues
+            );
+            assert!((rep.thickness_um - expected_um).abs() < 1e-6);
+            if mat == "czt" {
+                assert!(
+                    rep.tail_fraction_pct > 4.0,
+                    "CZT 5 mm must display measurable hole-tailing, got {:.2}%",
+                    rep.tail_fraction_pct
+                );
+            }
+        }
+    }
 }

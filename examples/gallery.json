@@ -42,8 +42,8 @@
       "requires": [
         "scint.nai_tl"
       ],
-      "blocked_reason_tr": "ENGELLİ: scint.nai_tl bileşeni yok; XCOM soğurma/saçılma tabloları gelince eklenecek (K17).",
-      "blocked_reason_en": "BLOCKED: component scint.nai_tl is missing; it will be added once the XCOM attenuation/scattering tables are available (K17)."
+      "blocked_reason_tr": "ENGELLİ: scint.nai_tl bileşeni yok; XCOM soğurma/saçılma tabloları gelince eklenecek.",
+      "blocked_reason_en": "BLOCKED: component scint.nai_tl is missing; it will be added once the XCOM attenuation/scattering tables are available."
     },
     {
       "id": "bgo_pmt_cs137",

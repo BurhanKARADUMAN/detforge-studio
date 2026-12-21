@@ -1856,15 +1856,24 @@ fn handle_field_sim(root: &Path, body: &[u8]) -> Result<FieldSimResponseDto, Str
     let (lo, hi) = grid.bounds_m();
     let mid_x = 0.5 * (lo[0] + hi[0]);
     let mid_y = 0.5 * (lo[1] + hi[1]);
+    let mid_z = 0.5 * (lo[2] + hi[2]);
+    let span_z_m = (hi[2] - lo[2]).abs().max(1e-6);
     let z_max_um = hi[2] * 1e6;
 
     let material = SemiconductorMaterial::parse(&req.material)?;
+    let e_mid = grid.sample([mid_x, mid_y, mid_z]).e_vm;
+    let ve = material.drift_velocity(e_mid, true);
+    let vh = material.drift_velocity(e_mid, false);
+    let speed = |v: [f64; 3]| (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+    let v_slow = speed(ve).min(speed(vh)).max(100.0);
+    let max_time_s = (2.0 * span_z_m / v_slow).clamp(120e-9, 25.0e-6);
+    let dt_s = (max_time_s / 3000.0).max(0.05e-9);
     let cfg = RamoSimConfig {
         deposit_pos_m: [mid_x, mid_y, req.depth_um * 1e-6],
         edep_kev: req.edep_kev,
         material,
-        dt_s: 0.05e-9,
-        max_time_s: 120e-9,
+        dt_s,
+        max_time_s,
     };
     let ramo = simulate_ramo_pulse(&grid, &cfg)?;
 
@@ -3849,5 +3858,47 @@ mod tests {
         let bad_json =
             workbench_route("POST", "/api/cad-feature-tree", b"{not json", &root).unwrap();
         assert_eq!(bad_json.code, 400);
+    }
+
+    #[test]
+    fn analytic_planar_fields_ramo_and_gallery_clean() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..");
+        for (path, mat, depth_um) in [
+            ("examples/fields/czt_planar_5mm_analytic.txt", "czt", 2500.0),
+            (
+                "examples/fields/cdte_planar_1mm_analytic.txt",
+                "cdte",
+                500.0,
+            ),
+            (
+                "examples/fields/hpge_planar_10mm_analytic.txt",
+                "hpge",
+                5000.0,
+            ),
+        ] {
+            let body = serde_json::to_vec(&serde_json::json!({
+                "path": path,
+                "edep_kev": 59.5,
+                "depth_um": depth_um,
+                "material": mat,
+                "rf_ohm": 100000.0,
+                "spice": "none"
+            }))
+            .unwrap();
+            let rep = handle_field_sim(&root, &body).unwrap();
+            assert!(
+                rep.ramo.ramo_relative_error_pct < 0.5,
+                "{mat} Ramo error too high: {:.3}%",
+                rep.ramo.ramo_relative_error_pct
+            );
+        }
+
+        let gallery_raw = fs::read_to_string(root.join("examples/gallery.json")).unwrap();
+        assert!(
+            !gallery_raw.contains("K17"),
+            "stale internal plan code in gallery.json"
+        );
     }
 }

@@ -8179,7 +8179,14 @@ function setupViewportInteractions() {
   $("btnImgPng")?.addEventListener("click", () => exportCanvasPng("canvasImgView", "detforge_imaging_view.png"));
   $("btnImgCsv")?.addEventListener("click", exportImagingCsv);
   $("selSemiMat")?.addEventListener("change", () => matchFieldFileToMaterial("selSemiField", "selSemiMat"));
-  $("selFieldMat")?.addEventListener("change", () => matchFieldFileToMaterial("selFieldFile", "selFieldMat"));
+  $("selFieldMat")?.addEventListener("change", () => {
+    matchFieldFileToMaterial("selFieldFile", "selFieldMat");
+    const depthDefaults = { si: 150, cdte: 500, czt: 2500, hpge: 5000 };
+    const mat = $("selFieldMat")?.value;
+    if (mat && depthDefaults[mat] && $("inpFieldDepth")) {
+      $("inpFieldDepth").value = String(depthDefaults[mat]);
+    }
+  });
   $("selImgMode")?.addEventListener("change", () => { syncImagingMode(); if (lastImaging) runImagingStudy(); });
   $("rngImgSlice")?.addEventListener("input", () => {
     const lbl = $("imgSliceLabel");

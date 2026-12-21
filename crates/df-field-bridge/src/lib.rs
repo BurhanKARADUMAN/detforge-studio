@@ -57,6 +57,19 @@ impl SemiconductorMaterial {
         }
     }
 
+    pub fn czt_300k() -> Self {
+        Self {
+            name: "CZT (300 K)",
+            mu0_e: 0.1000,
+            vsat_e: 1.0e5,
+            beta_e: 1.2,
+            mu0_h: 0.0050,
+            vsat_h: 4.0e4,
+            beta_h: 1.2,
+            pair_energy_ev: 4.64,
+        }
+    }
+
     pub fn hpge_77k() -> Self {
         Self {
             name: "HPGe (77 K)",
@@ -74,9 +87,10 @@ impl SemiconductorMaterial {
         match name.trim().to_ascii_lowercase().as_str() {
             "si" | "silicon" => Ok(Self::silicon_300k()),
             "cdte" => Ok(Self::cdte_300k()),
+            "czt" | "cdznte" => Ok(Self::czt_300k()),
             "hpge" | "ge" => Ok(Self::hpge_77k()),
             other => Err(format!(
-                "Unknown semiconductor '{other}' (supported: si|cdte|hpge)"
+                "Unknown semiconductor '{other}' (supported: si|cdte|czt|hpge)"
             )),
         }
     }
@@ -869,6 +883,51 @@ mod tests {
 
             let pwl = ramo_to_pwl_pulse(&res);
             assert!(pwl.relative_charge_error < 1e-4);
+        }
+    }
+
+    #[test]
+    fn czt_cdte_hpge_analytic_planar_fields_conserve_ramo_charge() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for (rel, mat_key, depth_um, max_t_s, dt_s) in [
+            (
+                "examples/fields/czt_planar_5mm_analytic.txt",
+                "czt",
+                2500.0,
+                25.0e-6,
+                5.0e-9,
+            ),
+            (
+                "examples/fields/cdte_planar_1mm_analytic.txt",
+                "cdte",
+                500.0,
+                500.0e-9,
+                0.2e-9,
+            ),
+            (
+                "examples/fields/hpge_planar_10mm_analytic.txt",
+                "hpge",
+                5000.0,
+                500.0e-9,
+                0.2e-9,
+            ),
+        ] {
+            let grid = ComsolFieldGrid::from_file(&root.join(rel)).unwrap();
+            let material = SemiconductorMaterial::parse(mat_key).unwrap();
+            let (lo, hi) = grid.bounds_m();
+            let cfg = RamoSimConfig {
+                deposit_pos_m: [0.5 * (lo[0] + hi[0]), 0.0, depth_um * 1e-6],
+                edep_kev: 59.5,
+                material,
+                dt_s,
+                max_time_s: max_t_s,
+            };
+            let res = simulate_ramo_pulse(&grid, &cfg).unwrap();
+            assert!(
+                res.ramo_relative_error_pct < 0.5,
+                "{mat_key} Ramo error too high: {:.3}%",
+                res.ramo_relative_error_pct
+            );
         }
     }
 }

@@ -336,6 +336,7 @@
           <label class="inline-ctrl"><span data-i18n="lblMaterial">Malzeme</span>
             <select id="selFieldMat">
               <option translate="no" value="si" selected>Si (300K Canali)</option>
+              <option translate="no" value="czt">CZT (300K)</option>
               <option translate="no" value="cdte">CdTe (300K)</option>
               <option translate="no" value="hpge">HPGe (77K)</option>
             </select>
@@ -1060,7 +1061,7 @@
           </div>
           <div class="plot-box">
             <div class="canvas-toolbar"><strong data-i18n="opticsCompareTitle">Sargı Yüzeyi Karşılaştırması</strong></div>
-            <div id="opticsCompareTable"></div>
+            <div id="opticsCompareTable" style="overflow-x:auto;"></div>
           </div>
         </div>
       </div>

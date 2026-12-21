@@ -509,7 +509,7 @@ async function runPcb() {
     const c = $("canvasPcbPulse");
     if (c) prepCanvas(c).ctx.clearRect(0, 0, c.width, c.height);
     renderMetrics();
-    if (status) status.textContent = `${tr("pcbMsgDone")} · ${fmt(data.elapsed_ms, 1)} ms`;
+    if (status) status.textContent = tr("pcbMsgDone");
     await animateBoard(token);
   } catch (err) {
     if (status) status.textContent = `PCB: ${err.message}`;

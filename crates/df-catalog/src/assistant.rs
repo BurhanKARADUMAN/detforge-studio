@@ -531,7 +531,7 @@ pub fn guide_start(root: &Path, req: &GuidedStartRequest) -> Result<GuidedStartR
         .to_string();
 
     let target_tab = if status == "blocked" {
-        "bench".to_string()
+        "mca".to_string()
     } else if chosen_id == "muon_telescope" || meas.contains("tof") || elec.contains("coinc") {
         "coinc".to_string()
     } else if elec.contains("tia") || elec.contains("spice") {

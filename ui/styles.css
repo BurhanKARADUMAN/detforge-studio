@@ -1928,3 +1928,6 @@ tr:hover td {
 .pcb-sev.ok { background: rgba(52,211,153,0.15); border-color: rgba(52,211,153,0.5); color: #047857; }
 .pcb-sev.warn { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.55); color: #92400e; }
 .pcb-sev.bad { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.5); color: #9f1239; }
+
+#opticsCompareTable table { width: 100%; font-size: 11.5px; }
+#opticsCompareTable th, #opticsCompareTable td { padding: 4px 5px; white-space: nowrap; }
