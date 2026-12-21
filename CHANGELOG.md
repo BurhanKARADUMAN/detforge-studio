@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Imaging grid size per mode:** switching to Muon 3D (max 40) or Compton (max 64) resets the size field instead of failing with an out-of-range error.
 - **Field file / material matching:** choosing a material selects the matching field file; the default field file stays the Si PIN example.
 - **PCB layout advice (`df-pcb`):** when no single layout rule fires but the summed pulse impact is above the negligible band, the advice now says so instead of calling the impact negligible; board SVG copper and vias carry `data-net`.
+- **Optics finish comparison:** the table fits its panel (constant photon count moved to a note) and states that `lut_davis` uses a diffuse approximation until the Davis LUT ships.
+- **Shockley–Ramo drift window & CZT field support (`df-field-bridge`, `df-server`):** added `CZT (300 K)` to the Field & Ramo tab and scaled the Ramo integration window adaptively to detector thickness and slow-carrier drift speed so thick CZT/CdTe/HPGe runs conserve charge without early truncation.
 - **Gallery selector:** examples blocked by a missing library component are no longer listed as runnable entries (the guided assistant still explains them).
 
 ## [1.0.2] - 2026-12-19

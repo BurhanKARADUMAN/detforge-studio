@@ -181,6 +181,7 @@ const I18N = {
     opticsThEscaped: "Kaçan",
     opticsThLost: "Kayıp",
     opticsThMeanNs: "Ort. varış [ns]",
+    opticsCompareNote: "Her yüzey için {n} foton. lut_davis: Davis LUT henüz dahil değil, motor dağınık yaklaşım kullanır (σ = 0.1 rad).",
     opticsKpiEmitted: "Yayılan foton",
     opticsKpiDetected: "Tetiklenen",
     opticsKpiLce: "Işık Toplama Verimi (LCE)",
@@ -1319,6 +1320,7 @@ const I18N = {
     opticsThEscaped: "Escaped",
     opticsThLost: "Lost",
     opticsThMeanNs: "Mean arrival [ns]",
+    opticsCompareNote: "{n} photons per finish. lut_davis: the Davis LUT is not shipped yet, the engine uses a diffuse approximation (σ = 0.1 rad).",
     opticsKpiEmitted: "Emitted photons",
     opticsKpiDetected: "Detected",
     opticsKpiLce: "Light Collection Efficiency (LCE)",
@@ -5315,7 +5317,6 @@ function renderOpticsCompare() {
   const cols = [
     [t("opticsThFinish"), (row) => `<code>${escapeHtml(row.finish)}</code>`],
     [t("opticsThLce"), (row) => `<strong>${(row.lce * 100).toFixed(2)}%</strong>`],
-    [t("opticsThEmitted"), (row) => row.emitted.toLocaleString()],
     [t("opticsThDetected"), (row) => row.detected.toLocaleString()],
     [t("opticsThAbsorbed"), (row) => row.absorbed.toLocaleString()],
     [t("opticsThEscaped"), (row) => row.escaped.toLocaleString()],
@@ -5324,7 +5325,7 @@ function renderOpticsCompare() {
   ];
   box.innerHTML = `<table class="hist-table"><thead><tr>${cols.map(([h]) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${rows
     .map((row) => `<tr>${cols.map(([, cell]) => `<td>${cell(row)}</td>`).join("")}</tr>`)
-    .join("")}</tbody></table>`;
+    .join("")}</tbody></table><div class="small muted" style="margin-top:4px;">${escapeHtml(tf("opticsCompareNote", { n: (rows[0]?.emitted ?? 0).toLocaleString() }))}</div>`;
 }
 
 function drawOpticsPlots() {

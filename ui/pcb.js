@@ -368,7 +368,7 @@ function drawPulse(frac) {
     });
     ctx.setLineDash([]);
     ctx.fillStyle = "#fbbf24";
-    ctx.fillText(`CFD 50%: Δt₂ₗ = ${fmt(i2.cfd_shift_ps, 0)} ps · Δt₄ₗ = ${fmt(i4.cfd_shift_ps, 0)} ps`, pad.left + 8, pad.top + 16);
+    ctx.fillText(`CFD 50% shift: 2-layer ${fmt(i2.cfd_shift_ps, 0)} ps · 4-layer ${fmt(i4.cfd_shift_ps, 0)} ps`, pad.left + 8, pad.top + 16);
     drawEdgeInset(ctx, series, t, i2, w, h, pad);
   }
 }
