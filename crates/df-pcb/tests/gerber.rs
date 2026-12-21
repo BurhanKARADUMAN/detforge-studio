@@ -56,6 +56,8 @@ fn tia_carrier_schematic_to_gerber_excellon_and_svg_pipeline_is_clean() {
     assert!(bundle.board_svg.trim_end().ends_with("</svg>"));
     assert!(bundle.board_svg.contains("id=\"F_Cu\""));
     assert!(bundle.board_svg.contains("id=\"B_Cu\""));
+    // every copper segment carries its net so a viewer can highlight one net
+    assert!(bundle.board_svg.contains("data-net=\"det_in\""));
     for comp in &bundle.placement.components {
         assert!(
             bundle.board_svg.contains(&comp.refdes),

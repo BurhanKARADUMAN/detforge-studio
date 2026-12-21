@@ -162,6 +162,15 @@ const I18N = {
     btnRunOptics: "▶ Optik Çalıştır",
     btnCompareOptics: "Yüzeyleri Karşılaştır",
     opticsArrivalTitle: "İlk Foton Varış Histogramı",
+    opticsTracksTitle: "Işın izi önizlemesi · motorun ilk 200 foton yolu",
+    opticsTracksHint: "sürükleyerek döndürün · yeşil yüz: +Z dedektör",
+    opticsLblSpin: "Döndür",
+    opticsDetFace: "+Z dedektör yüzü",
+    opticsPaths: "yol",
+    opticsTrkDetected: "algılandı",
+    opticsTrkAbsorbed: "soğruldu",
+    opticsTrkEscaped: "kaçtı",
+    opticsTrkLost: "kayıp",
     opticsCompareTitle: "Sargı Yüzeyi Karşılaştırması",
     opticsAxisCounts: "sayım",
     opticsThFinish: "Yüzey",
@@ -936,8 +945,16 @@ const I18N = {
     pcbMRouting: "Yönlendirme",
     pcbMDrc: "DRC",
     pcbMDetIn: "det_in neti",
-    pcbMImpact2: "2 katman: CFD zaman kayması",
-    pcbMImpact4: "4 katman (GND düzlemi)",
+    pcbMTiming: "Zamanlama kayması (2 katman)",
+    pcbMTiming4: "4 katman (GND düzlemi)",
+    pcbMCoupling: "Geri besleme kuplajı det_in ↔ v_out",
+    pcbCntAir: "Hava teli",
+    pcbCntCross: "kesişme",
+    pcbNetHint: "Bir nete tıklayın: kart üzerinde yalnızca o net vurgulanır (tekrar tıklayınca temizlenir).",
+    pcbAdviceTitle: "Yerleşim önerileri (df-pcb kural tabanlı analiz)",
+    pcbAdvice2: "Mevcut 2 katmanlı kart",
+    pcbAdvice4: "Aynı yerleşim, 4 katman",
+    pcbAdviceFaulty: "Bu kart DRC'yi göstermek için kasıtlı hatalarla gelir; her kural kodu için ilk ihlal:",
     pcbDrcPass: "GEÇTİ",
     pcbDrcFail: "KALDI",
     pcbErrors: "hata",
@@ -1283,6 +1300,15 @@ const I18N = {
     btnRunOptics: "▶ Run Optics",
     btnCompareOptics: "Compare Finishes",
     opticsArrivalTitle: "First-Photon Arrival Histogram",
+    opticsTracksTitle: "Ray-trace preview · first 200 photon paths from the engine",
+    opticsTracksHint: "drag to rotate · green face: +Z detector",
+    opticsLblSpin: "Spin",
+    opticsDetFace: "+Z detector face",
+    opticsPaths: "paths",
+    opticsTrkDetected: "detected",
+    opticsTrkAbsorbed: "absorbed",
+    opticsTrkEscaped: "escaped",
+    opticsTrkLost: "lost",
     opticsCompareTitle: "Wrap Finish Comparison",
     opticsAxisCounts: "counts",
     opticsThFinish: "Finish",
@@ -2057,8 +2083,16 @@ const I18N = {
     pcbMRouting: "Routing",
     pcbMDrc: "DRC",
     pcbMDetIn: "det_in net",
-    pcbMImpact2: "2-layer: CFD timing shift",
-    pcbMImpact4: "4-layer (GND plane)",
+    pcbMTiming: "Timing shift (2-layer)",
+    pcbMTiming4: "4-layer (GND plane)",
+    pcbMCoupling: "Feedback coupling det_in ↔ v_out",
+    pcbCntAir: "Airwires",
+    pcbCntCross: "crossings",
+    pcbNetHint: "Click a net to highlight only that net on the board (click again to clear).",
+    pcbAdviceTitle: "Layout advice (df-pcb rule-based analysis)",
+    pcbAdvice2: "Current 2-layer board",
+    pcbAdvice4: "Same placement, 4-layer",
+    pcbAdviceFaulty: "This board ships with deliberate faults to show DRC; first violation per rule code:",
     pcbDrcPass: "PASS",
     pcbDrcFail: "FAIL",
     pcbErrors: "errors",
@@ -2491,6 +2525,8 @@ function drawAllPlots() {
   drawCalibPlots();
   drawHwBridgePlots();
   drawOpticsPlots();
+  if (lastOptics?.tracks?.length) kickOpticsTracks(false);
+  else drawOpticsTracks();
   drawDaqPlots();
   drawImagingView();
   drawImagingProfiles();
@@ -5316,6 +5352,183 @@ function drawOpticsPlots() {
   drawWatermark(ctx, w, h);
 }
 
+// Ray-trace preview: the engine returns the first 200 photon paths (polyline vertices in mm,
+// birth point first) with their outcome; draw them inside the crystal box, rotatable.
+const OPTICS_TRACK_COLORS = { detected: "#38bdf8", absorbed: "#f59e0b", escaped: "#f472b6", lost: "#64748b" };
+const opticsView = { yaw: 0.3, yaw0: 0.3, phase: 0, pitch: 0.38, reveal: 1, revealStart: 0, dragging: null, raf: 0 };
+
+function opticsHalfSizes() {
+  const hs = lastOptics?.half_sizes;
+  return Array.isArray(hs) && hs.length === 3 ? hs : [3, 3, 20];
+}
+
+function drawOpticsTracks() {
+  const canvas = $("canvasOpticsTracks");
+  if (!canvas) return;
+  const { ctx, w, h } = prepCanvas(canvas);
+  ctx.fillStyle = "#070d1a";
+  ctx.fillRect(0, 0, w, h);
+  const tracks = lastOptics?.tracks || [];
+  if (!tracks.length) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "13px sans-serif";
+    ctx.fillText(t("opticsEmpty"), 16, 28);
+    return;
+  }
+  const [hx, hy, hz] = opticsHalfSizes();
+  const cy = Math.cos(opticsView.yaw), sy = Math.sin(opticsView.yaw);
+  const cp = Math.cos(opticsView.pitch), sp = Math.sin(opticsView.pitch);
+  // the long crystal axis (z) runs across the screen; yaw turns it, pitch tilts the view
+  const view = (p) => {
+    const u = p[2] * cy + p[0] * sy;
+    const d = -p[2] * sy + p[0] * cy;
+    const v = p[1] * cp - d * sp;
+    const depth = p[1] * sp + d * cp;
+    return [u, v, depth];
+  };
+  const corners = [];
+  for (const x of [-hx, hx]) for (const y of [-hy, hy]) for (const z of [-hz, hz]) corners.push([x, y, z]);
+  const vc = corners.map(view);
+  const ext = Math.max(...vc.map((c) => Math.abs(c[0]))) * 1.08;
+  const exv = Math.max(...vc.map((c) => Math.abs(c[1]))) * 1.25;
+  const scale = Math.min((w - 40) / (2 * ext), (h - 60) / (2 * exv));
+  const ox = w / 2, oy = h / 2 + 8;
+  const P = (p) => {
+    const q = view(p);
+    return [ox + q[0] * scale, oy - q[1] * scale, q[2]];
+  };
+  // detector face (+Z)
+  const det = [[-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz]].map(P);
+  ctx.beginPath();
+  det.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+  ctx.closePath();
+  ctx.fillStyle = lastOptics?.detected != null && $("chkOpticsDetector")?.checked !== false ? "rgba(52,211,153,0.22)" : "rgba(148,163,184,0.10)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(52,211,153,0.9)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // tracks, revealed progressively after a new run
+  const nShow = Math.max(1, Math.round(tracks.length * opticsView.reveal));
+  // other outcomes faint underneath, detected paths bright on top
+  for (const pass of [0, 1]) {
+    ctx.lineWidth = pass ? 1.1 : 0.8;
+    for (let k = 0; k < nShow; k++) {
+      const tr = tracks[k];
+      const det = tr.status === "detected";
+      if (det !== (pass === 1)) continue;
+      const pts = tr.points || [];
+      if (pts.length < 2) continue;
+      ctx.strokeStyle = OPTICS_TRACK_COLORS[tr.status] || "#94a3b8";
+      ctx.globalAlpha = det ? 0.8 : 0.2;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const q = P(p);
+        i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]);
+      });
+      ctx.stroke();
+    }
+  }
+  // birth points and detector hits
+  ctx.globalAlpha = 1;
+  for (let k = 0; k < nShow; k++) {
+    const tr = tracks[k];
+    const pts = tr.points || [];
+    if (!pts.length) continue;
+    const b = P(pts[0]);
+    ctx.fillStyle = "rgba(226,232,240,0.55)";
+    ctx.fillRect(b[0] - 1, b[1] - 1, 2, 2);
+    if (tr.status === "detected") {
+      const e = P(pts[pts.length - 1]);
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath();
+      ctx.arc(e[0], e[1], 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // crystal edges
+  const edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  const pc = corners.map(P);
+  ctx.strokeStyle = "rgba(203,213,225,0.75)";
+  ctx.lineWidth = 1.1;
+  edges.forEach(([a, b]) => {
+    ctx.beginPath();
+    ctx.moveTo(pc[a][0], pc[a][1]);
+    ctx.lineTo(pc[b][0], pc[b][1]);
+    ctx.stroke();
+  });
+  // labels and legend
+  const dc = det.reduce((a, q) => [a[0] + q[0] / 4, a[1] + q[1] / 4], [0, 0]);
+  ctx.font = "12px sans-serif";
+  ctx.fillStyle = "#6ee7b7";
+  ctx.fillText(t("opticsDetFace"), Math.min(w - 150, dc[0] + 10), Math.max(16, dc[1] - 70));
+  const counts = {};
+  tracks.slice(0, nShow).forEach((tr) => (counts[tr.status] = (counts[tr.status] || 0) + 1));
+  let lx = 12;
+  ctx.font = "12px monospace";
+  const names = { detected: t("opticsTrkDetected"), absorbed: t("opticsTrkAbsorbed"), escaped: t("opticsTrkEscaped"), lost: t("opticsTrkLost") };
+  for (const key of ["detected", "absorbed", "escaped", "lost"]) {
+    const label = `${names[key]} ${counts[key] || 0}`;
+    ctx.fillStyle = OPTICS_TRACK_COLORS[key];
+    ctx.fillRect(lx, h - 22, 10, 10);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fillText(label, lx + 14, h - 13);
+    lx += ctx.measureText(label).width + 30;
+  }
+  ctx.fillStyle = "#94a3b8";
+  const dims = `${(2 * hx).toFixed(0)} × ${(2 * hy).toFixed(0)} × ${(2 * hz).toFixed(0)} mm · ${nShow}/${tracks.length} ${t("opticsPaths")}`;
+  ctx.fillText(dims, w - ctx.measureText(dims).width - 12, h - 13);
+  drawWatermark(ctx, w, h);
+}
+
+function opticsTracksLoop(ts) {
+  opticsView.raf = 0;
+  const canvas = $("canvasOpticsTracks");
+  if (!canvas || !lastOptics?.tracks?.length || canvas.offsetParent === null) return;
+  if (opticsView.reveal < 1) {
+    if (!opticsView.revealStart) opticsView.revealStart = ts;
+    opticsView.reveal = Math.min(1, (ts - opticsView.revealStart) / 1800);
+  }
+  if ($("chkOpticsSpin")?.checked && !opticsView.dragging) {
+    // gentle swing around the long axis so the crystal stays readable
+    opticsView.phase += 0.012;
+    opticsView.yaw = opticsView.yaw0 + 0.55 * Math.sin(opticsView.phase);
+  }
+  drawOpticsTracks();
+  if (opticsView.reveal < 1 || $("chkOpticsSpin")?.checked) opticsView.raf = requestAnimationFrame(opticsTracksLoop);
+}
+
+function kickOpticsTracks(reveal) {
+  if (reveal) {
+    opticsView.reveal = 0;
+    opticsView.revealStart = 0;
+  }
+  if (!opticsView.raf) opticsView.raf = requestAnimationFrame(opticsTracksLoop);
+}
+
+function initOpticsTracksView() {
+  const canvas = $("canvasOpticsTracks");
+  if (!canvas) return;
+  canvas.addEventListener("pointerdown", (e) => {
+    opticsView.dragging = { x: e.clientX, y: e.clientY, yaw: opticsView.yaw, pitch: opticsView.pitch };
+    canvas.setPointerCapture?.(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const d = opticsView.dragging;
+    if (!d) return;
+    opticsView.yaw = d.yaw + (e.clientX - d.x) * 0.01;
+    opticsView.pitch = Math.max(-1.3, Math.min(1.3, d.pitch + (e.clientY - d.y) * 0.01));
+    drawOpticsTracks();
+  });
+  const end = () => {
+    opticsView.dragging = null;
+    opticsView.yaw0 = opticsView.yaw - 0.55 * Math.sin(opticsView.phase);
+    kickOpticsTracks(false);
+  };
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+  $("chkOpticsSpin")?.addEventListener("change", () => kickOpticsTracks(false));
+}
+
 async function runOpticsStudy() {
   const req = opticsRequestFromUi();
   $("opticsStatus").textContent = t("opticsMsgRunning");
@@ -5329,6 +5542,7 @@ async function runOpticsStudy() {
     renderOpticsSummary();
     renderOpticsCompare();
     drawOpticsPlots();
+    kickOpticsTracks(true);
     $("opticsStatus").textContent = `${t("opticsMsgDone")} · LCE ${(single.lce * 100).toFixed(2)}%`;
   } catch (err) {
     $("opticsStatus").textContent = `${tf("errOf", { what: t("lblOptics") })}: ${err.message}`;
@@ -7952,6 +8166,7 @@ function setupViewportInteractions() {
   $("btnRunCoinc").addEventListener("click", runCoincStudy);
   $("btnRunChain").addEventListener("click", runSpiceChainStudy);
   $("btnRunOptics")?.addEventListener("click", runOpticsStudy);
+  initOpticsTracksView();
   $("btnCompareOptics")?.addEventListener("click", runOpticsStudy);
   $("btnRunDaq")?.addEventListener("click", runDaqStudy);
   $("btnRunOptuq")?.addEventListener("click", runOptuq);

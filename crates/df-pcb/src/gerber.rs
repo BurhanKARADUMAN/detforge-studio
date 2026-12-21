@@ -559,8 +559,9 @@ pub fn render_board_svg(
             let (x2, y2) = to_svg(seg.end_mm);
             let _ = writeln!(
                 out,
-                "    <line x1=\"{x1:.3}\" y1=\"{y1:.3}\" x2=\"{x2:.3}\" y2=\"{y2:.3}\" stroke-width=\"{:.3}\"/>",
-                seg.width_mm.max(0.10)
+                "    <line x1=\"{x1:.3}\" y1=\"{y1:.3}\" x2=\"{x2:.3}\" y2=\"{y2:.3}\" stroke-width=\"{:.3}\" data-net=\"{}\"/>",
+                seg.width_mm.max(0.10),
+                xml_escape(&seg.net)
             );
         }
         let _ = writeln!(out, "  </g>");
@@ -580,8 +581,9 @@ pub fn render_board_svg(
             let (x2, y2) = to_svg(seg.end_mm);
             let _ = writeln!(
                 out,
-                "    <line x1=\"{x1:.3}\" y1=\"{y1:.3}\" x2=\"{x2:.3}\" y2=\"{y2:.3}\" stroke-width=\"{:.3}\"/>",
-                seg.width_mm.max(0.10)
+                "    <line x1=\"{x1:.3}\" y1=\"{y1:.3}\" x2=\"{x2:.3}\" y2=\"{y2:.3}\" stroke-width=\"{:.3}\" data-net=\"{}\"/>",
+                seg.width_mm.max(0.10),
+                xml_escape(&seg.net)
             );
         }
         let _ = writeln!(out, "  </g>");
@@ -593,8 +595,9 @@ pub fn render_board_svg(
         let (vx, vy) = to_svg(via.position_mm);
         let _ = writeln!(
             out,
-            "    <circle cx=\"{vx:.3}\" cy=\"{vy:.3}\" r=\"{:.3}\" fill=\"#cbd5e1\"/>",
-            0.5 * via.diameter_mm
+            "    <circle cx=\"{vx:.3}\" cy=\"{vy:.3}\" r=\"{:.3}\" fill=\"#cbd5e1\" data-net=\"{}\"/>",
+            0.5 * via.diameter_mm,
+            xml_escape(&via.net)
         );
         let _ = writeln!(
             out,

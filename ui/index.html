@@ -1045,6 +1045,14 @@
           <span id="opticsStatus" class="small muted"></span>
         </div>
         <div class="metrics-row" id="opticsMetrics"></div>
+        <div class="plot-box">
+          <div class="canvas-toolbar">
+            <strong data-i18n="opticsTracksTitle">Işın izi önizlemesi · motorun ilk 200 foton yolu</strong>
+            <span class="small muted" data-i18n="opticsTracksHint">sürükleyerek döndürün · yeşil yüz: +Z dedektör</span>
+            <label class="inline-ctrl"><input type="checkbox" id="chkOpticsSpin" checked /><span data-i18n="opticsLblSpin">Döndür</span></label>
+          </div>
+          <canvas id="canvasOpticsTracks" class="main-canvas" style="height: 380px; cursor: grab; touch-action: none;"></canvas>
+        </div>
         <div class="split-plots">
           <div class="plot-box">
             <div class="canvas-toolbar"><strong data-i18n="opticsArrivalTitle">İlk Foton Varış Histogramı</strong></div>
@@ -1440,6 +1448,10 @@
             <div class="canvas-toolbar"><strong data-i18n="pcbGerberTitle">Üretim çıktıları · RS-274X Gerber + Excellon</strong></div>
             <div id="pcbGerber" class="pcb-gerber"></div>
           </div>
+        </div>
+        <div class="plot-box" style="margin-top:10px;">
+          <div class="canvas-toolbar"><strong data-i18n="pcbAdviceTitle">Yerleşim önerileri (df-pcb kural tabanlı analiz)</strong></div>
+          <div id="pcbAdvice" class="pcb-advice"></div>
         </div>
         <div class="small muted" style="margin-top:6px;" data-i18n="pcbNote">Not: Kart, yerleşim ve katman dizilimi yerleşik örneklerdir; parazitikler analitik iz/via modellerinden çıkarılır ve TIA darbesi davranışsal bir modelle hesaplanır. Ölçümle henüz doğrulanmadı.</div>
       </div>

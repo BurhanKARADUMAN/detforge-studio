@@ -5,8 +5,8 @@ use df_pcb::{
     microstrip_hammerstad_jensen, parse_netlist, route_board, simulate_tia_pulse_impact,
     sipm_tia_carrier_board, sipm_tia_carrier_placement_template, sipm_tia_parasitic_benchmark,
     skin_depth_m, stripline_cohn_wadell, via_parasitics, write_netlist, BackAnnotationOptions,
-    LumpedModelKind, NetParasitic, ParasiticConfig, ParasiticExtraction, ParasiticReportFile,
-    RouterConfig, TiaPulseParams, ViaGeometryInput, COPPER_TEMP_COEFF_PER_K,
+    LumpedModelKind, NetParasitic, ParasiticConfig, ParasiticExtraction, ParasiticImpactSeverity,
+    ParasiticReportFile, RouterConfig, TiaPulseParams, ViaGeometryInput, COPPER_TEMP_COEFF_PER_K,
     PCB_PARASITIC_SCHEMA_VERSION,
 };
 use df_spice_bridge::{build_spice_deck, generate_pwl_pulse, SpiceSimParams};
@@ -542,4 +542,28 @@ fn invalid_inputs_return_structured_errors_without_panicking() {
         ..TiaPulseParams::default()
     };
     assert!(bad_tia.issues().len() >= 3);
+}
+
+#[test]
+fn recommendations_never_call_a_non_negligible_impact_negligible() {
+    // default TIA on the built-in carrier: the 4-layer variant fires no single layout rule
+    // but its summed effect is still above the negligible band
+    let bench =
+        sipm_tia_parasitic_benchmark(&ParasiticConfig::default(), &TiaPulseParams::default())
+            .unwrap();
+    for rep in [&bench.impact_2layer, &bench.impact_4layer] {
+        assert_eq!(rep.recommendations_en.len(), rep.recommendations_tr.len());
+        assert!(!rep.recommendations_en.is_empty());
+        let says_negligible = rep
+            .recommendations_en
+            .iter()
+            .any(|r| r.contains("negligible impact"));
+        assert_eq!(
+            says_negligible,
+            rep.severity == ParasiticImpactSeverity::Negligible,
+            "severity {:?} vs advice {:?}",
+            rep.severity,
+            rep.recommendations_en
+        );
+    }
 }

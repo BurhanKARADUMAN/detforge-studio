@@ -3254,6 +3254,8 @@ pub fn simulate_tia_pulse_impact(
         delta_rise_time_pct,
         parasitic.overshoot_pct,
         parasitic.undershoot_pct,
+        severity,
+        max_cfd_ps,
     );
 
     let (sample_t_ns, sample_baseline_mv, sample_parasitic_mv) =
@@ -3303,6 +3305,8 @@ fn build_tia_recommendations(
     delta_rise_time_pct: f64,
     overshoot_pct: f64,
     undershoot_pct: f64,
+    severity: ParasiticImpactSeverity,
+    max_cfd_ps: f64,
 ) -> (Vec<String>, Vec<String>) {
     let mut tr = Vec::new();
     let mut en = Vec::new();
@@ -3353,6 +3357,17 @@ fn build_tia_recommendations(
         en.push(format!(
             "Output trace load on `{}` (C={:.2} pF, L={:.2} nH) shifts rise time by {delta_rise_time_pct:+.2}% and peak by {delta_peak_pct:+.2}%: shorten the output run and place the 50 Ohm series termination adjacent to the TIA output pin.",
             params.output_net, out_rlc[2], out_rlc[1]
+        ));
+    }
+
+    if tr.is_empty() && severity != ParasiticImpactSeverity::Negligible {
+        // no single layout rule fired, but the summed effect is above the negligible band:
+        // say so instead of calling it negligible
+        tr.push(format!(
+            "Tek bir yerleşim kuralı tetiklenmedi, ancak toplam etki ihmal edilebilir sınırın üzerinde (tepe %{delta_peak_pct:+.2}, yükselme %{delta_rise_time_pct:+.2}, aşma %{overshoot_pct:.2}, CFD {max_cfd_ps:.0} ps): bu kaymanın zamanlama bütçesine sığdığını kontrol edin."
+        ));
+        en.push(format!(
+            "No single layout rule fired, but the combined effect is above the negligible band (peak {delta_peak_pct:+.2}%, rise {delta_rise_time_pct:+.2}%, overshoot {overshoot_pct:.2}%, CFD {max_cfd_ps:.0} ps): check that this shift fits the timing budget."
         ));
     }
 

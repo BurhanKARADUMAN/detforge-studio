@@ -72,8 +72,17 @@ function renderMetrics() {
     if (din) html += metric(tr("pcbMDetIn"), `${fmt(din.c_pf, 2)} pF · ${fmt(din.l_nh, 1)} nH`, `${fmt(din.length_mm, 1)} mm · Z₀ ${fmt(din.z0_ohm, 0)} Ω · ${fmt(din.delay_ps, 0)} ps`);
     const i2 = last.impact || {};
     const i4 = last.impact_4layer || {};
-    html += metric(tr("pcbMImpact2"), `${fmt(i2.cfd_shift_ps, 0)} ps`, `BW ${fmt(i2.delta_bw_pct, 1)}% · peak ${fmt(i2.delta_peak_pct, 1)}%`);
-    html += metric(tr("pcbMImpact4"), `${fmt(i4.cfd_shift_ps, 0)} ps`, `BW ${fmt(i4.delta_bw_pct, 1)}% · peak ${fmt(i4.delta_peak_pct, 1)}%`);
+    const sgn = (v) => (Number(v) > 0 ? "+" : "") + fmt(v, 0);
+    html += metric(
+      tr("pcbMTiming"),
+      `LE ${sgn(i2.timing_shift_ps)} · CFD ${sgn(i2.cfd_shift_ps)} ps`,
+      `${esc(tr("pcbMTiming4"))}: LE ${sgn(i4.timing_shift_ps)} · CFD ${sgn(i4.cfd_shift_ps)} ps`,
+    );
+    html += metric(
+      tr("pcbMCoupling"),
+      `+${fmt(i2.feedback_coupling_c_pf, 3)} pF`,
+      `C<sub>f</sub> ${fmt(i2.nominal_cf_pf, 2)} → ${fmt(i2.effective_cf_pf, 2)} pF · BW ${fmt(i2.effective_bw_mhz, 0)} MHz (${fmt(i2.delta_bw_pct, 1)}%)`,
+    );
   }
   box.innerHTML = html;
 }
@@ -101,6 +110,23 @@ async function animateBoard(token) {
     c.style.opacity = "0";
     c.style.transition = "opacity 0.3s";
   });
+  // net name on hover for every copper segment / via (data-net comes from df-pcb)
+  [...copper, ...vias].forEach((el) => {
+    const net = el.getAttribute("data-net");
+    if (!net) return;
+    const tt = document.createElementNS(NS, "title");
+    tt.textContent = net === "0" ? "GND" : net;
+    el.appendChild(tt);
+    el.style.cursor = "pointer";
+    el.addEventListener("click", () => highlightNet(net));
+  });
+  const counter = document.createElement("div");
+  counter.className = "pcb-route-counter";
+  counter.setAttribute("translate", "no");
+  view.appendChild(counter);
+  const segLen = copper.map((l) => Math.hypot(l.x2.baseVal.value - l.x1.baseVal.value, l.y2.baseVal.value - l.y1.baseVal.value));
+  const totalLen = segLen.reduce((a, b) => a + b, 0);
+  const algo = String(last.routing?.report?.algorithm || "").toUpperCase();
   // airwires (rat's nest) overlay
   const air = document.createElementNS(NS, "g");
   air.setAttribute("id", "Airwires");
@@ -123,14 +149,26 @@ async function animateBoard(token) {
   if (token !== runToken) return;
   renderSteps(1);
   air.querySelectorAll("line").forEach((l) => (l.style.opacity = "0.85"));
+  const rn = last.ratsnest || {};
+  counter.textContent = `${tr("pcbCntAir")}: ${rn.edges ?? 0} · MST ${fmt(rn.mst_length_mm, 1)} mm · ${rn.crossings ?? 0} ${tr("pcbCntCross")}`;
   await sleep(900);
   if (token !== runToken) return;
   renderSteps(2);
   const stagger = Math.max(8, Math.min(40, 1600 / Math.max(1, copper.length)));
-  copper.forEach((l, i) => setTimeout(() => (l.style.strokeDashoffset = "0"), i * stagger));
+  let acc = 0;
+  copper.forEach((l, i) =>
+    setTimeout(() => {
+      if (token !== runToken) return;
+      l.style.strokeDashoffset = "0";
+      acc += segLen[i];
+      counter.textContent = `${algo} · ${i + 1}/${copper.length} seg · ${fmt(acc, 1)}/${fmt(totalLen, 1)} mm`;
+    }, i * stagger),
+  );
   await sleep(copper.length * stagger + 300);
   if (token !== runToken) return;
   vias.forEach((c) => (c.style.opacity = "1"));
+  const comp = (last.routing?.report?.completion_ratio ?? 0) * 100;
+  counter.textContent = `${algo} · ${copper.length} seg · ${vias.length} via · ${fmt(totalLen, 1)} mm · ${fmt(comp, 0)}%`;
   air.querySelectorAll("line").forEach((l) => (l.style.opacity = "0"));
   await sleep(350);
   if (token !== runToken) return;
@@ -157,6 +195,8 @@ async function animateBoard(token) {
     mk.appendChild(c);
   });
   svg.appendChild(mk);
+  const ds = last.drc?.summary || {};
+  counter.innerHTML = `DRC · <span class="${ds.passed ? "ok" : "bad"}">${ds.error_count ?? 0} ${esc(tr("pcbErrors"))} · ${ds.warning_count ?? 0} ${esc(tr("pcbWarnings"))}</span>`;
   await sleep(500);
   if (token !== runToken) return;
   if (last.mode === "carrier") {
@@ -169,14 +209,67 @@ async function animateBoard(token) {
     if (token !== runToken) return;
     renderSteps(6);
     renderGerber();
+    renderAdvice();
     await sleep(300);
     renderSteps(7);
   } else {
     renderTable();
     renderGerber();
+    renderAdvice();
     drawViolationChart();
     renderSteps(4);
   }
+}
+
+/** Dim every copper segment except the chosen net; the same net again clears the filter. */
+let focusedNet = null;
+function highlightNet(net) {
+  const view = $("pcbBoardView");
+  if (!view) return;
+  focusedNet = focusedNet === net ? null : net;
+  view.querySelectorAll("#F_Cu line, #B_Cu line, #Vias circle[data-net]").forEach((el) => {
+    const mine = el.getAttribute("data-net") === focusedNet;
+    if (el.dataset.w0 === undefined) el.dataset.w0 = el.getAttribute("stroke-width") || "";
+    el.style.opacity = !focusedNet || mine ? "1" : "0.1";
+    if (el.tagName.toLowerCase() === "line") {
+      el.style.stroke = focusedNet && mine ? "#facc15" : "";
+      if (el.dataset.w0) el.setAttribute("stroke-width", focusedNet && mine ? String(Number(el.dataset.w0) * 1.8) : el.dataset.w0);
+    }
+  });
+  const counter = view.querySelector(".pcb-route-counter");
+  if (counter && last?.mode === "carrier") {
+    const n = (last.parasitics?.nets || []).find((x) => x.net === focusedNet);
+    counter.innerHTML = n
+      ? `<span style="color:#facc15">${esc(n.net === "0" ? "GND" : n.net)}</span> · ${fmt(n.length_mm, 1)} mm · ${fmt(n.l_nh, 2)} nH · ${fmt(n.c_pf, 3)} pF · Z₀ ${fmt(n.z0_ohm, 0)} Ω`
+      : `DRC · <span class="ok">${last.drc?.summary?.error_count ?? 0} ${esc(tr("pcbErrors"))} · ${last.drc?.summary?.warning_count ?? 0} ${esc(tr("pcbWarnings"))}</span>`;
+  }
+  $("pcbTable")?.querySelectorAll("tr[data-net]").forEach((row) =>
+    row.classList.toggle("sel", row.getAttribute("data-net") === focusedNet),
+  );
+}
+
+function renderAdvice() {
+  const box = $("pcbAdvice");
+  if (!box || !last) return;
+  if (last.mode === "faulty") {
+    const byCode = new Map();
+    (last.drc?.violations || []).forEach((v) => byCode.set(v.code, v.message));
+    box.innerHTML = `<div class="small muted">${esc(tr("pcbAdviceFaulty"))}</div><ul>${[...byCode.entries()]
+      .map(([code, msg]) => `<li><code class="bad">${esc(code)}</code> ${esc(msg)}</li>`)
+      .join("")}</ul>`;
+    return;
+  }
+  const lang = document.documentElement.lang === "tr" ? "tr" : "en";
+  const pick = (imp) => (lang === "tr" ? imp?.recommendations_tr : imp?.recommendations_en) || [];
+  const i2 = last.impact || {};
+  const i4 = last.impact_4layer || {};
+  const sev = String(i2.severity || "");
+  const sevCls = /negligible/i.test(sev) ? "ok" : /moderate/i.test(sev) ? "warn" : "bad";
+  const tick = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+  box.innerHTML = `<div class="pcb-advice-head"><span>${esc(tr("pcbAdvice2"))}</span><span class="pcb-sev ${sevCls}">${esc(sev)}</span></div>
+    <ul>${pick(i2).map((r) => `<li>${tick(r)}</li>`).join("")}</ul>
+    <div class="pcb-advice-head"><span>${esc(tr("pcbAdvice4"))}</span><span class="pcb-sev">${esc(String(i4.severity || ""))}</span></div>
+    <ul>${pick(i4).map((r) => `<li>${tick(r)}</li>`).join("") || `<li>—</li>`}</ul>`;
 }
 
 function prepCanvas(canvas) {
@@ -197,7 +290,7 @@ function drawPulse(frac) {
   const { ctx, w, h } = prepCanvas(canvas);
   ctx.fillStyle = "#0b1220";
   ctx.fillRect(0, 0, w, h);
-  const pad = { left: 56, right: 16, top: 34, bottom: 34 };
+  const pad = { left: 56, right: 16, top: 40, bottom: 34 };
   const pw = w - pad.left - pad.right;
   const ph = h - pad.top - pad.bottom;
   const i2 = last.impact;
@@ -228,10 +321,11 @@ function drawPulse(frac) {
   ctx.font = "11px monospace";
   ctx.fillStyle = "#94a3b8";
   for (let k = 0; k <= 5; k++) {
-    ctx.fillText(`${((k / 5) * tMax).toFixed(1)}`, pad.left + (k / 5) * pw - 10, h - 14);
+    const lbl = `${((k / 5) * tMax).toFixed(1)}${k === 5 ? " ns" : ""}`;
+    const lw = ctx.measureText(lbl).width;
+    ctx.fillText(lbl, k === 5 ? pad.left + pw - lw : pad.left + (k / 5) * pw - lw / 2, h - 14);
     ctx.fillText(`${((1 - k / 5) * vMax).toFixed(0)}`, 8, pad.top + (k / 5) * ph + 4);
   }
-  ctx.fillText("[ns]", w - 40, h - 14);
   ctx.fillText("mV", 8, pad.top - 12);
   const nShow = Math.max(2, Math.round(t.length * frac));
   series.forEach((s) => {
@@ -251,12 +345,18 @@ function drawPulse(frac) {
   ctx.setLineDash([]);
   // legend
   let lx = pad.left + 8;
+  let ly = 12;
   series.forEach((s) => {
+    const lw = ctx.measureText(s.label).width + 40;
+    if (lx + lw > w - 8 && lx > pad.left + 8) {
+      lx = pad.left + 8;
+      ly += 15;
+    }
     ctx.fillStyle = s.c;
-    ctx.fillRect(lx, 12, 14, 3);
+    ctx.fillRect(lx, ly, 14, 3);
     ctx.fillStyle = "#e2e8f0";
-    ctx.fillText(s.label, lx + 18, 17);
-    lx += ctx.measureText(s.label).width + 40;
+    ctx.fillText(s.label, lx + 18, ly + 5);
+    lx += lw;
   });
   // CFD 50% markers once fully drawn
   if (frac >= 1) {
@@ -367,9 +467,11 @@ function renderTable() {
   box.innerHTML = `<table><thead><tr><th>${esc(tr("pcbColNet"))}</th><th>${esc(tr("pcbColLen"))}</th><th>${esc(tr("pcbColSeg"))}</th><th>${esc(tr("pcbColVia"))}</th><th>R (mΩ)</th><th>L (nH)</th><th>C (pF)</th><th>Z₀ (Ω)</th><th>t<sub>d</sub> (ps)</th></tr></thead><tbody>${nets
     .map(
       (n) =>
-        `<tr${n.net === "det_in" || n.net === "v_out" ? ' class="hl"' : ""}><td><code>${esc(n.net === "0" ? "GND" : n.net)}</code></td><td>${fmt(n.length_mm, 1)}</td><td>${n.segments}</td><td>${n.vias}</td><td>${fmt(n.r_dc_mohm, 1)}</td><td>${fmt(n.l_nh, 2)}</td><td>${fmt(n.c_pf, 3)}</td><td>${fmt(n.z0_ohm, 0)}</td><td>${fmt(n.delay_ps, 0)}</td></tr>`,
+        `<tr data-net="${esc(n.net)}"${n.net === "det_in" || n.net === "v_out" ? ' class="hl"' : ""}><td><code>${esc(n.net === "0" ? "GND" : n.net)}</code></td><td>${fmt(n.length_mm, 1)}</td><td>${n.segments}</td><td>${n.vias}</td><td>${fmt(n.r_dc_mohm, 1)}</td><td>${fmt(n.l_nh, 2)}</td><td>${fmt(n.c_pf, 3)}</td><td>${fmt(n.z0_ohm, 0)}</td><td>${fmt(n.delay_ps, 0)}</td></tr>`,
     )
-    .join("")}</tbody></table>`;
+    .join("")}</tbody></table><div class="small muted" style="margin-top:4px;">${esc(tr("pcbNetHint"))}</div>`;
+  box.querySelectorAll("tr[data-net]").forEach((row) => row.addEventListener("click", () => highlightNet(row.getAttribute("data-net"))));
+  if (focusedNet) box.querySelector(`tr[data-net="${CSS.escape(focusedNet)}"]`)?.classList.add("sel");
 }
 
 function renderGerber() {
@@ -400,6 +502,8 @@ async function runPcb() {
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error || data?.message || `HTTP ${res.status}`);
     last = data;
+    focusedNet = null;
+    if ($("pcbAdvice")) $("pcbAdvice").innerHTML = "";
     $("pcbTable").innerHTML = "";
     $("pcbGerber").innerHTML = "";
     const c = $("canvasPcbPulse");
@@ -420,6 +524,7 @@ function rerender() {
   renderMetrics();
   renderTable();
   renderGerber();
+  renderAdvice();
   if (last.mode === "carrier") drawPulse(1);
   else drawViolationChart();
 }
