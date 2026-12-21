@@ -4,8 +4,9 @@
 //! `e_in` scatters at the scatter detector and the scattered photon of energy
 //! `e_out` is absorbed downstream. The scatter angle follows from the Compton
 //! formula, and the set of possible source positions for one event is the cone
-//! surface with apex at the scatter point, axis along the
-//! scatter → absorber direction and half-opening angle [`compton_scatter_angle_rad`].
+//! surface with apex at the scatter point, axis along the absorber → scatter
+//! direction (the reversed scattered-photon direction, pointing back towards
+//! the source side) and half-opening angle [`compton_scatter_angle_rad`].
 //!
 //! Every cone is blurred by an angular uncertainty `angular_sigma_rad`
 //! (detector energy resolution plus Doppler broadening of the annihilating /
@@ -202,10 +203,14 @@ fn cone_system_rows(
     for e in events {
         validate_event(e)?;
         let theta = compton_scatter_angle_rad(e.e_in_kev, e.e_out_kev)?;
+        // Cone axis points from the absorber back through the scatter point, i.e.
+        // along the reversed scattered-photon direction. The incident photon
+        // travelled source -> scatter, so the angle between (source - scatter)
+        // and (scatter - absorber) is the Compton scatter angle theta.
         let axis = [
-            e.absorber[0] - e.scatter[0],
-            e.absorber[1] - e.scatter[1],
-            e.absorber[2] - e.scatter[2],
+            e.scatter[0] - e.absorber[0],
+            e.scatter[1] - e.absorber[1],
+            e.scatter[2] - e.absorber[2],
         ];
         let axis_len = axis.iter().map(|v| v * v).sum::<f64>().sqrt();
         let axis = [axis[0] / axis_len, axis[1] / axis_len, axis[2] / axis_len];

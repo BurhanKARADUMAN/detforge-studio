@@ -31,18 +31,19 @@ fn norm(v: &[f64; 3]) -> [f64; 3] {
 }
 
 /// Build one physically consistent list-mode Compton event whose cone passes
-/// through `source`: the photon scatters at `s` with scatter angle `theta`
-/// (fixed by the energies) and is absorbed along a direction making `theta`
-/// with the `s -> source` axis, so the source lies on the cone surface.
+/// through `source`: the photon travels `source -> s`, scatters at `s` with
+/// scatter angle `theta` (fixed by the energies) and is absorbed along a
+/// direction making `theta` with the incident direction, so the source lies on
+/// the cone surface.
 fn compton_event_from_source(rng: &mut Rng, source: &[f64; 3], s: &[f64; 3]) -> ComptonEvent {
     // incident energy and scatter angle
     let e_in = 200.0 + rng.next_f64() * 600.0; // 200..800 keV
     let cos_t = -0.9 + 1.8 * rng.next_f64();
     // cos(theta) = 1 - m_e c^2 (1/e_out - 1/e_in)  =>  1/e_out = (1-cos)/m + 1/e_in
     let e_out = 1.0 / ((1.0 - cos_t) / ELECTRON_REST_ENERGY_KEV + 1.0 / e_in);
-    // direction s -> source is the cone axis reference; the absorber direction
-    // makes angle theta with it
-    let v = norm(&[source[0] - s[0], source[1] - s[1], source[2] - s[2]]);
+    // the incident photon travels source -> s; the scattered photon leaves s
+    // at angle theta to that direction and is absorbed downstream
+    let v = norm(&[s[0] - source[0], s[1] - source[1], s[2] - source[2]]);
     // random rotation axis perpendicular to v, then rotate v by theta
     let w = [v[1], v[2] + 0.37, v[0] + 0.71]; // generic non-parallel vector
     let axis = norm(&[
