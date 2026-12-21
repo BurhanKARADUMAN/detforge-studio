@@ -25,14 +25,19 @@ An open-source workbench for simulating particle detectors together with their r
 
 [![DetForge Studio demo](docs/img/demo.gif)](https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.3/detforge-demo.mp4)
 
-Full demo video (MP4, ~1 min): https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.3/detforge-demo.mp4
+Full demo video (MP4, ~2 min, recorded live from v1.0.3): https://github.com/BurhanKARADUMAN/detforge-studio/releases/download/v1.0.3/detforge-demo.mp4
 
 ## Visual Showcase
 
 | 12-Bit ADC, FPGA Trapezoidal DSP & TDC · core | Optical Photon Transport (LOD-1.5) · core |
 | :---: | :---: |
 | ![12-bit ADC, FPGA trapezoidal DSP and TDC chain](docs/img/showcase-daq.png) | ![Ray-traced optical photon transport LOD-1.5](docs/img/showcase-optics.png) |
-| Analog pulse train vs 12-bit ADC digitization, FPGA trapezoidal shaping, dCFD triggers, and M-of-N/veto logic (`df-daq`) | Ray-traced crystal photon collection, first-photon arrival histogram, and 5-finish wrap comparison (`df-optics`) |
+| Analog pulse train vs 12-bit ADC digitization, FPGA trapezoidal shaping, dCFD triggers, and M-of-N/veto logic (`df-daq`) | The engine's first 200 photon paths in the crystal (drag to rotate), first-photon arrival histogram, and 5-finish wrap comparison (`df-optics`) |
+
+| PCB Design: Route, DRC, Parasitics → Pulse · experimental | Compton Camera (LM-MLEM) · experimental, synthetic events |
+| :---: | :---: |
+| ![PCB design tab with the det_in net highlighted, pulse impact and Gerber output](docs/img/showcase-pcb.png) | ![Compton camera reconstruction of two Cs-137 point sources](docs/img/showcase-compton.png) |
+| Built-in SiPM + fast TIA carrier: airwires → A* routing → DRC → per-net R/L/C/Z₀ → behavioural TIA pulse (2-layer vs 4-layer) → RS-274X Gerber; click a net to highlight it (`df-pcb`) | Klein–Nishina two-plane camera, single-pass cone back-projection vs list-mode MLEM, and the ARM distribution (`df-imaging`) |
 
 | Two-Channel 511 keV TOF-PET Coincidence · core | PET OSEM 2D Reconstruction · experimental, synthetic phantom |
 | :---: | :---: |
