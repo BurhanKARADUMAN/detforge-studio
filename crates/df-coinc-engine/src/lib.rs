@@ -22,6 +22,8 @@ const FWHM_FACTOR: f64 = 2.354_820_045;
 #[serde(rename_all = "kebab-case")]
 pub enum CoincMode {
     MuonHodoscope,
+    /// serde kebab-case would give "pet511"; keep it readable for old saved runs.
+    #[serde(rename = "pet-511", alias = "pet511")]
     Pet511,
     MuonTomography,
 }
@@ -2056,5 +2058,19 @@ mod tests {
                 && (pk[2] - 10.0).abs() < 45.0,
             "Peak voxel {pk:?} should fall near embedded Pb block [25, -10, 10] mm"
         );
+    }
+
+    #[test]
+    fn serialized_mode_names_match_the_labels_the_ui_uses() {
+        for mode in [
+            CoincMode::MuonHodoscope,
+            CoincMode::Pet511,
+            CoincMode::MuonTomography,
+        ] {
+            let json = serde_json::to_string(&mode).unwrap();
+            assert_eq!(json, format!("\"{}\"", mode.label()));
+        }
+        let old: CoincMode = serde_json::from_str("\"pet511\"").unwrap();
+        assert_eq!(old, CoincMode::Pet511);
     }
 }

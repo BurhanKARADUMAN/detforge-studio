@@ -5,6 +5,13 @@ All notable changes to DetForge Studio will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Coincidence & TOF, PET mode:** the engine reported the mode as `pet511` while the UI expected `pet-511`, so 511 keV PET runs were drawn and labelled as a muon telescope and showed a muon rate instead of CTR and NECR. The engine now writes `pet-511`, and the UI accepts both names.
+- **Citation:** the README and `CITATION.cff` pointed to the v1.0.0 Zenodo record; they now use the v1.0.3 DOI and the all-versions DOI.
+- **README images** refreshed from v1.0.3; the DOI badge loads again.
+
 ## [1.0.3] - 2026-12-21
 
 ### Added

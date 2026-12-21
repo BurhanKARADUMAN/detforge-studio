@@ -7706,7 +7706,7 @@ function drawCoincPlots() {
   if (cGeo && lastCoinc.geometry) {
     const g = lastCoinc.geometry;
     const { ctx, w, h } = prepCanvas(cGeo);
-    const isPet = lastCoinc.mode === "pet-511";
+    const isPet = isPetMode(lastCoinc.mode);
     const isTomo = lastCoinc.mode === "muon-tomography" && lastCoinc.tomography;
     ctx.fillStyle = "#0b1220";
     ctx.fillRect(0, 0, w, h);
@@ -7819,6 +7819,11 @@ function drawCoincPlots() {
   }
 }
 
+/** v1.0.3 and older engines report the PET mode as "pet511". */
+function isPetMode(mode) {
+  return mode === "pet-511" || mode === "pet511";
+}
+
 function syncCoincModeVisibility() {
   const mode = $("selCoincMode")?.value || "muon-hodoscope";
   const isPet = mode === "pet-511";
@@ -7838,7 +7843,7 @@ function renderCoincMetrics() {
   const data = lastCoinc;
   const fit = data.tof_fit;
   const g = data.geometry;
-  const isPet = data.mode === "pet-511";
+  const isPet = isPetMode(data.mode);
   const fmtRate = (r) => (r >= 100 ? r.toFixed(1) : r >= 0.1 ? r.toFixed(3) : r.toExponential(2));
   const angDeg = fit && g ? (Math.atan((299.792 * fit.sigma_ns) / Math.max(1, g.separation_mm)) * 180 / Math.PI) : 0;
   const timingCard = isPet
