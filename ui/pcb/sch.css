@@ -1,0 +1,273 @@
+/* Schematic editor inside the PCB editor (ui/pcb/sch.js); shares the classes of editor.css */
+
+/* The view switch can push the last buttons to a second row: keep them together there */
+.pcb-ed-shell > .pcb-ed-topbar {
+  justify-content: flex-start;
+}
+.pcb-ed-topbar > .pcb-ed-top-msg {
+  flex: 1 1 50px;
+  min-width: 0;
+  text-align: right;
+}
+.pcb-sch-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+.pcb-sch-switch .pcb-ed-btn {
+  border-radius: 0;
+}
+.pcb-sch-switch .pcb-ed-btn:first-child {
+  border-radius: 5px 0 0 5px;
+}
+.pcb-sch-switch .pcb-ed-btn:last-child {
+  border-radius: 0 5px 5px 0;
+}
+.pcb-sch-switch .pcb-ed-btn + .pcb-ed-btn {
+  margin-left: -1px;
+}
+
+.pcb-sch-main.hidden,
+.pcb-sch-main .hidden,
+.sch-only > .pcb-ed-main:not(.pcb-sch-main),
+.sch-only > .pcb-ed-statusbar,
+.sch-only #pcbEdFillZonesBtn,
+.sch-only #pcbEdDrcBtn {
+  display: none;
+}
+
+/* Both views side by side; the board keeps only its canvas */
+.pcb-ed-shell.sch-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.sch-split > .pcb-ed-topbar,
+.sch-split > .pcb-ed-statusbar {
+  grid-column: 1 / -1;
+}
+.sch-split > .pcb-ed-main {
+  grid-template-columns: minmax(0, 1fr);
+  border-left: 1px solid #243041;
+}
+.sch-split > .pcb-sch-main {
+  grid-template-columns: 34px minmax(0, 1fr);
+  border-left: 0;
+}
+.sch-split > .pcb-ed-main:not(.pcb-sch-main) > .pcb-ed-leftbar,
+.sch-split > .pcb-ed-main:not(.pcb-sch-main) > .pcb-ed-info,
+.sch-split > .pcb-ed-main > .pcb-ed-right {
+  display: none;
+}
+.sch-split > .pcb-ed-main:not(.pcb-sch-main) > .pcb-ed-stage {
+  grid-row: 1 / 3;
+}
+.sch-split .pcb-ed-drc-drawer {
+  grid-column: 1;
+}
+.sch-split .pcb-sch-main .pcb-ed-info {
+  flex-direction: column;
+  align-items: stretch;
+}
+.sch-split .pcb-sch-main .pcb-ed-hud {
+  flex: 0 0 auto;
+}
+
+#pcbSchCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #0b0f14 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none;
+  touch-action: none;
+  cursor: crosshair;
+}
+#pcbSchCanvas:focus {
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
+}
+
+.pcb-sch-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(340px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  box-sizing: border-box;
+  text-align: center;
+  background: #121822;
+  border: 1px solid #33455e;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.pcb-sch-empty strong {
+  color: #f8fafc;
+  font-size: 13px;
+}
+
+/* Difference list */
+.pcb-sch-sync {
+  width: min(620px, 100%);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.pcb-sch-sync-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 11.5px;
+}
+.pcb-sch-note {
+  margin-bottom: 7px;
+  line-height: 1.4;
+  color: #cbd5e1;
+  overflow-wrap: anywhere;
+}
+.pcb-sch-note.err,
+.pcb-sch-note.warn,
+.pcb-sch-note.ok {
+  padding: 5px 8px;
+  border: 1px solid;
+  border-radius: 5px;
+}
+.pcb-sch-note.err {
+  background: #3b1a1f;
+  border-color: #b4545b;
+  color: #fecaca;
+}
+.pcb-sch-note.warn {
+  background: #33270f;
+  border-color: #a97f2a;
+  color: #fde68a;
+}
+.pcb-sch-note.ok {
+  background: #12301f;
+  border-color: #3b8f5b;
+  color: #bbf7d0;
+}
+.pcb-sch-changes {
+  border: 1px solid #243041;
+  border-radius: 5px;
+}
+.pcb-sch-change {
+  display: grid;
+  grid-template-columns: 16px 70px 76px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid #1c2636;
+  cursor: pointer;
+}
+.pcb-sch-change:last-child {
+  border-bottom: 0;
+}
+.pcb-sch-change:hover {
+  background: #1a2332;
+}
+.pcb-sch-change input {
+  margin: 0;
+  align-self: center;
+}
+.pcb-sch-change em {
+  font-style: normal;
+  color: #7dd3fc;
+}
+.pcb-sch-change.add em {
+  color: #86efac;
+}
+.pcb-sch-change.remove em {
+  color: #fca5a5;
+}
+.pcb-sch-change b,
+.pcb-sch-change span {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.pcb-sch-change i {
+  grid-column: 2 / -1;
+  font-style: normal;
+  color: #fde68a;
+}
+.pcb-sch-sync-foot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 9px;
+}
+.pcb-sch-sync-foot label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.pcb-sch-sync-foot .pcb-ed-btn {
+  margin-left: auto;
+}
+
+/* Properties */
+.pcb-sch-main .pcb-ed-right {
+  grid-template-rows: minmax(0, 1fr);
+}
+.pcb-sch-main .pcb-ed-insp-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 5px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.pcb-sch-main .pcb-ed-insp-row > .pcb-ed-insp-in {
+  width: 100%;
+  margin: 0;
+  text-align: left;
+}
+.pcb-sch-pins-head {
+  margin: 9px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+.pcb-sch-pins {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pcb-sch-pin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 8px;
+  padding: 3px 6px;
+  text-align: left;
+  background: #151c27;
+  color: #e2e8f0;
+  border: 1px solid #222e40;
+  border-radius: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10.5px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.pcb-sch-pin:hover {
+  border-color: #38bdf8;
+}
+.pcb-sch-pin.open span {
+  color: #fde68a;
+}
+.pcb-sch-pin.nc span {
+  color: #bae6fd;
+}

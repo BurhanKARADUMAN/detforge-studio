@@ -1,0 +1,47 @@
+{
+  "generated_by": "crates/df-optics/tests/t_optics_lod15_benchmark.rs",
+  "geometry_link": {
+    "box_half_sizes_mm": [
+      1.5,
+      1.5,
+      10.0
+    ],
+    "note": "same project file feeds df-engine-lod0 transport and the E3 df-cad watertight-mesh checks",
+    "source": "examples/lyso_sipm_tia.dfproj.json"
+  },
+  "id": "t_optics_lod15",
+  "schema": "detforge.benchmark.result/v1",
+  "t1": {
+    "beer_lambert_survival_max_abs_diff": 0.00033405882855769287,
+    "beer_lambert_trials_per_point": 2000000,
+    "fresnel_reflect_frac_max_abs_diff": 0.0006961821300168758,
+    "fresnel_trials_per_angle": 1000000,
+    "lambertian_escape_frac_abs_diff": 0.00132873759430166,
+    "lambertian_escape_frac_closed_form": 0.16447376240569833,
+    "lambertian_mean_cos_theta_abs_diff": 0.00008384239518843817,
+    "n_lyso": 1.82,
+    "snell_max_angle_err_rad": 2.220446049250313e-16,
+    "verdict": "PASS"
+  },
+  "t2": {
+    "arrival_rel_err": 0.0013867761936233868,
+    "geant4_lce": 0.326592,
+    "geant4_mean_arrival_ns": 41.509995,
+    "lce_abs_diff": 0.02002799999999999,
+    "lod15_lce": 0.34662,
+    "lod15_mean_arrival_ns": 41.45242992713658,
+    "reference": "Geant4 11.2.2 optical runner (df-g4-runner, 3x3x20 mm^3 LYSO:Ce, 84,255 photons) + #27 scint_fibre_fastsim_optics (Apache-2.0) + #5 dinot_pmt_n2014 BGO (CC-BY-4.0)",
+    "verdict": "PASS"
+  },
+  "t3": {
+    "absorbed_photons": 1004,
+    "geant4_optics_photons_per_s": 19800.0,
+    "min_photons_per_s_criterion": 100000.0,
+    "optics_photons": 200000,
+    "optics_photons_per_s": 5683190.543170936,
+    "speedup_vs_geant4_optics": 287.0298254126736,
+    "verdict": "PASS",
+    "wall_s": 0.0351915
+  },
+  "verdict": "PASS"
+}

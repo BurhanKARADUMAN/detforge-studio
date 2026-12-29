@@ -89,13 +89,41 @@ pub fn assemble_scalar(m: &Mesh, pb: &ScalarProblem) -> Result<System, String> {
             }
         }
     }
-    let mut dir: BTreeMap<usize, f64> = BTreeMap::new();
+    // Accumulate Dirichlet values per node weighted by incident triangle vertex angle so that
+    // nodes shared between adjacent electrodes with distinct potentials (e.g. a readout pixel
+    // edge where Phi_w jumps from 1 to 0) receive their exact harmonic boundary limit (0.5 on a
+    // straight edge, 0.25 at a 90° corner) instead of depending on face iteration order.
+    let mut dir_acc: BTreeMap<usize, (f64, f64, f64, f64)> = BTreeMap::new();
     for (f, tag) in m.faces.iter().zip(&m.face_tags) {
         match pb.bcs.get(tag) {
             None => {} // natural: insulated / zero flux
             Some(Bc::Dirichlet(g)) => {
-                for &i in f {
-                    dir.insert(i, *g);
+                let pts = [m.nodes[f[0]], m.nodes[f[1]], m.nodes[f[2]]];
+                for local in 0..3 {
+                    let i = f[local];
+                    let p0 = pts[local];
+                    let p1 = pts[(local + 1) % 3];
+                    let p2 = pts[(local + 2) % 3];
+                    let u = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+                    let v = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+                    let nu = (u[0] * u[0] + u[1] * u[1] + u[2] * u[2]).sqrt();
+                    let nv = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
+                    let angle = if nu > 0.0 && nv > 0.0 {
+                        let cos_a = ((u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (nu * nv))
+                            .clamp(-1.0, 1.0);
+                        cos_a.acos().max(1e-12)
+                    } else {
+                        1e-12
+                    };
+                    dir_acc
+                        .entry(i)
+                        .and_modify(|e| {
+                            e.0 += angle * (*g);
+                            e.1 += angle;
+                            e.2 = e.2.min(*g);
+                            e.3 = e.3.max(*g);
+                        })
+                        .or_insert((angle * (*g), angle, *g, *g));
                 }
             }
             Some(Bc::Flux(q)) => {
@@ -115,10 +143,21 @@ pub fn assemble_scalar(m: &Mesh, pb: &ScalarProblem) -> Result<System, String> {
             }
         }
     }
+    let dirichlet: Vec<(usize, f64)> = dir_acc
+        .into_iter()
+        .map(|(i, (sum_wg, sum_w, min_g, max_g))| {
+            let val = if (max_g - min_g).abs() <= 1e-12 {
+                min_g
+            } else {
+                sum_wg / sum_w.max(1e-30)
+            };
+            (i, val)
+        })
+        .collect();
     Ok(System {
         a: t.to_csr(),
         rhs,
-        dirichlet: dir.into_iter().collect(),
+        dirichlet,
     })
 }
 

@@ -1,0 +1,14 @@
+# NaI(Tl) normalized optical emission spectrum (Saint-Gobain datasheet: peak 415 nm, range 330-550 nm)
+wavelength_nm,rel_intensity
+330,0.02
+350,0.12
+370,0.36
+390,0.72
+405,0.94
+415,1.0
+430,0.9
+450,0.66
+475,0.36
+500,0.16
+530,0.05
+560,0.01

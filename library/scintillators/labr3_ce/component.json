@@ -1,0 +1,30 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "scint.labr3_ce",
+  "vendor": "Luxium Solutions / Saint-Gobain Crystals",
+  "part_number": "BrilLanCe 380 (LaBr3:Ce)",
+  "category": "scintillator",
+  "description": "Cerium-doped lanthanum bromide ultra-high-resolution crystal (5.08 g/cm^3, 380 nm peak, 16 ns decay, 63000 ph/MeV)",
+  "datasheet_ref": "Luxium Solutions / Saint-Gobain BrilLanCe 380 (LaBr3:Ce 5%) Datasheet (rho=5.08 g/cm^3, n=1.90, 63000 ph/MeV, 16 ns decay, 380 nm peak, ~2.8-3.0% FWHM at 662 keV); photon attenuation tables from NIST XCOM (public domain) for LaBr3",
+  "parameters": {
+    "density_g_cm3": 5.08,
+    "refractive_index": 1.9,
+    "light_yield_ph_per_mev": 63000.0,
+    "rise_time_ns": 0.2,
+    "decay_time_ns": 16.0,
+    "mu_511kev_per_cm": 0.44963,
+    "photofraction_511kev": 0.1314,
+    "intrinsic_resolution_sigma": 0.0085,
+    "escape_path_mm": 2.6,
+    "mass_fraction_z57": 0.3669,
+    "mass_fraction_z35": 0.6331
+  },
+  "tables": {
+    "emission_spectrum": "tables/emission_spectrum.csv",
+    "mu_pe_per_cm": "tables/mu_pe_per_cm.csv",
+    "mu_compton_per_cm": "tables/mu_compton_per_cm.csv",
+    "mu_rayleigh_per_cm": "tables/mu_rayleigh_per_cm.csv"
+  },
+  "spice_file": null,
+  "geometry_file": null
+}

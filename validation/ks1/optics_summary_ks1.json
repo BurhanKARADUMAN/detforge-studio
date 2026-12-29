@@ -1,0 +1,643 @@
+{
+  "photons_per_depth_bin": 200000,
+  "photons_uniform_state": 1000000,
+  "sets": {
+    "G20_n1.582": {
+      "geom": "G20",
+      "n_coupling": 1.582,
+      "states": [
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.00049366760378214,
+          "lce_uniform": 0.579324,
+          "refl": 0.935,
+          "sigma": 0.2,
+          "slice_lce": [
+            0.5667,
+            0.5622,
+            0.56,
+            0.5591,
+            0.5601,
+            0.5606,
+            0.5606,
+            0.5625,
+            0.5661,
+            0.5697,
+            0.5714,
+            0.5785,
+            0.5827,
+            0.5866,
+            0.5947,
+            0.5985,
+            0.6065,
+            0.6145,
+            0.6162,
+            0.6199
+          ],
+          "state": "centre",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004979311078412354,
+          "lce_uniform": 0.454562,
+          "refl": 0.926,
+          "sigma": 0.0,
+          "slice_lce": [
+            0.4496,
+            0.4503,
+            0.4495,
+            0.4507,
+            0.4505,
+            0.45,
+            0.4513,
+            0.4511,
+            0.4498,
+            0.453,
+            0.4488,
+            0.4504,
+            0.4505,
+            0.4516,
+            0.455,
+            0.4548,
+            0.4565,
+            0.4619,
+            0.4659,
+            0.472
+          ],
+          "state": "corner0",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004981050289848517,
+          "lce_uniform": 0.45651,
+          "refl": 0.944,
+          "sigma": 0.0,
+          "slice_lce": [
+            0.4503,
+            0.4514,
+            0.4501,
+            0.452,
+            0.4535,
+            0.4503,
+            0.4531,
+            0.4527,
+            0.4521,
+            0.4517,
+            0.4515,
+            0.4519,
+            0.4508,
+            0.4537,
+            0.4581,
+            0.4568,
+            0.4609,
+            0.4659,
+            0.469,
+            0.4765
+          ],
+          "state": "corner1",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004964946662311691,
+          "lce_uniform": 0.559102,
+          "refl": 0.926,
+          "sigma": 0.2,
+          "slice_lce": [
+            0.5475,
+            0.5415,
+            0.539,
+            0.5385,
+            0.5399,
+            0.5398,
+            0.5398,
+            0.5409,
+            0.5456,
+            0.5487,
+            0.5501,
+            0.5562,
+            0.562,
+            0.5659,
+            0.5743,
+            0.5796,
+            0.5854,
+            0.595,
+            0.5991,
+            0.5993
+          ],
+          "state": "corner2",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004893732355074192,
+          "lce_uniform": 0.602537,
+          "refl": 0.944,
+          "sigma": 0.2,
+          "slice_lce": [
+            0.5912,
+            0.5839,
+            0.5844,
+            0.5848,
+            0.5834,
+            0.5833,
+            0.5858,
+            0.5855,
+            0.59,
+            0.5944,
+            0.5956,
+            0.6005,
+            0.6044,
+            0.6097,
+            0.6163,
+            0.6216,
+            0.6274,
+            0.6362,
+            0.639,
+            0.6418
+          ],
+          "state": "corner3",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.0003427535191810582,
+          "lce_uniform": 0.135967,
+          "refl": 0.926,
+          "sigma": 0.0,
+          "slice_lce": [
+            0.018,
+            0.0177,
+            0.0185,
+            0.0199,
+            0.0233,
+            0.0262,
+            0.0317,
+            0.0381,
+            0.0455,
+            0.0556,
+            0.0696,
+            0.087,
+            0.1081,
+            0.1362,
+            0.1702,
+            0.2154,
+            0.2754,
+            0.3515,
+            0.4567,
+            0.5909
+          ],
+          "state": "corner4",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.0003676415993872293,
+          "lce_uniform": 0.16112,
+          "refl": 0.944,
+          "sigma": 0.0,
+          "slice_lce": [
+            0.0279,
+            0.0283,
+            0.0283,
+            0.0311,
+            0.035,
+            0.0393,
+            0.0465,
+            0.0549,
+            0.0643,
+            0.0785,
+            0.0951,
+            0.1152,
+            0.1392,
+            0.1716,
+            0.2086,
+            0.2555,
+            0.3198,
+            0.3972,
+            0.5005,
+            0.6246
+          ],
+          "state": "corner5",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.0003427535191810582,
+          "lce_uniform": 0.135967,
+          "refl": 0.926,
+          "sigma": 0.2,
+          "slice_lce": [
+            0.018,
+            0.0177,
+            0.0185,
+            0.0199,
+            0.0233,
+            0.0262,
+            0.0317,
+            0.0381,
+            0.0455,
+            0.0556,
+            0.0696,
+            0.087,
+            0.1081,
+            0.1362,
+            0.1702,
+            0.2154,
+            0.2754,
+            0.3515,
+            0.4567,
+            0.5909
+          ],
+          "state": "corner6",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.0003676415993872293,
+          "lce_uniform": 0.16112,
+          "refl": 0.944,
+          "sigma": 0.2,
+          "slice_lce": [
+            0.0279,
+            0.0283,
+            0.0283,
+            0.0311,
+            0.035,
+            0.0393,
+            0.0465,
+            0.0549,
+            0.0643,
+            0.0785,
+            0.0951,
+            0.1152,
+            0.1392,
+            0.1716,
+            0.2086,
+            0.2555,
+            0.3198,
+            0.3972,
+            0.5005,
+            0.6246
+          ],
+          "state": "corner7",
+          "step_limit_lost": 0
+        }
+      ]
+    },
+    "G3_n1.0": {
+      "geom": "G3",
+      "n_coupling": 1.0,
+      "states": [
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004945402700043749,
+          "lce_uniform": 0.573688,
+          "refl": 0.935,
+          "sigma": 0.2,
+          "slice_lce": [],
+          "state": "centre",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.000361670969217879,
+          "lce_uniform": 0.154755,
+          "refl": 0.926,
+          "sigma": 0.0,
+          "slice_lce": [],
+          "state": "corner0",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0003629889641834859,
+          "lce_uniform": 0.156141,
+          "refl": 0.944,
+          "sigma": 0.0,
+          "slice_lce": [],
+          "state": "corner1",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004973076461065123,
+          "lce_uniform": 0.551818,
+          "refl": 0.926,
+          "sigma": 0.2,
+          "slice_lce": [],
+          "state": "corner2",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.000490200136613608,
+          "lce_uniform": 0.598508,
+          "refl": 0.944,
+          "sigma": 0.2,
+          "slice_lce": [],
+          "state": "corner3",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.00047168402148472236,
+          "lce_uniform": 0.334126,
+          "refl": 0.926,
+          "sigma": 0.0,
+          "slice_lce": [],
+          "state": "corner4",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.000488377142420691,
+          "lce_uniform": 0.392819,
+          "refl": 0.944,
+          "sigma": 0.0,
+          "slice_lce": [],
+          "state": "corner5",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.00047168402148472236,
+          "lce_uniform": 0.334126,
+          "refl": 0.926,
+          "sigma": 0.2,
+          "slice_lce": [],
+          "state": "corner6",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.000488377142420691,
+          "lce_uniform": 0.392819,
+          "refl": 0.944,
+          "sigma": 0.2,
+          "slice_lce": [],
+          "state": "corner7",
+          "step_limit_lost": 0
+        }
+      ]
+    },
+    "G3_n1.42": {
+      "geom": "G3",
+      "n_coupling": 1.42,
+      "states": [
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.00044555840159399984,
+          "lce_uniform": 0.726887,
+          "refl": 0.935,
+          "sigma": 0.2,
+          "slice_lce": [],
+          "state": "centre",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004810886519717546,
+          "lce_uniform": 0.363788,
+          "refl": 0.926,
+          "sigma": 0.0,
+          "slice_lce": [],
+          "state": "corner0",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004815035527968615,
+          "lce_uniform": 0.365262,
+          "refl": 0.944,
+          "sigma": 0.0,
+          "slice_lce": [],
+          "state": "corner1",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.00045449727478170867,
+          "lce_uniform": 0.708404,
+          "refl": 0.926,
+          "sigma": 0.2,
+          "slice_lce": [],
+          "state": "corner2",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004346081560946596,
+          "lce_uniform": 0.747216,
+          "refl": 0.944,
+          "sigma": 0.2,
+          "slice_lce": [],
+          "state": "corner3",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.0004988517756247842,
+          "lce_uniform": 0.533866,
+          "refl": 0.926,
+          "sigma": 0.0,
+          "slice_lce": [],
+          "state": "corner4",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.0004903323045608967,
+          "lce_uniform": 0.597848,
+          "refl": 0.944,
+          "sigma": 0.0,
+          "slice_lce": [],
+          "state": "corner5",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.0004988517756247842,
+          "lce_uniform": 0.533866,
+          "refl": 0.926,
+          "sigma": 0.2,
+          "slice_lce": [],
+          "state": "corner6",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.0004903323045608967,
+          "lce_uniform": 0.597848,
+          "refl": 0.944,
+          "sigma": 0.2,
+          "slice_lce": [],
+          "state": "corner7",
+          "step_limit_lost": 0
+        }
+      ]
+    },
+    "G3_n1.582": {
+      "geom": "G3",
+      "n_coupling": 1.582,
+      "states": [
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.00041281087613579174,
+          "lce_uniform": 0.782112,
+          "refl": 0.935,
+          "sigma": 0.2,
+          "slice_lce": [
+            0.7908,
+            0.7842,
+            0.78,
+            0.7805,
+            0.7801,
+            0.7748
+          ],
+          "state": "centre",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.000499999851774978,
+          "lce_uniform": 0.499615,
+          "refl": 0.926,
+          "sigma": 0.0,
+          "slice_lce": [
+            0.4977,
+            0.4987,
+            0.4988,
+            0.502,
+            0.5034,
+            0.5062
+          ],
+          "state": "corner0",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004999507312115865,
+          "lce_uniform": 0.507019,
+          "refl": 0.944,
+          "sigma": 0.0,
+          "slice_lce": [
+            0.5043,
+            0.5066,
+            0.5059,
+            0.509,
+            0.5114,
+            0.5119
+          ],
+          "state": "corner1",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0004236301253204262,
+          "lce_uniform": 0.765589,
+          "refl": 0.926,
+          "sigma": 0.2,
+          "slice_lce": [
+            0.7767,
+            0.7689,
+            0.7642,
+            0.7631,
+            0.7642,
+            0.7603
+          ],
+          "state": "corner2",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": true,
+          "lce_stat_err": 0.0003999767481229377,
+          "lce_uniform": 0.800031,
+          "refl": 0.944,
+          "sigma": 0.2,
+          "slice_lce": [
+            0.8084,
+            0.8017,
+            0.798,
+            0.7976,
+            0.7978,
+            0.794
+          ],
+          "state": "corner3",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.0004917939139263518,
+          "lce_uniform": 0.590215,
+          "refl": 0.926,
+          "sigma": 0.0,
+          "slice_lce": [
+            0.5412,
+            0.5485,
+            0.5716,
+            0.6081,
+            0.658,
+            0.6802
+          ],
+          "state": "corner4",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.00047671411128683824,
+          "lce_uniform": 0.65081,
+          "refl": 0.944,
+          "sigma": 0.0,
+          "slice_lce": [
+            0.6111,
+            0.6152,
+            0.6354,
+            0.6665,
+            0.7086,
+            0.7281
+          ],
+          "state": "corner5",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.0004917939139263518,
+          "lce_uniform": 0.590215,
+          "refl": 0.926,
+          "sigma": 0.2,
+          "slice_lce": [
+            0.5412,
+            0.5485,
+            0.5716,
+            0.6081,
+            0.658,
+            0.6802
+          ],
+          "state": "corner6",
+          "step_limit_lost": 0
+        },
+        {
+          "air_gap": false,
+          "lce_stat_err": 0.00047671411128683824,
+          "lce_uniform": 0.65081,
+          "refl": 0.944,
+          "sigma": 0.2,
+          "slice_lce": [
+            0.6111,
+            0.6152,
+            0.6354,
+            0.6665,
+            0.7086,
+            0.7281
+          ],
+          "state": "corner7",
+          "step_limit_lost": 0
+        }
+      ]
+    }
+  },
+  "task": "KS.1"
+}

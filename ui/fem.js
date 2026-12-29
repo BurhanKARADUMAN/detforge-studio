@@ -6,7 +6,12 @@
 const $ = (id) => document.getElementById(id);
 const POLL_MS = 400;
 let physics = null;
-const FEM_EXAMPLES = ["examples/fem_sipm_heating.dfproj.json", "examples/fem_cdte_detector.dfproj.json"];
+let lastCztCompare = null;
+const FEM_EXAMPLES = [
+  "examples/fem_czt_pixelated.dfproj.json",
+  "examples/fem_cdte_detector.dfproj.json",
+  "examples/fem_sipm_heating.dfproj.json",
+];
 // translated text from app.js (key itself when the main UI is absent, e.g. unit tests)
 const tr = (key, vars) => (typeof window !== "undefined" && window.dfT ? window.dfT(key, vars) : key);
 
@@ -300,10 +305,187 @@ async function runFemOnly() {
   }
 }
 
+async function exportFemFieldToRamo() {
+  const project = window.dfGetProject?.();
+  const btn = $("btnFemToField");
+  const status = $("femStatus");
+  if (!project?.physics?.electrostatics) {
+    if (status) status.textContent = tr("femNoElectrostatics");
+    return;
+  }
+  if (btn) btn.disabled = true;
+  if (status) status.textContent = tr("femExportingField");
+  try {
+    const res = await fetch("/api/fem-export-field", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-DetForge-Client": "ui" },
+      body: JSON.stringify({ project }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || d.message || `HTTP ${res.status}`);
+    if (status) {
+      status.textContent = tr("femExportedField", {
+        path: d.rel_path,
+        phiw: Number(d.phi_w_mid).toFixed(3),
+      });
+    }
+    window.dfRegisterExportedField?.(d.rel_path, d.material);
+  } catch (err) {
+    if (status) status.textContent = `${tr("femError")}: ${err.message}`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function renderCztComparison() {
+  const card = $("femCztCompareCard");
+  if (!card || !lastCztCompare) return;
+  card.style.display = "";
+  const d = lastCztCompare;
+  const pl = d.planar || {};
+  const px = d.pixelated || {};
+  const imp = d.improvement || {};
+  const mbox = $("femCztMetrics");
+  if (mbox) {
+    const sgn = (v, u = "") => `${Number(v) >= 0 ? "+" : ""}${Number(v).toFixed(1)}${u}`;
+    const irrad = d.config?.irradiation || "cathode";
+    mbox.innerHTML = [
+      [tr("femCztMPhiw"), `${Number(px.phi_w_mid).toFixed(4)} vs ${Number(pl.phi_w_mid).toFixed(3)}`, `w/L = ${Number(d.config?.w_over_l || 0.4).toFixed(2)} · ${irrad}`],
+      [tr("femCztMCce"), `${Number(px.mean_cce_pct).toFixed(1)}±${Number(px.mean_cce_err_pct || 0).toFixed(1)}% vs ${Number(pl.mean_cce_pct).toFixed(1)}%`, `${sgn(imp.delta_cce_pct, "%")} (${tr("femCztPixelGain")})`],
+      [tr("femCztMTail"), `${Number(px.tail_fraction_pct).toFixed(1)}±${Number(px.tail_fraction_err_pct || 0).toFixed(1)}% vs ${Number(pl.tail_fraction_pct).toFixed(1)}%`, `${sgn(imp.delta_tail_pct, "%")} ${tr("femCztHoleTail")}`],
+      [tr("femCztMFwhm"), `${Number(px.fwhm_kev).toFixed(2)}±${Number(px.fwhm_err_kev || 0).toFixed(2)} vs ${Number(pl.fwhm_kev).toFixed(2)} keV`, `R: ${Number(px.resolution_pct).toFixed(2)}% · Shared ${Number(px.charge_shared_fraction_pct || 0).toFixed(1)}% · Compton ${Number(px.compton_fraction_pct || 0).toFixed(0)}%`],
+    ].map(([t, v, sub]) => `<div class="metric-card"><span>${escHtml(t)}</span><strong>${escHtml(v)}</strong><small>${escHtml(sub)}</small></div>`).join("");
+  }
+
+  // 1. Overlaid 662 keV 3D Semiconductor MCA spectrum (Planar amber dashed vs Pixelated cyan solid)
+  const cMca = $("canvasFemCztMca");
+  if (cMca && Array.isArray(pl.mca_energy_kev) && Array.isArray(px.mca_energy_kev)) {
+    const { ctx, w, h } = fitCanvas(cMca);
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(0, 0, w, h);
+    const pad = { l: 52, r: 16, t: 18, b: 30 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const xs = px.mca_energy_kev;
+    const eMin = xs[0] ?? 0;
+    const eMax = xs[xs.length - 1] ?? 750;
+    const maxCnt = Math.max(1, ...(pl.mca_counts || [1]), ...(px.mca_counts || [1])) * 1.08;
+    const X = (e) => pad.l + ((e - eMin) / Math.max(1e-9, eMax - eMin)) * pw;
+    const Y = (c) => pad.t + ph - (c / maxCnt) * ph;
+    ctx.strokeStyle = "rgba(148,163,184,0.16)";
+    for (let k = 0; k <= 4; k++) {
+      const y = pad.t + (k / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    }
+    const drawCurve = (es, ys, stroke, fill, dash = []) => {
+      ctx.save();
+      ctx.beginPath();
+      es.forEach((e, i) => {
+        const x = X(e), y = Y(ys[i] || 0);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(dash);
+      ctx.stroke();
+      ctx.lineTo(X(es[es.length - 1]), pad.t + ph);
+      ctx.lineTo(X(es[0]), pad.t + ph);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.restore();
+    };
+    drawCurve(pl.mca_energy_kev, pl.mca_counts, "#f59e0b", "rgba(245,158,11,0.14)", [5, 3]);
+    drawCurve(px.mca_energy_kev, px.mca_counts, "#22d3ee", "rgba(34,211,238,0.18)", []);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px monospace";
+    for (let k = 0; k <= 4; k++) {
+      const ev = eMin + (k / 4) * (eMax - eMin);
+      ctx.fillText(`${ev.toFixed(0)}${k === 4 ? " keV" : ""}`, pad.l + (k / 4) * pw - (k === 4 ? 36 : 12), h - 10);
+      ctx.fillText(`${Math.round(((4 - k) / 4) * maxCnt)}`, 6, pad.t + (k / 4) * ph + 4);
+    }
+  }
+
+  // 2. Depth CCE(z) and weighting potential Phi_w(z)
+  const cCce = $("canvasFemCztCce");
+  if (cCce && Array.isArray(pl.cce_z_um) && Array.isArray(px.cce_z_um)) {
+    const { ctx, w, h } = fitCanvas(cCce);
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(0, 0, w, h);
+    const pad = { l: 48, r: 16, t: 22, b: 30 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const zs = px.cce_z_um;
+    const zMax = zs[zs.length - 1] || 5000;
+    const X = (z) => pad.l + (z / Math.max(1e-9, zMax)) * pw;
+    const Y = (v) => pad.t + ph - Math.max(0, Math.min(1.05, v)) / 1.05 * ph;
+    ctx.strokeStyle = "rgba(148,163,184,0.16)";
+    for (let k = 0; k <= 4; k++) {
+      const y = pad.t + (k / 4) * ph;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    }
+    const plotLine = (xs, ys, color, dash = [], lw = 2) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      xs.forEach((z, i) => { if (i === 0) ctx.moveTo(X(z), Y(ys[i])); else ctx.lineTo(X(z), Y(ys[i])); });
+      ctx.stroke();
+      ctx.restore();
+    };
+    plotLine(pl.cce_z_um, pl.cce_total, "#f59e0b", [6, 3], 2.2);
+    plotLine(px.cce_z_um, px.cce_total, "#22d3ee", [], 2.4);
+    plotLine(pl.cce_z_um, pl.ramo_phi_w, "rgba(245,158,11,0.5)", [2, 3], 1.4);
+    plotLine(px.cce_z_um, px.ramo_phi_w, "rgba(34,211,238,0.55)", [2, 3], 1.4);
+    ctx.font = "10px monospace";
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillText("CCE(z): solid=Pixel, dash=Planar · dotted=Φw(z)", pad.l + 4, 14);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText("0 mm (Anode)", pad.l, h - 10);
+    ctx.fillText(`${(zMax / 1000).toFixed(1)} mm (Cathode)`, w - pad.r - 110, h - 10);
+    ctx.fillText("1.0", 10, pad.t + 10);
+    ctx.fillText("0.5", 10, pad.t + ph * 0.52);
+    ctx.fillText("0.0", 10, pad.t + ph);
+  }
+}
+
+async function runFemCompareCzt() {
+  const btn = $("btnFemCompareCzt");
+  const status = $("femStatus");
+  if (btn) btn.disabled = true;
+  if (status) status.textContent = tr("femCztRunning");
+  try {
+    const irrad = $("selFemCztIrrad")?.value || "cathode";
+    const res = await fetch("/api/fem-compare-czt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-DetForge-Client": "ui" },
+      body: JSON.stringify({ energy_kev: 661.657, width_mm: 10.0, thickness_mm: 5.0, pixel_mm: 2.0, bias_v: -500.0, irradiation: irrad, events: 6000, cells: 12 }),
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || d.message || `HTTP ${res.status}`);
+    lastCztCompare = d;
+    renderCztComparison();
+    if (status) {
+      status.textContent = tr("femCztDone", {
+        ccePx: Number(d.pixelated?.mean_cce_pct).toFixed(1),
+        ccePl: Number(d.planar?.mean_cce_pct).toFixed(1),
+        phiPx: Number(d.pixelated?.phi_w_mid).toFixed(3),
+      });
+    }
+  } catch (err) {
+    if (status) status.textContent = `${tr("femError")}: ${err.message}`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 if (typeof document !== "undefined" && $("btnRunFem")) {
   $("btnRunFem").addEventListener("click", runFemOnly);
+  $("btnFemToField")?.addEventListener("click", exportFemFieldToRamo);
+  $("btnFemCompareCzt")?.addEventListener("click", runFemCompareCzt);
   document.addEventListener("detforge:physics", (e) => showPhysics(e.detail));
-  document.addEventListener("detforge:lang", () => showPhysics(physics));
+  document.addEventListener("detforge:lang", () => { showPhysics(physics); if (lastCztCompare) renderCztComparison(); });
   $("femEmpty").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -315,9 +497,9 @@ if (typeof document !== "undefined" && $("btnRunFem")) {
   // another project was opened: results of the previous one no longer apply
   document.addEventListener("detforge:project", () => showPhysics(null));
   renderEmpty();
-  window.addEventListener("resize", () => physics && showPhysics(physics));
+  window.addEventListener("resize", () => { if (physics) showPhysics(physics); if (lastCztCompare) renderCztComparison(); });
   document.addEventListener("click", (e) => {
-    if (e.target?.dataset?.tab === "fem" && physics) setTimeout(() => showPhysics(physics), 0);
+    if (e.target?.dataset?.tab === "fem") setTimeout(() => { if (physics) showPhysics(physics); if (lastCztCompare) renderCztComparison(); }, 0);
   });
 }
 

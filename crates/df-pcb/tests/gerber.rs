@@ -1,6 +1,8 @@
 use df_catalog::Catalog;
 use df_pcb::{
-    export_tia_carrier_fab_bundle, parse_netlist, render_schematic_svg, PCB_GERBER_SCHEMA_VERSION,
+    export_kicad_pcb, export_tia_carrier_fab_bundle, parse_netlist, render_schematic_svg,
+    route_board, sipm_tia_carrier_board, sipm_tia_carrier_placement_template,
+    standard_4layer_fr4_stackup, Board, RouterConfig, PCB_GERBER_SCHEMA_VERSION,
 };
 use df_spice_bridge::{build_spice_deck, generate_pwl_pulse, SpiceSimParams};
 use std::path::PathBuf;
@@ -97,4 +99,70 @@ fn schematic_svg_renders_catalog_tia_circuit_with_all_components() {
     for comp in &sch.components {
         assert!(svg.contains(&comp.refdes), "missing {}", comp.refdes);
     }
+}
+
+fn assert_balanced_sexpr(text: &str) {
+    let mut depth: i32 = 0;
+    let mut in_str = false;
+    let mut esc = false;
+    for ch in text.chars() {
+        if in_str {
+            if esc {
+                esc = false;
+            } else if ch == '\\' {
+                esc = true;
+            } else if ch == '"' {
+                in_str = false;
+            }
+            continue;
+        }
+        match ch {
+            '"' => in_str = true,
+            '(' => depth += 1,
+            ')' => {
+                depth -= 1;
+                assert!(depth >= 0, "unbalanced closing parenthesis in KiCad S-expr");
+            }
+            _ => {}
+        }
+    }
+    assert!(!in_str, "unterminated string literal in KiCad S-expr");
+    assert_eq!(depth, 0, "unclosed parentheses in KiCad S-expr");
+}
+
+#[test]
+fn kicad_pcb_export_is_valid_sexpr_for_2layer_and_4layer_boards() {
+    let bundle = export_tia_carrier_fab_bundle().expect("2L bundle");
+    let kicad_2l = export_kicad_pcb(&bundle.board, &bundle.placement, &bundle.routed);
+    assert_balanced_sexpr(&kicad_2l);
+    assert!(kicad_2l.starts_with("(kicad_pcb (version 20221018) (generator \"detforge_studio\")"));
+    assert!(kicad_2l.contains("(0 \"F.Cu\" signal)"));
+    assert!(kicad_2l.contains("(31 \"B.Cu\" signal)"));
+    assert!(!kicad_2l.contains("\"In1.Cu\""));
+    assert!(kicad_2l.contains("(layer \"Edge.Cuts\")"));
+    assert!(kicad_2l.contains("(segment "));
+    assert!(kicad_2l.contains("(via "));
+    assert!(kicad_2l.contains("\"det_in\""));
+    for comp in &bundle.placement.components {
+        assert!(
+            kicad_2l.contains(&format!("(fp_text reference \"{}\"", comp.refdes)),
+            "KiCad export missing component {}",
+            comp.refdes
+        );
+    }
+
+    // 4-layer carrier must declare In1.Cu and In2.Cu power planes
+    let base = sipm_tia_carrier_board().unwrap();
+    let mut cfg4 = base.config().clone();
+    cfg4.stackup = standard_4layer_fr4_stackup();
+    let board4 = Board::new(cfg4).unwrap();
+    let placement = sipm_tia_carrier_placement_template().unwrap();
+    let mut rcfg = RouterConfig::astar();
+    rcfg.routable_layers = vec![0, 3];
+    let routed4 = route_board(&board4, &placement, &rcfg).unwrap();
+    let kicad_4l = export_kicad_pcb(&board4, &placement, &routed4);
+    assert_balanced_sexpr(&kicad_4l);
+    assert!(kicad_4l.contains("(1 \"In1.Cu\" power)"));
+    assert!(kicad_4l.contains("(2 \"In2.Cu\" power)"));
+    assert!(kicad_4l.contains("(layer \"B.Cu\")"));
 }

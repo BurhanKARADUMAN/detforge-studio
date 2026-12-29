@@ -197,17 +197,136 @@ fn kuhn_tets(
 /// Box [0,lx]×[0,ly]×[0,lz] with nx×ny×nz cells (6 tetrahedra each). Boundary tags:
 /// 1 x=0, 2 x=lx, 3 y=0, 4 y=ly, 5 z=0, 6 z=lz. Region tag 1.
 pub fn box_mesh(l: [f64; 3], n: [usize; 3]) -> Mesh {
-    let [nx, ny, nz] = n.map(|v| v.max(1));
+    box_mesh_with_pixel(l, n, None)
+}
+
+/// Smooth boundary-layer coordinate map `t in [0, 1] -> [0, 1]` clustering points near `t = 0`.
+#[inline]
+fn sinh_grade(t: f64, beta: f64) -> f64 {
+    if beta <= 1e-6 {
+        t
+    } else {
+        (beta * t).sinh() / beta.sinh()
+    }
+}
+
+/// Solves `len * sinh_grade(1 / n, beta) = target_h` for `beta >= 0` when `target_h < len / n`.
+fn solve_sinh_beta(len: f64, n: usize, target_h: f64) -> f64 {
+    let h_unif = len / (n.max(1) as f64);
+    if target_h >= h_unif || n <= 1 {
+        return 0.0;
+    }
+    let frac = (target_h / len).clamp(1e-6, 1.0 / (n as f64));
+    let mut lo = 0.0_f64;
+    let mut hi = 16.0_f64;
+    for _ in 0..56 {
+        let mid = 0.5 * (lo + hi);
+        if sinh_grade(1.0 / (n as f64), mid) > frac {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    0.5 * (lo + hi)
+}
+
+/// Smoothly graded, pixel-edge-aligned 1D coordinates along `[0, len]`.
+///
+/// Places exact mesh planes on both pixel edges `x0 = (len - pix)/2`, `x1 = (len + pix)/2`, and
+/// the pixel center `len/2` (even pixel cell count). Matches the local cell width symmetrically
+/// across each pixel edge (`h_in == h_out`) via `sinh` grading so the harmonic Dirichlet midpoint
+/// `Phi_w = 0.5` on shared edge nodes has zero first-order `O(h)` area bias and converges
+/// smoothly at `O(h^2)` without even/odd mesh oscillation.
+fn pixel_aligned_axis(len: f64, pix: f64, n_target: usize) -> Vec<f64> {
+    let n_tot = n_target.max(8);
+    // Reserve ~1/3 of cells across the pixel (always even: 2 * n_half_pix >= 4) and ~2/3 on
+    // the two exterior sides so both pixel edges and pixel center lie on exact node planes while
+    // keeping exterior sinh grading mild (aspect ratio <= 3).
+    let frac = (pix / len).clamp(1.0 / 3.0, 0.60);
+    let raw_half = ((n_tot as f64) * 0.5 * frac).round() as usize;
+    let n_half_pix = raw_half.clamp(2, (n_tot / 2).saturating_sub(2).max(2));
+    let n_side = ((n_tot.saturating_sub(2 * n_half_pix)) / 2).max(2);
+
+    let a = 0.5 * pix;
+    let b = 0.5 * (len - pix);
+    let x0 = b;
+    let cx = 0.5 * len;
+    let x1 = b + pix;
+
+    let h_in_unif = a / (n_half_pix as f64);
+    let h_out_unif = b / (n_side as f64);
+    let (beta_in, beta_out) = if h_in_unif <= h_out_unif {
+        (0.0, solve_sinh_beta(b, n_side, h_in_unif))
+    } else {
+        (solve_sinh_beta(a, n_half_pix, h_out_unif), 0.0)
+    };
+
+    let mut coords = Vec::with_capacity(2 * n_side + 2 * n_half_pix + 1);
+    // [0, x0] clustered toward x0
+    for i in (1..=n_side).rev() {
+        let t = (i as f64) / (n_side as f64);
+        coords.push(x0 - b * sinh_grade(t, beta_out));
+    }
+    coords.push(x0);
+    // (x0, cx] clustered toward x0
+    for i in 1..=n_half_pix {
+        let t = (i as f64) / (n_half_pix as f64);
+        coords.push(x0 + a * sinh_grade(t, beta_in));
+    }
+    // (cx, x1] mirror clustered toward x1
+    for i in (0..n_half_pix).rev() {
+        let t = (i as f64) / (n_half_pix as f64);
+        coords.push(x1 - a * sinh_grade(t, beta_in));
+    }
+    // (x1, len] mirror clustered toward x1
+    for i in 1..=n_side {
+        let t = (i as f64) / (n_side as f64);
+        coords.push(x1 + b * sinh_grade(t, beta_out));
+    }
+    // Enforce exact endpoints & midpoint against floating-point rounding
+    coords[0] = 0.0;
+    coords[n_side] = x0;
+    coords[n_side + n_half_pix] = cx;
+    coords[n_side + 2 * n_half_pix] = x1;
+    let last = coords.len() - 1;
+    coords[last] = len;
+    coords
+}
+
+/// Like [`box_mesh`], optionally tagging a central `[px, py]` rectangular readout pixel on the
+/// `z = 0` face with boundary tag `7` (surrounding `z = 0` faces remain tag `5`).
+///
+/// When `pixel_xy` is specified and strictly smaller than the box footprint, X and Y grid planes
+/// are aligned exactly onto the pixel edges `(Lx ± px)/2` and `(Ly ± py)/2` so the discretized
+/// pixel area matches `px * py` independently of mesh density.
+pub fn box_mesh_with_pixel(l: [f64; 3], n: [usize; 3], pixel_xy: Option<[f64; 2]>) -> Mesh {
+    let [nx_req, ny_req, nz] = n.map(|v| v.max(1));
+    let xs: Vec<f64> = match pixel_xy {
+        Some([px, _]) if px > 0.0 && px < l[0] => pixel_aligned_axis(l[0], px, nx_req),
+        _ => (0..=nx_req)
+            .map(|i| l[0] * i as f64 / nx_req as f64)
+            .collect(),
+    };
+    let ys: Vec<f64> = match pixel_xy {
+        Some([_, py]) if py > 0.0 && py < l[1] => pixel_aligned_axis(l[1], py, ny_req),
+        _ => (0..=ny_req)
+            .map(|j| l[1] * j as f64 / ny_req as f64)
+            .collect(),
+    };
+    let nx = xs.len() - 1;
+    let ny = ys.len() - 1;
+    let zs: Vec<f64> = match pixel_xy {
+        Some([px, py]) if px > 0.0 && px < l[0] && py > 0.0 && py < l[1] => (0..=nz)
+            .map(|k| l[2] * sinh_grade(k as f64 / nz as f64, 0.5))
+            .collect(),
+        _ => (0..=nz).map(|k| l[2] * k as f64 / nz as f64).collect(),
+    };
     let id = |i: usize, j: usize, k: usize| i + (nx + 1) * (j + (ny + 1) * k);
     let mut nodes = Vec::with_capacity((nx + 1) * (ny + 1) * (nz + 1));
-    for k in 0..=nz {
-        for j in 0..=ny {
-            for i in 0..=nx {
-                nodes.push([
-                    l[0] * i as f64 / nx as f64,
-                    l[1] * j as f64 / ny as f64,
-                    l[2] * k as f64 / nz as f64,
-                ]);
+    for &z in &zs {
+        for &y in &ys {
+            for &x in &xs {
+                nodes.push([x, y, z]);
             }
         }
     }
@@ -220,6 +339,8 @@ pub fn box_mesh(l: [f64; 3], n: [usize; 3]) -> Mesh {
     };
     m.orient().expect("box mesh is non-degenerate");
     let eps = 1e-9 * l.iter().copied().fold(0.0, f64::max);
+    let cx = 0.5 * l[0];
+    let cy = 0.5 * l[1];
     m.tag_boundary(|c| {
         if c[0] < eps {
             1
@@ -230,6 +351,11 @@ pub fn box_mesh(l: [f64; 3], n: [usize; 3]) -> Mesh {
         } else if c[1] > l[1] - eps {
             4
         } else if c[2] < eps {
+            if let Some([px, py]) = pixel_xy {
+                if (c[0] - cx).abs() <= 0.5 * px + eps && (c[1] - cy).abs() <= 0.5 * py + eps {
+                    return 7;
+                }
+            }
             5
         } else if c[2] > l[2] - eps {
             6

@@ -1,0 +1,137 @@
+{
+  "acceptance_checks": {
+    "z1_false_positive_rate": {
+      "limit": 0.02,
+      "measured": 0.0,
+      "pass": true
+    },
+    "z1_sensitivity": {
+      "limit": 0.95,
+      "measured": 0.9833333333333333,
+      "pass": true
+    },
+    "z2_peak_area_max_rel_err": {
+      "limit": 0.03,
+      "measured": 0.0008905684678084391,
+      "pass": true
+    },
+    "z3_malformed_rejected": {
+      "limit": true,
+      "measured": true,
+      "pass": true
+    },
+    "z3_roundtrip_identical": {
+      "limit": true,
+      "measured": true,
+      "pass": true
+    }
+  },
+  "all_pass": true,
+  "determinism": {
+    "rng": "df_core::Rng (Xoshiro256** + SplitMix64)",
+    "seed_base": 20261213
+  },
+  "generated_at": "2026-12-13",
+  "generated_by": "crates/df-spectro/examples/n42_nuclide_id.rs",
+  "id": "z_spectro_nuclide_id",
+  "schema": "detforge.benchmark.result/v1",
+  "z1_low_count_nuclide_id": {
+    "per_isotope": [
+      {
+        "confident_false_positives": 0,
+        "correct": 40,
+        "isotope": "Cs-137",
+        "sensitivity": 1.0,
+        "trials": 40
+      },
+      {
+        "confident_false_positives": 0,
+        "correct": 40,
+        "isotope": "Co-60",
+        "sensitivity": 1.0,
+        "trials": 40
+      },
+      {
+        "confident_false_positives": 0,
+        "correct": 40,
+        "isotope": "Am-241",
+        "sensitivity": 1.0,
+        "trials": 40
+      },
+      {
+        "confident_false_positives": 0,
+        "correct": 40,
+        "isotope": "K-40",
+        "sensitivity": 1.0,
+        "trials": 40
+      },
+      {
+        "confident_false_positives": 0,
+        "correct": 36,
+        "isotope": "Ba-133",
+        "sensitivity": 0.9,
+        "trials": 40
+      },
+      {
+        "confident_false_positives": 0,
+        "correct": 40,
+        "isotope": "Na-22",
+        "sensitivity": 1.0,
+        "trials": 40
+      }
+    ],
+    "trials_per_isotope": 40
+  },
+  "z2_overlapping_peak_areas": {
+    "per_peak": [
+      {
+        "center_channel": 906.66835691508,
+        "energy_kev": 661.657,
+        "expected_area": 83113.58531106552,
+        "expected_channel": 906.3794520547946,
+        "fitted_area": 83070.148916388,
+        "rel_err": 0.0005226148591105373
+      },
+      {
+        "center_channel": 1607.5112953548435,
+        "energy_kev": 1173.228,
+        "expected_area": 97519.28899306571,
+        "expected_channel": 1607.1616438356166,
+        "fitted_area": 97432.44138928539,
+        "rel_err": 0.0008905684678084391
+      },
+      {
+        "center_channel": 1825.689697339929,
+        "energy_kev": 1332.492,
+        "expected_area": 97646.25451704266,
+        "expected_channel": 1825.331506849315,
+        "fitted_area": 97626.70923212067,
+        "rel_err": 0.00020016420515722722
+      }
+    ]
+  },
+  "z3_n4242_roundtrip": {
+    "samples": [
+      {
+        "rejected": true,
+        "sample": "bu xml değil"
+      },
+      {
+        "rejected": true,
+        "sample": "<N42_42_Spectra source=\"x\""
+      },
+      {
+        "rejected": true,
+        "sample": "<N42_42_Spectra>"
+      },
+      {
+        "rejected": true,
+        "sample": "<N42_42_Spectra source=\"x\"><IsotopeIdentification name=\"Cs-137\" posterior=\"abc\""
+      },
+      {
+        "rejected": true,
+        "sample": "<N42_42_Spectra source=\"x\"><IsotopeIdentification name=\"Cs-137\" posterior=\"1\" matched_lines=\"-1\""
+      }
+    ]
+  }
+}

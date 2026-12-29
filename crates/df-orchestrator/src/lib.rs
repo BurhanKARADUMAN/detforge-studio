@@ -2,6 +2,8 @@ pub mod cache;
 pub mod diagnostics;
 pub mod physics;
 pub mod sweep;
+#[cfg(test)]
+mod test_dir;
 
 use df_cad_bridge::{convert_step_to_stl, generate_prism_binary_stl, load_stl, LoadedMesh};
 use df_catalog::{Catalog, LoadedComponent};
@@ -1438,10 +1440,9 @@ mod tests {
             fs::read_to_string(root.join("examples/lyso_sipm_tia.dfproj.json")).unwrap();
         let mut proj: ProjectFile = serde_json::from_str(&proj_text).unwrap();
 
-        let cache_dir = std::env::temp_dir().join("df_studio_cache_test_m3");
-        let _ = fs::remove_dir_all(&cache_dir);
+        let cache_dir = crate::test_dir::TestDir::new("df_studio_cache_test_m3");
 
-        let orch = Orchestrator::new(cache_dir.clone(), HardwareSummary::default());
+        let orch = Orchestrator::new(cache_dir.to_path_buf(), HardwareSummary::default());
         let opts = RunOptions {
             lod_override: Some(FidelityLevel::Lod0),
             spice_preference: Some("behavioral".to_string()),
@@ -1467,8 +1468,6 @@ mod tests {
             (ratio - 2.0).abs() < 0.08,
             "Doubling R_f must double photopeak mV, got ratio {ratio:.3}"
         );
-
-        let _ = fs::remove_dir_all(&cache_dir);
     }
 
     #[test]
@@ -1483,9 +1482,8 @@ mod tests {
         proj.parameters.get_mut("V_bias").unwrap().expr = "40.7".to_string();
         proj.parameters.get_mut("T_op").unwrap().expr = "300.0".to_string();
         proj.parameters.get_mut("R_f").unwrap().expr = "50.0".to_string();
-        let cache_dir = std::env::temp_dir().join("df_studio_cache_test_e04_overrides");
-        let _ = fs::remove_dir_all(&cache_dir);
-        let orch = Orchestrator::new(cache_dir.clone(), HardwareSummary::default());
+        let cache_dir = crate::test_dir::TestDir::new("df_studio_cache_test_e04_overrides");
+        let orch = Orchestrator::new(cache_dir.to_path_buf(), HardwareSummary::default());
         let opts = RunOptions {
             lod_override: Some(FidelityLevel::Lod0),
             spice_preference: Some("behavioral".to_string()),
@@ -1542,7 +1540,6 @@ mod tests {
             issues[0].path.as_deref(),
             Some("sensor.parameter_overrides.gian")
         );
-        let _ = fs::remove_dir_all(&cache_dir);
     }
 
     #[test]
@@ -1553,9 +1550,8 @@ mod tests {
             fs::read_to_string(root.join("examples/lyso_sipm_tia.dfproj.json")).unwrap();
         let mut proj: ProjectFile = serde_json::from_str(&proj_text).unwrap();
         proj.study.timing.max_events = 300;
-        let cache_dir = std::env::temp_dir().join("df_studio_cache_test_e04_timing");
-        let _ = fs::remove_dir_all(&cache_dir);
-        let orch = Orchestrator::new(cache_dir.clone(), HardwareSummary::default());
+        let cache_dir = crate::test_dir::TestDir::new("df_studio_cache_test_e04_timing");
+        let orch = Orchestrator::new(cache_dir.to_path_buf(), HardwareSummary::default());
         let opts = RunOptions {
             lod_override: Some(FidelityLevel::Lod0),
             spice_preference: Some("behavioral".to_string()),
@@ -1587,7 +1583,6 @@ mod tests {
         proj.study.timing.enabled = false;
         let r3 = orch.run(&proj, &catalog, &opts).unwrap();
         assert!(r3.timing.is_none());
-        let _ = fs::remove_dir_all(&cache_dir);
     }
 
     #[test]
@@ -1598,9 +1593,8 @@ mod tests {
             fs::read_to_string(root.join("examples/lyso_sipm_tia.dfproj.json")).unwrap();
         let mut proj: ProjectFile = serde_json::from_str(&proj_text).unwrap();
         proj.source.events = 500;
-        let cache_dir = std::env::temp_dir().join("df_studio_cache_test_corrupt");
-        let _ = fs::remove_dir_all(&cache_dir);
-        let orch = Orchestrator::new(cache_dir.clone(), HardwareSummary::default());
+        let cache_dir = crate::test_dir::TestDir::new("df_studio_cache_test_corrupt");
+        let orch = Orchestrator::new(cache_dir.to_path_buf(), HardwareSummary::default());
         let opts = RunOptions {
             lod_override: Some(FidelityLevel::Lod0),
             spice_preference: Some("behavioral".to_string()),
@@ -1627,7 +1621,6 @@ mod tests {
         );
         let r3 = orch.run(&proj, &catalog, &opts).unwrap();
         assert!(r3.stages.iter().all(|s| s.status == StageStatus::CacheHit));
-        let _ = fs::remove_dir_all(&cache_dir);
     }
 
     /// the heat stage sets the sensor temperature (breakdown voltage follows it), the
@@ -1656,9 +1649,8 @@ mod tests {
             .unwrap()
         };
         proj.physics = Some(physics(0.05));
-        let cache_dir = std::env::temp_dir().join("df_studio_cache_test_e17_fem");
-        let _ = fs::remove_dir_all(&cache_dir);
-        let orch = Orchestrator::new(cache_dir.clone(), HardwareSummary::default());
+        let cache_dir = crate::test_dir::TestDir::new("df_studio_cache_test_e17_fem");
+        let orch = Orchestrator::new(cache_dir.to_path_buf(), HardwareSummary::default());
         let opts = RunOptions {
             lod_override: Some(FidelityLevel::Lod0),
             spice_preference: Some("behavioral".to_string()),
@@ -1706,6 +1698,5 @@ mod tests {
 
         let r3 = orch.run(&proj, &catalog, &opts).unwrap();
         assert!(r3.stages.iter().all(|s| s.status == StageStatus::CacheHit));
-        let _ = fs::remove_dir_all(&cache_dir);
     }
 }

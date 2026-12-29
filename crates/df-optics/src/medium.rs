@@ -129,7 +129,7 @@ impl serde::Serialize for Medium {
         S: serde::Serializer,
     {
         use serde::ser::SerializeMap;
-        let mut map = serializer.serialize_map(Some(9))?;
+        let mut map = serializer.serialize_map(Some(7))?;
         map.serialize_entry("name", &self.name)?;
         map.serialize_entry("medium_type", &self.medium_type)?;
         map.serialize_entry("refractive_index", &self.refractive_index)?;
@@ -186,7 +186,9 @@ impl<'de> serde::Deserialize<'de> for Medium {
                         "scintillation_decay_time_ns" => {
                             scintillation_decay_time_ns = Some(map.next_value()?)
                         }
-                        _ => {}
+                        _ => {
+                            let _ = map.next_value::<serde::de::IgnoredAny>()?;
+                        }
                     }
                 }
 
@@ -239,8 +241,8 @@ pub mod common_media {
     }
 
     pub fn nai_tl() -> Medium {
-        // Datasheet bulk optical attenuation length ~300 mm (300,000 um) at 415 nm
-        Medium::new("NaI(Tl)", MediumType::Scintillator, 1.66)
+        // Luxium / Saint-Gobain NaI(Tl) datasheet: n = 1.85 at 415 nm, 38,000 ph/MeV, 230 ns
+        Medium::new("NaI(Tl)", MediumType::Scintillator, 1.85)
             .with_absorption_length(300_000.0)
             .with_rayleigh_length(150_000.0)
             .with_scintillation_yield(38000.0)
@@ -248,12 +250,48 @@ pub mod common_media {
     }
 
     pub fn ej_200() -> Medium {
-        // Eljen EJ-200 datasheet bulk optical attenuation length 380 cm (3,800,000 um)
+        // Eljen EJ-200 datasheet: n = 1.58, bulk attenuation 380 cm, 10,000 ph/MeV, 2.1 ns decay
         Medium::new("EJ-200", MediumType::Scintillator, 1.58)
             .with_absorption_length(3_800_000.0)
             .with_rayleigh_length(500_000.0)
             .with_scintillation_yield(10000.0)
-            .with_decay_time(4.2)
+            .with_decay_time(2.1)
+    }
+
+    pub fn labr3_ce() -> Medium {
+        // Luxium BrilLanCe 380 (LaBr3:Ce) datasheet: n = 1.90 at 380 nm, 63,000 ph/MeV, 16 ns
+        Medium::new("LaBr3:Ce", MediumType::Scintillator, 1.90)
+            .with_absorption_length(350_000.0)
+            .with_rayleigh_length(150_000.0)
+            .with_scintillation_yield(63000.0)
+            .with_decay_time(16.0)
+    }
+
+    pub fn csi_tl() -> Medium {
+        // Luxium CsI(Tl) datasheet: n = 1.79 at 550 nm, 54,000 ph/MeV, 1000 ns
+        Medium::new("CsI(Tl)", MediumType::Scintillator, 1.79)
+            .with_absorption_length(300_000.0)
+            .with_rayleigh_length(150_000.0)
+            .with_scintillation_yield(54000.0)
+            .with_decay_time(1000.0)
+    }
+
+    pub fn gagg_ce() -> Medium {
+        // Furukawa / C&A GAGG:Ce datasheet: n = 1.91 at 520 nm, 46,000 ph/MeV, 90 ns
+        Medium::new("GAGG:Ce", MediumType::Scintillator, 1.91)
+            .with_absorption_length(350_000.0)
+            .with_rayleigh_length(180_000.0)
+            .with_scintillation_yield(46000.0)
+            .with_decay_time(90.0)
+    }
+
+    pub fn ej_309() -> Medium {
+        // Eljen EJ-309 liquid PSD scintillator datasheet: n = 1.57 at 424 nm, 12,300 ph/MeV, 3.5 ns fast decay
+        Medium::new("EJ-309", MediumType::Scintillator, 1.57)
+            .with_absorption_length(1_000_000.0)
+            .with_rayleigh_length(500_000.0)
+            .with_scintillation_yield(12300.0)
+            .with_decay_time(3.5)
     }
 }
 
@@ -283,6 +321,9 @@ pub fn peak_wavelength_nm(medium: &Medium) -> f64 {
         "BGO" => 480.0,
         "NaI(Tl)" => 415.0,
         "EJ-200" => 425.0,
+        "LaBr3:Ce" => 380.0,
+        "CsI(Tl)" => 550.0,
+        "GAGG:Ce" => 520.0,
         _ => 420.0,
     }
 }

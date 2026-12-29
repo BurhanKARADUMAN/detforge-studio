@@ -1,0 +1,9 @@
+# Independent NIST XCOM exact evaluations (accessed 2026-12-22, NOT part of standard grid)
+# Material: GalliumArsenide (gaas), density = 5.3176 g/cm^3
+energy_kev,mu_rayleigh_cm2_g,mu_compton_cm2_g,mu_pe_cm2_g,mu_total_with_coh_cm2_g
+59.5,1.248000e-01,1.259000e-01,1.838000e+00,2.089000e+00
+122,3.545000e-02,1.178000e-01,2.124000e-01,3.656000e-01
+356,4.643000e-03,8.723000e-02,8.952000e-03,1.008000e-01
+511,2.287000e-03,7.583000e-02,3.389000e-03,8.151000e-02
+661.7,1.372000e-03,6.798000e-02,1.784000e-03,7.113000e-02
+1332,3.414000e-04,4.866000e-02,4.126000e-04,4.959000e-02

@@ -52,7 +52,7 @@ pub const COPPER_REF_TEMP_C: f64 = 20.0;
 pub const MAX_PI_SECTIONS: usize = 8;
 
 /// Maximum transient timesteps allowed in the built-in MNA solver to bound CPU/RAM.
-const MAX_MNA_STEPS: usize = 40_000;
+const MAX_MNA_STEPS: usize = 120_000;
 
 fn default_true() -> bool {
     true
@@ -312,6 +312,29 @@ pub struct TraceParasitic {
     pub r_ac_ohm: f64,
     pub l_nh: f64,
     pub c_pf: f64,
+    /// IPC-2152 / IPC-2221 current capacity `[A]` for `config.delta_t_ampacity_c`.
+    pub ampacity_a: f64,
+}
+
+/// Per-layer transmission-line and thermal metrics for a single trace width on a board stackup,
+/// used for live characteristic impedance (`Z_0`) and propagation delay readout during interactive
+/// routing.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LayerTraceImpedance {
+    pub layer: usize,
+    pub layer_name: String,
+    pub geometry: TraceGeometryKind,
+    pub width_mm: f64,
+    pub copper_thickness_mm: f64,
+    /// Dielectric height to primary reference layer `[mm]` (`0.0` for isolated single-layer).
+    pub ref_height_mm: f64,
+    pub effective_epsilon_r: f64,
+    pub z0_ohm: f64,
+    pub delay_ps_per_mm: f64,
+    pub c_pf_per_mm: f64,
+    pub l_nh_per_mm: f64,
+    pub r_dc_ohm_per_mm: f64,
     /// IPC-2152 / IPC-2221 current capacity `[A]` for `config.delta_t_ampacity_c`.
     pub ampacity_a: f64,
 }
@@ -846,6 +869,85 @@ fn build_layer_electrics(board: &Board) -> Vec<LayerElectrics> {
     }
 
     out
+}
+
+/// Computes per-layer characteristic impedance (`Z_0`), effective permittivity, propagation
+/// delay per mm, distributed `L'`/`C'`/`R_dc'`, and IPC-2152 ampacity for a single trace width
+/// across every copper layer of `board`.
+///
+/// Uses the exact same Hammerstad-Jensen microstrip, Cohn-Wadell stripline, and IPC-2152
+/// kernels as [`extract_parasitics`].
+pub fn trace_impedance_by_layer(
+    board: &Board,
+    width_mm: f64,
+    config: &ParasiticConfig,
+) -> Result<Vec<LayerTraceImpedance>, Vec<DfError>> {
+    let mut errors = config.issues();
+    if !width_mm.is_finite() || !(0.01..=100.0).contains(&width_mm) {
+        errors.push(DfError::invalid(
+            "trace_width_mm",
+            format!("must be finite in [0.01, 100.0] mm (got {width_mm})"),
+        ));
+    }
+    if board.copper_layer_count() == 0 {
+        errors.push(DfError::invalid(
+            "board.stackup",
+            "board stackup has no copper layers",
+        ));
+    }
+    if !errors.is_empty() {
+        return Err(errors);
+    }
+
+    let layers = build_layer_electrics(board);
+    let mut out = Vec::with_capacity(layers.len());
+    for (idx, le) in layers.iter().enumerate() {
+        let rho = copper_resistivity_ohm_m(le.conductivity_s_m, config.temperature_c)
+            .map_err(|m| vec![DfError::invalid("config.temperature_c", m)])?;
+        let t_mm = le.span.thickness_mm.max(1e-6);
+        let tl = match le.geometry {
+            TraceGeometryKind::Microstrip => {
+                microstrip_hammerstad_jensen(width_mm, le.ref_height_mm, t_mm, le.epsilon_r)
+                    .map_err(|m| vec![DfError::invalid("trace_width_mm", m)])?
+            }
+            TraceGeometryKind::Stripline => {
+                stripline_cohn_wadell(width_mm, le.ref_height_mm, le.h2_mm, t_mm, le.epsilon_r)
+                    .map_err(|m| vec![DfError::invalid("trace_width_mm", m)])?
+            }
+            TraceGeometryKind::Isolated => {
+                let ref_len_mm = 10.0;
+                let (z0, eps_eff, l_nh, c_pf) =
+                    isolated_trace_rlc(ref_len_mm, width_mm, t_mm, le.epsilon_r);
+                TransmissionLineParams {
+                    z0_ohm: z0,
+                    effective_epsilon_r: eps_eff,
+                    c_pf_per_mm: c_pf / ref_len_mm,
+                    l_nh_per_mm: l_nh / ref_len_mm,
+                    delay_ps_per_mm: (eps_eff.sqrt() / C_LIGHT) * 1e9,
+                }
+            }
+        };
+        let r_dc_ohm_per_mm = (rho * 1e3) / (width_mm * t_mm);
+        let ampacity_a =
+            ipc2152_ampacity_a(width_mm, t_mm, config.delta_t_ampacity_c, le.is_internal)
+                .map_err(|m| vec![DfError::invalid("trace_width_mm", m)])?;
+        out.push(LayerTraceImpedance {
+            layer: idx,
+            layer_name: le.span.name.clone(),
+            geometry: le.geometry,
+            width_mm,
+            copper_thickness_mm: t_mm,
+            ref_height_mm: le.ref_height_mm,
+            effective_epsilon_r: tl.effective_epsilon_r,
+            z0_ohm: tl.z0_ohm,
+            delay_ps_per_mm: tl.delay_ps_per_mm,
+            c_pf_per_mm: tl.c_pf_per_mm,
+            l_nh_per_mm: tl.l_nh_per_mm,
+            r_dc_ohm_per_mm,
+            ampacity_a,
+        });
+    }
+    Ok(out)
 }
 
 fn isolated_trace_rlc(
@@ -2920,14 +3022,21 @@ fn stamp_mna_lumped_ladder(
     }
 }
 
-/// Runs the L-stable 2nd-order TR-BDF2 MNA transient solver for the TIA + RLC network.
+/// Runs the L-stable 2nd-order TR-BDF2 MNA transient solver for the TIA + RLC network using a
+/// two-stage grid: a fine step `dt_fine_s` covering the rising edge, peak, and initial ringing
+/// `[0, t_fine_s]`, followed by `dt_coarse_s` across the slow exponential tail `(t_fine_s, t_stop_s]`.
+/// Because TR-BDF2 is a self-starting one-step method, changing step size at `t_fine_s` is exact
+/// to second order without restart error.
+#[allow(clippy::too_many_arguments)]
 fn run_tia_mna_transient(
     params: &TiaPulseParams,
     in_rlc: [f64; 3],
     out_rlc: [f64; 3],
     c_fb_coup_pf: f64,
+    t_fine_s: f64,
+    dt_fine_s: f64,
     t_stop_s: f64,
-    dt_s: f64,
+    dt_coarse_s: f64,
 ) -> Result<(Vec<f64>, Vec<f64>), String> {
     let mut ckt = MnaCircuit::new();
 
@@ -3019,19 +3128,50 @@ fn run_tia_mna_transient(
     let dim = ckt.dim();
     let (g_mat, c_mat) = ckt.assemble();
 
-    // TR-BDF2 with γ = 2 - sqrt(2): single constant LHS matrix `M = G + α C`.
-    let gamma = 2.0 - SQRT_2;
-    let alpha = 2.0 / (gamma * dt_s);
-    let beta_g = 1.0 / (gamma * (1.0 - gamma) * dt_s);
-    let beta_n = (1.0 - gamma) / (gamma * dt_s);
-
-    let mut m_mat = vec![0.0_f64; dim * dim];
-    for i in 0..(dim * dim) {
-        m_mat[i] = g_mat[i] + alpha * c_mat[i];
+    if !t_fine_s.is_finite()
+        || t_fine_s < 0.0
+        || !dt_fine_s.is_finite()
+        || dt_fine_s <= 0.0
+        || !t_stop_s.is_finite()
+        || t_stop_s <= 0.0
+        || !dt_coarse_s.is_finite()
+        || dt_coarse_s <= 0.0
+    {
+        return Err(
+            "MNA transient schedule must have finite positive timesteps and t_stop".to_string(),
+        );
     }
-    let lu = DenseLu::factorize(dim, &m_mat)?;
 
-    let n_steps = ((t_stop_s / dt_s).ceil() as usize).clamp(10, MAX_MNA_STEPS);
+    // Build two-stage schedule (fine rising-edge/peak window + coarser exponential tail).
+    // Never truncate silently before `t_stop_s`: return an explicit error if `MAX_MNA_STEPS`
+    // cannot cover the requested window at `(dt_fine_s, dt_coarse_s)`.
+    let n_fine_f = (t_fine_s / dt_fine_s).ceil();
+    if !n_fine_f.is_finite() || n_fine_f > MAX_MNA_STEPS as f64 {
+        return Err(format!(
+            "MNA fine-stage step count ({n_fine_f:.0}) exceeds MAX_MNA_STEPS ({MAX_MNA_STEPS})"
+        ));
+    }
+    let n_fine = (n_fine_f as usize).max(10);
+    let t_split_s = (n_fine as f64) * dt_fine_s;
+    let n_coarse = if t_split_s < t_stop_s {
+        let n_coarse_f = ((t_stop_s - t_split_s) / dt_coarse_s).ceil();
+        let rem_steps = MAX_MNA_STEPS.saturating_sub(n_fine);
+        if !n_coarse_f.is_finite() || n_coarse_f > rem_steps as f64 {
+            return Err(format!(
+                "MNA step budget exceeded ({n_fine} fine + {n_coarse_f:.0} coarse > MAX_MNA_STEPS={MAX_MNA_STEPS}) before reaching t_stop={t_stop_s:.3e} s"
+            ));
+        }
+        n_coarse_f as usize
+    } else {
+        0
+    };
+    let mut stages = Vec::with_capacity(2);
+    stages.push((0.0_f64, dt_fine_s, n_fine));
+    if n_coarse > 0 {
+        stages.push((t_split_s, dt_coarse_s, n_coarse));
+    }
+
+    let gamma = 2.0 - SQRT_2;
     let q_c = params.charge_pc * 1e-12;
     let tau_r_s = params.tau_rise_ns * 1e-9;
     let tau_f_s = params.tau_fall_ns * 1e-9;
@@ -3044,74 +3184,255 @@ fn run_tia_mna_transient(
     let mut gx = vec![0.0_f64; dim];
     let mut cg = vec![0.0_f64; dim];
     let mut rhs = vec![0.0_f64; dim];
+    let mut m_mat = vec![0.0_f64; dim * dim];
 
-    let mut t_ns = Vec::with_capacity(n_steps + 1);
-    let mut v_mv = Vec::with_capacity(n_steps + 1);
+    let mut t_ns = Vec::with_capacity(n_fine + n_coarse + 1);
+    let mut v_mv = Vec::with_capacity(n_fine + n_coarse + 1);
     t_ns.push(0.0);
     v_mv.push(0.0);
 
-    for step in 0..n_steps {
-        let t0 = (step as f64) * dt_s;
-        let tg = t0 + gamma * dt_s;
-        let t1 = t0 + dt_s;
+    let mut global_step = 0usize;
+    for (t_stage_start, dt_s, n_steps) in stages {
+        // TR-BDF2 with γ = 2 - sqrt(2): single constant LHS matrix `M = G + α C` per stage.
+        let alpha = 2.0 / (gamma * dt_s);
+        let beta_g = 1.0 / (gamma * (1.0 - gamma) * dt_s);
+        let beta_n = (1.0 - gamma) / (gamma * dt_s);
 
-        // Detector current source `Idet det_src 0` pulls `+i(t)` out of `n_det_src` → `b = -i(t)`.
-        let i0 = bi_exp_current(t0, q_c, tau_r_s, tau_f_s);
-        let ig = bi_exp_current(tg, q_c, tau_r_s, tau_f_s);
-        let i1 = bi_exp_current(t1, q_c, tau_r_s, tau_f_s);
-
-        // Stage 1 (Trapezoidal to t0 + γ dt):
-        // M * x_g = α * C * x - G * x + b(t0) + b(tg)
-        mat_vec_mul(dim, &c_mat, &x, &mut cx);
-        mat_vec_mul(dim, &g_mat, &x, &mut gx);
-        for k in 0..dim {
-            rhs[k] = alpha * cx[k] - gx[k];
+        for i in 0..(dim * dim) {
+            m_mat[i] = g_mat[i] + alpha * c_mat[i];
         }
-        rhs[n_det_src] -= i0 + ig;
-        lu.solve(&rhs, &mut x_g);
+        let lu = DenseLu::factorize(dim, &m_mat)?;
 
-        // Stage 2 (BDF2 to t0 + dt):
-        // M * x_next = C * (β_g * x_g - β_n * x) + b(t1)
-        mat_vec_mul(dim, &c_mat, &x_g, &mut cg);
-        for k in 0..dim {
-            rhs[k] = beta_g * cg[k] - beta_n * cx[k];
+        for step in 0..n_steps {
+            let t0 = t_stage_start + (step as f64) * dt_s;
+            let tg = t0 + gamma * dt_s;
+            let t1 = t0 + dt_s;
+
+            // Detector current source `Idet det_src 0` pulls `+i(t)` out of `n_det_src` → `b = -i(t)`.
+            let i0 = bi_exp_current(t0, q_c, tau_r_s, tau_f_s);
+            let ig = bi_exp_current(tg, q_c, tau_r_s, tau_f_s);
+            let i1 = bi_exp_current(t1, q_c, tau_r_s, tau_f_s);
+
+            // Stage 1 (Trapezoidal to t0 + γ dt):
+            // M * x_g = α * C * x - G * x + b(t0) + b(tg)
+            mat_vec_mul(dim, &c_mat, &x, &mut cx);
+            mat_vec_mul(dim, &g_mat, &x, &mut gx);
+            for k in 0..dim {
+                rhs[k] = alpha * cx[k] - gx[k];
+            }
+            rhs[n_det_src] -= i0 + ig;
+            lu.solve(&rhs, &mut x_g);
+
+            // Stage 2 (BDF2 to t0 + dt):
+            // M * x_next = C * (β_g * x_g - β_n * x) + b(t1)
+            mat_vec_mul(dim, &c_mat, &x_g, &mut cg);
+            for k in 0..dim {
+                rhs[k] = beta_g * cg[k] - beta_n * cx[k];
+            }
+            rhs[n_det_src] -= i1;
+            lu.solve(&rhs, &mut x_next);
+
+            std::mem::swap(&mut x, &mut x_next);
+
+            let v_out_mv = (x[n_vout_load] * 1e3).clamp(-rail_mv, rail_mv);
+            if !v_out_mv.is_finite() {
+                return Err(format!("non-finite MNA voltage at step {global_step}"));
+            }
+            t_ns.push(t1 * 1e9);
+            v_mv.push(v_out_mv);
+            global_step += 1;
         }
-        rhs[n_det_src] -= i1;
-        lu.solve(&rhs, &mut x_next);
+    }
 
-        std::mem::swap(&mut x, &mut x_next);
-
-        let v_out_mv = (x[n_vout_load] * 1e3).clamp(-rail_mv, rail_mv);
-        if !v_out_mv.is_finite() {
-            return Err(format!("non-finite MNA voltage at step {step}"));
-        }
-        t_ns.push(t1 * 1e9);
-        v_mv.push(v_out_mv);
+    let t_end_s = t_ns.last().copied().unwrap_or(0.0) * 1e-9;
+    if t_end_s < t_stop_s * (1.0 - 1e-9) {
+        return Err(format!(
+            "MNA transient ended early at t={t_end_s:.6e} s before t_stop={t_stop_s:.6e} s"
+        ));
     }
 
     Ok((t_ns, v_mv))
 }
 
-fn downsample_pair(
-    t: &[f64],
-    a: &[f64],
-    b: &[f64],
-    max_pts: usize,
+/// Analytic estimate of the TIA pulse peak time `[s]` from `tau_rise`, `tau_fall`, and `bandwidth`.
+fn estimate_tia_t_peak_s(params: &TiaPulseParams) -> f64 {
+    let tau_r_s = params.tau_rise_ns * 1e-9;
+    let tau_f_s = params.tau_fall_ns * 1e-9;
+    let tau_fb_s = 1.0 / (2.0 * PI * params.bandwidth_mhz * 1e6);
+    let t_peak_biexp = if (tau_f_s - tau_r_s).abs() < 1e-12 * tau_f_s.max(tau_r_s) {
+        tau_r_s
+    } else {
+        (tau_r_s * tau_f_s / (tau_f_s - tau_r_s)) * (tau_f_s / tau_r_s).ln()
+    };
+    t_peak_biexp + tau_fb_s
+}
+
+/// Selects the two-stage solver schedule `(t_fine_s, dt_fine_s, dt_coarse_s)` resolving both
+/// the detector rising edge and the fastest lumped RLC resonance on either the input or output net.
+fn choose_tia_timesteps(
+    params: &TiaPulseParams,
+    in_rlc: [f64; 3],
+    out_rlc: [f64; 3],
+    t_stop_s: f64,
+    dt_scale: f64,
+) -> (f64, f64, f64) {
+    let tau_r_s = params.tau_rise_ns * 1e-9;
+    let tau_f_s = params.tau_fall_ns * 1e-9;
+    let tau_fb_s = 1.0 / (2.0 * PI * params.bandwidth_mhz * 1e6);
+    let t_peak_est = estimate_tia_t_peak_s(params);
+
+    let t_fine_s = (4.0 * t_peak_est)
+        .max(t_peak_est + 12.0e-9)
+        .max(10.0 * tau_r_s)
+        .min(t_stop_s);
+
+    let mut dt_fine_base = (tau_r_s / 300.0)
+        .min(tau_fb_s / 200.0)
+        .clamp(0.5e-12, 50.0e-12);
+
+    // Resolve the fastest lumped LC section on both input (`det_in`) and output (`v_out`) paths.
+    let n_sec = params.lumped_model.section_count() as f64;
+    for &(l_nh, c_pf, extra_c_pf) in &[
+        (in_rlc[1], in_rlc[2], params.sensor_c_pf),
+        (out_rlc[1], out_rlc[2], params.load_c_pf),
+    ] {
+        let l_sec = (l_nh * 1e-9) / n_sec;
+        let c_half = (0.5 * c_pf * 1e-12) / n_sec;
+        let c_min = if c_half > 1e-16 {
+            c_half
+        } else {
+            (c_pf + extra_c_pf) * 1e-12
+        };
+        if l_sec > 1e-13 && c_min > 1e-16 {
+            let t_res = 2.0 * PI * (l_sec * c_min).sqrt();
+            if t_res > 0.0 {
+                dt_fine_base = dt_fine_base.min(t_res / 40.0);
+            }
+        }
+    }
+
+    // Reserve distinct step budgets for the fine edge stage and coarse tail stage so that
+    // dt, dt/2, and dt/4 runs all reach `t_stop_s` within `MAX_MNA_STEPS` without truncating.
+    let fine_limit = if t_fine_s >= t_stop_s {
+        MAX_MNA_STEPS.saturating_sub(1)
+    } else {
+        (MAX_MNA_STEPS * 4) / 5
+    };
+    let coarse_reserved = MAX_MNA_STEPS.saturating_sub(fine_limit).max(1);
+
+    let base_floor = (t_fine_s / ((fine_limit as f64) * 0.22)).max(0.5e-12);
+    dt_fine_base = dt_fine_base.max(base_floor);
+
+    let tail_s = (t_stop_s - t_fine_s).max(0.0);
+    let coarse_base_floor = if tail_s > 0.0 {
+        tail_s / ((coarse_reserved as f64) * 0.22)
+    } else {
+        dt_fine_base
+    };
+    let dt_coarse_base = (tau_f_s / 160.0)
+        .min((t_stop_s / 400.0).max(dt_fine_base))
+        .max(dt_fine_base)
+        .max(coarse_base_floor);
+
+    let scale = dt_scale.clamp(0.05, 4.0);
+    let fine_cap = (t_fine_s / ((fine_limit.saturating_sub(1).max(1)) as f64)).max(0.1e-12);
+    let dt_fine_s = (dt_fine_base * scale).max(fine_cap);
+
+    let n_fine_est = ((t_fine_s / dt_fine_s).ceil() as usize).max(10);
+    let t_split_s = (n_fine_est as f64) * dt_fine_s;
+    let dt_coarse_s = if t_split_s < t_stop_s {
+        let rem_steps = MAX_MNA_STEPS.saturating_sub(n_fine_est).max(1);
+        let coarse_cap = (t_stop_s - t_split_s) / ((rem_steps.saturating_sub(1).max(1)) as f64);
+        (dt_coarse_base * scale).max(dt_fine_s).max(coarse_cap)
+    } else {
+        (dt_coarse_base * scale).max(dt_fine_s)
+    };
+
+    (t_fine_s, dt_fine_s, dt_coarse_s)
+}
+
+/// Builds a deterministic parameter-only sampling grid `[ns]` with <= 25–50 ps spacing across the
+/// rising edge and zoomed peak window, plus a compact tail representation. Depending only on
+/// `params` ensures 2-layer and 4-layer reports share identical sample timestamps.
+fn sample_pulse_grid_ns(params: &TiaPulseParams, t_stop_s: f64) -> Vec<f64> {
+    let t_stop_ns = t_stop_s * 1e9;
+    let t_peak_ns = estimate_tia_t_peak_s(params) * 1e9;
+    let t_edge_ns = (2.0 * t_peak_ns)
+        .max(6.0 * params.tau_rise_ns)
+        .min(t_stop_ns);
+    let t_zoom_ns = (4.5 * t_peak_ns)
+        .max(t_peak_ns + 16.0)
+        .clamp(t_edge_ns, t_stop_ns);
+
+    let mut out = Vec::with_capacity(960);
+    out.push(0.0);
+
+    // Region 1: rising edge & peak neighbourhood (target <= 25 ps, guaranteed <= 50 ps on normal pulses).
+    if t_edge_ns > 0.0 {
+        let n1 = ((t_edge_ns / 0.025).ceil() as usize).clamp(40, 1200);
+        for k in 1..=n1 {
+            out.push(t_edge_ns * (k as f64) / (n1 as f64));
+        }
+    }
+
+    // Region 2: zoomed plot window after peak (target <= 50 ps).
+    if t_zoom_ns > t_edge_ns + 1e-9 {
+        let span = t_zoom_ns - t_edge_ns;
+        let n2 = ((span / 0.050).ceil() as usize).clamp(20, 600);
+        for k in 1..=n2 {
+            out.push(t_edge_ns + span * (k as f64) / (n2 as f64));
+        }
+    }
+
+    // Region 3: slow exponential decay tail.
+    if t_stop_ns > t_zoom_ns + 1e-9 {
+        let span = t_stop_ns - t_zoom_ns;
+        let n3 = 160usize;
+        for k in 1..=n3 {
+            out.push(t_zoom_ns + span * (k as f64) / (n3 as f64));
+        }
+    }
+
+    out
+}
+
+/// Linearly interpolates two waveforms `(a_src, b_src)` sampled on monotonically increasing
+/// `t_src` onto monotonically increasing target timestamps `t_dst`.
+fn interpolate_pair(
+    t_src: &[f64],
+    a_src: &[f64],
+    b_src: &[f64],
+    t_dst: &[f64],
 ) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
-    if t.len() <= max_pts {
-        return (t.to_vec(), a.to_vec(), b.to_vec());
+    if t_src.is_empty() || t_dst.is_empty() {
+        return (Vec::new(), Vec::new(), Vec::new());
     }
-    let mut ot = Vec::with_capacity(max_pts);
-    let mut oa = Vec::with_capacity(max_pts);
-    let mut ob = Vec::with_capacity(max_pts);
-    let last = t.len() - 1;
-    for k in 0..max_pts {
-        let idx = ((k as f64) * (last as f64) / ((max_pts - 1) as f64)).round() as usize;
-        let idx = idx.min(last);
-        ot.push(t[idx]);
-        oa.push(a[idx]);
-        ob.push(b[idx]);
+    let mut ot = Vec::with_capacity(t_dst.len());
+    let mut oa = Vec::with_capacity(t_dst.len());
+    let mut ob = Vec::with_capacity(t_dst.len());
+    let last = t_src.len() - 1;
+    let mut idx = 0usize;
+
+    for &tq in t_dst {
+        while idx + 1 < t_src.len() && t_src[idx + 1] < tq {
+            idx += 1;
+        }
+        ot.push(tq);
+        if idx >= last {
+            oa.push(a_src[last]);
+            ob.push(b_src[last]);
+        } else {
+            let dt = t_src[idx + 1] - t_src[idx];
+            let frac = if dt.abs() > 1e-15 {
+                ((tq - t_src[idx]) / dt).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            oa.push(a_src[idx] + frac * (a_src[idx + 1] - a_src[idx]));
+            ob.push(b_src[idx] + frac * (b_src[idx + 1] - b_src[idx]));
+        }
     }
+
     (ot, oa, ob)
 }
 
@@ -3120,6 +3441,14 @@ fn downsample_pair(
 pub fn simulate_tia_pulse_impact(
     extraction: &ParasiticExtraction,
     params: &TiaPulseParams,
+) -> Result<TiaPulseImpactReport, Vec<DfError>> {
+    simulate_tia_pulse_impact_with_dt_scale(extraction, params, 1.0)
+}
+
+fn simulate_tia_pulse_impact_with_dt_scale(
+    extraction: &ParasiticExtraction,
+    params: &TiaPulseParams,
+    dt_scale: f64,
 ) -> Result<TiaPulseImpactReport, Vec<DfError>> {
     let issues = params.issues();
     if !issues.is_empty() {
@@ -3156,25 +3485,31 @@ pub fn simulate_tia_pulse_impact(
     let tau_f_s = params.tau_fall_ns * 1e-9;
     let t_stop_s = (8.0 * tau_f_s + 5.0 * tau_r_s).clamp(50e-9, 20e-6);
 
-    // Choose timestep resolving both the detector rising edge and any high-Q RLC resonance.
-    let mut dt_s = (tau_r_s / 30.0).min(t_stop_s / 2000.0).clamp(2e-12, 0.1e-9);
-    // Refine if L*C_sensor forms a fast resonant period.
-    let c_in_tot_f = (params.sensor_c_pf + in_rlc[2]) * 1e-12;
-    let l_in_h = in_rlc[1] * 1e-9;
-    if c_in_tot_f > 1e-15 && l_in_h > 1e-12 {
-        let t_res = 2.0 * PI * (l_in_h * c_in_tot_f).sqrt();
-        if t_res > 0.0 {
-            dt_s = dt_s.min((t_res / 20.0).max(t_stop_s / (MAX_MNA_STEPS as f64)));
-        }
-    }
-    let min_dt_for_cap = t_stop_s / (MAX_MNA_STEPS as f64);
-    dt_s = dt_s.max(min_dt_for_cap);
+    let (t_fine_s, dt_fine_s, dt_coarse_s) =
+        choose_tia_timesteps(params, in_rlc, out_rlc, t_stop_s, dt_scale);
 
-    let (t_base, v_base) = run_tia_mna_transient(params, [0.0; 3], [0.0; 3], 0.0, t_stop_s, dt_s)
-        .map_err(|m| vec![DfError::invalid("mna.baseline", m)])?;
-    let (_t_par, v_par) =
-        run_tia_mna_transient(params, in_rlc, out_rlc, c_fb_coup_pf, t_stop_s, dt_s)
-            .map_err(|m| vec![DfError::invalid("mna.parasitic", m)])?;
+    let (t_base, v_base) = run_tia_mna_transient(
+        params,
+        [0.0; 3],
+        [0.0; 3],
+        0.0,
+        t_fine_s,
+        dt_fine_s,
+        t_stop_s,
+        dt_coarse_s,
+    )
+    .map_err(|m| vec![DfError::invalid("mna.baseline", m)])?;
+    let (_t_par, v_par) = run_tia_mna_transient(
+        params,
+        in_rlc,
+        out_rlc,
+        c_fb_coup_pf,
+        t_fine_s,
+        dt_fine_s,
+        t_stop_s,
+        dt_coarse_s,
+    )
+    .map_err(|m| vec![DfError::invalid("mna.parasitic", m)])?;
 
     let rail_mv = params.rail_v * 1e3;
     let prelim_peak = v_base.iter().copied().fold(0.0_f64, |a, v| a.max(v.abs()));
@@ -3258,8 +3593,9 @@ pub fn simulate_tia_pulse_impact(
         max_cfd_ps,
     );
 
+    let sample_grid = sample_pulse_grid_ns(params, t_stop_s);
     let (sample_t_ns, sample_baseline_mv, sample_parasitic_mv) =
-        downsample_pair(&t_base, &v_base, &v_par, 400);
+        interpolate_pair(&t_base, &v_base, &v_par, &sample_grid);
 
     Ok(TiaPulseImpactReport {
         board_name: extraction.board_name.clone(),
@@ -3759,4 +4095,198 @@ pub fn sipm_tia_parasitic_benchmark(
         impact_2layer,
         impact_4layer,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tia_cfd_and_le_timing_shifts_converge_under_dt_halving() {
+        let cfg = ParasiticConfig::default();
+        let board_2l = sipm_tia_carrier_board().expect("2-layer carrier");
+        let placement = sipm_tia_carrier_placement_template().expect("placement");
+        let mut cfg_4l = board_2l.config().clone();
+        cfg_4l.stackup = standard_4layer_fr4_stackup();
+        let board_4l = Board::new(cfg_4l).expect("4-layer carrier");
+
+        let routed_2l = route_board(&board_2l, &placement, &RouterConfig::astar()).expect("2L");
+        let mut r4 = RouterConfig::astar();
+        r4.routable_layers = vec![0, 3];
+        let routed_4l = route_board(&board_4l, &placement, &r4).expect("4L");
+
+        let ext_2l = extract_parasitics(&board_2l, &placement, &routed_2l, &cfg).expect("ext 2L");
+        let ext_4l = extract_parasitics(&board_4l, &placement, &routed_4l, &cfg).expect("ext 4L");
+
+        let param_sets = [
+            ("default", TiaPulseParams::default()),
+            (
+                "sipm_45pf_1ghz",
+                TiaPulseParams {
+                    sensor_c_pf: 45.0,
+                    amp_gbw_mhz: Some(1000.0),
+                    ..TiaPulseParams::default()
+                },
+            ),
+        ];
+
+        for (tag, tia) in &param_sets {
+            for (board_tag, ext) in [("2layer", &ext_2l), ("4layer", &ext_4l)] {
+                let r1 = simulate_tia_pulse_impact_with_dt_scale(ext, tia, 1.0).expect("dt");
+                let r2 = simulate_tia_pulse_impact_with_dt_scale(ext, tia, 0.5).expect("dt/2");
+                let r4 = simulate_tia_pulse_impact_with_dt_scale(ext, tia, 0.25).expect("dt/4");
+
+                let le1 = r1.timing_shift_ps.expect("le dt");
+                let le2 = r2.timing_shift_ps.expect("le dt/2");
+                let le4 = r4.timing_shift_ps.expect("le dt/4");
+                let cfd1 = r1.cfd_shift_ps.expect("cfd dt");
+                let cfd2 = r2.cfd_shift_ps.expect("cfd dt/2");
+                let cfd4 = r4.cfd_shift_ps.expect("cfd dt/4");
+
+                assert!(
+                    (le1 - le2).abs() < 1.0 && (le2 - le4).abs() < 1.0 && (le1 - le4).abs() < 1.0,
+                    "[{tag}/{board_tag}] LE timing shift did not converge within 1 ps: \
+                     dt={le1:.4} ps, dt/2={le2:.4} ps, dt/4={le4:.4} ps"
+                );
+                assert!(
+                    (cfd1 - cfd2).abs() < 1.0
+                        && (cfd2 - cfd4).abs() < 1.0
+                        && (cfd1 - cfd4).abs() < 1.0,
+                    "[{tag}/{board_tag}] CFD timing shift did not converge within 1 ps: \
+                     dt={cfd1:.4} ps, dt/2={cfd2:.4} ps, dt/4={cfd4:.4} ps"
+                );
+
+                // Plot waveform must keep <= 50 ps (0.05 ns) resolution across the entire rising edge.
+                let t_peak = r1.baseline.t_peak_ns.max(r1.parasitic.t_peak_ns);
+                let mut edge_samples = 0usize;
+                for w in r1.sample_t_ns.windows(2) {
+                    if w[1] <= t_peak {
+                        let dt_ns = w[1] - w[0];
+                        assert!(
+                            dt_ns > 0.0 && dt_ns <= 0.050001,
+                            "[{tag}/{board_tag}] rising-edge sample spacing {dt_ns:.4} ns > 0.05 ns at t={:.3} ns",
+                            w[1]
+                        );
+                        edge_samples += 1;
+                    }
+                }
+                assert!(
+                    edge_samples >= 50,
+                    "[{tag}/{board_tag}] expected dense rising-edge samples, got {edge_samples}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn run_tia_mna_transient_errors_when_step_budget_exceeded() {
+        let params = TiaPulseParams {
+            tau_fall_ns: 3000.0,
+            ..TiaPulseParams::default()
+        };
+
+        // Coarse stage requires ~400_000 steps (> MAX_MNA_STEPS): must error, not silently truncate.
+        let coarse_err = run_tia_mna_transient(
+            &params, [0.0; 3], [0.0; 3], 0.0, 10.0e-9, 1.0e-12, 20.0e-6, 50.0e-12,
+        )
+        .expect_err("coarse step overflow must return Err instead of silently truncating");
+        assert!(
+            coarse_err.contains("MAX_MNA_STEPS"),
+            "unexpected coarse overflow error: {coarse_err}"
+        );
+
+        // Fine stage alone exceeds MAX_MNA_STEPS: must error explicitly.
+        let fine_err = run_tia_mna_transient(
+            &params, [0.0; 3], [0.0; 3], 0.0, 1.0e-6, 1.0e-12, 20.0e-6, 10.0e-9,
+        )
+        .expect_err("fine step overflow must return Err");
+        assert!(
+            fine_err.contains("MAX_MNA_STEPS"),
+            "unexpected fine overflow error: {fine_err}"
+        );
+    }
+
+    #[test]
+    fn long_tau_fall_reaches_t_stop_and_converges_under_dt_halving() {
+        let board = sipm_tia_carrier_board().expect("2-layer carrier");
+        let placement = sipm_tia_carrier_placement_template().expect("placement");
+        let routed = route_board(&board, &placement, &RouterConfig::astar()).expect("route");
+        let ext = extract_parasitics(&board, &placement, &routed, &ParasiticConfig::default())
+            .expect("ext");
+
+        // Long tau_fall (3000 ns) hits the 20 us t_stop clamp; dt, dt/2, dt/4 must all reach t_stop
+        // without flat-filling the tail or corrupting fall_time / FWHM / area.
+        let long_tia = TiaPulseParams {
+            tau_rise_ns: 1.5,
+            tau_fall_ns: 3000.0,
+            ..TiaPulseParams::default()
+        };
+        let r1 = simulate_tia_pulse_impact_with_dt_scale(&ext, &long_tia, 1.0).expect("dt");
+        let r2 = simulate_tia_pulse_impact_with_dt_scale(&ext, &long_tia, 0.5).expect("dt/2");
+        let r4 = simulate_tia_pulse_impact_with_dt_scale(&ext, &long_tia, 0.25).expect("dt/4");
+
+        let expected_fall_ns = 3000.0 * 9.0_f64.ln();
+        let expected_fwhm_ns = 3000.0 * 2.0_f64.ln();
+        for (label, rep) in [("dt", &r1), ("dt/2", &r2), ("dt/4", &r4)] {
+            let t_last = *rep.sample_t_ns.last().expect("non-empty sample_t_ns");
+            assert!(
+                (t_last - 20_000.0).abs() < 1e-3,
+                "[{label}] expected sample_t_ns to reach 20000 ns, got {t_last}"
+            );
+            // Tail must keep decaying across the final samples rather than flat-filling.
+            let n = rep.sample_parasitic_mv.len();
+            assert!(
+                rep.sample_parasitic_mv[n - 1] < rep.sample_parasitic_mv[n - 6],
+                "[{label}] parasitic tail flat-filled: v[last]={:.6}, v[last-5]={:.6}",
+                rep.sample_parasitic_mv[n - 1],
+                rep.sample_parasitic_mv[n - 6]
+            );
+            assert!(
+                (rep.parasitic.fall_time_90_10_ns - expected_fall_ns).abs() / expected_fall_ns
+                    < 0.03,
+                "[{label}] fall_time_90_10_ns={:.2} vs expected ~{expected_fall_ns:.2}",
+                rep.parasitic.fall_time_90_10_ns
+            );
+            assert!(
+                (rep.parasitic.fwhm_ns - expected_fwhm_ns).abs() / expected_fwhm_ns < 0.03,
+                "[{label}] fwhm_ns={:.2} vs expected ~{expected_fwhm_ns:.2}",
+                rep.parasitic.fwhm_ns
+            );
+            assert!(
+                (rep.area_ratio - 1.0).abs() < 0.01,
+                "[{label}] area_ratio={:.5} drifted from 1.0",
+                rep.area_ratio
+            );
+        }
+
+        let fall_rel = (r1.parasitic.fall_time_90_10_ns - r4.parasitic.fall_time_90_10_ns).abs()
+            / r4.parasitic.fall_time_90_10_ns;
+        let area_rel =
+            (r1.parasitic.area_mv_ns - r4.parasitic.area_mv_ns).abs() / r4.parasitic.area_mv_ns;
+        assert!(
+            fall_rel < 0.005,
+            "fall_time_90_10_ns did not converge across dt..dt/4: rel={fall_rel:.5}"
+        );
+        assert!(
+            area_rel < 0.005,
+            "area_mv_ns did not converge across dt..dt/4: rel={area_rel:.5}"
+        );
+
+        // Extreme regimes: very long tau_fall (10 us, clamped to 20 us) and very short tau_fall
+        // (0.25 ns, clamped to 50 ns) must also finish within budget at dt/4.
+        for (tau_r, tau_f, expected_t_stop_ns) in [(1.5, 10_000.0, 20_000.0), (0.05, 0.25, 50.0)] {
+            let p = TiaPulseParams {
+                tau_rise_ns: tau_r,
+                tau_fall_ns: tau_f,
+                ..TiaPulseParams::default()
+            };
+            let rep = simulate_tia_pulse_impact_with_dt_scale(&ext, &p, 0.25)
+                .expect("extreme tau_fall must succeed at dt/4");
+            let t_last = *rep.sample_t_ns.last().expect("non-empty");
+            assert!(
+                (t_last - expected_t_stop_ns).abs() < 1e-3,
+                "tau_f={tau_f}: expected t_last={expected_t_stop_ns}, got {t_last}"
+            );
+        }
+    }
 }

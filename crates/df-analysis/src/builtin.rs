@@ -2,7 +2,8 @@
 //! (`GET /api/run/{id}/builtin/photopeak`). Same model as the `photopeak_fwhm` template.
 use df_calib::fit::{fit_peak, FitResult};
 use serde::Serialize;
-use std::fs;
+use std::fs::{self, File};
+use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 pub use df_core::peak::FWHM_FACTOR;
@@ -42,6 +43,71 @@ pub fn csv_column(text: &str, name: &str) -> Result<Vec<f64>, String> {
         .filter_map(|l| l.split(',').nth(col)?.trim().parse::<f64>().ok())
         .filter(|v| v.is_finite())
         .collect())
+}
+
+/// Reads two named numeric columns from a CSV string in a single pass, keeping bit-identical
+/// per-column filtering semantics to two [`csv_column`] calls.
+fn csv_two_columns(text: &str, name_a: &str, name_b: &str) -> Result<(Vec<f64>, Vec<f64>), String> {
+    let mut lines = text.lines();
+    let header = lines.next().ok_or("empty CSV")?;
+    let col_a = header
+        .split(',')
+        .position(|h| h.trim() == name_a)
+        .ok_or_else(|| format!("no column '{name_a}'"))?;
+    let col_b = header
+        .split(',')
+        .position(|h| h.trim() == name_b)
+        .ok_or_else(|| format!("no column '{name_b}'"))?;
+    let max_col = col_a.max(col_b);
+    let mut out_a = Vec::new();
+    let mut out_b = Vec::new();
+    for line in lines {
+        for (idx, cell) in line.split(',').enumerate() {
+            if idx == col_a {
+                out_a.extend(cell.trim().parse::<f64>().ok().filter(|v| v.is_finite()));
+            }
+            if idx == col_b {
+                out_b.extend(cell.trim().parse::<f64>().ok().filter(|v| v.is_finite()));
+            }
+            if idx >= max_col {
+                break;
+            }
+        }
+    }
+    Ok((out_a, out_b))
+}
+
+/// Streams a single named numeric column from a CSV file without loading the entire file into RAM.
+fn csv_column_from_file(path: &Path, name: &str, file_label: &str) -> Result<Vec<f64>, String> {
+    let file =
+        File::open(path).map_err(|e| format!("{file_label}: {e} (a study run is needed)"))?;
+    let mut reader = BufReader::with_capacity(64 * 1024, file);
+    let mut line = String::new();
+    let read_err = |e: std::io::Error| format!("{file_label}: {e} (a study run is needed)");
+    if reader.read_line(&mut line).map_err(read_err)? == 0 {
+        return Err("empty CSV".to_string());
+    }
+    let col = line
+        .trim_end_matches(['\r', '\n'])
+        .split(',')
+        .position(|h| h.trim() == name)
+        .ok_or_else(|| format!("no column '{name}'"))?;
+    let mut out = Vec::new();
+    loop {
+        line.clear();
+        if reader.read_line(&mut line).map_err(read_err)? == 0 {
+            break;
+        }
+        let trimmed = line.trim_end_matches(['\r', '\n']);
+        out.extend(
+            trimmed
+                .split(',')
+                .nth(col)
+                .and_then(|c| c.trim().parse::<f64>().ok())
+                .filter(|v| v.is_finite()),
+        );
+    }
+    Ok(out)
 }
 
 /// Highest-energy prominent peak of the coarse spectrum; (centre, σ estimate from its FWHM).
@@ -119,9 +185,8 @@ pub fn photopeak_for_run(run_dir: &Path) -> Result<PhotopeakFit, String> {
             .map_err(|e| format!("{name}: {e} (a study run is needed)"))
     };
     let spec = read("spectrum.csv")?;
-    let x = csv_column(&spec, "bin_center_mv")?;
-    let y = csv_column(&spec, "counts")?;
-    let peaks = csv_column(&read("events.csv")?, "peak_mv")?;
+    let (x, y) = csv_two_columns(&spec, "bin_center_mv", "counts")?;
+    let peaks = csv_column_from_file(&run_dir.join("events.csv"), "peak_mv", "events.csv")?;
     let mut fit = fit_photopeak(&x, &y, &peaks)?;
     fit.engine_resolution_pct = read("report.json")
         .ok()
@@ -198,8 +263,20 @@ mod tests {
     #[test]
     fn rejects_empty_spectrum_and_reads_columns() {
         assert!(fit_photopeak(&[0.0; 10], &[0.0; 10], &[]).is_err());
-        let c = csv_column("a,b\n1,2\n3,x\n5,6\n", "b").unwrap();
+        let csv = "a,b\n1,2\n3,x\n5,6\n";
+        let c = csv_column(csv, "b").unwrap();
         assert_eq!(c, [2.0, 6.0]);
+        assert_eq!(
+            csv_two_columns(csv, "a", "b").unwrap(),
+            (csv_column(csv, "a").unwrap(), csv_column(csv, "b").unwrap())
+        );
+        let tmp = std::env::temp_dir().join(format!("df_builtin_csv_{}.csv", std::process::id()));
+        fs::write(&tmp, csv).unwrap();
+        assert_eq!(
+            csv_column_from_file(&tmp, "b", "test.csv").unwrap(),
+            csv_column(csv, "b").unwrap()
+        );
+        let _ = fs::remove_file(&tmp);
         assert!(csv_column("a\n1\n", "b").is_err());
     }
 }

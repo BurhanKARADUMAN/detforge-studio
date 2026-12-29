@@ -567,3 +567,87 @@ fn recommendations_never_call_a_non_negligible_impact_negligible() {
         );
     }
 }
+
+#[test]
+fn plot_waveform_has_sub_50ps_rising_edge_resolution_and_aligned_grids() {
+    let bench =
+        sipm_tia_parasitic_benchmark(&ParasiticConfig::default(), &TiaPulseParams::default())
+            .unwrap();
+    assert_eq!(
+        bench.impact_2layer.sample_t_ns, bench.impact_4layer.sample_t_ns,
+        "2-layer and 4-layer plot series must share identical timestamps"
+    );
+    for rep in [&bench.impact_2layer, &bench.impact_4layer] {
+        let t_peak = rep.baseline.t_peak_ns.max(rep.parasitic.t_peak_ns);
+        let mut max_edge_dt_ns = 0.0_f64;
+        for w in rep.sample_t_ns.windows(2) {
+            assert!(w[1] > w[0], "sample_t_ns must be strictly increasing");
+            if w[1] <= t_peak {
+                max_edge_dt_ns = max_edge_dt_ns.max(w[1] - w[0]);
+            }
+        }
+        assert!(
+            max_edge_dt_ns > 0.0 && max_edge_dt_ns <= 0.050001,
+            "rising-edge sample resolution {max_edge_dt_ns:.4} ns exceeds 50 ps limit"
+        );
+    }
+}
+
+#[test]
+fn long_tau_fall_matches_closed_form_tail_and_metrics() {
+    let rf = 1000.0;
+    let q_c = 1.0e-12;
+    let tau_r = 1.0e-9;
+    let tau_f = 3000.0e-9;
+    let tau_fb = 1.0 / (2.0 * PI * 150.0e6);
+
+    let params = TiaPulseParams {
+        charge_pc: 1.0,
+        tau_rise_ns: 1.0,
+        tau_fall_ns: 3000.0,
+        feedback_r_ohm: rf,
+        bandwidth_mhz: 150.0,
+        amp_open_loop_gain: 1.0e6,
+        amp_output_r_ohm: 1e-3,
+        amp_gbw_mhz: None,
+        load_r_ohm: 1.0e9,
+        load_c_pf: 0.0,
+        sensor_c_pf: 0.0,
+        ..TiaPulseParams::default()
+    };
+    let zero_ext = synthetic_single_net_extraction(0.0, 0.0, 0.0);
+    let rep = simulate_tia_pulse_impact(&zero_ext, &params).unwrap();
+
+    let t_last = *rep.sample_t_ns.last().unwrap();
+    assert!(
+        (t_last - 20_000.0).abs() < 1e-3,
+        "long tau_fall must reach 20000 ns t_stop, got {t_last}"
+    );
+
+    let mut closed_peak_mv = 0.0_f64;
+    let mut max_err_mv = 0.0_f64;
+    for (&t_ns, &v_mv) in rep.sample_t_ns.iter().zip(rep.sample_baseline_mv.iter()) {
+        let v_exact_mv =
+            closed_form_real_poles(t_ns * 1e-9, rf, q_c, &[tau_r, tau_f, tau_fb]) * 1e3;
+        closed_peak_mv = closed_peak_mv.max(v_exact_mv);
+        max_err_mv = max_err_mv.max((v_mv - v_exact_mv).abs());
+    }
+    let err_pct = 100.0 * max_err_mv / closed_peak_mv;
+    assert!(
+        err_pct <= 0.2,
+        "long tau_fall waveform max error {err_pct:.4}% > 0.2%"
+    );
+
+    let expected_fall_ns = 3000.0 * 9.0_f64.ln();
+    assert!(
+        (rep.baseline.fall_time_90_10_ns - expected_fall_ns).abs() / expected_fall_ns < 0.02,
+        "fall_time_90_10_ns={:.2} vs expected ~{expected_fall_ns:.2}",
+        rep.baseline.fall_time_90_10_ns
+    );
+    let expected_area_mv_ns = rf * q_c * 1e12 * (1.0 - (-20.0_f64 / 3.0).exp());
+    let area_err_pct = 100.0 * (rep.baseline.area_mv_ns / expected_area_mv_ns - 1.0).abs();
+    assert!(
+        area_err_pct <= 0.5,
+        "long tau_fall area error {area_err_pct:.4}% > 0.5%"
+    );
+}

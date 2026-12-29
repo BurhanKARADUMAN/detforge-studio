@@ -673,7 +673,6 @@ mod tests {
 
     /// Benchmark g (validation/benchmarks/g_shielding_narrow_beam): tables vs NIST SRD 126.
     #[test]
-    #[ignore = "requires local validation/calibration datasets excluded from public release"]
     fn shielding_matches_nist_mu_rho() {
         let csv = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../validation/benchmarks/g_shielding_narrow_beam/nist_mu_rho.csv");

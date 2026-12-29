@@ -1,0 +1,321 @@
+{
+  "task": "KS.9",
+  "step": "1 (öngörü kilidi)",
+  "locked_before_run": "2026-12-29",
+  "blind": true,
+  "sealed_answer_sha256": "712142cf53132f1f05bf13da02160454376c6ef30944f164bf54a0d24c912798",
+  "blind_note": "Ölçülen CTR değerleri verilmedi; diskte veya web'de aranmadı, hafızadan hiçbir sayı yazılmadı, karşılaştırma yapılmadı ve PASS/FAIL üretilmedi (sonuç MÜHÜR AÇILMADI). Önceki açık kör sınamalar (KS.1, KS.4, KS.6) FAIL durumunu korur; model çekirdek kaynakları (crates/df-optics/src, crates/df-engine-lod0/src) TM.18/TM.19 sonunda donduruldu ve değiştirilmedi.",
+  "model": {
+    "name": "TM.18/TM.19 dondurulmuş çekirdek modeli (TM.12 ContactWrap + Merzi 2023 200 um cam pencere + Merzi 2023 Borel P_CT + TM.19 Frank-Tamm LYSO Cherenkov + FastIC+ FWHM_PJ ve FWHM_syst_gamma çift saymadan)",
+    "frozen_base_commit": "1718ab04f5c2",
+    "core_src_untouched": [
+      "crates/df-optics/src",
+      "crates/df-engine-lod0/src"
+    ],
+    "free_tuned_parameters": false,
+    "optics_selection_rule": "CTR'den bağımsız TM.17 LTE doğrulaması: RealSurface 2.2 PolishedTeflon 3/5/10/20 mm LTE'de -%52,8..-57,9 ile FAIL verirken, TM.12 yayımlanmış ContactWrap (R=0,98, n=1,37, sigma_alpha=0,5 deg, L_abs=300 mm, L_sc=700 mm, JINST 8 P07014) aynı bağımsız testte -%1,9..-%7,1 <= %8 ile PASS vermiştir. Serbest ayar parametresi yoktur."
+  },
+  "setup": {
+    "asic": "8 kanallı FastIC+ (65 nm CMOS, 12,5 mW/kanal, dahili PLL-TDC: 1,28 GHz / 16 faz, TDC_LSB = 24,4 ps, sigma_TDC = 13,3 ps -> FWHM_TDC = 31,3 ps)",
+    "assembly": "İki özdeş dedektör karşı karşıya, 22Na (511 keV fototepe), ~20 C, uçtan okuma, >=5 kat Teflon bant, Cargille Meltmount n_D = 1,582 (588 nm, ~25 C), V_OV = 10 V",
+    "comparator": "Lider kenar akım karşılaştırıcısı; tek-SPAD düzeyinden başlayan düşük eşik taraması ile bağımsız seçim/değerlendirme kümelerinde en iyi eşik seçilir",
+    "double_counting_guard": "Şekil 10 FWHM_PJ (85 ps 3x3 / 145 ps 4x4) içsel SPTR + tek-foton elektronik titreşim bileşimidir; run_timing_sensor_scan içine sptr_fwhm_ps olarak verilir ve noise_rms_mv = 0,0 tutulur. Sabit sistem tabanı FWHM_syst_gamma = sqrt(max(0, FWHM_syst^2 - FWHM_laser^2)) (FWHM_laser = 28 ps) iki dedektör için sqrt(2) * FWHM_syst_gamma olarak benzetilmiş CTR'ye karesel (hypot) eklenir.",
+    "fwhm_laser_ps": 28.0,
+    "noise_rms_mv": 0.0,
+    "thresholds_spe": [0.3, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 32.0],
+    "cherenkov_mode": "df_optics::cherenkov::CherenkovRadiator::lyso (390-750 nm CSDA Frank-Tamm, sıfır ayar) + NUV-MT tayf ağırlıklı PDE -> ArrivalMix prompt_frac; Cherenkov kapalı duyarlılık yalnız bilgi alanıdır."
+  },
+  "optics": {
+    "source": "validation/tm12/inputs_tm12.json (TM.12 ContactWrap, JINST 8 P07014) + Merzi 2023 (JINST 18 P05040) 200 um cam pencere",
+    "n_coupling": 1.582,
+    "window_thickness_mm": 0.20,
+    "window_refractive_index": 1.52,
+    "photons_per_slice": 90000,
+    "photons_uniform_lte": 200000,
+    "geometries": {
+      "G2x2x3_a3_t0.20_n1.52": {
+        "half_sizes_mm": [1.0, 1.0, 1.5],
+        "depth_bins": 6,
+        "active_mm": [3.0, 3.0],
+        "window_thickness_mm": 0.20,
+        "window_n": 1.52
+      },
+      "G2x2x3_a4_t0.20_n1.52": {
+        "half_sizes_mm": [1.0, 1.0, 1.5],
+        "depth_bins": 6,
+        "active_mm": [4.0, 4.0],
+        "window_thickness_mm": 0.20,
+        "window_n": 1.52
+      },
+      "G2p8x2p8x20_a4_t0.20_n1.52": {
+        "half_sizes_mm": [1.4, 1.4, 10.0],
+        "depth_bins": 20,
+        "active_mm": [4.0, 4.0],
+        "window_thickness_mm": 0.20,
+        "window_n": 1.52
+      },
+      "G3x3x20_a4_t0.20_n1.52": {
+        "half_sizes_mm": [1.5, 1.5, 10.0],
+        "depth_bins": 20,
+        "active_mm": [4.0, 4.0],
+        "window_thickness_mm": 0.20,
+        "window_n": 1.52
+      },
+      "G3p12x3p12x20_a4_t0.20_n1.52": {
+        "half_sizes_mm": [1.56, 1.56, 10.0],
+        "depth_bins": 20,
+        "active_mm": [4.0, 4.0],
+        "window_thickness_mm": 0.20,
+        "window_n": 1.52
+      }
+    }
+  },
+  "sipms": {
+    "fbk_3x3_50um": {
+      "name": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+      "active_mm": [3.0, 3.0],
+      "spad_um": 50.0,
+      "v_br_v": 32.5,
+      "v_ov_v": 10.0,
+      "pde_420nm": 0.64,
+      "pde_rel_sigma": 0.05,
+      "p_ct": 0.235,
+      "p_ct_range": [0.22, 0.25],
+      "afterpulse_prob": 0.0,
+      "fwhm_pj_ps": 85.0,
+      "fwhm_pj_sigma_ps": 5.4,
+      "fwhm_syst_ps": 43.0,
+      "fwhm_syst_sigma_ps": 1.5,
+      "window_thickness_mm": 0.20,
+      "window_n": 1.52,
+      "sources": "Mühürlü makale Tablo II, Şek. 10 (16 V OV: FWHM_PJ=85+-2 ps, FWHM_syst=43+-1 ps) + Merzi 2023 JINST 18 P05040 (200 um cam, 50 um @ 10 V OV: PDE 63-65% +-4%, P_CT 22-25%, AP/DeCT <1%). fwhm_pj_sigma_ps = hypot(2, 5) ps (10 V vs 16 V OV SPTR farkı dahil)."
+    },
+    "fbk_4x4_40um": {
+      "name": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "active_mm": [4.0, 4.0],
+      "spad_um": 40.0,
+      "v_br_v": 32.5,
+      "v_ov_v": 10.0,
+      "pde_420nm": 0.615,
+      "pde_rel_sigma": 0.05,
+      "p_ct": 0.185,
+      "p_ct_range": [0.17, 0.20],
+      "afterpulse_prob": 0.0,
+      "fwhm_pj_ps": 145.0,
+      "fwhm_pj_sigma_ps": 8.5,
+      "fwhm_syst_ps": 57.0,
+      "fwhm_syst_sigma_ps": 1.5,
+      "window_thickness_mm": 0.20,
+      "window_n": 1.52,
+      "sources": "Mühürlü makale Tablo II, Şek. 10 (16 V OV: FWHM_PJ=145+-3 ps, FWHM_syst=57+-1 ps) + Merzi 2023 JINST 18 P05040 (200 um cam, 40 um @ 10 V OV: PDE 60-63% +-4%, P_CT 17-20%, AP/DeCT <1%). fwhm_pj_sigma_ps = hypot(3, 8) ps (10 V vs 16 V OV SPTR farkı dahil)."
+    },
+    "hpk_3x3_50um": {
+      "name": "HPK S13360-3050VE 3x3 (50 um)",
+      "active_mm": [3.0, 3.0],
+      "spad_um": 50.0,
+      "v_br_v": 51.8,
+      "v_ov_v": null,
+      "pde_420nm": 0.55,
+      "pde_rel_sigma": 0.10,
+      "p_ct": 0.06,
+      "p_ct_range": [0.03, 0.25],
+      "afterpulse_prob": 0.0,
+      "fwhm_pj_ps": 135.0,
+      "fwhm_pj_sigma_ps": 20.0,
+      "fwhm_syst_ps": 43.0,
+      "fwhm_syst_sigma_ps": 5.0,
+      "window_thickness_mm": 0.20,
+      "window_n": 1.52,
+      "missing_fastic_inputs": true,
+      "sources": "GİRDİ EKSİK (ikincil M5, K1-K4 ölçütlerine GİRMEZ): Şek. 10'da FastIC+ FWHM_PJ/FWHM_syst verilmedi. VARSAYIM vekilleri: KS.1 P1 SPTR 135 ps, 3x3 taban 43 ps, PDE 0,55, P_CT 0,06 [0,03-0,25], 200 um pencere n=1,52."
+    }
+  },
+  "crystals": {
+    "fast_lgso_oxide": {
+      "name": "Fast-LGSO:Ce (Oxide)",
+      "ly_ph_per_mev": 36000.0,
+      "ly_rel_sigma": 0.10,
+      "tau_d_ns": 33.0,
+      "tau_d_rel_sigma": 0.05,
+      "tau_r_ps": 14.5,
+      "tau_r_range_ps": [9.0, 20.0],
+      "mu_per_cm": 0.78,
+      "source": "Mühürlü makale Tablo I (tau_d=33 ns, ILY=%90 NaI:Tl -> 34-38 ph/keV, NaI:Tl=38-40 VARSAYIM); tau_r 9-20 ps literatür aralığı; mu=0,78 cm^-1 (KS.4 PMC4747834); optik ve Cherenkov radyatörü LYSO vekili (VARSAYIM)."
+    },
+    "lyso_cpi": {
+      "name": "LYSO:Ce,Ca (CPI)",
+      "ly_ph_per_mev": 45000.0,
+      "ly_rel_sigma": 0.10,
+      "tau_d_ns": 40.0,
+      "tau_d_rel_sigma": 0.05,
+      "tau_r_ps": 25.0,
+      "tau_r_range_ps": [10.0, 40.0],
+      "mu_per_cm": 0.81863,
+      "source": "Mühürlü makale Tablo I (tau_d=40 ns, ILY=45,0 ph/keV +-10%); tau_r makalede yok, LYSO:Ce,Ca literatür 10-40 ps (VARSAYIM); mu NIST XCOM (validation/tm8/xcom_lyso.json)."
+    },
+    "lyso_tac": {
+      "name": "LYSO:Ce,Ca (TAC)",
+      "ly_ph_per_mev": 30000.0,
+      "ly_rel_sigma": 0.125,
+      "tau_d_ns": 35.0,
+      "tau_d_rel_sigma": 0.05,
+      "tau_r_ps": 22.5,
+      "tau_r_range_ps": [10.0, 35.0],
+      "mu_per_cm": 0.81863,
+      "source": "Mühürlü makale Tablo I (tau_d=35 ns, ILY=30,0 ph/keV merkez; Nadig 2023 34,5-40 notuyla +-12,5% belirsizlik); tau_r 10-35 ps (VARSAYIM); mu NIST XCOM."
+    },
+    "lyso_sg": {
+      "name": "LYSO:Ce (Saint-Gobain)",
+      "ly_ph_per_mev": 33200.0,
+      "ly_rel_sigma": 0.10,
+      "tau_d_ns": 36.0,
+      "tau_d_rel_sigma": 0.05,
+      "tau_r_ps": 68.0,
+      "tau_r_range_ps": [60.0, 75.0],
+      "mu_per_cm": 0.81863,
+      "source": "Mühürlü makale Tablo I (tau_d=36 ns, ILY=33,2 ph/keV +-10%); tau_r 60-75 ps (merkez 68 ps, KS.1/Gundacker 2020 birincil); mu NIST XCOM."
+    }
+  },
+  "points": [
+    {
+      "id": "M1",
+      "role": "primary",
+      "in_criteria": true,
+      "crystal": "fast_lgso_oxide",
+      "sipm": "fbk_3x3_50um",
+      "geom": "G2x2x3_a3_t0.20_n1.52",
+      "dimensions_mm": [2.0, 2.0, 3.0],
+      "length_group": "3mm"
+    },
+    {
+      "id": "M2",
+      "role": "primary",
+      "in_criteria": true,
+      "crystal": "lyso_cpi",
+      "sipm": "fbk_3x3_50um",
+      "geom": "G2x2x3_a3_t0.20_n1.52",
+      "dimensions_mm": [2.0, 2.0, 3.0],
+      "length_group": "3mm"
+    },
+    {
+      "id": "M3",
+      "role": "primary",
+      "in_criteria": true,
+      "crystal": "lyso_tac",
+      "sipm": "fbk_3x3_50um",
+      "geom": "G2x2x3_a3_t0.20_n1.52",
+      "dimensions_mm": [2.0, 2.0, 3.0],
+      "length_group": "3mm"
+    },
+    {
+      "id": "M4",
+      "role": "primary",
+      "in_criteria": true,
+      "crystal": "lyso_tac",
+      "sipm": "fbk_4x4_40um",
+      "geom": "G2x2x3_a4_t0.20_n1.52",
+      "dimensions_mm": [2.0, 2.0, 3.0],
+      "length_group": "3mm"
+    },
+    {
+      "id": "M6",
+      "role": "primary",
+      "in_criteria": true,
+      "crystal": "lyso_tac",
+      "sipm": "fbk_4x4_40um",
+      "geom": "G2p8x2p8x20_a4_t0.20_n1.52",
+      "dimensions_mm": [2.8, 2.8, 20.0],
+      "length_group": "20mm"
+    },
+    {
+      "id": "M7",
+      "role": "primary",
+      "in_criteria": true,
+      "crystal": "lyso_tac",
+      "sipm": "fbk_4x4_40um",
+      "geom": "G3x3x20_a4_t0.20_n1.52",
+      "dimensions_mm": [3.0, 3.0, 20.0],
+      "length_group": "20mm"
+    },
+    {
+      "id": "M8",
+      "role": "primary",
+      "in_criteria": true,
+      "crystal": "lyso_sg",
+      "sipm": "fbk_4x4_40um",
+      "geom": "G3x3x20_a4_t0.20_n1.52",
+      "dimensions_mm": [3.0, 3.0, 20.0],
+      "length_group": "20mm"
+    },
+    {
+      "id": "M9",
+      "role": "primary",
+      "in_criteria": true,
+      "crystal": "lyso_cpi",
+      "sipm": "fbk_4x4_40um",
+      "geom": "G3p12x3p12x20_a4_t0.20_n1.52",
+      "dimensions_mm": [3.12, 3.12, 20.0],
+      "length_group": "20mm"
+    }
+  ],
+  "secondary_not_a_criterion": [
+    {
+      "id": "M5",
+      "role": "secondary",
+      "in_criteria": false,
+      "status": "GİRDİ EKSİK",
+      "reason": "Şekil 10'da HPK S13360-3050VE için FastIC+ FWHM_PJ ve FWHM_syst verilmemiştir; K1-K4 ölçütlerine GİRMEZ.",
+      "crystal": "lyso_tac",
+      "sipm": "hpk_3x3_50um",
+      "geom": "G2x2x3_a3_t0.20_n1.52",
+      "dimensions_mm": [2.0, 2.0, 3.0],
+      "length_group": "3mm"
+    }
+  ],
+  "scaling_ratios": [
+    {"id": "M6/M4", "numerator": "M6", "denominator": "M4", "description": "20 mm (2,8x2,8) / 3 mm (2x2) LYSO TAC + FBK 4x4"},
+    {"id": "M7/M4", "numerator": "M7", "denominator": "M4", "description": "20 mm (3x3) / 3 mm (2x2) LYSO TAC + FBK 4x4"},
+    {"id": "M4/M3", "numerator": "M4", "denominator": "M3", "description": "FBK 4x4 (40 um) / FBK 3x3 (50 um), LYSO TAC 2x2x3"}
+  ],
+  "nominal": {
+    "sensor_rise_ns": 0.20,
+    "noise_rms_mv": 0.0
+  },
+  "uncertainty": {
+    "n_draws": 256,
+    "events_centre": 8000,
+    "events_cherenkov_off_info": 4000,
+    "events_per_draw": 1500,
+    "sensor_rise_ns_range": [0.12, 0.30],
+    "cherenkov_yield_rel_sigma": 0.15,
+    "light_transfer_rel_sigma": 0.08,
+    "model_discrepancy_length_ln_sigma": 0.08,
+    "model_discrepancy_point_ln_sigma": 0.04,
+    "intervals": "yüzde 68 = [16; 84], yüzde 95 = [2,5; 97,5] yüzdelik; merkez = nominal girdilerle dondurulmuş run_timing_sensor_scan tek koşusu (çekiliş ortancası değil)",
+    "correlation_layers": "all_points (sensor_rise_ns, cherenkov_yield) | crystal:<tür> (ly, tau_r, tau_d) | length:<3mm|20mm> (light_transfer, model_discrepancy_length) | sipm:<tür> (pde, p_ct, fwhm_pj, fwhm_syst) | point:<id> (model_discrepancy_point)",
+    "notes": {
+      "no_one_sided_bias": "KS.6 kilit sonrası tanısından öğrenilen ders: tüm aralıklar nominal merkez çevresinde dengeli tanımlandı; yayım-tayfı ağırlıklı PDE doğrudan nominalde kullanıldı.",
+      "model_discrepancy": "Çarpımsal lognormal (ortanca 1), toplam sigma_ln = hypot(0,08, 0,04) = 0,0894: LOD-0/1.5 modelinde olmayan çoklu Compton etkileşimi, FastIC+ akım-karşılaştırıcı şekillendirme ayrıntısı ve sarım heterojenliği için koşudan önce sabitlendi."
+    }
+  },
+  "seed": 20261229,
+  "limits": {
+    "k1_median_abs_rel_dev_max": 0.15,
+    "k1_max_abs_rel_dev_max": 0.25,
+    "k2_spearman_min": 0.80,
+    "k3_ratio_abs_rel_dev_max": 0.15,
+    "k4_min_covered_p95": 6,
+    "k4_p68_half_width_over_centre_max": 0.20,
+    "n_primary_points": 8
+  },
+  "criteria": {
+    "K1": "8 ana noktada (M1-M4, M6-M9) ortanca |merkez - ölçülen| / ölçülen <= yüzde 15 VE hiçbiri yüzde 25'i aşmaz",
+    "K2": "8 ana nokta üzerinde merkez ile ölçülenin Spearman sıra korelasyonu >= 0,80 (küme içi 3 mm ve 20 mm Spearman ayrıca raporlanır, ölçüte girmez)",
+    "K3": "Boy ve alan ölçekleme oranları (M6/M4, M7/M4, M4/M3) ölçülen orandan en çok yüzde 15 sapar",
+    "K4": "yüzde 95 aralıkları 8 ana noktanın en az 6'sını kapsar VE yüzde 68 aralığın yarı genişliği hiçbir ana noktada merkezin yüzde 20'sini aşmaz",
+    "overall": "K1, K2, K3 ve K4 birlikte PASS ise PASS, aksi hâlde FAIL",
+    "secondary": "M5 ikincildir (girdi eksik), hiçbir ölçüte girmez",
+    "on_fail": "model, girdi, aralık ve ölçüt değiştirilmez",
+    "this_step": "karşılaştırma yapılmaz: MÜHÜR AÇILMADI"
+  }
+}

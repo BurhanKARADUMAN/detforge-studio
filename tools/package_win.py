@@ -263,15 +263,9 @@ def stage_portable_folder(
     shutil.copy2(studio_exe, out / studio_exe.name)
 
     # 2. Windows one-click launcher (canonical 22-tab df-server on port 8787)
-    launcher = (
-        "@echo off\r\n"
-        'cd /d "%~dp0"\r\n'
-        f"echo DetForge Studio v{ver} - http://127.0.0.1:8787\r\n"
-        'start "" http://127.0.0.1:8787/\r\n'
-        "df-server.exe --port 8787\r\n"
-        "pause\r\n"
-    )
-    (out / "DetForge-Studio.bat").write_bytes(launcher.encode("ascii"))
+    launcher = (root / "packaging" / "DetForge-Studio.bat").read_text(encoding="ascii")
+    crlf = "\r\n".join(launcher.splitlines()) + "\r\n"
+    (out / "DetForge-Studio.bat").write_bytes(crlf.encode("ascii"))
 
     # 3. Runtime catalog and examples (clean of local user scratch directories)
     shutil.copytree(

@@ -1,0 +1,28 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "m_accidental_coincidence_mc",
+  "title": "Accidental (random) coincidence rates (df-coinc-engine) vs Monte Carlo of independent Poisson pulse trains",
+  "reference": {
+    "kind": "analytic + Monte Carlo",
+    "source": "independent Poisson streams with timestamps (df_core::Rng exponential gaps); coincidence when every pair satisfies |t_i - t_j| <= tau (window tau). Two-fold: R_acc = 2 tau R1 R2 for R tau << 1, exact rate per ch1 pulse 1 - exp(-2 tau R2). Three-fold: R_acc,3 = 3 tau^2 R1 R2 R3 (G.F. Knoll, Radiation Detection and Measurement, ch. 17, with the same window definition).",
+    "role": "reference only"
+  },
+  "input": {
+    "program": "cargo test --release -p df-coinc-engine accidental_coincidences_match_poisson_mc -- --nocapture",
+    "engine": "analytic_random_coincidence_hz, analytic_triple_random_hz, run_coincidence_sim (CoincConfig::default_muon_hodoscope)"
+  },
+  "metrics": [
+    "m1 two-fold, R tau << 1: R1 = 1 kHz, R2 = 5 kHz, tau = 20 ns, T = 2000 s simulated; MC rate vs analytic_random_coincidence_hz",
+    "m2 two-fold, high rate: R1 = R2 = 1 MHz, tau = 25 ns (R tau = 0.025); MC vs analytic 2 tau R1 R2 and vs exact R1 (1 - exp(-2 tau R2)); reported",
+    "m3 three-fold: R1 = R2 = R3 = 200 kHz, tau = 20 ns; MC vs analytic_triple_random_hz",
+    "m4 engine injection: ratio accidental_coincidences / true_coincidences of the hodoscope MC vs r_acc_hz / r_true_hz of the same report"
+  ],
+  "acceptance": {
+    "m1": "|MC - analytic| <= 3 sigma_MC (Poisson sigma of the MC count)",
+    "m2": "|MC - exact| <= 3 sigma_MC; the deviation of 2 tau R1 R2 from MC is reported, not judged",
+    "m3": "|MC - analytic| <= 3 sigma_MC",
+    "m4": "ratios agree within 3 sigma of the MC accidental count (and at least 10 %)",
+    "written": "2026-12-08, before the first run"
+  },
+  "status": "run 2026-12-08: first run FAIL (m3, m4), PASS after fix (see results.json)"
+}

@@ -1,0 +1,19 @@
+# Analytic Angular Reflectance/Transmission LUT (NOT a Geant4/UC Davis RealSurface LUT)
+# Model: Micro-rough crystal (sigma_alpha=0.20 rad) + air-coupled diffuse PTFE Teflon (R_ptfe=0.95)
+# Includes explicit Lambertian diffuse scattering component (lambertian_fraction) for PTFE back-reflection.
+# Columns: theta_deg,reflectivity,transmit_prob,lambertian_fraction,microfacet_sigma_rad
+theta_deg,reflectivity,transmit_prob,lambertian_fraction,microfacet_sigma_rad
+0,0.9460,0.0120,0.90,0.20
+5,0.9465,0.0118,0.90,0.20
+10,0.9478,0.0115,0.90,0.20
+15,0.9502,0.0110,0.88,0.20
+20,0.9540,0.0102,0.86,0.20
+25,0.9605,0.0088,0.82,0.20
+30,0.9690,0.0068,0.75,0.20
+35,0.9785,0.0046,0.65,0.20
+40,0.9855,0.0030,0.55,0.20
+50,0.9905,0.0018,0.45,0.20
+60,0.9920,0.0015,0.40,0.20
+70,0.9925,0.0012,0.35,0.20
+80,0.9925,0.0010,0.35,0.20
+90,0.9925,0.0005,0.35,0.20

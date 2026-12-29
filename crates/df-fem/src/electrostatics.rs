@@ -209,4 +209,131 @@ mod tests {
         .solve(&m, &Pcg::default())
         .is_err());
     }
+
+    /// Independent 3D Fourier series solution for the weighting potential Phi_w(x,y,z) of a
+    /// centred `px × py` rectangular pixel on `z = 0` inside `[0,lx] × [0,ly] × [0,lz]` with
+    /// grounded cathode (`z = lz`), grounded anode outside pixel (`z = 0`), and insulated
+    /// (zero-flux Neumann) side walls.
+    fn fourier_pixel_weighting_potential(l: [f64; 3], p: [f64; 2], r: [f64; 3]) -> f64 {
+        let [lx, ly, lz] = l;
+        let [px, py] = p;
+        let [x, y, z] = r;
+        let pi = std::f64::consts::PI;
+        let x0 = 0.5 * (lx - px);
+        let x1 = 0.5 * (lx + px);
+        let y0 = 0.5 * (ly - py);
+        let y1 = 0.5 * (ly + py);
+        let mut sum = 0.0;
+        for m in 0..=80usize {
+            let (ax, cx) = if m == 0 {
+                (px / lx, 1.0)
+            } else {
+                let kx = (m as f64) * pi / lx;
+                let a = (2.0 / lx) * ((kx * x1).sin() - (kx * x0).sin()) / kx;
+                (a, (kx * x).cos())
+            };
+            if ax.abs() < 1e-15 {
+                continue;
+            }
+            for n in 0..=80usize {
+                let (ay, cy) = if n == 0 {
+                    (py / ly, 1.0)
+                } else {
+                    let ky = (n as f64) * pi / ly;
+                    let a = (2.0 / ly) * ((ky * y1).sin() - (ky * y0).sin()) / ky;
+                    (a, (ky * y).cos())
+                };
+                if ay.abs() < 1e-15 {
+                    continue;
+                }
+                let fz = if m == 0 && n == 0 {
+                    (lz - z) / lz
+                } else {
+                    let k =
+                        (((m as f64) * pi / lx).powi(2) + ((n as f64) * pi / ly).powi(2)).sqrt();
+                    if k * z > 40.0 {
+                        continue;
+                    }
+                    (-k * z).exp() * (1.0 - (-2.0 * k * (lz - z)).exp())
+                        / (1.0 - (-2.0 * k * lz).exp())
+                };
+                sum += ax * ay * cx * cy * fz;
+            }
+        }
+        sum
+    }
+
+    #[test]
+    fn pixelated_weighting_potential_converges_to_3d_fourier_guard_reference() {
+        use crate::locate::PointLocator;
+        use crate::mesh::box_mesh_with_pixel;
+
+        let (lx, ly, lz) = (10e-3, 10e-3, 5e-3);
+        let (px, py) = (2e-3, 2e-3);
+        let mid = [0.5 * lx, 0.5 * ly, 0.5 * lz];
+
+        let exact = fourier_pixel_weighting_potential([lx, ly, lz], [px, py], mid);
+        // Independent 3D Fourier value for 2x2 mm pixel on 10x10x5 mm Neumann box is 0.08037
+        // (within 0.5% of the 0.0807 guard benchmark).
+        assert!(
+            (exact - 0.0804).abs() < 0.0005,
+            "3D Fourier Phi_w(mid) expected ~0.0804, got {exact:.6}"
+        );
+
+        let mut errs = Vec::new();
+        for &n in &[12usize, 18, 24, 30] {
+            let m = box_mesh_with_pixel([lx, ly, lz], [n, n, n], Some([px, py]));
+            // Verify pixel edges lie on exact mesh planes (4 mm and 6 mm)
+            let has_x0 = m.nodes.iter().any(|p| (p[0] - 4e-3).abs() < 1e-12);
+            let has_x1 = m.nodes.iter().any(|p| (p[0] - 6e-3).abs() < 1e-12);
+            assert!(has_x0 && has_x1, "n={n}: pixel edges not aligned to nodes");
+
+            let w =
+                weighting_potential(&m, &[(1, 10.9)].into(), 7, &[5, 6], &Pcg::default()).unwrap();
+            let loc = PointLocator::new(&m);
+            let (t, lam) = loc.locate(&m, mid).expect("mid point in mesh");
+            let phi_fem: f64 = (0..4).map(|i| lam[i] * w.potential[m.tets[t][i]]).sum();
+            let rel_err = (phi_fem - exact).abs() / exact;
+            eprintln!(
+                "n={n:2}: Phi_w_FEM={phi_fem:.6}, Fourier={exact:.6}, signed_err={:+.3}%, abs_err={:.3}%",
+                (phi_fem - exact) / exact * 100.0,
+                rel_err * 100.0
+            );
+            errs.push((n, phi_fem, rel_err));
+        }
+
+        // Richardson extrapolation using finest self-similar pair (n=24, n=30) with P1 O(h^2):
+        let r_sq = (30.0_f64 / 24.0_f64).powi(2);
+        let phi_rich = (r_sq * errs[3].1 - errs[2].1) / (r_sq - 1.0);
+        let rich_err = (phi_rich - exact).abs() / exact;
+        eprintln!(
+            "Richardson(24,30)={phi_rich:.6}, Fourier={exact:.6}, rel_err={:.3}%",
+            rich_err * 100.0
+        );
+
+        // 1. Monotonic non-oscillatory error reduction across all 4 self-similar meshes (12 -> 18 -> 24 -> 30)
+        for w in errs.windows(2) {
+            assert!(
+                w[1].2 < w[0].2,
+                "Non-monotonic Phi_w error: n={} ({:.3}%) -> n={} ({:.3}%)",
+                w[0].0,
+                w[0].2 * 100.0,
+                w[1].0,
+                w[1].2 * 100.0
+            );
+        }
+        // 2. API default cells=12 must be < 2.0% of Fourier guard reference
+        assert!(
+            errs[0].2 < 0.02,
+            "Expected default n=12 Phi_w within 2.0% of Fourier ({exact:.6}), got {:.6} ({:.2}%)",
+            errs[0].1,
+            errs[0].2 * 100.0
+        );
+        // 3. Richardson extrapolation must be within 0.5% of Fourier guard reference
+        assert!(
+            rich_err < 0.005,
+            "Expected Richardson Phi_w within 0.5% of Fourier ({exact:.6}), got {phi_rich:.6} ({:.3}%)",
+            rich_err * 100.0
+        );
+    }
 }

@@ -1,0 +1,26 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "r_diagnostics_thresholds",
+  "title": "Physics diagnostics (df-orchestrator, six checks): documented thresholds, boundary behaviour, physics-derived thresholds; tomography momentum-loss warning (K10) vs Geant4",
+  "reference": {
+    "kind": "analytic + Geant4 (benchmark n runs)",
+    "source": "SiPM finite-microcell response N_fired = N_cells (1 - exp(-N_pe/N_cells)) (charge deficit 1 - o/(-ln(1 - o)) at occupancy o); Poisson pile-up probability 1 - exp(-R tau); muon mean energy loss with the PDG minimum-ionizing stopping powers (PDG Atomic and Nuclear Properties: Pb 1.122, W 1.145, Fe 1.451, Al 1.615, shielding concrete 1.711, air 1.815 MeV cm^2/g) as a constant dE/dx; Geant4 mean exit momentum of the 60 runs in validation/benchmarks/n_highland_mcs_g4/g4_runs.json (reference only, nothing fitted).",
+    "role": "reference only"
+  },
+  "input": {
+    "program": "cargo test --release -p df-orchestrator diagnostics_thresholds_match_documentation; cargo test --release -p df-coinc-engine momentum_loss_warning_matches_geant4 (-- --nocapture)",
+    "document": "docs/manual/diagnostics.md (written in this step: every threshold with its unit, severity and source or convention)"
+  },
+  "metrics": [
+    "r1 each of the six checks evaluated just below and at every documented threshold (bias: PMT 200 V / 2500 V / 35 % from nominal, SiPM 120 V / overvoltage 0.05 V / 10 V; rail clipping 1 % / 10 %; SiPM occupancy 10 % / 40 %; dead-time loss 5 % / 25 %, pile-up 3 % / 15 %, DCR pile-up 2 % / 10 %; SNR 5 / 15; effective QE/PDE 0.08 / 0.15)",
+    "r2 physics-derived statements in the code comments: SiPM charge deficit at 10 % and 40 % occupancy; DCR pile-up = 1 - exp(-R tau)",
+    "r3 tomography momentum-loss estimate (constant minimum-ionizing dE/dx) vs Geant4 mean exit momentum at the 60 benchmark-n points; warning flag (loss > 20 %) vs the Geant4 loss"
+  ],
+  "acceptance": {
+    "r1": "severity equals the documented one on both sides of every threshold",
+    "r2": "charge deficit stated in the comment within 0.5 percentage points of the formula; DCR pile-up equals the formula within 1e-12",
+    "r3": "for points with Geant4 loss >= 5 %: |estimated loss / Geant4 loss - 1| <= 0.30; warning flag equals (Geant4 loss > 20 %) at every point whose Geant4 loss is outside 17-23 %",
+    "written": "2026-12-08, before the first run"
+  },
+  "status": "run 2026-12-08: r1, r3 PASS; r2 first run FAIL (comment said 23 %, formula 21.7 %), comment corrected, PASS - see results.json"
+}

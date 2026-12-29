@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="64 64 896 896">
+  <defs>
+    <linearGradient id="c" x1="216" y1="212" x2="828" y2="816" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFA045"/><stop offset=".5" stop-color="#FF8A2A"/><stop offset="1" stop-color="#DC6B18"/></linearGradient>
+    <linearGradient id="p" x1="436" y1="344" x2="436" y2="624" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F2FAFF"/><stop offset=".22" stop-color="#9DE2FF"/><stop offset=".56" stop-color="#45BEFF"/><stop offset="1" stop-color="#2292DA"/></linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="196" fill="#090F1A"/>
+  <rect x="73" y="73" width="878" height="878" rx="187" fill="none" stroke="#3B4E6B" stroke-width="18" stroke-opacity=".72"/>
+  <polygon points="216,496 216,212 631,212 828,409 828,619 631,816 252,816 252,744 601,744 756,589 756,439 601,284 288,284 288,424" fill="url(#c)"/>
+  <circle cx="252" cy="780" r="51" fill="#090F1A" stroke="#FFC26D" stroke-width="34"/>
+  <path d="M190 592H278C324 592 346 568 360 514C378 444 392 376 436 376C482 376 504 444 524 510C540 562 560 592 592 592" fill="none" stroke="url(#p)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

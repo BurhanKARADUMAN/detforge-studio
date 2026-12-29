@@ -1,0 +1,40 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "s_pcb_parasitics_tia",
+  "title": "PCB parasitic extraction (trace/via R, L, C; df-pcb::parasitics, E2.7), back-annotation into the SPICE deck, and TIA pulse-shape impact vs closed forms",
+  "reference": {
+    "kind": "analytic (closed forms) + published textbook formula examples",
+    "source": "Trace DC resistance R = rho(T) l / (w t), rho(T) = (1/sigma)(1 + 0.00393 (T - 20 C)). Microstrip: Hammerstad-Jensen closed forms (Hammerstad 1975) with thickness-corrected width; stripline: IPC-2141 centered stripline Z0 = 60/sqrt(er) ln(4b / (0.67 pi (0.8 w + t))). Quasi-TEM lossless line: L' = Z0 sqrt(eeff)/c, C' = sqrt(eeff)/(Z0 c). Via: L = (mu0/2pi) h (ln(4h/d) + 1), C = 1.41 er T D1/(D2 - D1) pF (inches) (Johnson & Graham, High-Speed Digital Design, 1993, ch. 7.4 example: 0.062 in board, 0.016 in hole -> ~1.2 nH; 0.028 in pad, 0.050 in clearance, er 4.4 -> ~0.49 pF). TIA pulse: bi-exponential detector current I(s) = Q/((1 + s tr)(1 + s tf)) into an ideal virtual-ground TIA Rf/(1 + s Rf Cf) through a lumped series R-L with shunt capacitance C_s = C_det + C_trace/2: V(s) = Rf Q / ((1 + s tr)(1 + s tf)(1 + s tau_fb)(1 + s R C_s + s^2 L C_s)); for real distinct poles v(t) = Rf Q sum_i tau_i^(n-2) exp(-t/tau_i) / prod_(j != i)(tau_i - tau_j).",
+    "role": "reference only"
+  },
+  "input": {
+    "program": "cargo test -p df-pcb --test parasitics",
+    "example": "cargo run -p df-pcb --example tia_parasitics"
+  },
+  "metrics": [
+    "s1 trace DC resistance (50 mm x 0.2 mm x 35 um, sigma 5.8e7 S/m, 20 C and 70 C) vs the closed form",
+    "s2 microstrip Z0 for FR-4 (er 4.4, h 1.5 mm, t 35 um, w 2.9 mm); L'C' = eeff/c^2 and Z0 = sqrt(L'/C') consistency; continuity of the two Hammerstad branches at w/h = 1 (t = 0)",
+    "s3 stripline Z0 inside the IPC-2141 range vs the closed form; out-of-range case flagged",
+    "s4 via L and C vs the Johnson & Graham textbook example; via barrel resistance vs the hollow-cylinder closed form",
+    "s5 extraction on the 2-layer SiPM+TIA carrier board: per-net R, L, C equal the per-segment formulas summed",
+    "s6 back-annotation: annotated netlist re-parses, contains R/L/C with the extracted values, load pins moved to the far node, structural validation stays clean, write/parse round trip is lossless",
+    "s7 ideal TIA pulse without parasitics vs the closed form (tr 1 ns, tf 40 ns, BW 150 MHz, Rf 1 kOhm, Q 1 pC)",
+    "s8 ideal TIA pulse with RC (L = 0) and overdamped RLC parasitics vs the closed form",
+    "s9 charge conservation integral(v dt) / (Rf Q) for an underdamped (ringing) RLC case",
+    "s10 finite-GBW op-amp model with GBW 1e12 Hz, A0 1e6 vs the ideal TIA"
+  ],
+  "acceptance": {
+    "s1": "|R / closed form - 1| <= 1e-12; R(70 C)/R(20 C) = 1 + 0.00393 * 50 within 1e-12",
+    "s2": "48 Ohm <= Z0 <= 52 Ohm; |L'C' c^2 / eeff - 1| <= 1e-12; |sqrt(L'/C') / Z0 - 1| <= 1e-12; branch jump at w/h = 1 <= 1 %",
+    "s3": "|Z0 / closed form - 1| <= 1e-12 inside range; out-of-range case returns within_range = false with finite positive Z0",
+    "s4": "|L - 1.178 nH| / 1.178 nH <= 1 %; |C - 0.4896 pF| / 0.4896 pF <= 1 %; |R_barrel / closed form - 1| <= 1e-12",
+    "s5": "per-net R, L, C within 1e-9 relative of the summed per-segment formulas",
+    "s6": "all structural assertions exact; element values within 1e-6 relative (6-digit mantissa)",
+    "s7": "max |v - closed form| <= 0.2 % of the closed-form peak",
+    "s8": "max |v - closed form| <= 0.2 % of the closed-form peak for both cases",
+    "s9": "|integral / (Rf Q) - 1| <= 0.5 %",
+    "s10": "max |v_finite - v_ideal| <= 0.5 % of the ideal peak",
+    "written": "2026-12-11, before the first run"
+  },
+  "status": "RUN (2026-12-11; see result.json — 9/9 df-pcb::parasitics tests pass; s3 uses Cohn-Wadell conformal mapping and s4 uses exact coaxial capacitance)"
+}

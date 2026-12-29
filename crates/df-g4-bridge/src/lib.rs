@@ -734,6 +734,35 @@ fn run_geant4_transport_single(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    /// Temporary directory unique to this process and call, removed on drop (also when a test fails).
+    struct TestDir(PathBuf);
+
+    impl TestDir {
+        fn new(tag: &str) -> Self {
+            static N: AtomicU32 = AtomicU32::new(0);
+            let n = N.fetch_add(1, Ordering::Relaxed);
+            let d = std::env::temp_dir().join(format!("df_g4_{tag}_{}_{n}", std::process::id()));
+            // a killed process may have left a directory under a recycled process id
+            let _ = std::fs::remove_dir_all(&d);
+            std::fs::create_dir_all(&d).unwrap();
+            Self(d)
+        }
+    }
+
+    impl std::ops::Deref for TestDir {
+        type Target = Path;
+        fn deref(&self) -> &Path {
+            &self.0
+        }
+    }
+
+    impl Drop for TestDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
 
     #[test]
     fn parses_progress_file_and_rejects_partial() {
@@ -756,8 +785,7 @@ mod tests {
             eprintln!("runner not built; skipping");
             return;
         };
-        let dir = std::env::temp_dir().join("df_g4_cancel_test");
-        let _ = fs::remove_dir_all(&dir);
+        let dir = TestDir::new("cancel_test");
         let req = G4RunRequest {
             particle: "gamma".into(),
             energy_kev: 511.0,
@@ -801,7 +829,6 @@ mod tests {
         };
         let alive = probe.map(|o| o.status.success()).unwrap_or(false);
         assert!(!alive, "df-g4-runner still running after cancel");
-        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -904,15 +931,13 @@ mod tests {
         );
 
         // Capability probe distinguishes marker-bearing runner from legacy binary
-        let tmp = std::env::temp_dir().join("df_g4_cap_probe_test");
-        let _ = fs::create_dir_all(&tmp);
+        let tmp = TestDir::new("cap_probe_test");
         let new_bin = tmp.join("mock_new_runner");
         let old_bin = tmp.join("mock_old_runner");
         fs::write(&new_bin, b"ELF...\0--physical-shielding\0").unwrap();
         fs::write(&old_bin, b"ELF...\0run_config.txt\0").unwrap();
         assert!(runner_supports_physical_shielding(&new_bin));
         assert!(!runner_supports_physical_shielding(&old_bin));
-        let _ = fs::remove_dir_all(&tmp);
     }
 
     #[test]
@@ -933,8 +958,7 @@ mod tests {
             "rebuilt df-g4-runner must support --physical-shielding"
         );
 
-        let base_dir = std::env::temp_dir().join("df_g4_pb5mm_verify");
-        let _ = fs::remove_dir_all(&base_dir);
+        let base_dir = TestDir::new("pb5mm_verify");
 
         let unshielded_req = G4RunRequest {
             particle: "gamma".into(),
@@ -1040,7 +1064,5 @@ mod tests {
         let col_ss = out_col.summary.shielding_summary.unwrap();
         assert!(col_ss.n_events_entering_crystal > 50);
         assert!(col_ss.observed_g4_transmission < 0.50);
-
-        let _ = fs::remove_dir_all(&base_dir);
     }
 }

@@ -100,6 +100,7 @@ fn every_get_endpoint_answers_without_panic() {
         "/api/engines",
         "/api/gallery",
         "/api/calib-datasets",
+        "/api/validation-status",
         "/api/ev-benchmarks",
         "/api/recent-projects",
         "/api/analysis/templates",
@@ -295,4 +296,110 @@ fn every_ui_api_reference_has_a_server_route() {
         missing.is_empty(),
         "UI references unknown routes: {missing:?}"
     );
+}
+
+#[test]
+fn dataset_split_api_end_to_end_and_malformed_requests_via_route() {
+    let tmp = std::env::temp_dir().join(format!("df_r3_mw2_split_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).unwrap();
+    let j = blocking_jobs(Arc::new(AtomicBool::new(true)));
+
+    let sim_x = [10.0, 20.0, 30.0, 40.0, 50.0];
+    let sim_counts = [0.0, 50.0, 100.0, 50.0, 0.0];
+    let csv_a = "energy [keV],counts\n10,0\n20,50\n30,100\n40,50\n50,0\n";
+    let csv_b = "energy [keV],counts\n10,0\n20,45\n30,110\n40,45\n50,0\n";
+
+    // 1. Calibration ("ayar") with file A
+    let r1 = route(
+        &Method::Post,
+        "/api/exp-compare",
+        &json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_a,
+            "file_name": "set_a.csv",
+            "normalization": "none",
+            "dataset_role": "ayar"
+        })
+        .to_string(),
+        &tmp,
+        &j,
+    );
+    assert_eq!(r1.code, 200);
+    let b1 = body_json(&r1);
+    assert_eq!(b1["dataset_role_label"], "ayar");
+    assert_eq!(b1["independent_validation"], false);
+    assert!(b1["validation_label"].is_null());
+
+    // 2. Validation ("sınama") with distinct file B -> "bağımsız sınama"
+    let r2 = route(
+        &Method::Post,
+        "/api/exp-compare",
+        &json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_b,
+            "file_name": "set_b.csv",
+            "normalization": "none",
+            "dataset_role": "sınama"
+        })
+        .to_string(),
+        &tmp,
+        &j,
+    );
+    assert_eq!(r2.code, 200);
+    let b2 = body_json(&r2);
+    assert_eq!(b2["independent_validation"], true);
+    assert_eq!(b2["validation_label"], "bağımsız sınama");
+    assert_eq!(b2["leakage_detected"], false);
+
+    // 3. Validation ("sınama") with same content as A -> warning + NOT "bağımsız sınama"
+    let r3 = route(
+        &Method::Post,
+        "/api/exp-compare",
+        &json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_a,
+            "file_name": "copy_of_a.csv",
+            "normalization": "none",
+            "dataset_role": "sınama"
+        })
+        .to_string(),
+        &tmp,
+        &j,
+    );
+    assert_eq!(r3.code, 200);
+    let b3 = body_json(&r3);
+    assert_eq!(b3["independent_validation"], false);
+    assert!(b3["validation_label"].is_null());
+    assert_eq!(b3["leakage_detected"], true);
+    assert!(!b3["warnings"].as_array().unwrap().is_empty());
+    assert!(!b3["summary"].as_str().unwrap().contains("bağımsız sınama"));
+
+    // 4. Malformed split requests return 400 with shared error_body shape and never panic
+    for bad in [
+        json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":csv_a,"dataset_role":"gecersiz"}),
+        json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":csv_a,"dataset_role":""}),
+        json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":csv_a,"dataset_role":"sınama","study_id":"../x"}),
+        json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":csv_a,"dataset_role":"sınama","calibration_sha256s":["1234"]}),
+    ] {
+        let r = catch_unwind(AssertUnwindSafe(|| {
+            route(
+                &Method::Post,
+                "/api/exp-compare",
+                &bad.to_string(),
+                &tmp,
+                &j,
+            )
+        }))
+        .expect("no panic on bad split request");
+        assert_eq!(r.code, 400, "{bad}");
+        let v = body_json(&r);
+        assert_eq!(v["ok"], false, "{bad}");
+        assert_eq!(v["kind"], "bad-request", "{bad}");
+    }
+
+    let _ = std::fs::remove_dir_all(&tmp);
 }

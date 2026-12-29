@@ -158,6 +158,7 @@ Hazır kural setleri: `standard_design_rules()`, `fine_pitch_design_rules()`, `h
   - Bağımsız yerleşim dosyası (`.dfplace.json`): `examples/pcb/tia_2layer_placement.dfplace.json`
   - Kasıtlı 16-hata DRC kıyaslama seti: `examples/pcb/drc_faulty_*.json`
 - **Alt modül kılavuzları:**
+  - PCB Editörü, boş karttan Gerber'e: [`pcb-editor.md`](pcb-editor.md)
   - Yönlendirme (, Lee/A*, 2 katman, via): [`pcb-yonlendirme.md`](pcb-yonlendirme.md)
   - Tasarım kuralı denetimi — DRC: [`pcb-drc.md`](pcb-drc.md)
   - Gerber RS-274X, Excellon ve SVG: [`pcb-gerber.md`](pcb-gerber.md)
@@ -165,10 +166,21 @@ Hazır kural setleri: `standard_design_rules()`, `fine_pitch_design_rules()`, `h
 - Doğrulama sonuçları yakında yayımlanacak makalede raporlanacaktır.
   - İç doğrulama `cargo test -p df-pcb` ve `cargo test -p df-schema` ile yapılır: kayıpsız SPICE netlist gidiş-dönüşü, KiCad `.kicad_mod` ayrıştırma/yazma, kuvvet tabanlı yerleşim/rat's nest, A*/Lee %100 yönlendirme (: 11 bağlantı), 16/16 kasıtlı DRC hatası tespiti, kapalı-form mikroşerit/stripline parazitik + TR-BDF2 TIA darbe şekli ve Gerber/Excellon/SVG biçim testleri.
 
-## 6. Bilinen sınırlar
+## 6. Kart önizlemesi (PCB Editörü)
 
-- **Arayüz bağlantısı:** `ui/index.html` içinde etkileşimli PCB şematik/yerleşim sekmesi henüz bağlanmamıştır; E2 motoru Rust API, örnek programlar ve SVG/Gerber çıktıları üzerinden kullanılır.
+Editörün üst çubuğundaki **Önizleme** düğmesi (ya da tuvalde `Alt+3`) açık belgeyi gösterir; düzenleme ve geri alma hemen yansır. `Esc` editöre döndürür.
+
+- **2B (`2`):** maske rengi, pad kaplaması, serigrafi ve delikler. Alt yüz, alttan bakıldığı gibi aynalanır. Sürükle: kaydır, tekerlek: yakınlaştır.
+- **3B (`3`):** sürükle: döndür, sağ tuş ya da `Shift`: kaydır, tekerlek: yakınlaştır, `F`: diğer yüz, `Home`: kartın tamamı. WebGL yoksa yerine açık bir ileti çıkar, 2B görünüm çalışmaya devam eder.
+- **Maske ve pad kaplaması** tarayıcıda saklanan görüntü seçimleridir; belgeyi ve Gerber dosyalarını değiştirmez. "Belgedeki" seçeneği belgede yazan kaplamayı kullanır.
+- **Parça gövdeleri:** sağdaki liste her gövdenin kaynağını yazar. *İndirilen model*, yerel kütüphanede parçayla saklanan OBJ dosyasıdır. *Üretilmiş gövde*, tabanı F.Fab çiziminden (yoksa courtyard alanından) alınan bir bloktur; kılıflar yükseklik içermediği için yüksekliği yalnız temsilîdir. Üretilmiş gövdelerle kutu ya da mekanik boşluk denetimi yapmayın.
+
+Sınırlar: belgede via örtme (tenting) bilgisi olmadığı için via halkaları maske altında çizilir; iç katmanlar gösterilmez; yalnız OBJ modeli okunur. EasyEDA modellerinin dönme ve yükseklik verisi iki yüzey montaj parçada gözle denetlendi; delikli parçalarda **ÖLÇÜLMEDİ**.
+
+## 7. Bilinen sınırlar
+
+- **Editör:** şema, yerleşim, elle yönlendirme, dolgu, DRC ve dışa aktarma [`pcb-editor.md`](pcb-editor.md) sayfasında anlatılır. Aşağıdaki ilk iki sınır editörün değil, `Board` + `Placement` + `RoutedBoard` üzerinde çalışan eski üretim yolunun (`df-pcb::drc`, `df-pcb::gerber`) sınırlarıdır; editör belgesi (`detforge.pcb/v2`) gerçek pad şekliyle denetlenir ve maske, pasta, dolgu katmanlarını yazar.
 - **Dairesel pad yaklaşımı:** footprint kütüphanesi dikdörtgen/oval/yuvarlak-köşeli pad'leri destekler, ancak yönlendirme ve DRC katmanlarında pin pad'leri şimdilik `pad_radius_mm` yarıçaplı dairesel bakır olarak denetlenir.
-- **Yönlendirme & üretim sınırları:** Push-and-shove iz kaydırma, uzunluk eşleme, bakır dolgu (copper pour / polygon zone), lehim maskesi (`F.Mask`/`B.Mask`), lehim pastası (`F.Paste`) ve dairesel yay (`G02`/`G03`) Gerber komutları bu sürümde üretilmez; eğri kesikler çokgen segmentlerle dışa aktarılır.
+- **Üretim çıktısı:** eski yol bakır dolgu, lehim maskesi (`F.Mask`/`B.Mask`) ve lehim pastası (`F.Paste`) üretmez. Dairesel yay (`G02`/`G03`) komutları iki yolda da yoktur; yaylar ve eğri kesikler kısa doğru parçalarıyla dışa aktarılır.
 - **Çerçeve & IPC-2221B sınırları:** `BoardOutline::Polygon` yaylı kenar desteklemez (köşe yuvarlatma yalnız `Rectangle` biçimindedir). IPC-2221B boşluk tablosu deniz seviyesi–3050 m (B1/B2/B4) için geçerlidir; vakum/yüksek rakım veya IEC 60664-1 kirlilik derecesi düzeltmesi içermez.
 - **Parazitik doğrulama sınırı:** Hammerstad–Jensen / Cohn–Wadell analitik kapalı formları ve 2B kuplaj tahminleri kullanılır; tam 3B elektromanyetik alan çözücüsü veya fiziksel VNA/TDR ölçümüyle karşılaştırma **ÖLÇÜLMEDİ**.

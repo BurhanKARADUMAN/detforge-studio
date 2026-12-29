@@ -1,0 +1,133 @@
+{
+  "task": "TM.14",
+  "status": "POST-HOC: KS.1, KS.4 ve KS.6 mühürleri açık, TM.12, TM.13 ve KS.7 sonuçları biliniyordu. Doğrulama değildir; üç kör sınama FAIL kalır.",
+  "written_before_first_run": "2026-12-27",
+  "model_change": "yok: aday geçse bile yalnız öneri yazılır",
+  "split": {
+    "selection": ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "S1", "S2", "S3"],
+    "audit": ["A3", "B3", "C3", "D3", "E3", "A20", "B20", "C20", "D20", "E20"],
+    "long": ["P11", "S3", "A20", "B20", "C20", "D20", "E20"],
+    "rule": "select adımı KS.6 ölçümünü okumaz ve kararını dosyaya yazar; audit yalnız sonra koşar ve seçimi değiştirmez. Körlük yok: KS.6 sapmaları bu dosya yazılırken biliniyordu."
+  },
+  "base": {
+    "KS.1": "yayımlanmış optik, tam örtme (TM.12 'published')",
+    "KS.4": "yayımlanmış optik, gerçek etkin alan ve 200 um pencere (TM.12 'published_window')",
+    "KS.6": "kilitli merkez (yayımlanmış optik, tam örtme)",
+    "check": "taban, kilitli olay sayısı, eşik listesi ve tohumla kayıtlı merkezleri 1e-6 ps içinde vermelidir",
+    "events": 8000,
+    "events_note": "aday koşuları ve karşılaştırma tabanı aynı olay sayısı ve tohumla; CTR istatistiği yaklaşık yüzde 0,8, aynı tohumlu fark daha küçük",
+    "thresholds_spe": [0.15, 0.2, 0.3, 0.4, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0],
+    "thresholds_note": "0,15 spe altı sahte tetik verir (TM.13)"
+  },
+  "sources": {
+    "note": "'birincil': asıl metin bu görevde okundu. 'ikinci el': TM.12 kaynak notundan aktarıldı, asıl metin okunamadı (izinli indirme listesinde değil).",
+    "sptr_definition": "birincil: arXiv:2101.02952, Şekil 1 (KS.1 makalesinden): SPTR, FWHM; 42 ps FWHM lazer darbesi ve elektronik gürültü karesel ÇIKARILMIŞ",
+    "sptr_tail": "birincil: arXiv:2305.14855, denklem 3.1-3.2: SPTR gecikme dağılımı Gauss ile üstelin evrişimi; verilen SPTR, uydurulan eğrinin FWHM'idir, sigma'dan hesaplanmaz. Üstel sabit yazılmamış: ÖLÇÜLMEDİ",
+    "ctr_definition": "birincil: arXiv:2305.14855, bölüm 3.3.2: fotopik olaylarının zaman farkı histogramına Gauss uydurulur, CTR onun FWHM'idir. KS makalelerinin aynı tanımı kullandığı VARSAYIM",
+    "energy_resolution": "birincil: arXiv:2305.14855, bölüm 4.3: 511 keV'de yüzde 9,2 FWHM (LYSO:Ce,Ca 3x3x20, NUV-MT)",
+    "crosstalk_nuvhd_s13360": "birincil: arXiv:1606.05186, bölüm 5.3: çalışma geriliminde doğrudan çapraz konuşma FBK NUV-HD yüzde 23, Hamamatsu S13360-3050 yüzde 6. Başka hücre boyu ve aşırı gerilim: aktarım VARSAYIM",
+    "crosstalk_nuvmt": "birincil: arXiv:2608.19156, bölüm 5.4: Broadcom NUV-MT 12 V'ta yüzde 26,5, 16 V'ta yüzde 34,8; KS.4'ün 15,5 V'u için doğrusal ara değer yüzde 33,8",
+    "crosstalk_law": "P = R(>1,5)/R(>0,5) ve modelin Poisson dallanması (Borel) için lambda = -ln(1 - P)",
+    "cherenkov": "birincil: arXiv:2510.05461, Tablo I: LYSO için olay başına 10,6 üretilen Cherenkov fotonu, ağırlıklı PDE 0,41",
+    "chain_ks1": "ikinci el: KS.1 makalesinin benzetim girdileri: SPAD yükselmesi 400 ps, 1,5 GHz birinci derece süzgeç, gürültü 1,07 mV, tek hücre 40 mV",
+    "chain_ks4": "KS.4 düzenek girdisi: 2 GHz okuma (validation/ks4/criteria_ks4.json)",
+    "chain_ks6": "TM.10'da okunan makale: tek hücre genliği 130 mV, eğimi 0,3 mV/ps",
+    "lte_meltmount": "ikinci el: 2x2x3 mm, n 1,582 için yazarların verdiği 0,73",
+    "rise": "ikinci el: LSO:Ce:Ca yükselmesi 10 +- 10 ps",
+    "sptr_sigma": "ikinci el: NUV-HD 68 +- 6 ps; KS.6 için +-2 ps (criteria_ks6.json)"
+  },
+  "code_checks": {
+    "K1_units": "tek fotoelektron, ani ışık, ani optik: CTR = kök2 x SPTR FWHM, yüzde 3 içinde",
+    "K2_two_detectors": "aynı iki dedektörün benzetilmiş zaman farkının FWHM'i = kök2 x tek dedektör FWHM, yüzde 3 içinde",
+    "K3_photon_count": "ortalama fotoelektron = E x LY x LCE x PDE, derinlik ağırlığıyla, yüzde 0,5 içinde",
+    "K4_depth": "20 mm'de olay derinliği ortalaması kapalı biçimle yüzde 1 içinde; gama -Z yüzünden girer, sensör +Z'de",
+    "K5_time_step": "dt 0,01 -> 0,0025 ns: CTR yüzde 1'den az değişir",
+    "rule": "sınırı aşan her madde kod hatası adayıdır"
+  },
+  "candidates": {
+    "gauss_fit": {
+      "order": 0, "source": "ctr_definition", "sourced": true,
+      "what": "CTR, 2,355 x standart sapma yerine zaman farkı histogramına Gauss uydurularak okunur",
+      "direction": "dağılım kuyrukluysa azalır; 20 mm'de daha çok", "expected_pct": {"short": [-2, 0], "long": [-6, 0]}
+    },
+    "sptr_tail_r1": {
+      "order": 1, "source": "sptr_tail", "sourced": false,
+      "what": "aynı FWHM'de Gauss * üstel, tau/sigma = 1", "direction": "belirsiz", "expected_pct": {"short": [-5, 10], "long": [-3, 5]}
+    },
+    "sptr_tail_r3": {
+      "order": 1, "source": "sptr_tail", "sourced": false,
+      "what": "aynı, tau/sigma = 3", "direction": "belirsiz", "expected_pct": {"short": [-10, 20], "long": [-5, 10]}
+    },
+    "sptr_with_noise": {
+      "order": 1, "source": "sptr_definition", "sourced": false,
+      "what": "karşı varsayım: SPTR gürültüyü zaten içerseydi (KS.6 tek hücre eğimiyle 31 ps FWHM karesel çıkar)", "direction": "azalır: açığı büyütür", "expected_pct": {"short": [-8, 0], "long": [-3, 0]}
+    },
+    "chain": {
+      "order": 2, "source": "chain_ks1, chain_ks4, chain_ks6", "sourced": true,
+      "what": "KS.1: yükselme 0,4 ns (üstel sabit olarak okundu: VARSAYIM), 1,5 GHz, gürültü 0,027; KS.4: 2 GHz; KS.6: yükselme, model darbesinin en büyük eğimi / genliği 0,3/130 1/ps olacak biçimde", "direction": "artar", "expected_pct": {"short": [0, 6], "long": [0, 3]}
+    },
+    "group_velocity": {
+      "order": 3, "source": "yok: LYSO dispersiyonu izinli kaynaklarda bulunamadı", "sourced": false,
+      "what": "geçiş süresi x 1,07 (KAYNAKSIZ, yalnız duyarlık; önerilemez)", "direction": "artar, 20 mm'de daha çok: iki yönlü hatayı büyütür", "expected_pct": {"short": [0, 2], "long": [1, 5]}
+    },
+    "lte_073": {
+      "order": 3, "source": "lte_meltmount", "sourced": true,
+      "what": "3 mm Meltmount noktalarında (P1-P10, A3-E3) ışık toplama 0,789 -> 0,73; 20 mm ve KS.4 için kaynak yok, değişmez", "direction": "3 mm'de artar", "expected_pct": {"short": [3, 5], "long": [0, 0]}
+    },
+    "window_200um": {
+      "order": 3, "source": "yalnız KS.4 düzeneği için ikinci el 200 um", "sourced": false,
+      "what": "KS.6'da 200 um, n 1,52 örtü penceresi (KS.6 ve KS.1 aygıtları için kaynak yok). KS.4 tabanında zaten var, KS.1 için optik tablo yok", "direction": "3 mm'de artar, 20 mm'de küçük", "expected_pct": {"short": [2, 5], "long": [-2, 2]}
+    },
+    "cherenkov": {
+      "order": 4, "source": "cherenkov", "sourced": true,
+      "what": "olay başına 10,6 ani foton, PDE 0,41, aynı ışık toplama (yön ve soğurma farkı yok sayıldı)", "direction": "azalır: açığı büyütür", "expected_pct": {"short": [-6, 0], "long": [-3, 0]}
+    },
+    "rise_20ps": {
+      "order": 4, "source": "rise", "sourced": true,
+      "what": "yalnız LSO (P1-P8, P10, P11): yükselme 20 ps (belirsizliğin üst ucu)", "direction": "artar", "expected_pct": {"short": [2, 4], "long": [0, 2]}
+    },
+    "crosstalk": {
+      "order": 5, "source": "crosstalk_nuvhd_s13360, crosstalk_nuvmt", "sourced": true,
+      "what": "yayımlanmış P: P1 0,06; P7-P11 ve E 0,23; S1-S3 0,338; öteki aygıtlarda kaynak yok, 0. TM.13'te lambda CTR'ye ayarlanmıştı ve kaynağı ÖLÇÜLMEDİ idi; burada ayar yok", "direction": "artar, iki boyda da", "expected_pct": {"short": [8, 20], "long": [4, 10]}
+    },
+    "crosstalk_bracket": {
+      "order": 5, "source": "üst uç: kaynaksız aygıtlara da 0,23", "sourced": false,
+      "what": "crosstalk, ama P2-P6 ve A-D için de 0,23 (sınır koşusu; önerilemez)", "direction": "artar", "expected_pct": {"short": [8, 20], "long": [4, 10]}
+    },
+    "photopeak": {
+      "order": 5, "source": "energy_resolution", "sourced": true,
+      "what": "olay başına ışık yayılımı sigma yüzde 3,9; pencere KS.6 +-2 sigma, KS.1 ve KS.4 (-1,5; +2) sigma", "direction": "artar", "expected_pct": {"short": [0, 1], "long": [0, 1]}
+    },
+    "sum_central": {
+      "order": 5, "source": "yalnız kaynaklı olanlar", "sourced": true,
+      "what": "gauss_fit + chain + crosstalk + photopeak + cherenkov birlikte, merkez değerlerle; hiçbir girdi belirsizliğinin ucuna itilmez", "direction": "artar", "expected_pct": {"short": [4, 18], "long": [-2, 8]}
+    },
+    "sum_edge": {
+      "order": 5, "source": "belirsizlik uçları", "sourced": false,
+      "what": "sum_central + ışık verimi -yüzde 10, PDE -yüzde 5, lte_073, rise_20ps, SPTR +6 ps (P7-P11), +2 ps (A-E). Hepsi aynı yöne itildiği için SINIR koşusudur, önerilemez", "direction": "artar", "expected_pct": {"short": [15, 35], "long": [6, 18]}
+    }
+  },
+  "refute": {
+    "size": "tek başına 12 kısa seçim noktasında ortanca CTR değişimi +yüzde 5'ten azsa 'KÜÇÜK': açığı tek başına açıklayamaz",
+    "direction": "ortanca değişim negatifse 'TERS YÖN'",
+    "selection": {
+      "S1": "12 kısa noktada ortanca |sapma| <= yüzde 10 VE en büyük <= yüzde 20",
+      "S2": "P11 ve S3 |sapma| <= yüzde 10",
+      "S3": "P11/P10 ve S3/S2 oranlarının sapması <= yüzde 15",
+      "S4": "14 noktada ortanca |sapma| tabandan küçük"
+    },
+    "audit": {
+      "A1": "on noktada ortanca |sapma| tabandan küçük",
+      "A2": "en büyük |sapma| tabandan büyük değil",
+      "A3": "20 mm / 3 mm oranı yüzde 15 içinde olan SiPM sayısı tabandan az değil VE ortanca oran sapması tabandan küçük"
+    },
+    "limits_source": "VARSAYIM: yüzde 10, CTR ölçüm hatası (+-3 ps, yaklaşık yüzde 4-5) ile girdi payının (yaklaşık yüzde 8, criteria_ks6.json) karesel toplamı; oran sınırı KS.6 K3'ten",
+    "verdict": "öneri için: aday kaynaklı VE S1-S4 geçer VE A1-A3 geçer. Aksi halde BULUNAMADI. Kaynaksız ya da sınır adayı ölçütleri geçse de önerilemez."
+  },
+  "clue_P7": {
+    "what": "TM.13 ipucu: sigma 39 ps ile P7 57,0 ps. Kaynak notuna göre 39 ps, 70 ps içsel SPTR ile geçiş süresi yayılımının BİRLEŞİĞİDİR; TM.13 koşusu buna ışın izleme geçiş dağılımını da ekledi",
+    "test": "sigma 39 ps + ani optik: yayılım bir kez sayılınca P7 kaç ps",
+    "refuted_if": "ani optikle sonuç tabana (51,6 ps) yüzde 5'ten yakınsa ipucu çift sayımdır",
+    "author_chain": "aynı girdiyle yazarların zinciri (0,4 ns, 1,5 GHz, 0,027, LTE x PDE 0,43): yazarların benzetimi yaklaşık 60 ps (ikinci el, şekilden)"
+  }
+}

@@ -24,7 +24,6 @@ fn benchmark_doc() -> serde_json::Value {
 /// z1: düşük sayım / yüksek arka planda top-1 izotop tanıma hassasiyeti ve
 /// yanlış pozitif oranı (güvenli yanlış çağrı: posterior >= 0.5).
 #[test]
-#[ignore = "requires local validation/calibration datasets excluded from public release"]
 fn z1_low_count_nuclide_id_meets_criteria() {
     let doc = benchmark_doc();
     let acc = &doc["acceptance"];
@@ -91,7 +90,6 @@ fn z1_low_count_nuclide_id_meets_criteria() {
 
 /// z2: çakışan pik (Co-60 + Cs-137) alanlarının fit doğruluğu <= %3.
 #[test]
-#[ignore = "requires local validation/calibration datasets excluded from public release"]
 fn z2_overlapping_peak_area_accuracy() {
     let doc = benchmark_doc();
     let max_err = doc["acceptance"]["z2_peak_area_max_rel_err_max"]

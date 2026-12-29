@@ -1,0 +1,31 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "l_cosmic_muon_flux_pdg",
+  "title": "Sea-level cosmic muon intensity, zenith distribution and telescope rate (df-coinc-engine muon hodoscope) vs PDG and exact geometry",
+  "reference": {
+    "kind": "table + analytic",
+    "source": "PDG Review of Particle Physics 2022, ch. 30 Cosmic Rays (J.J. Beatty, J. Matthews, S.P. Wakely, revised Oct 2021), sec. 30.3.1 Muons: integral vertical intensity above 1 GeV/c at sea level ~70 m^-2 s^-1 sr^-1 (recent measurements 10-15 % lower); I ~ 1 cm^-2 min^-1 for horizontal detectors; angular distribution ~cos^2(theta), characteristic of E ~ 3 GeV; mean muon energy at the ground ~4 GeV. The 2023/2024 revisions no longer contain this subsection.",
+    "geometry": "rate through a horizontal plane for I(theta) = I0 cos^2(theta): R/A = I0 * int cos^2 * cos dOmega = I0 pi/2; tracks crossing the plane have dN ~ cos^3(theta) dOmega, mean cos(theta) = 4/5; two parallel rectangles a x b at distance d: G = int int cos^4(theta)/r^2 dA1 dA2 (Sullivan, NIM 95 (1971) 5, with the cos^2 weight), evaluated by Gauss-Legendre quadrature in the test",
+    "role": "reference only; nothing is fitted"
+  },
+  "input": {
+    "program": "cargo test -p df-coinc-engine cosmic_muon_flux_matches_pdg -- --nocapture",
+    "engine": "CoincConfig::default_muon_hodoscope() (100 x 100 mm paddles, 300 mm apart), run_coincidence_sim"
+  },
+  "metrics": [
+    "l1 default vertical intensity muon_flux_cm2_min_sr vs PDG 70 m^-2 s^-1 sr^-1 = 0.42 cm^-2 min^-1 sr^-1",
+    "l2 single horizontal paddle muon rate per area implied by the engine (r_muon_single/A) vs I0 pi/2, and vs the PDG ~1 cm^-2 min^-1",
+    "l3 zenith distribution of generated tracks crossing the paddle: mean cos(theta) vs 4/5 and a Kolmogorov-Smirnov test against cos^3",
+    "l4 telescope geometric factor reported by the engine (geometric_factor_cm2_sr, cos^2-weighted) vs the exact quadrature G",
+    "l5 consistency: every muon momentum/energy default (engine 3000 MeV/c, Geant4 'Cosmic Muon' 4 GeV preset, UI) names which PDG statement it represents"
+  ],
+  "acceptance": {
+    "l1": "|I0 - 0.42| <= 0.063 (15 %, the PDG spread between the 70 m^-2 s^-1 sr^-1 value and recent measurements)",
+    "l2": "|R/A - I0 pi/2| <= 1e-6 relative; with the default I0, R/A within [0.5, 1.5] cm^-2 min^-1 (PDG gives a rounded '~1')",
+    "l3": "|mean cos - 0.8| <= 3 sigma_MC and KS p >= 0.01",
+    "l4": "|G_engine / G_exact - 1| <= 0.02",
+    "l5": "no unlabelled conflicting values",
+    "written": "2026-12-08, before the first run"
+  },
+  "status": "run 2026-12-08: first run FAIL (l1, l2, l3), PASS after fix (see results.json)"
+}

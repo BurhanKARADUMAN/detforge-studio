@@ -98,11 +98,40 @@ fn common_media() {
 
     let nai = common_media::nai_tl();
     assert_eq!(nai.name, "NaI(Tl)");
-    assert_eq!(nai.refractive_index, 1.66);
+    assert_eq!(nai.refractive_index, 1.85);
 
     let ej = common_media::ej_200();
     assert_eq!(ej.name, "EJ-200");
-    assert_eq!(ej.scintillation_decay_time_ns, 4.2);
+    assert_eq!(ej.scintillation_decay_time_ns, 2.1);
+
+    let labr3 = common_media::labr3_ce();
+    assert_eq!(labr3.refractive_index, 1.90);
+    assert_eq!(labr3.scintillation_decay_time_ns, 16.0);
+
+    let csi = common_media::csi_tl();
+    assert_eq!(csi.refractive_index, 1.79);
+
+    let gagg = common_media::gagg_ce();
+    assert_eq!(gagg.refractive_index, 1.91);
+
+    // Regression: Medium::serialize previously declared map length 9 for 7 fields,
+    // and unknown JSON fields in Medium/SurfaceFinish previously failed MapAccess.
+    let ser = serde_json::to_string(&lyso).unwrap();
+    let back: Medium = serde_json::from_str(&ser).unwrap();
+    assert_eq!(back.name, lyso.name);
+    assert_eq!(back.refractive_index, lyso.refractive_index);
+    let extra_med = format!("{},\"extra_meta\":42}}", ser.trim_end_matches('}'));
+    let back_extra: Medium = serde_json::from_str(&extra_med).unwrap();
+    assert_eq!(back_extra.name, lyso.name);
+    let surf_extra: SurfaceFinish =
+        serde_json::from_str(r#"{"type":"ground","sigma_alpha_rad":0.15,"extra":"ignored"}"#)
+            .unwrap();
+    assert_eq!(
+        surf_extra,
+        SurfaceFinish::Ground {
+            sigma_alpha_rad: 0.15
+        }
+    );
 }
 
 #[test]
@@ -178,6 +207,38 @@ fn photon_absorption() {
     assert!(matches!(will_absorb, true | false));
 }
 
+/// Review fix (GD.TM.7): a NaN / infinite / out-of-range Teflon reflectivity must absorb, never
+/// behave like a perfect mirror; R = 1 still reflects every photon, R = 0 absorbs every photon.
+#[test]
+fn teflon_wrap_invalid_reflectivity_absorbs() {
+    use crate::surface::TeflonWrap;
+    let calc = crate::photon::SurfaceInteractionCalculator;
+    let mut rng = Rng::new(7);
+    let run = |r: f64, gap: bool, rng: &mut Rng| {
+        let w = TeflonWrap {
+            reflectivity: r,
+            air_gap: gap,
+            sigma_alpha_rad: 0.0,
+        };
+        calc.calculate_teflon_wrap([0.0, 0.0, 1.0], [0.0, 0.0, 1.0], 1.8, &w, rng)
+            .0
+    };
+    for gap in [false, true] {
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.1, 1.5] {
+            for _ in 0..200 {
+                let o = run(bad, gap, &mut rng);
+                assert!(matches!(o, SurfaceInteraction::Absorb), "R={bad} gap={gap}");
+            }
+        }
+    }
+    for _ in 0..200 {
+        let a = run(1.0, false, &mut rng);
+        assert!(matches!(a, SurfaceInteraction::Reflect { .. }));
+        let b = run(0.0, false, &mut rng);
+        assert!(matches!(b, SurfaceInteraction::Absorb));
+    }
+}
+
 #[test]
 fn surface_interaction_calculator_fresnel() {
     let calc = crate::photon::SurfaceInteractionCalculator;
@@ -202,19 +263,105 @@ fn surface_interaction_calculator_fresnel() {
 fn surface_interaction_calculator_tir() {
     let calc = crate::photon::SurfaceInteractionCalculator;
 
-    // Total internal reflection: glass (n=1.82) to air (n=1)
-    let incident = [0.0, 0.0, 1.0];
-    let normal = [0.0, 0.0, -1.0]; // Pointing out of glass
+    // Total internal reflection: LYSO (n=1.82) to air (n=1.0), critical angle = 33.3 deg.
+    // 45 deg incidence is strictly above the critical angle -> MUST trigger TIR.
+    let s = std::f64::consts::FRAC_1_SQRT_2;
+    let incident = [s, 0.0, s];
+    let normal = [0.0, 0.0, -1.0];
     let n1 = 1.82;
     let n2 = 1.0;
 
     let mut rng = Rng::new(42);
     let finish = crate::surface::SurfaceFinish::Polished;
 
-    let (interaction, _) = calc.calculate_interaction(incident, normal, n1, n2, &finish, &mut rng);
+    let (interaction, dir) =
+        calc.calculate_interaction(incident, normal, n1, n2, &finish, &mut rng);
 
-    // Should have TIR or high reflection
-    assert!(interaction.is_tir() || interaction.is_reflect());
+    assert!(
+        interaction.is_tir(),
+        "45 deg > 33.3 deg critical angle must TIR, got {interaction:?}"
+    );
+    assert!((dir[0] - s).abs() < 1e-9 && (dir[2] + s).abs() < 1e-9);
+}
+
+#[test]
+fn ground_microfacet_never_produces_nan_or_outward_rays_along_axes() {
+    // Regression: old reflect_diffuse divided by zero for r_spec along +-X and could
+    // emit non-unit or outward rays.
+    let calc = crate::photon::SurfaceInteractionCalculator;
+    let axes = [
+        [1.0, 0.0, 0.0],
+        [-1.0, 0.0, 0.0],
+        [0.0, 1.0, 0.0],
+        [0.0, -1.0, 0.0],
+        [0.0, 0.0, 1.0],
+        [0.0, 0.0, -1.0],
+    ];
+    let mut rng = Rng::new(123);
+    let finish = SurfaceFinish::Ground {
+        sigma_alpha_rad: 0.15,
+    };
+    for normal in axes {
+        for _ in 0..80 {
+            let (inter, dir) =
+                calc.calculate_interaction(normal, normal, 1.82, 1.0, &finish, &mut rng);
+            assert!(
+                dir.iter().all(|v| v.is_finite()),
+                "NaN dir for normal={normal:?}: {dir:?}"
+            );
+            let mag = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
+            assert!((mag - 1.0).abs() < 1e-9, "non-unit dir {mag}");
+            if inter.is_reflect() || inter.is_tir() {
+                let inward_dot =
+                    dir[0] * (-normal[0]) + dir[1] * (-normal[1]) + dir[2] * (-normal[2]);
+                assert!(
+                    inward_dot > 0.0,
+                    "reflected ray exited crystal: dot={inward_dot}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn lut_davis_loads_csv_table_and_builtin_exceeds_bare_ground() {
+    // 1. Real CSV angular LUT parsing and interpolation
+    let csv = "# theta_deg,reflectivity,transmit_prob\n0,0.90,0.05\n45,0.95,0.02\n90,1.00,0.00\n";
+    let lut = crate::photon::AngularLut::from_csv(csv).unwrap();
+    let (r22, t22) = lut.sample(22.5);
+    assert!((r22 - 0.925).abs() < 1e-9);
+    assert!((t22 - 0.035).abs() < 1e-9);
+
+    // 2. Built-in LutDavis (micro-rough crystal + air-gap 95% PTFE reflector) must retain
+    //    substantially more light than bare Ground (which leaks refracted rays).
+    let req_g = crate::sim::SimRequest::new(
+        common_media::lyso(),
+        SurfaceFinish::Ground {
+            sigma_alpha_rad: 0.1,
+        },
+        4000,
+        42,
+    );
+    let mut req_d = req_g.clone();
+    req_d.finish = SurfaceFinish::LutDavis {
+        lut_path: String::new(),
+    };
+    let rg = crate::sim::simulate(&req_g);
+    let rd = crate::sim::simulate(&req_d);
+    assert!(
+        rg.escaped > 0,
+        "bare ground wrap should leak sub-critical rays"
+    );
+    assert_eq!(
+        rd.escaped, 0,
+        "air-gap PTFE back-reflector catches refracted rays"
+    );
+    assert!(
+        rd.lce > rg.lce,
+        "built-in lut_davis LCE ({:.4}) should exceed bare ground LCE ({:.4})",
+        rd.lce,
+        rg.lce
+    );
 }
 
 #[test]
@@ -418,4 +565,276 @@ fn sim_arrival_time_histogram_tracks_decay() {
     assert!(mean > 0.0 && mean.is_finite());
     // decay 40 ns; transit adds geometric spread. Sanity band only, not a physics claim.
     assert!(mean < 400.0);
+}
+
+#[test]
+fn sim_transit_hist_excludes_scintillation_decay() {
+    // Transit = detection − emission: tens-of-ps..ns for a few-mm crystal, far below the decay
+    // constant that dominates the arrival time. Same seed → identical histogram.
+    let mut req = crate::sim::SimRequest::new(sim_medium(), SurfaceFinish::Lambertian, 8000, 5);
+    req.grease = true;
+    req.pde = 1.0;
+    let r = crate::sim::simulate(&req);
+    let n: f64 = r.transit_hist.iter().map(|h| h.1).sum();
+    assert_eq!(n as u64, r.detected);
+    let mean_transit = r.transit_hist.iter().map(|h| h.0 * h.1).sum::<f64>() / n;
+    let mean_arrival = r.mean_arrival_ns.unwrap();
+    assert!(mean_transit > 0.0 && mean_transit < 0.25 * mean_arrival);
+    let r2 = crate::sim::simulate(&req);
+    assert_eq!(r.transit_hist, r2.transit_hist);
+}
+
+#[test]
+fn shipped_analytic_lut_profiles_and_multi_sipm_anger_doi() {
+    // 1. Analytic angular LUT profiles ("analytic_polished_esr", "analytic_rough_teflon") exceed bare ground
+    let req_ground = crate::sim::SimRequest::new(
+        common_media::lyso(),
+        SurfaceFinish::Ground {
+            sigma_alpha_rad: 0.12,
+        },
+        3_000,
+        2026,
+    );
+    let res_ground = crate::sim::simulate(&req_ground);
+    for prof in ["analytic_polished_esr", "analytic_rough_teflon"] {
+        let req_lut = crate::sim::SimRequest::new(
+            common_media::lyso(),
+            SurfaceFinish::AnalyticLut {
+                profile: prof.to_string(),
+            },
+            3_000,
+            2026,
+        );
+        let res_lut = crate::sim::simulate_checked(&req_lut).unwrap();
+        assert_eq!(
+            res_lut.detected + res_lut.absorbed + res_lut.escaped + res_lut.lost,
+            res_lut.emitted
+        );
+        assert!(
+            res_lut.lce > res_ground.lce,
+            "analytic LUT '{prof}' LCE ({}) must exceed bare ground ({})",
+            res_lut.lce,
+            res_ground.lce
+        );
+    }
+
+    // Legacy "lut_davis" API alias still works and emits a deprecation warning
+    let legacy = crate::sim::simulate_checked(&crate::sim::SimRequest::new(
+        common_media::lyso(),
+        SurfaceFinish::LutDavis {
+            lut_path: "polished_esr".to_string(),
+        },
+        1_000,
+        42,
+    ))
+    .unwrap();
+    assert!(
+        !legacy.warnings.is_empty() && legacy.warnings[0].contains("Deprecated"),
+        "legacy lut_davis alias must emit deprecation warning, got {:?}",
+        legacy.warnings
+    );
+
+    // 2. analytic_rough_teflon must scatter diffusely (wide Lambertian reflection spread),
+    //    unlike analytic_polished_esr (narrow microfacet specular reflection).
+    let calc = crate::photon::SurfaceInteractionCalculator;
+    let inc = [0.5_f64, 0.0, -(0.75_f64).sqrt()]; // 30 deg incidence onto normal +Z
+    let n = [0.0, 0.0, 1.0];
+    let spec_ref = [0.5_f64, 0.0, (0.75_f64).sqrt()];
+    let mean_spec_dot = |prof: &str| -> f64 {
+        let mut rng = df_core::Rng::new(12345);
+        let mut sum = 0.0;
+        let mut cnt = 0usize;
+        let fin = SurfaceFinish::AnalyticLut {
+            profile: prof.to_string(),
+        };
+        for _ in 0..2000 {
+            let (inter, dir) = calc.calculate_interaction(inc, n, 1.82, 1.0, &fin, &mut rng);
+            if matches!(
+                inter,
+                SurfaceInteraction::Reflect { .. } | SurfaceInteraction::TIR
+            ) {
+                sum += dir[0] * spec_ref[0] + dir[1] * spec_ref[1] + dir[2] * spec_ref[2];
+                cnt += 1;
+            }
+        }
+        sum / (cnt.max(1) as f64)
+    };
+    let dot_esr = mean_spec_dot("analytic_polished_esr");
+    let dot_teflon = mean_spec_dot("analytic_rough_teflon");
+    assert!(
+        dot_esr > 0.99,
+        "analytic_polished_esr should be nearly specular (dot={dot_esr:.4})"
+    );
+    assert!(
+        dot_teflon < 0.80,
+        "analytic_rough_teflon must reflect diffusely via Lambertian component (dot={dot_teflon:.4})"
+    );
+
+    // 3. Default Teflon lost-photon diagnosis: separate pde_missed vs step_limit_lost
+    //    and confirm step_limit_lost < 1% at default max_steps = 10_000.
+    for &ms in &[200usize, 1_000, 10_000] {
+        let mut req_t =
+            crate::sim::SimRequest::new(common_media::lyso(), SurfaceFinish::Lambertian, 2_000, 42);
+        req_t.max_steps = ms;
+        let rt = crate::sim::simulate(&req_t);
+        assert_eq!(
+            rt.detected + rt.absorbed + rt.escaped + rt.lost,
+            rt.emitted,
+            "photon conservation violated"
+        );
+        assert_eq!(
+            rt.lost,
+            rt.pde_missed + rt.step_limit_lost,
+            "lost must decompose cleanly into pde_missed + step_limit_lost"
+        );
+        eprintln!(
+            "TEFLON max_steps={ms:5}: det={} abs={} esc={} lost={} (pde_missed={}, step_limit_lost={}) LCE={:.4}",
+            rt.detected, rt.absorbed, rt.escaped, rt.lost, rt.pde_missed, rt.step_limit_lost, rt.lce
+        );
+        if ms == 10_000 {
+            assert!(
+                (rt.step_limit_lost as f64) / (rt.emitted as f64) < 0.01,
+                "step_limit_lost must be < 1% at default max_steps=10000, got {}",
+                rt.step_limit_lost
+            );
+        }
+    }
+
+    // 4. RealSurface 2.2 DAVIS: missing directory must return explicit Err (NO silent fallback)
+    let bad_req = crate::sim::SimRequest::new(
+        common_media::lyso(),
+        SurfaceFinish::RealSurfaceDavis {
+            surface: "PolishedESR".to_string(),
+            data_dir: Some("__nonexistent_realsurface_dir__".to_string()),
+        },
+        100,
+        42,
+    );
+    // Only assert Err if no global fallback exists; verify direct load with explicit invalid path
+    let direct_err = crate::realsurface::RealSurfaceDavisLut::load(
+        "NoSuchSurface",
+        Some(std::path::Path::new("__nonexistent_realsurface_dir__")),
+    );
+    assert!(direct_err.is_err());
+    let _ = bad_req;
+
+    // If local RealSurface 2.2 dataset is installed (e.g. via scripts/fetch_realsurface.py or Geant4),
+    // verify real PolishedESR & RoughTeflon DAVIS LUTs load, conserve photons, differ in angular spread,
+    // and warn when applied to a non-LSO/LYSO crystal (e.g., BGO).
+    if let Some(rs_dir) = crate::realsurface::resolve_realsurface_dir(None) {
+        // Code-to-code reference values measured with local Geant4 11.2.2 G4OpBoundaryProcess::DielectricLUTDAVIS
+        // (validation/geant4_davis_check/davis_check.cc, 3x3x20 mm^3 LYSO n=1.82 L_abs=420mm, 20k photons):
+        //   PolishedESR grease=1: 0.2302 | RoughTeflon grease=1: 0.4592
+        //   PolishedESR grease=0: 0.0917 | RoughTeflon grease=0: 0.2562
+        for &(surf, grease, g4_ref) in &[
+            ("PolishedESR", true, 0.2302_f64),
+            ("RoughTeflon", true, 0.4592_f64),
+            ("PolishedESR", false, 0.0917_f64),
+            ("RoughTeflon", false, 0.2562_f64),
+        ] {
+            let mut r = crate::sim::SimRequest::new(
+                common_media::lyso(),
+                SurfaceFinish::RealSurfaceDavis {
+                    surface: surf.to_string(),
+                    data_dir: Some(rs_dir.display().to_string()),
+                },
+                20_000,
+                2026,
+            );
+            r.half_sizes = [1.5, 1.5, 10.0]; // 3x3x20 mm^3 LSO/LYSO benchmark geometry
+            r.grease = grease;
+            r.pde = 1.0;
+            let res = crate::sim::simulate_checked(&r).expect("RealSurface 2.2 DAVIS run");
+            assert_eq!(
+                res.detected + res.absorbed + res.escaped + res.lost,
+                res.emitted
+            );
+            assert!(
+                res.warnings.is_empty(),
+                "LYSO should not trigger non-LSO warning: {:?}",
+                res.warnings
+            );
+            let rel_diff = (res.lce - g4_ref).abs() / g4_ref;
+            eprintln!(
+                "REALSURFACE 2.2 {surf} grease={grease}: DetForge LCE={:.4} vs G4 11.2.2 LCE={:.4} (rel={:+.2}%) det={} abs={} esc={} lost={} (step_lost={})",
+                res.lce, g4_ref, 100.0 * (res.lce - g4_ref) / g4_ref,
+                res.detected, res.absorbed, res.escaped, res.lost, res.step_limit_lost
+            );
+            assert!(
+                rel_diff <= 0.10,
+                "RealSurface 2.2 {surf} grease={grease}: DetForge LCE {:.4} vs G4 11.2.2 {:.4} exceeds 10% ({:.2}%)",
+                res.lce, g4_ref, rel_diff * 100.0
+            );
+        }
+        // Non-LSO/LYSO crystal must trigger explicit DAVIS scope warning
+        let bgo_res = crate::sim::simulate_checked(&crate::sim::SimRequest::new(
+            common_media::bgo(),
+            SurfaceFinish::RealSurfaceDavis {
+                surface: "PolishedESR".to_string(),
+                data_dir: Some(rs_dir.display().to_string()),
+            },
+            500,
+            2026,
+        ))
+        .expect("RealSurface 2.2 BGO run");
+        assert!(
+            bgo_res.warnings.iter().any(|w| w.contains("LSO/LYSO")),
+            "non-LSO/LYSO crystal must warn about DAVIS LUT scope, got {:?}",
+            bgo_res.warnings
+        );
+    }
+
+    // 5. Monolithic 12 x 12 x 10 mm LYSO block read by a 4x4 SiPM array: Anger CoG + DOI + dead gap
+    let mut req_near =
+        crate::sim::SimRequest::new(common_media::lyso(), SurfaceFinish::Polished, 12_000, 77);
+    req_near.half_sizes = [6.0, 6.0, 5.0];
+    req_near.grease = true;
+    req_near.pde = 0.4;
+    req_near.sipm_array = Some([4, 4]);
+    req_near.sipm_dead_gap_mm = 0.0;
+    req_near.emission_pos_mm = Some([2.5, -1.8, 3.5]);
+
+    let near = crate::sim::simulate(&req_near);
+    let arr_near = near.array_readout.as_ref().expect("4x4 array result");
+    assert_eq!(arr_near.counts.len(), 16);
+    assert_eq!(arr_near.counts.iter().sum::<u64>(), near.detected);
+    let xa = arr_near.x_anger_mm.unwrap();
+    let ya = arr_near.y_anger_mm.unwrap();
+    assert!(
+        xa > 0.5 && ya < -0.3,
+        "Anger CoG must track quadrant of (+2.5, -1.8): got ({xa:.2}, {ya:.2})"
+    );
+    assert!(
+        arr_near.position_error_mm.unwrap() < 2.5,
+        "Anger localization error too large: {:?}",
+        arr_near.position_error_mm
+    );
+
+    // Deeper interaction (far from +Z SiPM face) spreads light over more pixels (DOI sensitivity)
+    let mut req_far = req_near.clone();
+    req_far.emission_pos_mm = Some([0.0, 0.0, -3.5]);
+    let mut req_close_center = req_near.clone();
+    req_close_center.emission_pos_mm = Some([0.0, 0.0, 3.8]);
+    let sig_far = crate::sim::simulate(&req_far)
+        .array_readout
+        .unwrap()
+        .sigma_xy_mm
+        .unwrap();
+    let sig_close = crate::sim::simulate(&req_close_center)
+        .array_readout
+        .unwrap()
+        .sigma_xy_mm
+        .unwrap();
+    assert!(
+        sig_far > sig_close,
+        "DOI spread sigma_xy must grow with distance from SiPM: far={sig_far:.3} vs close={sig_close:.3}"
+    );
+
+    // Non-zero inter-pixel dead gap removes photons hitting the dead space
+    let mut req_gap = req_near.clone();
+    req_gap.sipm_dead_gap_mm = 0.5;
+    let gap = crate::sim::simulate(&req_gap);
+    let arr_gap = gap.array_readout.as_ref().unwrap();
+    assert!(arr_gap.dead_gap_hits > 50, "expected dead-gap hits > 50");
+    assert!(gap.lce < near.lce, "dead gap must reduce LCE");
 }

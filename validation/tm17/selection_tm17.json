@@ -1,0 +1,1441 @@
+{
+  "base": {
+    "length_ratio_dev": {
+      "P11/P10": 0.2973914837245759,
+      "S3/S2": 0.22355678009749824
+    },
+    "length_ratio_max_abs": 0.2973914837245759,
+    "length_ratio_median_abs": 0.2604741319110371,
+    "length_ratio_within_15pct": 0,
+    "long_change": 0.0,
+    "long_max_abs": 0.06929738003738617,
+    "long_median": 0.06047647011870605,
+    "max_abs": 0.1917180135947576,
+    "median_abs": 0.1474574644891269,
+    "rel_dev": {
+      "P1": -0.1393977852920686,
+      "P10": -0.1758097741110285,
+      "P11": 0.06929738003738617,
+      "P2": -0.1479423812069438,
+      "P3": -0.15680929650258624,
+      "P4": -0.1862844623105866,
+      "P5": -0.14767986832022229,
+      "P6": -0.1472350606580315,
+      "P7": -0.18092906097314476,
+      "P8": -0.10712520086882316,
+      "P9": -0.05221077603270807,
+      "S1": -0.1917180135947576,
+      "S2": -0.14049304674179042,
+      "S3": 0.05165556020002593
+    },
+    "short_change": 0.0,
+    "short_max_abs": 0.1917180135947576,
+    "short_median": -0.14781112476358305,
+    "short_median_abs": 0.14781112476358305
+  },
+  "candidates": {
+    "davis_polished_plus_sourced_ct": {
+      "length_ratio_dev": {
+        "P11/P10": 0.44006092898726834,
+        "S3/S2": 0.2394162403821405
+      },
+      "length_ratio_max_abs": 0.44006092898726834,
+      "length_ratio_median_abs": 0.3397385846847044,
+      "length_ratio_within_15pct": 0,
+      "long_change": 0.18847008590572112,
+      "long_max_abs": 0.2789663427830644,
+      "long_median": 0.2604116972517092,
+      "max_abs": 0.2789663427830644,
+      "median_abs": 0.08204018838908017,
+      "passed": false,
+      "rel_dev": {
+        "P1": -0.03911051374228425,
+        "P10": -0.11186650714667656,
+        "P11": 0.2789663427830644,
+        "P2": -0.07683596252803782,
+        "P3": -0.04581406327406856,
+        "P4": -0.1321352768899009,
+        "P5": -0.0554465168011421,
+        "P6": -0.08724441425012253,
+        "P7": 0.016361833592939412,
+        "P8": -0.04686244276833518,
+        "P9": -0.10683421215420996,
+        "S1": -0.1472267146224665,
+        "S2": 0.001969323346498131,
+        "S3": 0.241857051720354
+      },
+      "rules": {
+        "S1": true,
+        "S2": false,
+        "S3": false,
+        "S4": true
+      },
+      "short_change": 0.08051786786796045,
+      "short_max_abs": 0.1472267146224665,
+      "short_median": -0.06614123966458996,
+      "short_median_abs": 0.06614123966458996,
+      "size": "YETERLI_BUYUKLUK",
+      "sourced": true
+    },
+    "davis_polished_plus_window_ct_diag": {
+      "length_ratio_dev": {
+        "P11/P10": 0.34979957304630704,
+        "S3/S2": 0.22905336168371848
+      },
+      "length_ratio_max_abs": 0.34979957304630704,
+      "length_ratio_median_abs": 0.28942646736501276,
+      "length_ratio_within_15pct": 0,
+      "long_change": 0.2118820409449539,
+      "long_max_abs": 0.32606849512067826,
+      "long_median": 0.2854215677487465,
+      "max_abs": 0.32606849512067826,
+      "median_abs": 0.053593674280561276,
+      "passed": false,
+      "rel_dev": {
+        "P1": 0.15759721362032075,
+        "P10": -0.017581186421678163,
+        "P11": 0.32606849512067826,
+        "P2": -0.044566108159345585,
+        "P3": -0.007875947480702417,
+        "P4": -0.07840265588417306,
+        "P5": -0.018756111383239293,
+        "P6": -0.05318496059006961,
+        "P7": 0.11018795259516345,
+        "P8": 0.054002387971052945,
+        "P9": -0.022069500480363713,
+        "S1": -0.06720952735539043,
+        "S2": 0.012791371947886043,
+        "S3": 0.24477464037681473
+      },
+      "rules": {
+        "S1": true,
+        "S2": false,
+        "S3": false,
+        "S4": true
+      },
+      "short_change": 0.16533579199377368,
+      "short_max_abs": 0.15759721362032075,
+      "short_median": -0.01816864890245873,
+      "short_median_abs": 0.0488755343747076,
+      "size": "YETERLI_BUYUKLUK",
+      "sourced": false
+    },
+    "davis_polished_teflon_only": {
+      "length_ratio_dev": {
+        "P11/P10": 0.45668358037968426,
+        "S3/S2": 0.30568110237089874
+      },
+      "length_ratio_max_abs": 0.45668358037968426,
+      "length_ratio_median_abs": 0.3811823413752915,
+      "length_ratio_within_15pct": 0,
+      "long_change": 0.1610214155778532,
+      "long_max_abs": 0.2576286820950009,
+      "long_median": 0.23136913061413433,
+      "max_abs": 0.2576286820950009,
+      "median_abs": 0.08721287880824036,
+      "passed": false,
+      "rel_dev": {
+        "P1": -0.040790017000977064,
+        "P10": -0.13664937325153326,
+        "P11": 0.2576286820950009,
+        "P2": -0.0642042535384153,
+        "P3": -0.04565635016320846,
+        "P4": -0.12755278461284247,
+        "P5": -0.05158208812921128,
+        "P6": -0.09739965755651214,
+        "P7": -0.12975696970819517,
+        "P8": -0.05422288500644612,
+        "P9": 0.016896516315058063,
+        "S1": -0.2004947089771848,
+        "S2": -0.07702610005996857,
+        "S3": 0.20510957913326777
+      },
+      "rules": {
+        "S1": false,
+        "S2": false,
+        "S3": false,
+        "S4": true
+      },
+      "short_change": 0.07254568033803055,
+      "short_max_abs": 0.2004947089771848,
+      "short_median": -0.07061517679919194,
+      "short_median_abs": 0.07061517679919194,
+      "size": "YETERLI_BUYUKLUK",
+      "sourced": true
+    },
+    "davis_rough_teflon_only": {
+      "length_ratio_dev": {
+        "P11/P10": 1.3223668087333573,
+        "S3/S2": 0.9389288707912098
+      },
+      "length_ratio_max_abs": 1.3223668087333573,
+      "length_ratio_median_abs": 1.1306478397622834,
+      "length_ratio_within_15pct": 0,
+      "long_change": 0.5527591928684733,
+      "long_max_abs": 0.7672148005465844,
+      "long_median": 0.6475460495836783,
+      "max_abs": 0.7672148005465844,
+      "median_abs": 0.22775206761564615,
+      "passed": false,
+      "rel_dev": {
+        "P1": -0.22126680728667258,
+        "P10": -0.23904578988086655,
+        "P11": 0.7672148005465844,
+        "P2": -0.22110462081299975,
+        "P3": -0.2342373279446197,
+        "P4": -0.24763321835908658,
+        "P5": -0.21959137897238767,
+        "P6": -0.21508312841329358,
+        "P7": -0.2411622484116771,
+        "P8": -0.17216041157071982,
+        "P9": -0.12791800620846128,
+        "S1": -0.3028443314041759,
+        "S2": -0.21199930454524696,
+        "S3": 0.5278772986207723
+      },
+      "rules": {
+        "S1": false,
+        "S2": false,
+        "S3": false,
+        "S4": false
+      },
+      "short_change": -0.0815361074578767,
+      "short_max_abs": 0.3028443314041759,
+      "short_median": -0.22118571404983617,
+      "short_median_abs": 0.22118571404983617,
+      "size": "TERS_YON",
+      "sourced": true
+    }
+  },
+  "criteria": {
+    "base": {
+      "KS.1": "TM.12 yayımlanmış optik, tam örtme (ContactWrap n=1,37; target/tm12/)",
+      "KS.4": "TM.12 yayımlanmış optik, etkin alan ve 200 um pencere (target/tm12/)",
+      "KS.6": "KS.6 kilitli merkez (yayımlanmış optik, tam örtme; target/ks6/)",
+      "check": "taban, kilitli olay sayısı, eşik listesi ve tohumla kayıtlı merkezleri 1e-6 ps içinde vermelidir",
+      "events": 8000,
+      "thresholds_note": "TM.14 ve TM.15 ile BİREBİR AYNI (gevşetme yok).",
+      "thresholds_spe": [
+        0.15,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        3.0,
+        4.0,
+        6.0,
+        8.0,
+        12.0,
+        16.0,
+        24.0
+      ]
+    },
+    "candidates": {
+      "davis_polished_plus_sourced_ct": {
+        "crosstalk": "sourced_only",
+        "order": 3,
+        "source": "Geant4 RealSurface 2.2 + gundacker2020_primary + saleem2023_primary + avgitas2026_primary",
+        "sourced": true,
+        "surface": "PolishedTeflon",
+        "uses_gauss_fit": true,
+        "what": "Geant4 RealSurface 2.2 PolishedTeflon + TM.15 birincil kaynaklı girdileri (lyso_two_rise, cherenkov_fluct30, chain_ks1_20gs, resin_index_p7) + yalnız birincil kaynaklı P_CT (S1-S3 %33,8; kaynaksız cihazlarda 0), pencere yok.",
+        "window": false
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "crosstalk": "diag_low_vov",
+        "diagnostic_only": true,
+        "order": 4,
+        "source": "Geant4 RealSurface 2.2 + üretici pencere indisleri + VARSAYIM kalınlık (0,20 mm) + Otte 2017 düşük-V_OV P_CT + TM.15 birincil girdileri",
+        "sourced": false,
+        "surface": "PolishedTeflon",
+        "uses_gauss_fit": true,
+        "what": "TANI (ÖNERİLEMEZ): Geant4 RealSurface 2.2 PolishedTeflon + üretici n değerli pencere (0,20 mm VARSAYIM; ayrıca 0,10 ve 0,40 mm duyarlılık) + birincil/düşük-V_OV P_CT + TM.15 birincil girdileri (TM.15 Aday 11'in serbest sigma_alpha olmadan Geant4 DAVIS karşılığı).",
+        "window": true,
+        "window_sensitivity_mm": [
+          0.1,
+          0.4
+        ],
+        "window_thickness_mm": 0.2
+      },
+      "davis_polished_teflon_only": {
+        "crosstalk": "none",
+        "order": 1,
+        "source": "Geant4 RealSurface 2.2 (PolishedTeflon_LUT.z / PolishedTeflon_LUTR.z)",
+        "sourced": true,
+        "surface": "PolishedTeflon",
+        "uses_gauss_fit": false,
+        "what": "Geant4 RealSurface 2.2 PolishedTeflon DAVIS LUT, pencere yok, P_CT = 0 (serbest sigma_alpha yok).",
+        "window": false
+      },
+      "davis_rough_teflon_only": {
+        "crosstalk": "none",
+        "order": 2,
+        "source": "Geant4 RealSurface 2.2 (RoughTeflon_LUT.z / RoughTeflon_LUTR.z)",
+        "sourced": true,
+        "surface": "RoughTeflon",
+        "uses_gauss_fit": false,
+        "what": "Geant4 RealSurface 2.2 RoughTeflon DAVIS LUT, pencere yok, P_CT = 0 (serbest sigma_alpha yok).",
+        "window": false
+      }
+    },
+    "crosstalk_spec": {
+      "diag_low_vov": {
+        "E3_E20": 0.23,
+        "KS.4_S1_S2_S3": 0.337625,
+        "P1": 0.06,
+        "P7_to_P11": 0.23,
+        "others": 0.0,
+        "source": "Avgitas 2026 + Otte 2017 (arXiv:1606.05186, Böl. 5.3; düşük V_OV alt sınır aktarımı, VARSAYIM). TM.15 Aday 11 ile birebir aynı."
+      },
+      "sourced_only": {
+        "KS.1": 0.0,
+        "KS.4_S1_S2_S3": 0.337625,
+        "KS.6": 0.0,
+        "source": "Avgitas 2026 (arXiv:2608.19156, Böl. 5.4): Broadcom NUV-MT 40 um @ 15,5 V OV (%26,5 @ 12 V, %34,8 @ 16 V -> doğrusal ara değer %33,7625). Kaynaksız cihazlar P_CT=0."
+      }
+    },
+    "cumulative_candidate_count": {
+      "TM.12": 11,
+      "TM.13": 11,
+      "TM.14": 15,
+      "TM.15_16": 12,
+      "TM.17": 4,
+      "note": "Yüksek çoklu sınama sayısı; geçer sonuç tek başına kanıt sayılamaz.",
+      "preregistered_tm14_to_tm17": 31,
+      "total_tm12_to_tm17": 53
+    },
+    "independent_lte_check": {
+      "accept_abs_rel_dev": 0.08,
+      "cross_section_mm": [
+        2.0,
+        2.0
+      ],
+      "description": "CTR'den tamamen bağımsız optik doğrulama: TM.12 3/5/10/20 mm LSO (2x2 mm^2 kesit) + Teflon LTE kıyaslaması",
+      "ks1_transfer_info": {
+        "couplings_n": [
+          1.582,
+          1.42,
+          1.0
+        ],
+        "geom": "2x2x3 mm^3",
+        "measured_l1_l2_l3": [
+          0.73,
+          0.66,
+          0.46
+        ]
+      },
+      "lengths_mm": [
+        3.0,
+        5.0,
+        10.0,
+        20.0
+      ],
+      "n_grease": 1.41,
+      "n_meltmount_info": 1.582,
+      "published_lte_by_length_mm": {
+        "10": 0.497,
+        "20": 0.386,
+        "3": 0.682,
+        "5": 0.617
+      },
+      "rule": "Yalnız bilgi ve optik doğrulama; CTR'ye göre yüzey veya parametre seçimi yapılmaz.",
+      "source": "validation/tm12/inputs_tm12.json (Gundacker ve ark. 2013, JINST 8 P07014)"
+    },
+    "limits": {
+      "length_ratio_max_abs_max": 0.15,
+      "length_ratio_within_threshold": 0.15,
+      "long_max_abs_max": 0.1,
+      "short_max_abs_max": 0.2,
+      "short_median_abs_max": 0.1
+    },
+    "model_change": "yok: kütüphane kaynakları (crates/df-optics/src, crates/df-engine-lod0/src) TM.17a'da değiştirilmez; adaylar örnek programlarla (tm17_lce, tm17_ctr) sınanır; yalnızca sourced=true bir aday S1-S4 ve A1-A3'ü birlikte geçerse TM.17b'de oneri_tm17.json yazılır ve yalnızca görülmemiş dördüncü kör sınama bunu doğrular",
+    "optics_run": {
+      "free_sigma_alpha": false,
+      "l_abs_mm": 300.0,
+      "max_steps": 100000,
+      "n_crystal": 1.82,
+      "photons_per_slice": 100000,
+      "photons_uniform_lte": 200000,
+      "scatter_length_mm": 700.0,
+      "time_bins": 20000
+    },
+    "post_hoc": true,
+    "realsurface_dataset": {
+      "archive_md5": "ea8f1cfa8d8aafd64b71fb30b3e8a6d9",
+      "archive_sha256": "9954dee0012f5331267f783690e912e72db5bf52ea9babecd12ea22282176820",
+      "license": "Geant4 Software License",
+      "name": "Geant4 v11.2.2 RealSurface 2.2 (DAVIS LUT)",
+      "no_analytic_fallback": true,
+      "relative_dir": "data/RealSurface2.2",
+      "scope_note": "DAVIS LUT'ları LSO/LYSO (n=1,82) için ölçülmüş/hesaplanmıştır.",
+      "surfaces": [
+        "PolishedTeflon",
+        "RoughTeflon"
+      ],
+      "url": "https://cern.ch/geant4-data/datasets/G4RealSurface.2.2.tar.gz"
+    },
+    "refute": {
+      "audit": {
+        "A1": "on noktada ortanca |sapma| tabandan küçük",
+        "A2": "en büyük |sapma| tabandan büyük değil",
+        "A3": "20 mm / 3 mm oranı yüzde 15 içinde olan SiPM sayısı tabandan az değil VE ortanca oran sapması tabandan küçük"
+      },
+      "direction": "3 mm ortanca değişimi negatifse 'TERS_YON' (20 mm ve oran değişimi ayrıca raporlanır)",
+      "limits_source": "TM.14 ve TM.15 ile BİREBİR AYNI (gevşetme yok).",
+      "selection": {
+        "S1": "12 kısa noktada ortanca |sapma| <= yüzde 10 VE en büyük <= yüzde 20",
+        "S2": "P11 ve S3 |sapma| <= yüzde 10",
+        "S3": "P11/P10 ve S3/S2 oranlarının sapması <= yüzde 15",
+        "S4": "14 noktada ortanca |sapma| tabandan küçük"
+      },
+      "size": "tek başına 12 kısa seçim noktasında ortanca CTR değişimi +yüzde 5'ten azsa 'KUCUK': 3 mm açığını tek başına açıklayamaz",
+      "verdict": "öneri (oneri_tm17.json, TM.17b'de) için: aday 'sourced: true' VE S1-S4 geçer VE A1-A3 geçer. Aksi halde BULUNAMADI. Tanısal aday (sourced: false) ölçütleri geçse bile önerilemez."
+    },
+    "split": {
+      "audit": [
+        "A3",
+        "B3",
+        "C3",
+        "D3",
+        "E3",
+        "A20",
+        "B20",
+        "C20",
+        "D20",
+        "E20"
+      ],
+      "ks6_weakness": "ZAYIFLIK: KS.6 denetim kümesi TM.14 ve TM.15/16'dan sonra ÜÇÜNCÜ kez kullanılıyor ve 10 noktanın tüm sapmaları önceden biliniyordu. Gerçek kör denetim değildir; doğrulama için dördüncü kör sınama zorunludur.",
+      "long": [
+        "P11",
+        "S3",
+        "A20",
+        "B20",
+        "C20",
+        "D20",
+        "E20"
+      ],
+      "rule": "select adımı KS.6 ölçümünü okumaz ve kararını selection_tm17.json dosyasına yazar; audit yalnız sonra koşar ve seçimi değiştirmez.",
+      "selection": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10",
+        "P11",
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    "stage_code": "TM.17a",
+    "stage_report": "TM.17b",
+    "status": "POST-HOC: KS.1, KS.4 ve KS.6 mühürleri açık; TM.12-TM.16 sonuçları bu dosya yazılırken biliniyordu. Doğrulama değildir; üç kör sınama FAIL kalır.",
+    "task": "TM.17",
+    "window_spec_diag": {
+      "devices": {
+        "A3_D3_A20_D20": {
+          "active_mm": [
+            3.0,
+            3.0
+          ],
+          "device": "FBK NUV-HD-CHK LF2 3x3",
+          "n": 1.52,
+          "n_source": "VARSAYIM: koruma penceresi"
+        },
+        "E3_E20": {
+          "active_mm": [
+            4.0,
+            4.0
+          ],
+          "device": "FBK NUV-HD standart 4x4",
+          "n": 1.52,
+          "n_source": "VARSAYIM: koruma penceresi"
+        },
+        "P1": {
+          "active_mm": [
+            3.0,
+            3.0
+          ],
+          "device": "Hamamatsu S13360-CS 3x3",
+          "n": 1.41,
+          "n_source": "Hamamatsu S13360 veri sayfası (silikon reçine)"
+        },
+        "P10": {
+          "device": "FBK NUV-HD bare LSO02 3 mm",
+          "window": false
+        },
+        "P11": {
+          "device": "FBK NUV-HD bare LSO02 20 mm",
+          "window": false
+        },
+        "P2": {
+          "active_mm": [
+            3.0,
+            3.0
+          ],
+          "device": "Hamamatsu S14160 3x3",
+          "n": 1.57,
+          "n_source": "Hamamatsu S14160 veri sayfası (silikon reçine)"
+        },
+        "P3": {
+          "active_mm": [
+            3.0,
+            3.0
+          ],
+          "device": "KETEK PM3325 3x3",
+          "n": 1.54,
+          "n_source": "VARSAYIM: KETEK katalog/karakterizasyon (1,52-1,56 merkezi)"
+        },
+        "P4": {
+          "active_mm": [
+            3.0,
+            3.0
+          ],
+          "device": "KETEK PM3350 3x3",
+          "n": 1.54,
+          "n_source": "VARSAYIM: KETEK katalog/karakterizasyon (1,52-1,56 merkezi)"
+        },
+        "P5": {
+          "active_mm": [
+            3.0,
+            3.0
+          ],
+          "device": "onsemi / SensL MicroFJ-30035 3x3",
+          "n": 1.53,
+          "n_source": "onsemi J-Series veri sayfası (cam @ 436 nm)"
+        },
+        "P6": {
+          "active_mm": [
+            4.0,
+            4.0
+          ],
+          "device": "Broadcom AFBR-S4N44C013 4x4",
+          "n": 1.52,
+          "n_source": "VARSAYIM: standart borosilikat/CSP cam"
+        },
+        "P7": {
+          "active_mm": [
+            4.0,
+            4.0
+          ],
+          "device": "FBK NUV-HD reçineli 4x4",
+          "n": 1.42,
+          "n_source": "Gundacker 2020 Tablo 3 (reçine n=1,42); kalınlık VARSAYIM"
+        },
+        "P8": {
+          "device": "FBK NUV-HD bare 4x4",
+          "window": false
+        },
+        "P9": {
+          "device": "FBK NUV-HD bare LYSO",
+          "window": false
+        },
+        "S1": {
+          "active_mm": [
+            2.0,
+            2.0
+          ],
+          "device": "Broadcom NUV-MT 2 mm",
+          "n": 1.52,
+          "n_source": "VARSAYIM: standart borosilikat/CSP cam"
+        },
+        "S2": {
+          "active_mm": [
+            3.72,
+            3.62
+          ],
+          "device": "Broadcom NUV-MT 4 mm",
+          "n": 1.52,
+          "n_source": "VARSAYIM: standart borosilikat/CSP cam"
+        },
+        "S3": {
+          "active_mm": [
+            3.72,
+            3.62
+          ],
+          "device": "Broadcom NUV-MT 4 mm",
+          "n": 1.52,
+          "n_source": "VARSAYIM: standart borosilikat/CSP cam"
+        }
+      },
+      "nominal_thickness_mm": 0.2,
+      "sensitivity_thicknesses_mm": [
+        0.1,
+        0.4
+      ],
+      "status": "VARSAYIM / TANI (yalnız Aday 4'te kullanılır; sourced=false)",
+      "thickness_note": "VARSAYIM: üretici veri sayfaları kesin mikron pencere kalınlığı vermediğinden 0,20 mm merkez alınır ve [0,10, 0,40] mm duyarlılık bandıyla raporlanır; CTR'ye göre seçilmez."
+    },
+    "written_before_first_run": "2026-12-29"
+  },
+  "passed": [],
+  "runs": {
+    "P1": {
+      "base": {
+        "ctr_ps": 64.54516610309486,
+        "fit_ctr_ps": 63.83033244654197,
+        "fit_thr_spe": 4.0,
+        "mean_pe": 7603.56225,
+        "thr_spe": 4.0
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 72.87453883100757,
+        "fit_ctr_ps": 72.06671146932868,
+        "fit_thr_spe": 1.5,
+        "mean_pe": 4423.264625,
+        "thr_spe": 1.5
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 87.92353939455313,
+        "fit_ctr_ps": 86.81979102152405,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 3078.58325,
+        "thr_spe": 1.5
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 88.15586147198682,
+        "fit_ctr_ps": 86.76631825296413,
+        "fit_thr_spe": 1.5,
+        "mean_pe": 3133.102625,
+        "thr_spe": 1.5
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 91.46190152220224,
+        "fit_ctr_ps": 90.39535939494796,
+        "fit_thr_spe": 1.5,
+        "mean_pe": 2847.45375,
+        "thr_spe": 1.0
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 71.94074872492672,
+        "fit_ctr_ps": 71.88833006793004,
+        "fit_thr_spe": 3.0,
+        "mean_pe": 4421.918,
+        "thr_spe": 3.0
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 58.40498945349956,
+        "fit_ctr_ps": 58.1547399854288,
+        "fit_thr_spe": 6.0,
+        "mean_pe": 7662.27275,
+        "thr_spe": 6.0
+      },
+      "recorded_ps": 64.66065119967998
+    },
+    "P10": {
+      "base": {
+        "ctr_ps": 49.45141355333829,
+        "fit_ctr_ps": 48.69171063234721,
+        "fit_thr_spe": 1.5,
+        "mean_pe": 9308.9385,
+        "thr_spe": 1.5
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 53.62427922164497,
+        "fit_ctr_ps": 53.2880095711994,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 5416.680625,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 60.23535432746387,
+        "fit_ctr_ps": 58.94512881469931,
+        "fit_thr_spe": 0.4,
+        "mean_pe": 5416.680625,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 60.23535432746387,
+        "fit_ctr_ps": 58.94512881469931,
+        "fit_thr_spe": 0.4,
+        "mean_pe": 5416.680625,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 60.23535432746387,
+        "fit_ctr_ps": 58.94512881469931,
+        "fit_thr_spe": 0.4,
+        "mean_pe": 5416.680625,
+        "thr_spe": 0.5
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 51.801037604908004,
+        "fit_ctr_ps": 51.02440870801321,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 5415.184625,
+        "thr_spe": 1.0
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 45.65725260714801,
+        "fit_ctr_ps": 45.12526528695627,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 9387.689125,
+        "thr_spe": 2.0
+      },
+      "recorded_ps": 49.2098082377032
+    },
+    "P11": {
+      "base": {
+        "ctr_ps": 104.79114324366384,
+        "fit_ctr_ps": 101.19434752239984,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 5022.218375,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 125.76991846519405,
+        "fit_ctr_ps": 125.33870159274032,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 2500.310125,
+        "thr_spe": 0.2
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 130.16527366547277,
+        "fit_ctr_ps": 129.95471252182648,
+        "fit_thr_spe": 0.15,
+        "mean_pe": 2500.310125,
+        "thr_spe": 0.15
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 130.16527366547277,
+        "fit_ctr_ps": 129.95471252182648,
+        "fit_thr_spe": 0.15,
+        "mean_pe": 2500.310125,
+        "thr_spe": 0.15
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 130.16527366547277,
+        "fit_ctr_ps": 129.95471252182648,
+        "fit_thr_spe": 0.15,
+        "mean_pe": 2500.310125,
+        "thr_spe": 0.15
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 123.24761084531008,
+        "fit_ctr_ps": 123.26369247252556,
+        "fit_thr_spe": 0.4,
+        "mean_pe": 2499.633625,
+        "thr_spe": 0.3
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 173.18705045356526,
+        "fit_ctr_ps": 176.6494367546368,
+        "fit_thr_spe": 0.15,
+        "mean_pe": 4050.750625,
+        "thr_spe": 0.15
+      },
+      "recorded_ps": 104.62792730262404
+    },
+    "P2": {
+      "base": {
+        "ctr_ps": 63.05226379068616,
+        "fit_ctr_ps": 62.728321086246,
+        "fit_thr_spe": 3.0,
+        "mean_pe": 7281.960375,
+        "thr_spe": 3.0
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 69.79521287875662,
+        "fit_ctr_ps": 68.3141387729252,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 4236.615375,
+        "thr_spe": 1.0
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 71.45705717061496,
+        "fit_ctr_ps": 70.70210799620843,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 3953.636875,
+        "thr_spe": 1.0
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 71.19203180337341,
+        "fit_ctr_ps": 71.07218387227552,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 4092.522125,
+        "thr_spe": 1.0
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 74.58274820372847,
+        "fit_ctr_ps": 73.28471909743688,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 3593.6135,
+        "thr_spe": 1.0
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 69.24888523815727,
+        "fit_ctr_ps": 68.3354950378025,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 4235.26875,
+        "thr_spe": 2.0
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 57.638258059838016,
+        "fit_ctr_ps": 57.05681302452907,
+        "fit_thr_spe": 4.0,
+        "mean_pe": 7339.077,
+        "thr_spe": 4.0
+      },
+      "recorded_ps": 62.88951853793052
+    },
+    "P3": {
+      "base": {
+        "ctr_ps": 72.51440050077758,
+        "fit_ctr_ps": 72.08404747945758,
+        "fit_thr_spe": 6.0,
+        "mean_pe": 6831.487625,
+        "thr_spe": 6.0
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 82.70218182303448,
+        "fit_ctr_ps": 82.0599905584301,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 3974.42075,
+        "thr_spe": 2.0
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 86.61023042130043,
+        "fit_ctr_ps": 85.32266851665959,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 3482.599125,
+        "thr_spe": 2.0
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 85.2131165685701,
+        "fit_ctr_ps": 83.70832656323185,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 3567.076375,
+        "thr_spe": 2.0
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 90.08880590352464,
+        "fit_ctr_ps": 89.00770725171961,
+        "fit_thr_spe": 1.5,
+        "mean_pe": 3201.741125,
+        "thr_spe": 1.5
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 82.07355388596407,
+        "fit_ctr_ps": 80.90424518181595,
+        "fit_thr_spe": 3.0,
+        "mean_pe": 3973.083625,
+        "thr_spe": 3.0
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 65.8555897967627,
+        "fit_ctr_ps": 65.38634418272395,
+        "fit_thr_spe": 6.0,
+        "mean_pe": 6883.170375,
+        "thr_spe": 6.0
+      },
+      "recorded_ps": 72.7612357551167
+    },
+    "P4": {
+      "base": {
+        "ctr_ps": 56.96008763825894,
+        "fit_ctr_ps": 56.38279275163896,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 6572.55575,
+        "thr_spe": 1.0
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 62.13966675980563,
+        "fit_ctr_ps": 60.750530617706936,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 3823.758625,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 65.98993551967203,
+        "fit_ctr_ps": 64.51181408810788,
+        "fit_thr_spe": 0.4,
+        "mean_pe": 3350.7835,
+        "thr_spe": 0.4
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 64.55107637716799,
+        "fit_ctr_ps": 63.49176792664943,
+        "fit_thr_spe": 0.4,
+        "mean_pe": 3432.0715,
+        "thr_spe": 0.4
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 67.67759635121804,
+        "fit_ctr_ps": 66.50259909300405,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 3080.560125,
+        "thr_spe": 0.4
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 61.07130507710103,
+        "fit_ctr_ps": 59.297787942515214,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 3822.412,
+        "thr_spe": 1.0
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 52.66567471486394,
+        "fit_ctr_ps": 52.00745525676831,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 6622.646375,
+        "thr_spe": 2.0
+      },
+      "recorded_ps": 57.06939816512755
+    },
+    "P5": {
+      "base": {
+        "ctr_ps": 64.7763300076631,
+        "fit_ctr_ps": 63.48477457594486,
+        "fit_thr_spe": 3.0,
+        "mean_pe": 6440.440875,
+        "thr_spe": 3.0
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 72.48934139745609,
+        "fit_ctr_ps": 71.7860647231132,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 3747.468375,
+        "thr_spe": 1.0
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 76.2235253058729,
+        "fit_ctr_ps": 74.57453553487382,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 3227.388625,
+        "thr_spe": 1.0
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 75.52444774827596,
+        "fit_ctr_ps": 74.05719545807503,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 3300.33525,
+        "thr_spe": 1.0
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 80.19837407855266,
+        "fit_ctr_ps": 78.42408254330303,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 2970.307625,
+        "thr_spe": 1.0
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 72.07976130217995,
+        "fit_ctr_ps": 71.36277022374902,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 3746.122375,
+        "thr_spe": 1.5
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 59.311055198098536,
+        "fit_ctr_ps": 58.925475164053324,
+        "fit_thr_spe": 3.0,
+        "mean_pe": 6493.203375,
+        "thr_spe": 3.0
+      },
+      "recorded_ps": 64.98030827621966
+    },
+    "P6": {
+      "base": {
+        "ctr_ps": 58.840780814595824,
+        "fit_ctr_ps": 58.11691209670086,
+        "fit_thr_spe": 1.5,
+        "mean_pe": 7083.514875,
+        "thr_spe": 1.5
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 63.65243474795802,
+        "fit_ctr_ps": 62.98013541674155,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 4120.879,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 66.7739506270412,
+        "fit_ctr_ps": 65.3302377192852,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 3553.38725,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 66.93521138010301,
+        "fit_ctr_ps": 65.90540080495911,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 3578.176,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 67.99138137485376,
+        "fit_ctr_ps": 66.50652736801351,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 3425.1345,
+        "thr_spe": 0.5
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 62.27942362860066,
+        "fit_ctr_ps": 61.2010717440144,
+        "fit_thr_spe": 1.5,
+        "mean_pe": 4119.525,
+        "thr_spe": 1.5
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 54.159264139482744,
+        "fit_ctr_ps": 53.591641279736805,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 7140.880625,
+        "thr_spe": 2.0
+      },
+      "recorded_ps": 58.538714682868495
+    },
+    "P7": {
+      "base": {
+        "ctr_ps": 51.60146915869188,
+        "fit_ctr_ps": 51.26634180049359,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 7601.828875,
+        "thr_spe": 1.0
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 65.66551853936852,
+        "fit_ctr_ps": 64.03079551635518,
+        "fit_thr_spe": 0.4,
+        "mean_pe": 3167.112125,
+        "thr_spe": 0.4
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 72.0620379479503,
+        "fit_ctr_ps": 69.94184101349529,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 3177.71625,
+        "thr_spe": 0.3
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 71.4039435769224,
+        "fit_ctr_ps": 69.86559631506293,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 3198.835875,
+        "thr_spe": 0.3
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 72.74694306739744,
+        "fit_ctr_ps": 71.74644746572622,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 3078.63175,
+        "thr_spe": 0.3
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 54.825310908383706,
+        "fit_ctr_ps": 53.754632266793465,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 4421.558625,
+        "thr_spe": 1.0
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 47.80677835006434,
+        "fit_ctr_ps": 47.7201319051791,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 7663.595625,
+        "thr_spe": 2.0
+      },
+      "recorded_ps": 51.64686101847938
+    },
+    "P8": {
+      "base": {
+        "ctr_ps": 51.78673834960826,
+        "fit_ctr_ps": 51.178070942459414,
+        "fit_thr_spe": 1.5,
+        "mean_pe": 7599.615375,
+        "thr_spe": 1.0
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 56.246963455516784,
+        "fit_ctr_ps": 55.28197831943656,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 4421.73525,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 61.8535953084381,
+        "fit_ctr_ps": 61.13213850232108,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 4421.73525,
+        "thr_spe": 0.4
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 61.8535953084381,
+        "fit_ctr_ps": 61.13213850232108,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 4421.73525,
+        "thr_spe": 0.4
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 61.8535953084381,
+        "fit_ctr_ps": 61.13213850232108,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 4421.73525,
+        "thr_spe": 0.4
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 54.855072669626125,
+        "fit_ctr_ps": 53.97691414122901,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 4420.277,
+        "thr_spe": 1.0
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 48.01469612889825,
+        "fit_ctr_ps": 47.64756402522194,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 7661.9435,
+        "thr_spe": 1.5
+      },
+      "recorded_ps": 52.01757432593233
+    },
+    "P9": {
+      "base": {
+        "ctr_ps": 65.39745645374315,
+        "fit_ctr_ps": 64.6995986162359,
+        "fit_thr_spe": 2.0,
+        "mean_pe": 9766.024,
+        "thr_spe": 2.0
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 62.65811860515715,
+        "fit_ctr_ps": 61.62843936135951,
+        "fit_thr_spe": 0.4,
+        "mean_pe": 5680.918375,
+        "thr_spe": 0.4
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 68.95265196619148,
+        "fit_ctr_ps": 67.4772044668549,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 5680.918375,
+        "thr_spe": 0.4
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 68.95265196619148,
+        "fit_ctr_ps": 67.4772044668549,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 5680.918375,
+        "thr_spe": 0.4
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 68.95265196619148,
+        "fit_ctr_ps": 67.4772044668549,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 5680.918375,
+        "thr_spe": 0.4
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 70.165859625739,
+        "fit_ctr_ps": 69.52567751405182,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 5679.56325,
+        "thr_spe": 1.0
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 60.173657571616175,
+        "fit_ctr_ps": 59.84967002799941,
+        "fit_thr_spe": 3.0,
+        "mean_pe": 9841.4315,
+        "thr_spe": 3.0
+      },
+      "recorded_ps": 65.26402361171601
+    },
+    "S1": {
+      "base": {
+        "ctr_ps": 59.0045850075827,
+        "fit_ctr_ps": 57.03150715313622,
+        "fit_thr_spe": 0.4,
+        "mean_pe": 5260.93725,
+        "thr_spe": 0.4
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 64.98860385271843,
+        "fit_ctr_ps": 62.25244983255995,
+        "fit_thr_spe": 0.2,
+        "mean_pe": 3215.372375,
+        "thr_spe": 0.2
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 70.87904983387648,
+        "fit_ctr_ps": 68.0937045030565,
+        "fit_thr_spe": 0.15,
+        "mean_pe": 2726.891125,
+        "thr_spe": 0.15
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 68.55906060863957,
+        "fit_ctr_ps": 65.88482517474895,
+        "fit_thr_spe": 0.2,
+        "mean_pe": 2951.691125,
+        "thr_spe": 0.2
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 77.34684746020422,
+        "fit_ctr_ps": 72.99516233645225,
+        "fit_thr_spe": 0.15,
+        "mean_pe": 2313.894875,
+        "thr_spe": 0.15
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 58.36388624466551,
+        "fit_ctr_ps": 55.76704171261526,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 3215.372375,
+        "thr_spe": 0.3
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 50.89236380749516,
+        "fit_ctr_ps": 49.84749067900808,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 6794.861875,
+        "thr_spe": 0.5
+      },
+      "recorded_ps": 59.6268930303879
+    },
+    "S2": {
+      "base": {
+        "ctr_ps": 57.58696586830004,
+        "fit_ctr_ps": 55.917477907939414,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 6322.998125,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 69.9054766395226,
+        "fit_ctr_ps": 67.13194466421538,
+        "fit_thr_spe": 0.2,
+        "mean_pe": 3215.372375,
+        "thr_spe": 0.2
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 70.77654156649596,
+        "fit_ctr_ps": 67.85702192050836,
+        "fit_thr_spe": 0.2,
+        "mean_pe": 3188.552625,
+        "thr_spe": 0.2
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 70.72418309488104,
+        "fit_ctr_ps": 67.83634747752474,
+        "fit_thr_spe": 0.2,
+        "mean_pe": 3188.552625,
+        "thr_spe": 0.2
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 71.20040925921045,
+        "fit_ctr_ps": 68.44788856106032,
+        "fit_thr_spe": 0.2,
+        "mean_pe": 3164.068875,
+        "thr_spe": 0.2
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 61.83925129598211,
+        "fit_ctr_ps": 59.51475825444222,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 3215.372375,
+        "thr_spe": 0.4
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 52.796046595468454,
+        "fit_ctr_ps": 52.020720063835,
+        "fit_thr_spe": 1.0,
+        "mean_pe": 6794.861875,
+        "thr_spe": 1.0
+      },
+      "recorded_ps": 57.503054395076695
+    },
+    "S3": {
+      "base": {
+        "ctr_ps": 107.26886714040263,
+        "fit_ctr_ps": 105.97554775391657,
+        "fit_thr_spe": 0.5,
+        "mean_pe": 3808.242,
+        "thr_spe": 0.5
+      },
+      "davis_polished_plus_sourced_ct": {
+        "ctr_ps": 128.27903341440089,
+        "fit_ctr_ps": 126.6694192754761,
+        "fit_thr_spe": 0.15,
+        "mean_pe": 1975.293875,
+        "thr_spe": 0.15
+      },
+      "davis_polished_plus_window_ct_diag": {
+        "ctr_ps": 128.65828905303422,
+        "fit_ctr_ps": 126.9670133184351,
+        "fit_thr_spe": 0.15,
+        "mean_pe": 1958.346625,
+        "thr_spe": 0.15
+      },
+      "davis_polished_plus_window_ct_diag_t0.10": {
+        "ctr_ps": 128.2128595376922,
+        "fit_ctr_ps": 126.35482387207051,
+        "fit_thr_spe": 0.15,
+        "mean_pe": 1969.84775,
+        "thr_spe": 0.15
+      },
+      "davis_polished_plus_window_ct_diag_t0.40": {
+        "ctr_ps": 130.17379109700272,
+        "fit_ctr_ps": 127.41926413624094,
+        "fit_thr_spe": 0.15,
+        "mean_pe": 1869.008,
+        "thr_spe": 0.15
+      },
+      "davis_polished_teflon_only": {
+        "ctr_ps": 122.92117707159332,
+        "fit_ctr_ps": 120.90850096633957,
+        "fit_thr_spe": 0.3,
+        "mean_pe": 1975.293875,
+        "thr_spe": 0.3
+      },
+      "davis_rough_teflon_only": {
+        "ctr_ps": 155.84348445931877,
+        "fit_ctr_ps": 158.1054597488055,
+        "fit_thr_spe": 0.2,
+        "mean_pe": 3656.472,
+        "thr_spe": 0.2
+      },
+      "recorded_ps": 106.97036555305449
+    }
+  },
+  "stage": "TM.17a",
+  "status": "POST-HOC secim: yalniz KS.1 ve KS.4; KS.6 olcumu okunmadi",
+  "task": "TM.17",
+  "window_thickness_sensitivity": {
+    "t0.10": {
+      "length_ratio_dev": {
+        "P11/P10": 0.34979957304630704,
+        "S3/S2": 0.22350007851596043
+      },
+      "length_ratio_max_abs": 0.34979957304630704,
+      "length_ratio_median_abs": 0.28664982578113374,
+      "length_ratio_within_15pct": 0,
+      "long_change": 0.20902851287719082,
+      "long_max_abs": 0.32606849512067826,
+      "long_median": 0.2824206390900965,
+      "max_abs": 0.32606849512067826,
+      "median_abs": 0.04942582583364885,
+      "passed": false,
+      "rel_dev": {
+        "P1": 0.156884243372855,
+        "P10": -0.017581186421678163,
+        "P11": 0.32606849512067826,
+        "P2": -0.03956508280708759,
+        "P3": -0.02664736554381575,
+        "P4": -0.09297474390500815,
+        "P5": -0.0255632176569075,
+        "P6": -0.04484926369624476,
+        "P7": 0.10897771928671318,
+        "P8": 0.054002387971052945,
+        "P9": -0.022069500480363713,
+        "S1": -0.09746814829111017,
+        "S2": 0.012482798172011034,
+        "S3": 0.23877278305951477
+      },
+      "rules": {
+        "S1": true,
+        "S2": false,
+        "S3": false,
+        "S4": true
+      },
+      "short_change": 0.14882194299355755,
+      "short_max_abs": 0.156884243372855,
+      "short_median": -0.023816359068635606,
+      "short_median_abs": 0.042207173251666175,
+      "sourced": false
+    },
+    "t0.20": {
+      "length_ratio_dev": {
+        "P11/P10": 0.34979957304630704,
+        "S3/S2": 0.22905336168371848
+      },
+      "length_ratio_max_abs": 0.34979957304630704,
+      "length_ratio_median_abs": 0.28942646736501276,
+      "length_ratio_within_15pct": 0,
+      "long_change": 0.2118820409449539,
+      "long_max_abs": 0.32606849512067826,
+      "long_median": 0.2854215677487465,
+      "max_abs": 0.32606849512067826,
+      "median_abs": 0.053593674280561276,
+      "passed": false,
+      "rel_dev": {
+        "P1": 0.15759721362032075,
+        "P10": -0.017581186421678163,
+        "P11": 0.32606849512067826,
+        "P2": -0.044566108159345585,
+        "P3": -0.007875947480702417,
+        "P4": -0.07840265588417306,
+        "P5": -0.018756111383239293,
+        "P6": -0.05318496059006961,
+        "P7": 0.11018795259516345,
+        "P8": 0.054002387971052945,
+        "P9": -0.022069500480363713,
+        "S1": -0.06720952735539043,
+        "S2": 0.012791371947886043,
+        "S3": 0.24477464037681473
+      },
+      "rules": {
+        "S1": true,
+        "S2": false,
+        "S3": false,
+        "S4": true
+      },
+      "short_change": 0.16533579199377368,
+      "short_max_abs": 0.15759721362032075,
+      "short_median": -0.01816864890245873,
+      "short_median_abs": 0.0488755343747076,
+      "sourced": false
+    },
+    "t0.40": {
+      "length_ratio_dev": {
+        "P11/P10": 0.34979957304630704,
+        "S3/S2": 0.22278377578060393
+      },
+      "length_ratio_max_abs": 0.34979957304630704,
+      "length_ratio_median_abs": 0.2862916744134555,
+      "length_ratio_within_15pct": 0,
+      "long_change": 0.2139900655277711,
+      "long_max_abs": 0.32606849512067826,
+      "long_median": 0.2876384835223045,
+      "max_abs": 0.32606849512067826,
+      "median_abs": 0.03555531232890902,
+      "passed": false,
+      "rel_dev": {
+        "P1": 0.20527145859930607,
+        "P10": -0.017581186421678163,
+        "P11": 0.32606849512067826,
+        "P2": -0.009665958142744957,
+        "P3": 0.03497334013627462,
+        "P4": -0.04996287009994216,
+        "P5": 0.031895822938197815,
+        "P6": -0.03613728452154341,
+        "P7": 0.13883249945597176,
+        "P8": 0.054002387971052945,
+        "P9": -0.022069500480363713,
+        "S1": -0.00006626936366771474,
+        "S2": 0.021610277030751135,
+        "S3": 0.2492084719239307
+      },
+      "rules": {
+        "S1": false,
+        "S2": false,
+        "S3": false,
+        "S4": true
+      },
+      "short_change": 0.19029051424739563,
+      "short_max_abs": 0.20527145859930607,
+      "short_median": 0.01077200383354171,
+      "short_median_abs": 0.03343458153723622,
+      "sourced": false
+    }
+  }
+}

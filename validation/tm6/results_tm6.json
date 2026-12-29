@@ -1,0 +1,122 @@
+{
+  "crlb_ctr_ps": 82.26534384880807,
+  "events": 8000,
+  "mean_pe": 4625.4442500000005,
+  "point": "A centre",
+  "rows": [
+    {
+      "cfd_ctr_ps": 100.69536731719707,
+      "cfd_over_bound": 1.2240314402898593,
+      "le_half_pe_ctr_ps": 91.9408120639044,
+      "le_over_bound": 1.1176129310646103,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "baseline (TM.4: CFD 2 %, 0.2/2 ns, 3 GHz)"
+    },
+    {
+      "cfd_ctr_ps": 116.85791431923174,
+      "cfd_over_bound": 1.420499919553,
+      "le_half_pe_ctr_ps": 91.9408120639044,
+      "le_over_bound": 1.1176129310646103,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "estimator: CFD fraction 0.05"
+    },
+    {
+      "cfd_ctr_ps": 141.7643673816878,
+      "cfd_over_bound": 1.7232574587207758,
+      "le_half_pe_ctr_ps": 91.9408120639044,
+      "le_over_bound": 1.1176129310646103,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "estimator: CFD fraction 0.1"
+    },
+    {
+      "cfd_ctr_ps": 194.23828541401238,
+      "cfd_over_bound": 2.3611192310943787,
+      "le_half_pe_ctr_ps": 91.9408120639044,
+      "le_over_bound": 1.1176129310646103,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "estimator: CFD fraction 0.2"
+    },
+    {
+      "cfd_ctr_ps": 255.7615669127295,
+      "cfd_over_bound": 3.108983138547171,
+      "le_half_pe_ctr_ps": 91.9408120639044,
+      "le_over_bound": 1.1176129310646103,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "estimator: CFD fraction 0.3"
+    },
+    {
+      "cfd_ctr_ps": 434.76072267863105,
+      "cfd_over_bound": 5.284858755075029,
+      "le_half_pe_ctr_ps": 91.9408120639044,
+      "le_over_bound": 1.1176129310646103,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "estimator: CFD fraction 0.5"
+    },
+    {
+      "cfd_ctr_ps": 99.47250679249349,
+      "cfd_over_bound": 1.2091666081808363,
+      "le_half_pe_ctr_ps": 96.89616520908677,
+      "le_over_bound": 1.177849148569391,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "pulse: sensor rise 0.05 ns"
+    },
+    {
+      "cfd_ctr_ps": 93.34347876534238,
+      "cfd_over_bound": 1.1346634487651852,
+      "le_half_pe_ctr_ps": 93.36890110828992,
+      "le_over_bound": 1.1349724773519283,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "pulse: sensor fall 0.5 ns"
+    },
+    {
+      "cfd_ctr_ps": 93.49383928223315,
+      "cfd_over_bound": 1.1364911991866398,
+      "le_half_pe_ctr_ps": 98.49357982600483,
+      "le_over_bound": 1.1972669804556089,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "pulse: rise 0.05 + fall 0.5 ns"
+    },
+    {
+      "cfd_ctr_ps": 100.49324790461114,
+      "cfd_over_bound": 1.2215745197552854,
+      "le_half_pe_ctr_ps": 105.43599119515747,
+      "le_over_bound": 1.2816574545525967,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "pulse: rise 0.02 + fall 0.1 ns"
+    },
+    {
+      "cfd_ctr_ps": 101.32200991881864,
+      "cfd_over_bound": 1.2316487743008038,
+      "le_half_pe_ctr_ps": 93.80740188946936,
+      "le_over_bound": 1.1403027994616293,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "bandwidth 10000 MHz"
+    },
+    {
+      "cfd_ctr_ps": 101.65499356033881,
+      "cfd_over_bound": 1.2356964525325043,
+      "le_half_pe_ctr_ps": 94.75815347663672,
+      "le_over_bound": 1.151859933276261,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "bandwidth 50000 MHz"
+    },
+    {
+      "cfd_ctr_ps": 100.72471135234399,
+      "cfd_over_bound": 1.2243881401317862,
+      "le_half_pe_ctr_ps": 92.1037362841908,
+      "le_over_bound": 1.1195934031888846,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "grid step dt 0.002 ns"
+    },
+    {
+      "cfd_ctr_ps": 109.72346815388562,
+      "cfd_over_bound": 1.3337751113706113,
+      "le_half_pe_ctr_ps": 110.13058455351214,
+      "le_over_bound": 1.338723931622001,
+      "rel_stat_error": 0.007906188302632603,
+      "variant": "all: rise 0.02 + fall 0.1 ns + 50 GHz + dt 0.002"
+    }
+  ],
+  "task": "TM.6",
+  "tm4_criteria_bytes": 2396
+}

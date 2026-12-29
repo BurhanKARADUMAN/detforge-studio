@@ -1,0 +1,9 @@
+# Independent NIST XCOM exact evaluations (accessed 2026-12-22, NOT part of standard grid)
+# Material: Germanium (hpge), density = 5.3230 g/cm^3
+energy_kev,mu_rayleigh_cm2_g,mu_compton_cm2_g,mu_pe_cm2_g,mu_total_with_coh_cm2_g
+59.5,1.241000e-01,1.254000e-01,1.820000e+00,2.069000e+00
+122,3.525000e-02,1.173000e-01,2.101000e-01,3.627000e-01
+356,4.614000e-03,8.688000e-02,8.849000e-03,1.003000e-01
+511,2.273000e-03,7.553000e-02,3.349000e-03,8.115000e-02
+661.7,1.364000e-03,6.770000e-02,1.763000e-03,7.083000e-02
+1332,3.393000e-04,4.847000e-02,4.077000e-04,4.939000e-02

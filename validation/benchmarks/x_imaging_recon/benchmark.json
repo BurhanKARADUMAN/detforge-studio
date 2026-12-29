@@ -1,0 +1,68 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "x_imaging_recon",
+  "title": "E8.3 imaging reconstruction: (x1) FBP/OSEM spatial resolution (FWHM) + quantitative activity conservation (<= 3%), (x2) Compton camera angular resolution (ARM FWHM), (x3) muon PoCA high-Z contrast ratio",
+  "reference": {
+    "kind": "self-consistent synthetic phantoms + analytic error propagation",
+    "x1": "Spatial resolution reference is the sampling grid itself: a single-pixel point source forward-projected with the same parallel-beam geometry (n=32 image, 48 angles, 48 detector bins) that feeds reconstruction; FWHM is measured as the full width at half maximum of the reconstructed profile through the peak (first half-maximum crossing on each side, linear interpolation, in bins). Activity conservation reference is the phantom total: OSEM on consistent emission data y = A x_true must recover the total within the ML conservation property; FBP total is compared against the phantom total after the standard FBP scale.",
+    "x2": "ARM (angular resolution matrix) FWHM reference is closed-form error propagation of the Compton formula: cos(theta) = 1 - m_e c^2 (1/e_out - 1/e_in) => dtheta = (m_e c^2 / sin theta) (de_out/e_out^2 - de_in/e_in^2); with relative energy resolution f on both energies, per-event sigma_anal = (m_e c^2 f / sin theta_true) sqrt(1/e_out^2 + 1/e_in^2); ARM sigma_anal = sqrt(mean(sigma_anal^2)) over events, ARM FWHM_anal = 2 sqrt(2 ln 2) sigma_anal. Measured ARM sigma = sqrt(mean((theta_meas - theta_true)^2)) with theta from the smeared energies via the crate's compton_scatter_angle_rad.",
+    "x3": "Contrast reference is the known phantom geometry: the high-Z (Pb) block is the central 8x8x8 voxel cube ([8,16) on every axis) of a 24^3 grid, 5 mm voxels; contrast = mean EM scattering density inside the block / mean density outside. Block-track deflection angles follow the PDG 2022 / crate highland_theta0_rad projected-angle formula (40 mm Pb, X0 = 18.21 mm, 3 GeV/c muon, z = 1); background tracks carry an isotropic 10 mrad deflection (concrete/air scattering analogue)."
+  },
+  "input": {
+    "program": "cargo run -p df-imaging --release --example pet_osem_phantom",
+    "engine": "df-imaging: fbp2d, iterative_reconstruct (OSEM), forward_project_2d, system_matrix_dense, compton_scatter_angle_rad, highland_theta0_rad, muon_scattering_tomography, Rng",
+    "x1_geometry": {
+      "n": 32,
+      "n_angles": 48,
+      "n_det": 48,
+      "filter_kinds": ["RamLak", "SheppLogan", "Hann"],
+      "osem": { "method": "Osem", "n_subsets": 8, "iterations": 300 },
+      "phantom": "shepp_logan_2d(32) for activity conservation; single central pixel delta for FWHM"
+    },
+    "x2_setup": {
+      "n_events": 20000,
+      "seed": "0xE8_3B0",
+      "e_in_range_kev": [200.0, 800.0],
+      "cos_theta_range": [-0.9, 0.9],
+      "relative_energy_resolution": 0.03,
+      "note": "e_out derived from e_in and cos(theta) via the exact Compton formula, then both energies smeared independently by Gaussian relative resolution f = 3%; smeared events with e_out_m > e_in_m are unphysical (rejected by the engine) and are rejected by rejection sampling, so the event count stays 20000"
+    },
+    "x3_setup": {
+      "seed": "0xE8_3C0",
+      "n_tracks": 4000,
+      "n_block": 2000,
+      "n_background": 2000,
+      "dims": [24, 24, 24],
+      "voxel_mm": 5.0,
+      "origin_mm": [-60.0, -60.0, -60.0],
+      "block_voxels": "[8,16) on every axis (40 mm Pb cube)",
+      "muon_momentum_mev_c": 3000.0,
+      "pb_x0_mm": 18.21,
+      "background_deflection_sigma_rad": 0.01,
+      "engine_iterations": 20,
+      "blur_sigma_vox": 0.0
+    }
+  },
+  "metrics": [
+    "x1_fwhm_bins_fbp_ramlak",
+    "x1_fwhm_bins_fbp_shepp_logan",
+    "x1_fwhm_bins_fbp_hann",
+    "x1_fwhm_bins_osem",
+    "x1_activity_rel_err_fbp_ramlak",
+    "x1_activity_rel_err_fbp_shepp_logan",
+    "x1_activity_rel_err_fbp_hann",
+    "x1_activity_rel_err_osem",
+    "x2_arm_fwhm_rad_measured",
+    "x2_arm_fwhm_rad_analytic",
+    "x2_arm_fwhm_rel_diff",
+    "x3_poca_contrast_ratio"
+  ],
+  "acceptance": {
+    "x1_fwhm_bins": "<= 3.0 bins for every engine (OSEM and all three FBP filters); point source must be resolved to <= 3 pixels at the stated sampling",
+    "x1_activity_rel_err": "|sum(reconstruction) / sum(phantom) - 1| <= 0.03 (3%) for OSEM and for all three FBP filters",
+    "x2_arm_fwhm_rel_diff": "|ARM_FWHM_measured / ARM_FWHM_analytic - 1| <= 0.05 (5%); 20000 events give ~0.5% statistical error on sigma, so 5% absorbs the O(f^2) second-order term with margin",
+    "x3_poca_contrast_ratio": ">= 2.0 (same 2x guarantee as the E8.2 unit test; the synthetic setup concentrates block PoCA vertices in 512 voxels against 2000 background tracks spread over 13824 voxels, so a pass is expected with large margin)",
+    "written": "2026-12-13, before the first run (E8.3). Criteria are fixed here and are NOT relaxed after seeing results; a failing criterion is recorded as FAIL in result.json."
+  },
+  "status": "criteria written 2026-12-13 (E8.3), before first run"
+}

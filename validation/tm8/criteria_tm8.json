@@ -1,0 +1,78 @@
+{
+  "locked_before_run": "2026-12-24",
+  "task": "TM.8",
+  "blind": false,
+  "blind_note": "post-hoc, kor degil: Nadig 2023 olculen CTR degerleri (67 ve 108 ps) ve TM.4-TM.7 sonuclari kilitten once biliniyordu. Hicbir parametre CTR olcumune bakilarak secilmedi; her girdi kaynakli, kaynaksiz-taranan veya fizik gerekcesiyle onceden belirlenmis. Tek kosu; sonuc kotulesirse aynen yazilir.",
+  "reference": {
+    "citation": "Nadig et al., Phys. Med. Biol. 68 (2023) 075002",
+    "doi": "10.1088/1361-6560/acbde4",
+    "note": "Meltmount n=1,582, Teflon sarim, 3x3 mm2 sensor, olculen CTR: gorev metninden aktarildi, makale yeniden okunmadi."
+  },
+  "tm4_lock": "validation/tm4/criteria_tm4.json (okunur, degistirilmez; olculen CTR, sabitler, LY/PDE/SPTR/decay/sensor_rise araliklari oradan)",
+  "tm7_lock": "validation/tm7/criteria_tm7.json (okunur; geometri ve rise aralik tanimi oradan)",
+  "geometry": {
+    "A": {"id": "A_2x2x3_teflon", "half_sizes_mm": [1.0, 1.0, 1.5]},
+    "B": {"id": "B_3x3x19_teflon", "half_sizes_mm": [1.5, 1.5, 9.5]},
+    "readout": "tek uc (+Z yuzu); gama -Z yuzunden (sensorun karsi ucu, kaynaga bakan serbest uc) girer. Bilgi amacli: +Z yuzunden giris de hesaplanir, olcut disi."
+  },
+  "optics": {
+    "n_coupling": {"value": 1.582, "source": "gorev metni (Nadig 2023, Meltmount)", "scanned": false},
+    "n_crystal": {"value": 1.82, "source": "arXiv:1807.03457, Bolum 2.2 (420 nm); benzetim girdisi, olcum degil", "scanned": false, "old": "eski TM.7: merkez 1,81 aralik [1,81; 1,82] kaynaksiz"},
+    "l_abs_mm": {"value": 400.0, "source": "arXiv:1807.03457, Bolum 2.2 (40 cm); benzetim girdisi, olcum degil", "scanned": false, "old": "eski TM.7: merkez 420 mm aralik [100, 1000] kaynaksiz"},
+    "bulk_scattering": {"value": "ihmal (scatter_length_mm = yok)", "source": "arXiv:1807.03457, Bolum 2.2; benzetim girdisi", "scanned": false, "old": "eski TM.7: Rayleigh 200 mm aralik [100, 10000] kaynaksiz"},
+    "ptfe_reflectivity": {
+      "wavelength_nm": 440,
+      "table_by_layers": {"1": 0.850, "2": 0.926, "4": 0.944, "8": 0.962},
+      "source": "Janecek, Reflectivity Spectra for Commonly Used Reflectors, LBNL 2012, osti.gov/servlets/purl/1184400, Bolum IV.C (degerler gorev metninden aktarildi; osti.gov izinli listede degil, kaynak yeniden okunamadi)",
+      "layers_used": 3,
+      "centre": 0.935,
+      "centre_note": "3 kat icin tabloda deger YOK: 2 kat (0,926) ve 4 kat (0,944) arasi dogrusal ARA DEGER = 0,935. Olcum degil, interpolasyondur.",
+      "range": [0.926, 0.944],
+      "range_note": "kat sayisi belirsizligi: komsu kat degerleri (2 ve 4 kat); CTR'ye gore secilmedi. Dalga boyu 440 nm, LYSO tepe 420 nm: uyumsuzluk var.",
+      "old": "eski TM.7: merkez 0,95 aralik [0,90; 0,99] (library/optics/analytic_rough_teflon.csv basligi, kaynaksiz)"
+    },
+    "sigma_alpha_rad": {"centre": 0.20, "range": [0.0, 0.20], "source": "KAYNAK BULUNAMADI: yuzey puruzlulugu taramada kaliyor (TM.7 ile ayni); alt uc cilali", "scanned": true},
+    "air_gap": {"centre": true, "range": [true, false], "source": "KAYNAK BULUNAMADI: hava araligi var/yok taramada kaliyor (TM.7 ile ayni)", "scanned": true},
+    "not_modelled": [
+      "dalga boyuna bagli n, L_abs, R (tek dalga boyu)",
+      "SiPM pencere/epoksi katmani, Meltmount kalinligi",
+      "kenar/yan yuzlerde sarim araligi, sarim kalinligi",
+      "gamanin yan yuzeylerden kacisi / Compton-sonra-sogurma (yalniz ilk etkilesim derinligi)"
+    ]
+  },
+  "gamma_depth": {
+    "model": "511 keV gama kristalin ekseni boyunca uctan girer; ilk etkilesim derinligi d, 0<=d<=L uzerinde kesilmis ustel yogunluk mu*exp(-mu d); fotopik olaylar icin yogunluk ayni (foto-sogurma payi derinlikten bagimsiz). Gama ucus suresi t_g = d/c; foton uretimi t_g'den baslar.",
+    "mu_source": "NIST XCOM (Berger et al., SRD 8), LYSO Lu1.8Y0.2SiO5 kutle kesirleri, rho=7,1 g/cm3, 511 keV, toplam (tutarli saçılma dahil); scripts/tm8_fetch_xcom_lyso.py ile alinir, validation/tm8/xcom_lyso.json. Depodaki library/scintillators/lyso_ce/tables/mu_*.csv Geant4 degerleridir, XCOM degil: KULLANILMAZ.",
+    "per_event": "her olay icin derinlik ornekle; olay N~Poisson(E*LY*LCE(d)*PDE); optik gecis dagilimi o derinlik bolmesinin dagilimindan; zaman damgasina d/c eklenir (damgalar tum foton zamanlarina ekleme altinda ayni miktar kayar).",
+    "bins": {"A": 6, "B": 19},
+    "photons_per_depth_bin": 300000,
+    "on_off": "KAPALI = tekduze yayilim, gama ucusu yok (TM.7 modeli, yeni optik girdilerle); ACIK = olay bazinda derinlik + ucus suresi birlikte; bilgi: yalniz optik derinlik bagimliligi (ucus suresi yok)"
+  },
+  "scan": {
+    "optical_states": "3 eksen (R, sigma_alpha, air_gap) -> 2^3 = 8 kose tekduze yayilimla; LCE'si en dusuk ve en yuksek kose + merkez = 3 durum; yalniz LCE'ye gore secilir, CTR'ye bakilmaz",
+    "photons_corner": 200000,
+    "photons_uniform_state": 1000000,
+    "seed": 20230224,
+    "time_bins": 6000,
+    "max_steps": 100000,
+    "note_time_bins": "gecis histogrami [0, 1,05*maks] uzerinde esit kutular, kesme yok; 6000 kutu ile uzun kuyrukta bile erken foton cozunurlugu korunur"
+  },
+  "timing_non_optical": {
+    "from_tm4_lock": ["light_yield_ph_per_mev", "pde", "sptr_sigma_ps", "decay_ns", "sensor_rise_ns"],
+    "rise_ns": {"centre": 0.070, "range": [0.0, 0.176], "source": "TM.7 ile ayni (kutuphane kaydi 0,070 kaynaksiz; ust 0,176 Nadig Teflonlu tek ustel); cipak kristal cift ustel degerleri bulunamadi -> OLCULMEDI"}
+  },
+  "estimator": {
+    "primary": "led_best",
+    "primary_def": "lider kenar (Nadig'deki gibi): esik = k * tek-fotoelektron genligi, k tarama listesinden; en iyi esik ayri bir secim olay kumesinde (farkli tohum) en kucuk CTR veren k; degerlendirme bagimsiz olay kumesinde, ayni k ile",
+    "threshold_scan_spe": [0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64],
+    "secondary": "cfd",
+    "secondary_def": "TM.4 kilidindeki sabit oran (cfd_fraction), degistirilmedi",
+    "default_rationale": "Fizik gerekcesi (olcume bakilmadan): LYSO+SiPM CTR'si foton istatistigiyle sinirli; zaman bilgisini ilk birkac fotoelektron tasir (Seifert 2012 siniri ilk-foton istatistigi). Dusuk esikli lider kenar bunu dogrudan kullanir; esik elektronik gurultuyle sinirli, optimum esik taramayla bulunur - makale de boyle yapar. CFD ikinci kestirici olarak raporlanir (2% orani dusuk esikli lider kenara yakin). Varsayilan = led_best; secimde olculen CTR kullanilmadi."
+  },
+  "criteria": {
+    "C2": "her nokta icin birincil kestirici (led_best) ve DOI ACIK modeli: olculen CTR 2^7 kose [min,max] araliginda VE |merkez-olculen|/olculen <= 0,25 -> PASS; genel PASS iki nokta da PASS ise. Ayni olcut CFD ve DOI KAPALI icin bilgi olarak hesaplanir (olcut degil, sapma gizlenmez).",
+    "crlb": "bilgi: timing_crlb uyarlamali izgara; yontem 'trivial' donerse NOT_EVALUATED",
+    "on_fail": "parametre, aralik, model ve olcut degistirilmez; sonuc aynen yazilir.",
+    "run_count": 1
+  }
+}

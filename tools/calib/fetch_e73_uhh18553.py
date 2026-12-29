@@ -9,14 +9,19 @@ a K decision), so only the small figure-data CSVs, the I-V files and README.pdf
 Usage: py -I tools/calib/fetch_e73_uhh18553.py
 """
 import hashlib
-import subprocess
+import os
 import sys
+import urllib.request
 from pathlib import Path
 
-FETCH = "C:/Users/burha/Documents/ai-orchestrator/tools/fetch_allowed.py"
-PY = sys.executable
+ROOT = Path(__file__).resolve().parents[2]
 BASE = "https://www.fdr.uni-hamburg.de/record/18553/files/"
-DEST = Path("C:/Users/burha/detforge-agent/calibration/cache/uhh_sipm_dcr_mip")
+DEST = Path(
+    os.environ.get(
+        "DF_UHH18553_DEST",
+        str(ROOT / "calibration" / "cache" / "uhh_sipm_dcr_mip"),
+    )
+)
 
 FILES = [f"Fig{a}{b}.csv" for a in "2345" for b in "ab"] + [
     "9766_1_m20_LEDoff_2025-04-15_1.iv",
@@ -41,9 +46,15 @@ def main() -> int:
         if target.exists():
             print("skip", name, target.stat().st_size, sha256(target))
             continue
-        r = subprocess.run([PY, "-I", FETCH, BASE + name + "?download=1", str(target)])
-        if r.returncode != 0:
-            print("FAIL", name)
+        req = urllib.request.Request(
+            BASE + name + "?download=1",
+            headers={"User-Agent": "DetForge-Validation/1.0"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                target.write_bytes(resp.read())
+        except Exception as exc:
+            print("FAIL", name, exc)
             return 1
         print("ok", name, target.stat().st_size, sha256(target))
     return 0

@@ -31,6 +31,11 @@ pub enum MeshConfig {
     Box {
         size_mm: [f64; 3],
         cells: [usize; 3],
+        /// Optional central rectangular readout pixel `[px_mm, py_mm]` on the `z = 0` face.
+        /// When set, boundary faces on `z = 0` inside `[lx/2 ± px/2, ly/2 ± py/2]` receive
+        /// boundary tag `7`, while surrounding `z = 0` faces keep tag `5` (guard/neighbor anode).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pixel_anode_mm: Option<[f64; 2]>,
     },
     Cylinder {
         #[serde(default)]
@@ -93,7 +98,7 @@ pub struct ElectrostaticsConfig {
     /// Readout electrode (weighting potential); default: the electrode with the highest |V|.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub readout: Option<u32>,
-    /// Semiconductor for a sample Shockley-Ramo pulse (`silicon`, `cdte`, `hpge`).
+    /// Semiconductor for a sample Shockley-Ramo pulse (`silicon`, `cdte`, `czt`, `hpge`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub semiconductor: Option<String>,
     /// Deposit position of the sample pulse [mm]; default: mesh centre.
@@ -162,7 +167,7 @@ fn default_ref_t() -> f64 {
     293.15
 }
 
-pub const SEMICONDUCTORS: &[&str] = &["silicon", "si", "cdte", "hpge", "ge"];
+pub const SEMICONDUCTORS: &[&str] = &["silicon", "si", "cdte", "czt", "cdznte", "hpge", "ge"];
 pub const MESH_UNITS: &[(&str, f64)] = &[("m", 1.0), ("mm", 1e-3), ("cm", 1e-2), ("um", 1e-6)];
 
 /// Parses a tag key ("6") of a map in the physics block.
@@ -187,7 +192,11 @@ impl PhysicsConfig {
         let mut bad = |p: String, m: String| out.push(DfError::invalid(format!("physics.{p}"), m));
         let pos = |v: f64| v.is_finite() && v > 0.0;
         match &self.mesh {
-            MeshConfig::Box { size_mm, cells } => {
+            MeshConfig::Box {
+                size_mm,
+                cells,
+                pixel_anode_mm,
+            } => {
                 if !size_mm.iter().all(|v| pos(*v)) {
                     bad("mesh.size_mm".into(), "sizes must be > 0".into());
                 }
@@ -196,6 +205,15 @@ impl PhysicsConfig {
                         "mesh.cells".into(),
                         "cells must be ≥ 1 and at most 400 000 in total".into(),
                     );
+                }
+                if let Some([px, py]) = pixel_anode_mm {
+                    if !(pos(*px) && pos(*py) && *px < size_mm[0] && *py < size_mm[1]) {
+                        bad(
+                            "mesh.pixel_anode_mm".into(),
+                            "pixel_anode_mm must satisfy 0 < px < size_mm[0] and 0 < py < size_mm[1]"
+                                .into(),
+                        );
+                    }
                 }
             }
             MeshConfig::Cylinder {
@@ -311,7 +329,7 @@ impl PhysicsConfig {
                 if !SEMICONDUCTORS.contains(&s.to_ascii_lowercase().as_str()) {
                     bad(
                         "electrostatics.semiconductor".into(),
-                        format!("unknown '{s}' (silicon|cdte|hpge)"),
+                        format!("unknown '{s}' (silicon|cdte|czt|hpge)"),
                     );
                 }
             }

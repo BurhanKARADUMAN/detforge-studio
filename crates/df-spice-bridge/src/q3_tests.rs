@@ -5,6 +5,35 @@
 use super::*;
 use df_catalog::Catalog;
 use df_engine_lod0::{run_lod0_electronics, SensorPulseEvent};
+use std::sync::atomic::{AtomicU32, Ordering};
+
+/// Temporary directory unique to this process and call, removed on drop (also when a test fails).
+struct TestDir(PathBuf);
+
+impl TestDir {
+    fn new(tag: &str) -> Self {
+        static N: AtomicU32 = AtomicU32::new(0);
+        let n = N.fetch_add(1, Ordering::Relaxed);
+        let d = std::env::temp_dir().join(format!("df_q3_{tag}_{}_{n}", std::process::id()));
+        // a killed process may have left a directory under a recycled process id
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        Self(d)
+    }
+}
+
+impl std::ops::Deref for TestDir {
+    type Target = Path;
+    fn deref(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TestDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 fn closed_form_v(t: f64, rf: f64, tr: f64, tf: f64, tau: f64) -> f64 {
     let lp = |a: f64| a / (a - tau) * ((-t / a).exp() - (-t / tau).exp());
@@ -20,7 +49,7 @@ fn behavioral_tia_matches_ngspice() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let cat = Catalog::load_from_dir(&root.join("library")).unwrap();
     let circuit = cat.get("circuit.tia_fast_ideal").unwrap();
-    let work = env::temp_dir().join("df_q3_ngspice");
+    let work = TestDir::new("ngspice");
     let rf = 1000.0;
     let mut worst_peak = 0.0f64;
     let mut worst_shape = 0.0f64;

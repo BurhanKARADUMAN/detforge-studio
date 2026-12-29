@@ -1,6 +1,15 @@
 const $ = (id) => document.getElementById(id);
 // fem.js / cad3d.js (separate modules) read the current project and trigger 3D redraws
 window.dfGetProject = () => project;
+window.dfGetAppState = () => appState;
+window.dfGetCurrentLang = () => currentLang;
+window.dfActivateTab = (tabName) => activateTab(tabName);
+window.dfSelectTreeNode = (nodeId) => {
+  selectedNode = nodeId;
+  document.querySelector(".workbench")?.classList.remove("inspector-collapsed");
+  renderTree();
+  renderInspector();
+};
 window.dfDraw3D = () => draw3D();
 // fem.js empty state: "add a FEM block" attaches a physics block to the open project
 window.dfSetPhysics = (physics) => {
@@ -155,6 +164,11 @@ const I18N = {
     ttlOpticsDetector: "+Z yüzeyinde SiPM/PMT dedektörü",
     opticsLblCrystal: "Kristal",
     opticsLblFinish: "Sargı Yüzeyi",
+    opticsLblArray: "SiPM Dizisi",
+    opticsLblLut: "Açısal LUT",
+    opticsArrayTitle: "Çoklu SiPM Işık Paylaşımı &amp; Anger Haritası",
+    opticsArrayHint: "Çoklu SiPM ısı haritası ve Anger konum kestirimi için 2×2, 4×4 veya 8×8 seçin.",
+    opticsKpiAnger: "Anger (x, y) / DOI σ_xy",
     opticsLblGrease: "Yağ",
     opticsLblDetector: "Dedektör",
     opticsLblPhotons: "Foton",
@@ -181,7 +195,7 @@ const I18N = {
     opticsThEscaped: "Kaçan",
     opticsThLost: "Kayıp",
     opticsThMeanNs: "Ort. varış [ns]",
-    opticsCompareNote: "Her yüzey için {n} foton. lut_davis: Davis LUT henüz dahil değil, motor dağınık yaklaşım kullanır (σ = 0.1 rad).",
+    opticsCompareNote: "Her yüzey için {n} foton. ground: UNIFIED mikrofaset Fresnel; analytic_lut: analitik Fresnel/PTFE tablosu (gerçek DAVIS değildir); gerçek Geant4 RealSurface 2.2 DAVIS LUT için realsurface_davis seçin (LSO/LYSO).",
     opticsKpiEmitted: "Yayılan foton",
     opticsKpiDetected: "Tetiklenen",
     opticsKpiLce: "Işık Toplama Verimi (LCE)",
@@ -192,10 +206,10 @@ const I18N = {
     lblOptics: "Optik",
     tabOptuq: "Optimizasyon & UQ",
     ttlTabOptuq: "Tasarım optimizasyonu (Bayes, Pareto) ve belirsizlik nicemlemesi (Sobol, MC-UQ)",
-    ttlOptuqRho: "Bayes modu için GP çekirdek ölçeği (rho > 0 korelasyonlu girdi üretir)",
+    ttlOptuqRho: "UQ modu girdi korelasyonu rho ∈ [0, 1) (0 = bağımsız; > 0 Gauss kopula)",
     optuqLblMode: "Mod",
     optuqModeBayes: "Bayesian Optimizasyon",
-    optuqModeUq: "MC UQ (Sobol)",
+    optuqModeUq: "MC UQ (Sobol · Saltelli/Jansen)",
     optuqModePareto: "Pareto Frontu",
     optuqLblBench: "Benchmark",
     optuqLblSeed: "Seed",
@@ -217,7 +231,7 @@ const I18N = {
     optuqKpiLml: "GP LML",
     optuqKpiMean: "Ortalama μ",
     optuqKpiStd: "Std σ",
-    optuqKpiSobol: "Sobol S₁ / Sₜ",
+    optuqKpiSobol: "Sobol S₁ / S_T (Saltelli/Jansen)",
     optuqKpiCi95: "%95 CI",
     optuqKpiFront: "Pareto noktası",
     optuqKpiDom: "Baskın edilen",
@@ -548,6 +562,28 @@ const I18N = {
     thMeanPe: "Ort. PE",
     errProjectLoad: "Proje yükleme hatası",
     btnRunFem: "▶ Yalnız FEM Çalıştır",
+    btnFemToField: "→ Alanı Ramo / 3B MCA'ya Gönder",
+    btnFemCompareCzt: "⚖ Düzlemsel vs Pikselli CZT (Küçük Piksel MCA)",
+    lblFemCztIrrad: "Işınlama:",
+    optFemCztCathode: "Katot (varsayılan)",
+    optFemCztAnode: "Anot",
+    optFemCztSide: "Yan",
+    femCztTitle: "Küçük Piksel Etkisi: Düzlemsel vs 2×2 mm Pikselli CZT (662 keV, 3B FEM + XCOM/Compton/Ramo MCA)",
+    femCztLgPlanar: "Düzlemsel CZT (delik kuyruklanması)",
+    femCztLgPixel: "Pikselli CZT (2×2 mm)",
+    femCztMcaTitle: "662 keV Fotopik Spektrum Karşılaştırması (3B MCA)",
+    femCztCceTitle: "Derinliğe Bağlı CCE(z) & Ağırlık Potansiyeli Φw(z)",
+    femCztMPhiw: "Φw(L/2) Piksel vs Düzlemsel",
+    femCztMCce: "Ortalama CCE (%)",
+    femCztMTail: "Delik Kuyruk Oranı (%)",
+    femCztMFwhm: "Fotopik FWHM (keV)",
+    femCztPixelGain: "pikselli kazanç",
+    femCztHoleTail: "kuyruk değişimi",
+    femCztRunning: "3B FEM (Düzlemsel + Pikselli CZT) ve 662 keV Hecht/Ramo MCA çözülüyor…",
+    femCztDone: "Küçük Piksel karşılaştırması hazır: CCE {ccePx}% vs {ccePl}% (Φw={phiPx})",
+    femNoElectrostatics: "Bu projede elektrostatik FEM bloğu yok (ör. fem_czt_pixelated veya fem_cdte_detector açın).",
+    femExportingField: "3B FEM elektrostatik ve ağırlık potansiyeli aktarılıyor…",
+    femExportedField: "3B FEM alanı aktarıldı: {path} (Φw(orta) = {phiw})",
     femHeat: "Isı",
     femStructural: "Yapısal",
     femElectrostatics: "Elektrostatik",
@@ -832,6 +868,12 @@ const I18N = {
     imgLblAxis: "Kesit ekseni",
     imgLblSlice: "Kesit",
     btnRunImaging: "▶ Görüntüleme Çalıştır",
+    btnImgUploadCsv: "↑ Veri CSV",
+    btnImgImportRoot: "↑ ROOT (.root)",
+    imgRootNeedPath: "Önce çalışma alanı içi .root dosya yolunu girin (örn. runs/sim.root).",
+    imgMsgRootDone: "ROOT verisi yeniden yapılandırıldı",
+    imgUploadMuonUnsupported: "CSV yükleme FBP/OSEM sinogramı, Compton liste modu veya 12 sütunlu müon izi içindir.",
+    imgMsgUploadedDone: "CSV verisi yeniden yapılandırıldı",
     imgViewTitle: "Yeniden Yapılandırılmış Görüntü (kesit)",
     imgProfilesTitle: "Satır / Sütun Profilleri",
     imgMsgRunning: "Yeniden yapılandırma çalıştırılıyor…",
@@ -909,6 +951,11 @@ const I18N = {
     neutLblPoints: "Nokta",
     neutLblSeed: "Seed",
     btnRunNeutron: "▶ Nötron / PSD Çalıştır",
+    btnNeutUploadCsv: "↑ Dalga Formu CSV",
+    neutLblBase: "Taban (N)",
+    neutLblShortGate: "Kısa Kapı (N)",
+    neutLblSplit: "PSD Kesim",
+    neutMsgCsvDone: "Dalga formu CSV analiz edildi",
     imgLblEvents: "Olay",
     imgLblEres: "ΔE FWHM @662 keV (%)",
     imgViewTitleCompton: "LM-MLEM görüntüsü (kaynak düzlemi, + gerçek kaynaklar)",
@@ -920,11 +967,235 @@ const I18N = {
     imgMetricPeakErr: "Tepe → en yakın kaynak",
     tabPcb: "PCB Tasarımı",
     pcbLblBoard: "Kart",
-    pcbBoardCarrier: "LYSO SiPM + Hızlı TIA taşıyıcı (2 katman)",
+    pcbAnHeading: "Analiz",
+    pcbAnSub: "TIA taşıyıcı kartı: yerleşim, yönlendirme, parazitik çıkarımı, darbe etkisi ve Gerber çıktısı.",
+    pcbBoardCarrier: "LYSO SiPM + Hızlı TIA taşıyıcı",
     pcbBoardFaulty: "Kasıtlı hatalı kart (DRC gösterimi)",
+    pcbLblStackup: "Katman",
+    pcbStack2: "2 katman FR-4",
+    pcbStack4: "4 katman FR-4 (GND düzlemi)",
     pcbLblRouter: "Yönlendirici",
     pcbLblSilk: "Serigrafi",
+    btnPcbSyncProj: "⇄ Projeden Al",
     btnRunPcb: "▶ Yerleştir, Yönlendir &amp; Denetle",
+    pcbLblComp: "Bileşen",
+    btnPcbRotate: "↻ 90°",
+    pcbTipRotate: "Seçili bileşeni 90° döndür (R)",
+    btnPcbApplyMove: "Taşı &amp; Yeniden Yönlendir",
+    btnPcbResetLayout: "Yerleşimi Sıfırla",
+    btnPcbSaveLayout: "💾 JSON Kaydet",
+    btnPcbLoadLayout: "📂 JSON Yükle",
+    pcbMsgLayoutSaved: "Yerleşim JSON olarak kaydedildi",
+    pcbMsgLayoutLoaded: "Yerleşim JSON dosyasından yüklendi ({n} bileşen)",
+    pcbErrLayoutJson: "Geçersiz yerleşim JSON dosyası: {detail}",
+    pcbCollisionComp: "⚠ Çakışma: {comp} ↔ {others}",
+    pcbCollisionEdge: "⚠ Kart kenarı açıklık ihlali: {comp}",
+    btnPcbParts: "🔍 Komponent Ara",
+    pcbTipParts: "Komponent ara ve ekle (kart görünümü odaktayken A)",
+    partsTitle: "Komponent Ara ve Ekle",
+    partsClose: "Kapat (Esc)",
+    partsQueryLbl: "Aranan",
+    partsQueryPh: "MPN, ad, LCSC no veya kılıf",
+    partsSearch: "Ara",
+    partsSource: "Kaynak",
+    partsSrcAll: "Tüm kaynaklar",
+    partsSrcLocal: "Yerel kütüphane",
+    partsSrcKicad: "KiCad",
+    partsSrcJlc: "JLCSearch (LCSC)",
+    partsSrcEasyeda: "EasyEDA/LCSC",
+    partsSrcSample: "Sentetik örnek",
+    partsKind: "Tür",
+    partsKindAny: "Hepsi",
+    partsSymbol: "Sembol",
+    partsFootprint: "Kılıf",
+    partsPkgPh: "örn. SOT-23",
+    partsCatAll: "Hepsi",
+    partsCatNone: "(kaynakta yok)",
+    partsResults: "Arama sonuçları",
+    partsShown: "{total} sonuçtan {n} tanesi gösteriliyor",
+    partsStockShort: "stok {n}",
+    partsSearching: "Aranıyor…",
+    partsLoading: "Önizleme yükleniyor…",
+    partsFound: "{n} sonuç",
+    partsNone: "bulunamadı",
+    partsIndexPartial: "dizin kısmi: {n}/{total} kütüphane; aynı aramayı yineleyince sürer",
+    partsRetry: "Yeniden dene",
+    partsSearchLocal: "Yerel kütüphanede ara",
+    partsHintStart: "Aramak için yazıp Enter'a basın. Ağa yalnız siz arama yapınca çıkılır.",
+    partsNotFound: "Bulunamadı. Başka bir ad, kılıf veya kaynak deneyin.",
+    partsNoResultErr: "Sonuç alınamadı; nedeni yukarıda yazıyor.",
+    partsFilteredOut: "{n} sonucun hiçbiri süzgece uymuyor.",
+    partsPickHint: "Önizleme için soldan bir sonuç seçin.",
+    partsNotInSource: "kaynakta yok",
+    partsMpn: "MPN",
+    partsManufacturer: "Üretici",
+    partsPackage: "Kılıf",
+    partsCategory: "Kategori",
+    partsDescription: "Açıklama",
+    partsLcsc: "LCSC no",
+    partsStock: "Stok",
+    partsPrice: "Birim fiyat (kaynağın bildirdiği)",
+    partsDatasheet: "Datasheet",
+    partsCourtyard: "Courtyard",
+    partsLicense: "Lisans",
+    partsUnit: "Birim",
+    partsSkipped: "{n} çizim öğesi önizlemede gösterilmiyor (dosyada duruyor).",
+    partsCustomPads: "{n} özel biçimli ped sınır kutusuyla gösteriliyor.",
+    partsNotes: "Kaynak notları ({n})",
+    parts3d: "3B model",
+    parts3dReady: "var ({fmt}, {kb} kB)",
+    parts3dAvailable: "kaynakta var; eklerken indirilir",
+    parts3dReferenced: "kaynak yalnız dosya adını veriyor, indirilmez: {file}",
+    partsCheckOk: "Pin ve pedler uyuşuyor ({pins} pin, {pads} ped)",
+    partsCheckPartial: "Pin/ped karşılaştırması yapılamadı",
+    partsCheckBad: "Tutarlılık sorunu var",
+    partsIssNoPins: "Sembolde pin yok",
+    partsIssPinNumber: "Numarasız sembol pini var",
+    partsIssNoSymbol: "Sembol kaynakta yok",
+    partsIssNoFootprint: "Kılıf kaynakta yok",
+    partsIssPadSize: "Ped ölçüsü sıfırdan büyük değil",
+    partsIssUnit: "Ölçü mm için şüpheli büyük",
+    partsIssDrill: "Delik pedden küçük değil",
+    partsIssCourtyard: "Kılıfta courtyard çizimi yok",
+    partsIssPinNoPad: "Pedi olmayan pinler",
+    partsIssPadNoPin: "Sembolde karşılığı olmayan pedler",
+    partsIssThermal: "Isıl ped (eşleştirme dışı)",
+    partsAcceptMismatch: "Sorunları gördüm, yine de ekle",
+    partsInstall: "İndir ve kütüphaneye ekle",
+    partsInstallPlace: "İndir ve Projeye Ekle",
+    partsPlace: "Projeye Ekle",
+    partsAddBom: "BOM'a ekle",
+    partsAdding: "Ekleniyor…",
+    partsMsgStored: "Yerel kütüphaneye kaydedildi ({id}); BOM satırı eklendi",
+    partsMsgBom: "BOM satırı eklendi ({id})",
+    partsBomTitle: "BOM: {rows} satır, {n} adet",
+    partsBomEmpty: "BOM boş.",
+    partsBomNote: "Liste bu tarayıcıda saklanır.",
+    partsBomCsv: "⬇ BOM CSV",
+    partsBomRemove: "Satırı sil",
+    partsRefs: "Referanslar",
+    partsNoPlace: "Kılıf kaynakta yok: bu parça karta yerleştirilemez.",
+    partsMsgLibrary: "Yerel kütüphanede: {id}",
+    partsBomDocTitle: "Bu belgenin BOM'u: {rows} satır, {n} adet",
+    partsBomDocNote: "Karttaki parçalardan üretilir ve belgeyle birlikte kaydedilir.",
+    partsQty: "Adet",
+    partsValue: "Değer",
+    partsConsentTitle: "Sembol ve kılıf için EasyEDA/LCSC onayı gerekir",
+    partsConsentCheck: "Koşulları okudum; kullanımım kişisel ve ticari değil",
+    partsConsentAccept: "Onayla ve önizle",
+    partsConsentUnavailable: "EasyEDA onayı kaydedilemiyor (ayar konumu bulunamadı); bu kaynak kapalı.",
+    partsErrEmpty: "aranacak metni yazın",
+    partsErrServer: "DetForge sunucusuna ulaşılamıyor",
+    partsErrNotFound: "kaynakta bulunamadı",
+    partsErrMismatch: "tutarlılık sorunu var; eklemek için onay gerekir",
+    partsErrTooLarge: "yanıt boyut sınırını aşıyor",
+    partsErrRate: "hız sınırına takıldı; biraz bekleyip yeniden deneyin",
+    partsErrUpstream: "kaynak beklenmeyen yanıt verdi",
+    partsErrOffline: "çevrimdışı; yerel kütüphane çalışır",
+    partsErrConsent: "EasyEDA onayı gerekli",
+    partsErrOther: "istek başarısız",
+    partsSrcNexar: "Nexar (Octopart)",
+    partsSrcDigikey: "DigiKey",
+    partsSrcMouser: "Mouser",
+    partsSrcManual: "Elle girilen",
+    partsSrcKeyNote: "Anahtarlı kaynaklar kotanızı kullanır; yalnız seçildiklerinde aranır.",
+    partsKeyOff: "Anahtar olmadığı için kapalı: {list}",
+    partsErrKeyMissing: "API anahtarı tanımlı değil",
+    partsErrKeyRejected: "API anahtarı kabul edilmedi",
+    partsErrInput: "girdi eksik ya da geçersiz",
+    partsErrExists: "aynı adlı elle girilmiş parça var",
+    partsSnapMagic: "SnapMagic'te ara ↗",
+    partsSnapMagicTip: "SnapMagic sitesindeki aramayı yeni sekmede açar; DetForge oradan veri almaz.",
+    partsLifecycle: "Yaşam döngüsü",
+    partsProductPage: "Ürün sayfası",
+    partsParams: "Parametreler ({n})",
+    partsSearchOnly: "Bu kaynak yalnız arama ve parametre verir; sembol ve kılıf taşımaz.",
+    partsManualOpen: "Elle parça oluştur",
+    partsManualFrom: "Datasheet'ten elle oluştur",
+    partsManualTitle: "Datasheet'ten elle parça oluşturma",
+    partsManualVerify: "Elle doğrulanmalı",
+    partsManualVerifyText: "Ped ölçüleri yaklaşık IPC-7351 hesabıdır. Üretimden önce datasheet'teki önerilen ped çizimiyle karşılaştırın.",
+    partsManualStep1: "1. Kimlik",
+    partsManualStep2: "2. Pin tablosu",
+    partsManualStep3: "3. Kılıf ölçüleri",
+    partsManualStep4: "4. Denetle ve kaydet",
+    partsManualBack: "Geri",
+    partsManualNext: "İleri",
+    partsManualCancel: "Aramaya dön",
+    partsManualReset: "Formu temizle",
+    partsManualSave: "Yerel kütüphaneye kaydet",
+    partsManualOverwrite: "Var olan parçanın üzerine yaz",
+    partsManualName: "Parça adı (zorunlu)",
+    partsManualRefdes: "Referans harfi",
+    partsManualSheetUrl: "Datasheet bağlantısı",
+    partsManualSheetRef: "Datasheet sayfa / tablo / sürüm",
+    partsManualPkgName: "Kılıf adı",
+    partsManualPinNo: "No",
+    partsManualPinName: "Ad",
+    partsManualPinType: "Elektriksel tür",
+    partsManualPinAdd: "+ Pin ekle",
+    partsManualPinDel: "Pini sil",
+    partsManualPaste: "Tablodan yapıştır",
+    partsManualPasteHint: "Her satır bir pin: numara, ad, tür (sekme, virgül ya da noktalı virgülle ayrılmış). Tür boş kalabilir.",
+    partsManualPasteUse: "Pin tablosunu bununla değiştir",
+    partsManualPasteBad: "Okunamayan satırlar: {list}",
+    partsManualPins: "{n} pin",
+    partsManualKind: "Kılıf biçimi",
+    partsManualGull: "Dışa bükük bacak (SOIC, SOT, QFP)",
+    partsManualNoLead: "Bacaksız (DFN, QFN)",
+    partsManualChip: "İki uçlu çip (R, C)",
+    partsManualHole: "Delikli (DIP, sıra bağlantı)",
+    partsManualDensity: "Yoğunluk düzeyi",
+    partsManualDensityA: "A: en büyük ped",
+    partsManualDensityB: "B: olağan",
+    partsManualDensityC: "C: en küçük ped",
+    partsManualPerSide: "Sol/sağ kenarda konum sayısı",
+    partsManualPerEnd: "Alt/üst kenarda konum sayısı (0 = iki kenarlı)",
+    partsManualColumn: "Bir sütundaki delik sayısı",
+    partsManualColumns: "Sütun sayısı",
+    partsManualColSpacing: "Sütun aralığı (mm)",
+    partsManualDrill: "Delik çapı (mm)",
+    partsManualPadDia: "Ped çapı (mm)",
+    partsManualSkip: "Bacaksız konumlar (örn. 5)",
+    partsManualPitch: "Adım e (mm)",
+    partsManualSpan: "L: bacak uçları arası (mm)",
+    partsManualSpanEnd: "L alt/üst (boş = aynı)",
+    partsManualLeadLen: "T: lehimlenen boy (mm)",
+    partsManualLeadWid: "W: bacak genişliği (mm)",
+    partsManualBodyX: "Gövde X, en büyük (mm)",
+    partsManualBodyY: "Gövde Y, en büyük (mm)",
+    partsManualEp: "Isıl ped X × Y (mm, boş = yok)",
+    partsManualEpNo: "Isıl ped numarası",
+    partsManualMin: "min",
+    partsManualMax: "max",
+    partsManualOrder: "Konumlar sol üstten başlar, saat yönünün tersine sayılır. Ondalık ayırıcı nokta ya da virgül olabilir.",
+    partsManualLand: "Ped hesabı",
+    partsManualLandSides: "Sol/sağ: Z {z}, G {g}, X {x} mm",
+    partsManualLandEnds: "Alt/üst: Z {z}, G {g}, X {x} mm",
+    partsManualGoals: "Hedefler: burun {toe}, topuk {heel}, yan {side}, courtyard {cy} mm; F {f}, P {p} mm",
+    partsManualGap: "En dar ped aralığı: {n} mm",
+    partsManualUserPads: "Delik ve ped çapı sizin girdiğiniz değerlerdir.",
+    partsManualBadNumber: "Sayı değil: {field}",
+    panelEnlarge: "Paneli büyüt",
+    panelRestore: "Paneli eski boyutuna getir (Esc)",
+    pcbTipUndo: "Son taşımayı geri al (Ctrl+Z)",
+    pcbTipRedo: "Geri alınanı yinele (Ctrl+Y)",
+    pcbTipZoomIn: "Yakınlaştır (+)",
+    pcbTipZoomOut: "Uzaklaştır (-)",
+    btnPcbFit: "Sığdır",
+    pcbLblGrid: "Izgara",
+    pcbKeysHint: "tekerlek: yakınlaştır · boş yeri sürükle: kaydır · oklar: 0,5 mm oynat · R: 90° döndür",
+    pcbMoveHint: "Bileşenleri kart üzerinde doğrudan fareyle sürükleyin veya koordinat girip yeniden yönlendirin.",
+    btnPcbDownloadZip: "⬇ Gerber ZIP",
+    btnPcbDownloadKicad: "⬇ KiCad (.kicad_pcb)",
+    btnPcbDownloadSvg: "⬇ SVG",
+    pcbMsgSynced: "Proje R_f / BW / Q değerleri aktarıldı",
+    pcbMsgNoProj: "Aktif projede R_f / BW / Q parametresi yok",
+    pcbMsgZipDone: "Gerber + KiCad ZIP indirildi",
+    pcbMsgKicadDone: "KiCad (.kicad_pcb) indirildi",
+    pcbMsgSvgDone: "Kart SVG indirildi",
+    pcbDragTip: "Taşımak için sürükleyin",
+    pcbMsgRunFirst: "Önce kartı çalıştırın",
     pcbLayoutTitle: "Kart yerleşimi · hava telleri → yönlendirilmiş bakır",
     pcbLegend: "kırmızı F.Cu · mavi B.Cu · beyaz via · turuncu ped",
     pcbPulseTitle: "TIA çıkış darbesi: ideal vs çıkarılan parazitiklerle",
@@ -955,6 +1226,7 @@ const I18N = {
     pcbAdviceTitle: "Yerleşim önerileri (df-pcb kural tabanlı analiz)",
     pcbAdvice2: "Mevcut 2 katmanlı kart",
     pcbAdvice4: "Aynı yerleşim, 4 katman",
+    pcbRinging: "Çınlama kenarı dikleştiriyor: yükselme süresi {bare} ns yerine {board} ns. Zamanlama kazancı sayılmaz.",
     pcbAdviceFaulty: "Bu kart DRC'yi göstermek için kasıtlı hatalarla gelir; her kural kodu için ilk ihlal:",
     pcbDrcPass: "GEÇTİ",
     pcbDrcFail: "KALDI",
@@ -1031,6 +1303,8 @@ const I18N = {
     specAdvLblLive: "Canlı Süre (s)",
     specAdvLblArea: "Alan (cm²)",
     specAdvLblHypermet: "Hypermet EMG Uyum",
+    specAdvLblAutoCal: "Oto Kalibrasyon (Cs/Co)",
+    btnSpectroUpload: "↑ Spektrum (.csv/.mca/.spe/.chn)",
     btnSpectroN42Upload: "↑ N42.42 Yükle",
     btnSpectroN42Download: "↓ N42.42 İndir",
     btnSpectroN42Parse: "XML Doğrula",
@@ -1154,6 +1428,337 @@ const I18N = {
     aboutChangelogMissing: "CHANGELOG.md bulunamadı.",
     aboutChangelogEmpty: "(boş)",
     aboutVersionLoadFailed: "Sürüm bilgisi alınamadı (sunucu çalışıyor mu?).",
+    ucmpTitle: "Ölçümümü karşılaştır",
+    ucmpExpNote: "Deneysel nitel karşılaştırma akışı: yüklenen ölçüm dosyası fit girdisi olarak kullanılmaz; kurulum bilgileri eksikse kapı kapalı kalır.",
+    ucmpBtnRun: "▶ Ölçümümü Karşılaştır",
+    ucmpBtnRunning: "⏳ Karşılaştırılıyor…",
+    ucmpBtnFile: "📂 Ölçüm Dosyası Yükle",
+    ucmpNoFile: "Dosya seçilmedi (.csv, .mca, .json, .n42, .chn)",
+    ucmpLblRun: "Simülasyon Koşusu",
+    ucmpNoRuns: "— arşivlenmiş çalışma yok —",
+    ucmpLblRole: "Veri Rolü",
+    ucmpRoleCalib: "Ayar (kalibrasyon)",
+    ucmpRoleVal: "Sınama (doğrulama)",
+    ucmpLblStudyId: "Çalışma ID",
+    ucmpPhStudyId: "varsayılan",
+    ucmpLblPreset: "Kurulum",
+    ucmpPresetActive: "Aktif proje kurulumu",
+    ucmpPresetLyso: "LYSO 3×3×20 mm + SiPM (29.5 V, 21 °C)",
+    ucmpPresetNai: "NaI(Tl) + PMT (950 V, 22 °C)",
+    ucmpPresetLabr3: "LaBr₃:Ce + SiPM (55 V, 20 °C)",
+    ucmpPresetCustom: "Özel kurulum",
+    ucmpLblCrystal: "Kristal",
+    ucmpPhCrystal: "örn. LYSO 3x3x20 mm",
+    ucmpLblSensor: "Sensör",
+    ucmpPhSensor: "örn. SiPM 3x3 mm",
+    ucmpLblBias: "Gerilim [V]",
+    ucmpLblTemp: "Sıcaklık [°C]",
+    ucmpLblElec: "Elektronik",
+    ucmpPhElec: "opsiyonel (ör. Fast TIA)",
+    ucmpLblNorm: "Normalizasyon",
+    ucmpNormArea: "Alan (integral)",
+    ucmpNormPeak: "Tepe yüksekliği",
+    ucmpNormLs: "En küçük kareler (χ²)",
+    ucmpNormLive: "Canlı süre oranı",
+    ucmpNormNone: "Ölçeksiz (1.0×)",
+    ucmpLblAlign: "Fotopik hizala",
+    ucmpStatusIdle: "Ölçüm dosyası yükleyin, kurulumu ve veri rolünü (ayar/sınama) seçip Karşılaştır'a basın.",
+    ucmpNeedFile: "Önce bir ölçüm dosyası seçin (.csv, .mca, .json, .n42, .chn).",
+    ucmpNeedRun: "Arşivlenmiş simülasyon koşusu bulunamadı; önce 'Çalışmayı Hesapla' ile bir çalışma üretin.",
+    ucmpOverlayTitle: "Üst Üste Spektrum (Ölçüm vs Ölçekli Simülasyon)",
+    ucmpResidTitle: "Artık Grafiği: (Ölçüm − Simülasyon) / σ [σ]",
+    ucmpSynthBanner: "⚠ SENTETİK ÖRNEK VERİ — ÖLÇÜM DEĞİL (NOT A MEASUREMENT): Bu dosya sentetik örnek veri olarak işaretlidir; gerçek ölçüm değildir ve bağımsız sınama etiketi verilmez.",
+    ucmpGateClosed: "⛔ Karşılaştırma kapısı kapalı — eksik veya geçersiz kurulum alanları:",
+    ucmpSplitIndep: "✓ Bağımsız sınama (bağımsız sınama): Bu dosya ayar verisiyle örtüşmüyor ve sentetik değil.",
+    ucmpSplitCalib: "ℹ Veri rolü: Ayar (kalibrasyon) olarak kaydedildi (SHA-256 sızıntı denetimi etkin).",
+    ucmpSplitLeak: "⚠ VERİ SIZINTISI TESPİT EDİLDİ (bağımsız sınama değil):",
+    ucmpSplitValNote: "ℹ Veri rolü: Sınama (doğrulama) — sentetik veri veya uyarı nedeniyle bağımsız sınama etiketi verilmedi.",
+    ucmpMetricChi2: "Uyum İyiliği (χ²/ndf)",
+    ucmpMetricPeak: "Tepe Farkı (Δμ = Ölçüm − Sim; artıkla aynı işaret)",
+    ucmpMetricFwhm: "FWHM Farkı (ΔFWHM = Ölçüm − Sim)",
+    ucmpMetricAudit: "Veri Rolü & Ölçek",
+    ucmpAxisCounts: "Sayım [adet]",
+    ucmpAxisLogCounts: "log₁₀(Sayım+1)",
+    ucmpAxisPull: "Artık (Ölçüm−Sim)/σ [σ]",
+    ucmpEmptyOverlay: "Ölçüm dosyası yükleyip ▶ Ölçümümü Karşılaştır'a basın",
+    ucmpEmptyResid: "Karşılaştırma sonrası artık grafiği (O−E)/σ burada çizilir",
+    ucmpLblUserCompare: "Ölçüm Karşılaştırma",
+    ucmpDone: "Karşılaştırma tamamlandı",
+    ucmpBtnExportJson: "⬇ Rapor JSON",
+    ucmpBtnExportHtml: "⬇ Rapor HTML",
+    ucmpExportNeedCompare: "Rapor dışa aktarmak için önce bir karşılaştırma çalıştırın.",
+    ucmpExportedJson: "Karşılaştırma raporu JSON olarak indirildi",
+    ucmpExportedHtml: "Karşılaştırma raporu HTML olarak indirildi",
+    ucmpLblReportExport: "Rapor Dışa Aktarma",
+    uqMcaTitle: "Belirsizlik Bütçesi (Enerji FWHM)",
+    uqBtnOpenDetail: "Detaylı Bütçe (Opt & UQ) →",
+    uqBudgetTitle: "Belirsizlik Bütçesi",
+    uqExpNote: "Deneysel belirsizlik yayılımı (Sobol/MC): kaynağı belirtilmeyen girdiler otomatik olarak \"varsayım\" etiketi alır; sonuçlar henüz gerçek laboratuvar ölçümleriyle doğrulanmadı.",
+    uqBtnSync: "⇄ Aktif Çalışmadan Al",
+    uqBtnReset: "Varsayılanlar",
+    uqBtnRun: "▶ Belirsizlik Bütçesi Hesapla",
+    uqBtnRunning: "⏳ Hesaplanıyor…",
+    uqLblObs: "Sonuç",
+    uqObsFwhm: "Enerji FWHM [%]",
+    uqObsLce: "LCE — Işık Toplama Verimi [%]",
+    uqObsCtr: "CTR — Zamanlama Çözünürlüğü [ps]",
+    uqObsEff: "Algılama Verimi [%]",
+    uqLblSampling: "Örnekleme",
+    uqLblSamples: "Örnek (N)",
+    uqLblStatCounts: "İstatistik Sayım",
+    uqLblRho: "Korelasyon ρ",
+    uqStatusIdle: "Sonuç ve girdi belirsizliklerini düzenleyip Hesapla'ya basın.",
+    uqColParam: "Girdi Parametresi",
+    uqColNominal: "Nominal",
+    uqColUnc: "± Belirsizlik",
+    uqColDist: "Dağılım",
+    uqColSource: "Belirsizlik Kaynağı",
+    uqDistNormal: "Normal (1σ)",
+    uqDistUniform: "Düzgün (±a)",
+    uqDistTriangular: "Üçgen (±a)",
+    uqSrcDatasheet: "veri sayfası",
+    uqSrcUser: "kullanıcı",
+    uqSrcAssumption: "varsayım",
+    uqSrcUnspecified: "belirtilmedi (→ varsayım)",
+    uqSrcStat: "istatistik",
+    uqAutoTag: "oto",
+    uqChartTitle: "Belirsizlik Katkı Çubuk Grafiği (Toplam Varyans Payı [%])",
+    uqBreakdownTitle: "Bileşen Sıralaması & Kaynak Etiketleri (Sobol)",
+    uqColContrib: "Bileşen",
+    uqColSourceShort: "Kaynak",
+    uqColShare: "Pay [%]",
+    uqAxisShare: "Toplam Varyans Payı [%]",
+    uqAxisContrib: "Bileşen",
+    uqKpiResult: "Değer ± Toplam Belirsizlik (1σ)",
+    uqKpiCi: "Güven Aralıkları (%68 / %95)",
+    uqKpiDecomp: "İstatistik vs Parametre Ayrımı",
+    uqKpiDominant: "Baskın Katkı & Kaynak Denetimi",
+    uqStatLabel: "İstatistik (sonlu sayım)",
+    uqNoneLabel: "Yok",
+    uqEmptyChart: "Katkı çubuk grafiği için ▶ Belirsizlik Bütçesi Hesapla'ya basın",
+    uqEmptyTable: "Henüz belirsizlik bütçesi hesaplanmadı.",
+    uqDone: "Belirsizlik bütçesi hesaplandı",
+    uqLblBudget: "Belirsizlik Bütçesi",
+    uqBannerAssumed: "⚠ Kaynak denetimi: {assumed} girdi \"varsayım\" etiketli ({unspec} tanesi kaynak belirtilmediği için otomatik atandı).",
+    uqBannerVerified: "✓ Kaynak denetimi: Tüm girdi belirsizlikleri veri sayfası veya kullanıcı kaynağı ile etiketlendi (varsayım yok).",
+    uqMcaNoteFmt: "%95 CI: [{lo}, {hi}] % · Baskın: {dom} · Varsayım etiketli girdi: {assumed} (otomatik: {unspec})",
+    uqSyncedFromRun: "Aktif çalışmadan nominal değerler aktarıldı.",
+    uqNoRunToSync: "Aktarılacak aktif çalışma veya fit yok; hesap yapılmadı. Demo girdi için onay kutusunu işaretleyin.",
+    uqLblDemoMode: "Demo girdi (ölçüm değil)",
+    uqBtnDemoPreset: "Demo Girdileri",
+    uqBtnExportJson: "⬇ JSON",
+    uqBtnExportPng: "⬇ PNG",
+    uqDemoTag: "demo girdi, ölçüm değil",
+    uqDemoBanner: "⚠ DEMO GİRDİ, ÖLÇÜM DEĞİL: bu sonuç örnek değerlerle hesaplandı; bir ölçümü veya aktif koşuyu temsil etmez.",
+    uqNoSource: "Hesap yapılmadı: aktif koşu/fit yok. Önce koşu üretip 'Aktif Çalışmadan Al' deyin veya demo girdiyi açıkça seçin.",
+    uqErrNominal: "Geçersiz nominal ({name}): sonlu ve ≥ 0 olmalı.",
+    uqErrUnc: "Geçersiz belirsizlik ({name}): sonlu ve ≥ 0 olmalı.",
+    uqErrRho: "Geçersiz korelasyon ρ: 0 ile 0,95 arasında olmalı.",
+    uqErrNoRows: "Girdi tablosu boş.",
+    uqEmptyParams: "Girdi yok: Aktif Çalışmadan Al veya Demo Girdileri kullanın.",
+    uqSyncNoGain: "Sensör kazancı katalogda yok; senkronizasyon yapılmadı.",
+    ucmpBiasWarnUnit: "Gerilim birimi projeden okunamadı (V / kV / mV beklenir); alan boş bırakıldı, Volt olarak elle girin.",
+    ucmpTempWarnUnit: "Sıcaklık birimi projeden okunamadı (K / °C ayırt edilemiyor); alan boş bırakıldı, elle girin.",
+    ucmpTempWarnRange: "Proje sıcaklığı 200–400 K aralığı dışında ({k} K); reddedildi, alan boş.",
+    ucmpTempWarnMissing: "Projede T_op bulunamadı; sıcaklık boş bırakıldı.",
+    ucmpSetupWarnMissing: "Eksik kurulum alanları boş bırakıldı: {fields}. Kapı bunlar girilene kadar kapalı kalır.",
+    uqP_photopeak_mv: "Fotopik konumu",
+    uqP_baseline_noise_rms_mv: "Taban gürültüsü (RMS)",
+    uqP_mean_charge_pc: "Ortalama darbe yükü",
+    uqP_sensor_gain: "Sensör kazancı",
+    uqP_excess_noise_factor: "Fazlalık gürültü faktörü (ENF)",
+    uqP_r_intrinsic_pct: "İçsel çözünürlük (R_intr)",
+    uqP_reflectivity: "Sargı yansıtıcılığı",
+    uqP_coupling_eff: "Optik kuplaj verimi",
+    uqP_area_fraction: "Sensör alan kesri",
+    uqP_length_mm: "Kristal uzunluğu",
+    uqP_atten_length_mm: "Optik sönümleme uzunluğu",
+    uqP_n_pe: "Fotoelektron sayısı (N_pe)",
+    uqP_tau_rise_ns: "Yükselme süresi (τ_rise)",
+    uqP_tau_decay_ns: "Sönüm süresi (τ_decay)",
+    uqP_sptr_ps: "Tek foton SPTR",
+    uqP_elec_jitter_ps: "Elektronik jitter",
+    uqP_geom_eff: "Geometrik verim",
+    uqP_mu_per_cm: "Zayıflatma katsayısı (μ)",
+    uqP_thickness_cm: "Dedektör kalınlığı",
+    uqP_photofraction: "Fotopik kesri",
+    uqP_live_fraction: "Canlı süre kesri",
+    valStTitle: "Doğrulama Durumu (Kayıtlı Ölçüm Sınamaları)",
+    valStReadOnly: "salt okunur JSON",
+    valStBtnRefresh: "↻ Yenile",
+    valStNote: "Depodaki kayıtlı doğrulama JSON dosyalarından salt okunur okunur. FAIL, NOT_EVALUATED ve okunamayan kayıtlar gizlenmez ve varsayılan olarak üstte listelenir. Ayar verisi ile bağımsız sınama ayrı gösterilir; toplam başarı yüzdesi hesaplanmaz.",
+    valStSplitAll: "Tümü",
+    valStSplitIndep: "Bağımsız sınama",
+    valStSplitCalib: "Ayar verisi",
+    valStSplitCode: "Kod / analitik",
+    valStSplitMixed: "Ayar + sınama (karma)",
+    valStColName: "Model / Sınama",
+    valStColVerdict: "Durum",
+    valStColSplit: "Veri Türü",
+    valStColBlind: "Körlük",
+    valStColDoi: "Kaynak DOI",
+    valStColCriterion: "Ölçüt",
+    valStColResult: "Sonuç",
+    valStLoading: "Doğrulama kayıtları yükleniyor…",
+    valStLoadErr: "Doğrulama JSON kayıtları okunamadı",
+    valStUnreadable: "okunamadı",
+    valStUnreadableWarn: "⚠ {n} doğrulama JSON dosyası eksik veya bozuk (okunamadı); hiçbiri PASS sayılmadı.",
+    valStBlindYes: "Kör (ön kayıtlı)",
+    valStBlindMixed: "Kör (FAIL) + post-hoc",
+    valStBlindNo: "Kör değil (post-hoc)",
+    valStBlindUnknown: "Belirtilmedi",
+    valStSumFail: "FAIL",
+    valStSumNotEval: "NOT_EVALUATED",
+    valStSumUnreadable: "Okunamadı",
+    valStSumPass: "PASS",
+    valStSumTotal: "Kayıt",
+    valStSumIndep: "Bağımsız",
+    valStSumCalib: "Ayar",
+    valStSumMixed: "Karma",
+    valStSumCode: "Kod/Analitik",
+    valStNoDoi: "DOI yok",
+    valStEmptyFilter: "Bu veri türü filtresinde kayıt yok.",
+    btnThemeDark: "☾ Koyu",
+    btnThemeLight: "☀ Açık",
+    ttlThemeToggle: "Açık / koyu tema değiştir",
+    btnHelpMenu: "? Yardım ▾",
+    ttlHelpMenu: "Yardım ve hızlı başlangıç turu",
+    popHelpTitle: "Yardım & Kısayollar",
+    btnStartTour: "🧭 Başlangıç Turunu Aç",
+    btnHelpQuickSearch: "🔎 Sekme Ara (Ctrl+K)",
+    catBasic: "Temel (6)",
+    ttlCatBasic: "Temel çalışma sekmeleri",
+    btnTabSearch: "🔎 Ctrl+K",
+    ttlTabSearch: "Sekme ara ve git (Ctrl+K)",
+    lblRecentTabs: "Son kullanılan:",
+    tabSearchTitle: "Sekmeye Git (Ctrl+K)",
+    phTabSearch: "Sekme adı, kategori veya anahtar yazın (örn. MCA, PCB, kalibrasyon)...",
+    tabSearchHint: "↑/↓ ile seçin · Enter ile gidin · Esc ile kapatın",
+    tabSearchRecent: "son",
+    tabSearchNoMatch: "Eşleşen sekme bulunamadı.",
+    btnTourSkip: "Atla",
+    btnTourPrev: "← Geri",
+    btnTourNext: "İleri →",
+    btnTourDone: "Bitir ✓",
+    tourStep1Title: "1. Proje veya Örnek Seçin",
+    tourStep1Body: "Üst çubuktaki Proje veya Galeri menüsünden bir dedektör kurulumu açabilir ya da kendi dosyanızı sürükleyip bırakabilirsiniz.",
+    tourStep2Title: "2. Model Ağacı ve Ayarlar",
+    tourStep2Body: "Sol panelde geometri, sintilatör, kaynak, sensör ve elektronik düğümlerini seçip parametreleri düzenleyebilirsiniz.",
+    tourStep3Title: "3. Çalışmayı Hesaplayın",
+    tourStep3Body: "Çalışmayı Hesapla düğmesiyle ışınım aktarımı, SPICE darbe yanıtı ve MCA spektrumunu tek tıklamayla güncelleyin.",
+    tourStep4Title: "4. Temel / Tümü Sekmeleri ve Ctrl+K",
+    tourStep4Body: "Temel görünüm sık kullanılan 6 sekmeyi gösterir; Tümü (22) tüm sekmeleri açar, son kullandıklarınız üstte görünür ve Ctrl+K ile doğrudan arama yapabilirsiniz.",
+    tourStep5Title: "5. Tema, Dil ve Yardım",
+    tourStep5Body: "Sağ üstten TR/EN dilini veya açık/koyu temayı değiştirebilir, bu turu istediğiniz zaman Yardım menüsünden yeniden açabilirsiniz.",
+    cfStripLabel: "Akış",
+    cfStepDetector: "Dedektör",
+    cfStepPreamp: "Ön yükselteç",
+    cfStepBoard: "Kart",
+    cfStepResult: "Sonuç",
+    cfStaleBadge: "Eskidi",
+    cfStripIdle: "Dedektörden karta tek akış",
+    cfStripRunning: "Zincir hesaplanıyor…",
+    cfStripStaleBoard: "Kart değişti · Sonuç eskidi",
+    cfStripStaleInputs: "Girdiler değişti · Sonuç eskidi",
+    cfStripDoneBoard: "{net}: CTR {bare} → {board} ps · t_r {rise} ns",
+    cfStripDoneBare: "Kartsız CTR {ctr} ps · t_r {rise} ns",
+    cfStripDoneGeneric: "Zincir hesaplandı",
+    cfBtnRun: "▶ Hesapla",
+    cfBtnRunning: "⏳ Hesaplanıyor…",
+    cfBtnRefresh: "↻ Yenile",
+    cfBtnRecompute: "↻ Yeniden Hesapla",
+    cfBtnRefreshNow: "↻ Şimdi Yenile",
+    cfBtnRefreshResult: "↻ Sonucu Yenile",
+    cfBtnToResult: "Sonuca Git →",
+    cfBtnRunToResult: "▶ Hesapla ve Sonuca Git",
+    cfBtnCloseTtl: "Akış görünümünü kapat",
+    cfBoardSrcPulse: "Darbe ← Adım 2 (Ön yükselteç)",
+    cfBoardDocLoading: "Kart ← PCB Editörü",
+    cfBoardDocInfo: "Kart ← PCB Editörü: {name} ({parts} parça, {tracks} iz)",
+    cfBoardDocNotLoaded: "Kart ← PCB Editörü (henüz yüklenmedi)",
+    cfLblInputNet: "Giriş neti",
+    cfLblIncludeBoard: "Kartı kat",
+    cfBoardStaleMsg: "Kart değişti · Sonuç eskidi",
+    cfDetTitle: "1 · Dedektör (Kristal + SiPM + Bağlama)",
+    cfDetSrcDefault: "Girdi kaynağı: Aktif proje (.dfproj.json) ve bileşen kataloğu (df-catalog)",
+    cfDetSrcNamed: "Girdi kaynağı: Aktif proje ({project}) ve bileşen kataloğu (df-catalog)",
+    cfNoProjectName: "proje yok",
+    cfBtnSyncProj: "⇄ Aktif Projeden Al",
+    cfBtnOpenDetSettings: "Model Ağacında Aç",
+    cfBtnNextPreamp: "Ön yükselteç →",
+    cfCardCrystal: "Sintilatör Kristal",
+    cfCardSensor: "SiPM Algılayıcı",
+    cfCardCoupling: "Bağlama ve Kaynak",
+    cfSrcProj: "Proje",
+    cfSrcCatalog: "Katalog",
+    cfSrcCustom: "Akış ayarı",
+    cfSrcDefault: "Varsayılan içerir",
+    cfNoteDefaults: "Projede olmayan alanlar varsayılanla dolduruldu, kontrol edin: {fields}.",
+    cfNoteEventsClamped: "Projedeki olay sayısı ({project}) bu zincirin sınırı dışında; {used} kullanıldı.",
+    cfSrcStep1: "Adım 1 → 2",
+    cfLblCrystal: "Bileşen",
+    cfLblSensor: "Bileşen (SiPM)",
+    cfLblBias: "Besleme V_bias (V)",
+    cfLblTemp: "Sıcaklık T (K)",
+    cfLblLce: "Optik toplama verimi (0–1)",
+    cfLblEnergy: "Enerji (keV)",
+    cfLblEvents: "Olay sayısı",
+    cfCatRefPrefix: "Katalog",
+    cfOpticNotMeasuredNote: "Optik geçiş süresi bu zincirde ÖLÇÜLMEDİ.",
+    cfNoteBoxApproximation: "Aktif proje kutu dışı kristal kullanıyor; bu uç kutu boyutları (X×Y×Z) alır.",
+    cfNoteSipmRequired: "Aktif projedeki algılayıcı ({projSensor}) SiPM değil; bu zincir için katalogdan {picked} seçildi.",
+    cfPreTitle: "2 · Ön yükselteç (Davranışsal TIA)",
+    cfPreSrcLine: "Girdi: Adım 1 (Dedektör tek hücre yükü, df-engine-lod0) + Aktif proje elektronik ayarları → df-spice-chain",
+    cfBtnPrevDet: "← Dedektör",
+    cfBtnOpenElec: "Elektronik Ayarları",
+    cfBtnNextBoard: "Kart (PCB) →",
+    cfCardPreamp: "TIA Parametreleri",
+    cfPreNoiseNote: "Isıl gürültü geri besleme direncinden (df-engine-lod0 4_electronics) hesaplanır; yükselteç gerilim gürültüsü ve kartın gürültüye etkisi ÖLÇÜLMEDİ.",
+    cfCardUpstreamDet: "Adım 1'den Gelen Girdiler",
+    cfUpChargeOrigin: "Tek hücre yükü",
+    cfUpChargeEngine: "df-engine-lod0 (3_sensor: SiPM kazancı × e)",
+    cfResTitle: "4 · Sonuç — Kartsız ve Kartlı Karşılaştırma",
+    cfResProvIdle: "Girdi: Adım 1 (Dedektör) → Adım 2 (Ön yükselteç) → Adım 3 (Kart) → zincir motoru",
+    cfResProvFilled: "Girdi: {crystal} → {sensor} → {preamp} → {board}",
+    cfProvNoBoard: "Kartsız (yalnız dedektör + ön yükselteç)",
+    cfBtnBackBoard: "← Kartı Düzenle",
+    cfResStaleMsg: "Akış girdileri değişti — gösterilen sonuç eskidi.",
+    cfResStaleBoardMsg: "Kartta bir iz veya bileşen değişti — gösterilen sonuç eskidi.",
+    cfResEmpty: "Henüz hesaplanmadı. Dedektör, ön yükselteç ve kart girdileriyle akışı çalıştırmak için ▶ Hesapla düğmesine tıklayın.",
+    cfTblTimingTitle: "Zamanlama ve Darbe — Kartsız ve Kartlı Yan Yana",
+    cfColMetric: "Ölçüt",
+    cfColBare: "Kartsız",
+    cfColBoard: "Kartlı",
+    cfColDiff: "Fark (Kartlı − Kartsız)",
+    cfColOrigin: "Kaynak / Motor",
+    cfUncFootNote: "± değerleri yalnız MC sayım istatistiksel belirsizliğidir (5σ kırpılmış örnek σ'dan hesaplanan √2·2,3548·σ CTR üzerinde dağılımdan bağımsız jackknife 1σ); fark belirsizliği bağımsız karesel toplamdır (ortak tohumda üst sınır). Sistematik model sapması için yanındaki kör sınama uyarısına bakın.",
+    cfRowCtrLe: "CTR — Sabit Eşik (Leading-Edge FWHM)",
+    cfRowCtrCfd: "CTR — Sabit Oran (CFD FWHM)",
+    cfRowThreshold: "Sabit Eşik Seviyesi",
+    cfRowRiseTime: "%10–90 Yükselme Süresi",
+    cfRowBoardDelay: "Kart Gecikmesi (%50 Kenar)",
+    cfRowPeak: "Tek Hücre Tepe Genliği",
+    cfRowCharge: "Tek Hücre Yükü",
+    cfRowNoise: "Taban Gürültüsü (RMS)",
+    cfNoiseBoardNotMeas: "kart etkisi: ÖLÇÜLMEDİ",
+    cfNotMeasured: "ÖLÇÜLMEDİ",
+    cfRingingWarn: "⚠ Çınlama kenarı dikleştiriyor: kartlı yükselme süresi ({board} ns) kartsızdan ({bare} ns) kısa. Bu bir zamanlama kazancı sayılmaz; zamanlama kartsız değerde bırakıldı, kartın etkisi ÖLÇÜLMEDİ.",
+    cfPulsePlotTitle: "Tek Hücre Darbesi: Kartsız vs Kartlı",
+    cfLgBare: "Kartsız",
+    cfLgBoard: "Kartlı",
+    cfBoardParTitle: "Kart Giriş Neti Parazitikleri",
+    cfNoBoardSelected: "Kart dahil edilmedi; yalnızca dedektör + ön yükselteç hesaplandı.",
+    cfParLength: "İz uzunluğu",
+    cfParL: "Seri endüktans (L)",
+    cfParC: "Net sığası (C_net)",
+    cfParR: "Seri direnç (R)",
+    cfParCSipm: "SiPM uç sığası (C_SiPM)",
+    cfParDamping: "Sönüm oranı (ζ)",
+    cfWarnTitle: "⚠ Kör Sınama Uyarısı",
+    cfWarnFallback: "Kör sınama durumu zincir hesaplandığında sunucudaki güncel doğrulama kayıtlarından yüklenir; sonuç gelmeden önceki sınama durumu varsayılmaz.",
+    cfNotesTitle: "Model Notları",
+    cfErrInvalidFields: "Geçersiz veya eksik akış girdisi: {fields}",
+    cfErrRequest: "Zincir hesaplama hatası",
   },
   en: {
     dropTitle: "Drop Any External File Here",
@@ -1294,6 +1899,11 @@ const I18N = {
     ttlOpticsDetector: "SiPM/PMT detector on the +Z face",
     opticsLblCrystal: "Crystal",
     opticsLblFinish: "Wrap Finish",
+    opticsLblArray: "SiPM Array",
+    opticsLblLut: "Angular LUT",
+    opticsArrayTitle: "Multi-SiPM Light-Sharing &amp; Anger Map",
+    opticsArrayHint: "Select a 2x2, 4x4, or 8x8 SiPM array to view light-sharing and Anger positioning.",
+    opticsKpiAnger: "Anger (x, y) / DOI sigma_xy",
     opticsLblGrease: "Grease",
     opticsLblDetector: "Detector",
     opticsLblPhotons: "Photons",
@@ -1320,7 +1930,7 @@ const I18N = {
     opticsThEscaped: "Escaped",
     opticsThLost: "Lost",
     opticsThMeanNs: "Mean arrival [ns]",
-    opticsCompareNote: "{n} photons per finish. lut_davis: the Davis LUT is not shipped yet, the engine uses a diffuse approximation (σ = 0.1 rad).",
+    opticsCompareNote: "{n} photons per finish. ground: UNIFIED microfacet Fresnel; analytic_lut: analytic Fresnel/PTFE table (not measured DAVIS); select realsurface_davis for Geant4 RealSurface 2.2 DAVIS LUTs (LSO/LYSO).",
     opticsKpiEmitted: "Emitted photons",
     opticsKpiDetected: "Detected",
     opticsKpiLce: "Light Collection Efficiency (LCE)",
@@ -1331,10 +1941,10 @@ const I18N = {
     lblOptics: "Optics",
     tabOptuq: "Optimization & UQ",
     ttlTabOptuq: "Design optimization (Bayesian, Pareto) and uncertainty quantification (Sobol, MC-UQ)",
-    ttlOptuqRho: "GP kernel length scale for Bayesian mode (rho > 0 generates correlated inputs)",
+    ttlOptuqRho: "UQ mode input correlation rho in [0, 1) (0 = independent; > 0 = Gaussian copula)",
     optuqLblMode: "Mode",
     optuqModeBayes: "Bayesian Optimization",
-    optuqModeUq: "MC UQ (Sobol)",
+    optuqModeUq: "MC UQ (Sobol · Saltelli/Jansen)",
     optuqModePareto: "Pareto Front",
     optuqLblBench: "Benchmark",
     optuqLblSeed: "Seed",
@@ -1356,7 +1966,7 @@ const I18N = {
     optuqKpiLml: "GP LML",
     optuqKpiMean: "Mean μ",
     optuqKpiStd: "Std σ",
-    optuqKpiSobol: "Sobol S₁ / Sₜ",
+    optuqKpiSobol: "Sobol S₁ / S_T (Saltelli/Jansen)",
     optuqKpiCi95: "95% CI",
     optuqKpiFront: "Pareto points",
     optuqKpiDom: "Dominated",
@@ -1687,6 +2297,28 @@ const I18N = {
     thMeanPe: "Mean PE",
     errProjectLoad: "Project load error",
     btnRunFem: "▶ Run FEM only",
+    btnFemToField: "→ Send Field to Ramo / 3D MCA",
+    btnFemCompareCzt: "⚖ Planar vs Pixelated CZT (Small-Pixel MCA)",
+    lblFemCztIrrad: "Irradiation:",
+    optFemCztCathode: "Cathode (default)",
+    optFemCztAnode: "Anode",
+    optFemCztSide: "Side",
+    femCztTitle: "Small-Pixel Effect: Planar vs 2×2 mm Pixelated CZT (662 keV, 3D FEM + XCOM/Compton/Ramo MCA)",
+    femCztLgPlanar: "Planar CZT (hole tailing)",
+    femCztLgPixel: "Pixelated CZT (2×2 mm)",
+    femCztMcaTitle: "662 keV Photopeak Spectrum Overlay (3D MCA)",
+    femCztCceTitle: "Depth-Dependent CCE(z) & Weighting Potential Φw(z)",
+    femCztMPhiw: "Φw(L/2) Pixel vs Planar",
+    femCztMCce: "Mean CCE (%)",
+    femCztMTail: "Hole-Tail Fraction (%)",
+    femCztMFwhm: "Photopeak FWHM (keV)",
+    femCztPixelGain: "pixelated gain",
+    femCztHoleTail: "tail shift",
+    femCztRunning: "Solving 3D FEM (Planar + Pixelated CZT) and 662 keV Hecht/Ramo MCA…",
+    femCztDone: "Small-Pixel comparison ready: CCE {ccePx}% vs {ccePl}% (Φw={phiPx})",
+    femNoElectrostatics: "This project has no electrostatics FEM block (open fem_czt_pixelated or fem_cdte_detector).",
+    femExportingField: "Exporting 3D FEM drift and weighting potential…",
+    femExportedField: "Exported 3D FEM field: {path} (mid-depth Φw = {phiw})",
     femHeat: "Heat",
     femStructural: "Structural",
     femElectrostatics: "Electrostatics",
@@ -1971,6 +2603,12 @@ const I18N = {
     imgLblAxis: "Slice axis",
     imgLblSlice: "Slice",
     btnRunImaging: "▶ Run Imaging",
+    btnImgUploadCsv: "↑ Upload Data CSV",
+    btnImgImportRoot: "↑ Import ROOT (.root)",
+    imgRootNeedPath: "Enter a workspace-relative .root file path first (e.g. runs/sim.root).",
+    imgMsgRootDone: "Reconstructed CERN ROOT data",
+    imgUploadMuonUnsupported: "CSV upload supports FBP/OSEM sinograms, Compton list-mode, and 12-col muon tracks.",
+    imgMsgUploadedDone: "Reconstructed uploaded CSV data",
     imgViewTitle: "Reconstructed Image (slice)",
     imgProfilesTitle: "Row / Column Profiles",
     imgMsgRunning: "Running reconstruction…",
@@ -2048,6 +2686,11 @@ const I18N = {
     neutLblPoints: "Points",
     neutLblSeed: "Seed",
     btnRunNeutron: "▶ Run Neutron / PSD",
+    btnNeutUploadCsv: "↑ Upload Waveforms CSV",
+    neutLblBase: "Baseline (N)",
+    neutLblShortGate: "Short Gate (N)",
+    neutLblSplit: "PSD Cut",
+    neutMsgCsvDone: "Analyzed uploaded waveform CSV",
     imgLblEvents: "Events",
     imgLblEres: "ΔE FWHM @662 keV (%)",
     imgViewTitleCompton: "LM-MLEM image (source plane, + true sources)",
@@ -2059,11 +2702,235 @@ const I18N = {
     imgMetricPeakErr: "Peak → nearest source",
     tabPcb: "PCB Design",
     pcbLblBoard: "Board",
-    pcbBoardCarrier: "LYSO SiPM + fast TIA carrier (2-layer)",
+    pcbAnHeading: "Analysis",
+    pcbAnSub: "TIA carrier board: placement, routing, parasitic extraction, pulse impact and Gerber output.",
+    pcbBoardCarrier: "LYSO SiPM + fast TIA carrier",
     pcbBoardFaulty: "Deliberately faulty board (DRC demo)",
+    pcbLblStackup: "Stackup",
+    pcbStack2: "2-layer FR-4",
+    pcbStack4: "4-layer FR-4 (GND plane)",
     pcbLblRouter: "Router",
     pcbLblSilk: "Silkscreen",
+    btnPcbSyncProj: "⇄ Sync Project",
     btnRunPcb: "▶ Place, Route &amp; Check",
+    pcbLblComp: "Component",
+    btnPcbRotate: "↻ 90°",
+    pcbTipRotate: "Rotate selected component 90° (R)",
+    btnPcbApplyMove: "Move &amp; Re-Route",
+    btnPcbResetLayout: "Reset Layout",
+    btnPcbSaveLayout: "💾 Save JSON",
+    btnPcbLoadLayout: "📂 Load JSON",
+    pcbMsgLayoutSaved: "Layout saved as JSON",
+    pcbMsgLayoutLoaded: "Layout loaded from JSON ({n} components)",
+    pcbErrLayoutJson: "Invalid layout JSON file: {detail}",
+    pcbCollisionComp: "⚠ Collision: {comp} ↔ {others}",
+    pcbCollisionEdge: "⚠ Board edge clearance violation: {comp}",
+    btnPcbParts: "🔍 Find Component",
+    pcbTipParts: "Find and add a component (A while the board view has focus)",
+    partsTitle: "Find and Add Component",
+    partsClose: "Close (Esc)",
+    partsQueryLbl: "Search for",
+    partsQueryPh: "MPN, name, LCSC no. or footprint",
+    partsSearch: "Search",
+    partsSource: "Source",
+    partsSrcAll: "All sources",
+    partsSrcLocal: "Local library",
+    partsSrcKicad: "KiCad",
+    partsSrcJlc: "JLCSearch (LCSC)",
+    partsSrcEasyeda: "EasyEDA/LCSC",
+    partsSrcSample: "Synthetic sample",
+    partsKind: "Type",
+    partsKindAny: "Any",
+    partsSymbol: "Symbol",
+    partsFootprint: "Footprint",
+    partsPkgPh: "e.g. SOT-23",
+    partsCatAll: "All",
+    partsCatNone: "(not in source)",
+    partsResults: "Search results",
+    partsShown: "Showing {n} of {total} results",
+    partsStockShort: "stock {n}",
+    partsSearching: "Searching…",
+    partsLoading: "Loading preview…",
+    partsFound: "results: {n}",
+    partsNone: "not found",
+    partsIndexPartial: "partial index: {n}/{total} libraries; repeat the search to continue",
+    partsRetry: "Try again",
+    partsSearchLocal: "Search the local library",
+    partsHintStart: "Type and press Enter to search. The network is used only when you search.",
+    partsNotFound: "Not found. Try another name, footprint or source.",
+    partsNoResultErr: "No result; the reason is shown above.",
+    partsFilteredOut: "None of the {n} results match the filters.",
+    partsPickHint: "Pick a result on the left to preview it.",
+    partsNotInSource: "not in source",
+    partsMpn: "MPN",
+    partsManufacturer: "Manufacturer",
+    partsPackage: "Package",
+    partsCategory: "Category",
+    partsDescription: "Description",
+    partsLcsc: "LCSC no.",
+    partsStock: "Stock",
+    partsPrice: "Unit price (as reported)",
+    partsDatasheet: "Datasheet",
+    partsCourtyard: "Courtyard",
+    partsLicense: "License",
+    partsUnit: "Unit",
+    partsSkipped: "{n} drawing items are not shown in the preview (they stay in the file).",
+    partsCustomPads: "{n} custom-shaped pads are shown as their bounding box.",
+    partsNotes: "Source notes ({n}, in Turkish)",
+    parts3d: "3D model",
+    parts3dReady: "present ({fmt}, {kb} kB)",
+    parts3dAvailable: "available; downloaded when you add the part",
+    parts3dReferenced: "the source only names a file, not downloaded: {file}",
+    partsCheckOk: "Pins and pads match ({pins} pins, {pads} pads)",
+    partsCheckPartial: "Pins and pads could not be compared",
+    partsCheckBad: "Consistency problems found",
+    partsIssNoPins: "The symbol has no pins",
+    partsIssPinNumber: "A symbol pin has no number",
+    partsIssNoSymbol: "Symbol not in source",
+    partsIssNoFootprint: "Footprint not in source",
+    partsIssPadSize: "Pad size is not above zero",
+    partsIssUnit: "Size is suspiciously large for mm",
+    partsIssDrill: "Drill is not smaller than the pad",
+    partsIssCourtyard: "The footprint has no courtyard",
+    partsIssPinNoPad: "Pins without a pad",
+    partsIssPadNoPin: "Pads without a symbol pin",
+    partsIssThermal: "Thermal pad (not matched)",
+    partsAcceptMismatch: "I have seen the problems, add anyway",
+    partsInstall: "Download and add to library",
+    partsInstallPlace: "Download and Add to Project",
+    partsPlace: "Add to Project",
+    partsAddBom: "Add to BOM",
+    partsAdding: "Adding…",
+    partsMsgStored: "Stored in the local library ({id}); BOM row added",
+    partsMsgBom: "BOM row added ({id})",
+    partsBomTitle: "BOM: {rows} rows, {n} parts",
+    partsBomEmpty: "The BOM is empty.",
+    partsBomNote: "The list is kept in this browser.",
+    partsBomCsv: "⬇ BOM CSV",
+    partsBomRemove: "Remove row",
+    partsRefs: "References",
+    partsNoPlace: "Footprint not in source: this part cannot be placed on the board.",
+    partsMsgLibrary: "In the local library: {id}",
+    partsBomDocTitle: "BOM of this document: {rows} rows, {n} parts",
+    partsBomDocNote: "Made from the parts on the board and saved with the document.",
+    partsQty: "Qty",
+    partsValue: "Value",
+    partsConsentTitle: "Symbol and footprint need your EasyEDA/LCSC consent",
+    partsConsentCheck: "I have read the terms; my use is personal and non-commercial",
+    partsConsentAccept: "Accept and preview",
+    partsConsentUnavailable: "EasyEDA consent cannot be stored (no settings location); this source stays off.",
+    partsErrEmpty: "type something to search for",
+    partsErrServer: "the DetForge server cannot be reached",
+    partsErrNotFound: "not found at the source",
+    partsErrMismatch: "consistency problem; adding needs your confirmation",
+    partsErrTooLarge: "the answer exceeds the size limit",
+    partsErrRate: "rate limited; wait a little and try again",
+    partsErrUpstream: "the source gave an unexpected answer",
+    partsErrOffline: "offline; the local library still works",
+    partsErrConsent: "EasyEDA consent required",
+    partsErrOther: "the request failed",
+    partsSrcNexar: "Nexar (Octopart)",
+    partsSrcDigikey: "DigiKey",
+    partsSrcMouser: "Mouser",
+    partsSrcManual: "Entered by hand",
+    partsSrcKeyNote: "Sources with a key use your quota; they are searched only when selected.",
+    partsKeyOff: "Off, no key configured: {list}",
+    partsErrKeyMissing: "no API key configured",
+    partsErrKeyRejected: "the API key was not accepted",
+    partsErrInput: "input missing or invalid",
+    partsErrExists: "a hand-made part with this name exists",
+    partsSnapMagic: "Search on SnapMagic ↗",
+    partsSnapMagicTip: "Opens the search on the SnapMagic site in a new tab; DetForge takes no data from it.",
+    partsLifecycle: "Lifecycle",
+    partsProductPage: "Product page",
+    partsParams: "Parameters ({n})",
+    partsSearchOnly: "This source gives search results and parameters only, no symbol or footprint.",
+    partsManualOpen: "Create part by hand",
+    partsManualFrom: "Create from the datasheet",
+    partsManualTitle: "Create a part from its datasheet",
+    partsManualVerify: "Verify by hand",
+    partsManualVerifyText: "Pad sizes are an approximate IPC-7351 calculation. Compare them with the recommended land pattern in the datasheet before production.",
+    partsManualStep1: "1. Identity",
+    partsManualStep2: "2. Pin table",
+    partsManualStep3: "3. Package dimensions",
+    partsManualStep4: "4. Check and save",
+    partsManualBack: "Back",
+    partsManualNext: "Next",
+    partsManualCancel: "Back to search",
+    partsManualReset: "Clear the form",
+    partsManualSave: "Save to the local library",
+    partsManualOverwrite: "Overwrite the existing part",
+    partsManualName: "Part name (required)",
+    partsManualRefdes: "Reference letter",
+    partsManualSheetUrl: "Datasheet link",
+    partsManualSheetRef: "Datasheet page / table / revision",
+    partsManualPkgName: "Footprint name",
+    partsManualPinNo: "No.",
+    partsManualPinName: "Name",
+    partsManualPinType: "Electrical type",
+    partsManualPinAdd: "+ Add pin",
+    partsManualPinDel: "Remove pin",
+    partsManualPaste: "Paste from a table",
+    partsManualPasteHint: "One pin per line: number, name, type (separated by tab, comma or semicolon). The type may be empty.",
+    partsManualPasteUse: "Replace the pin table with this",
+    partsManualPasteBad: "Lines that could not be read: {list}",
+    partsManualPins: "pins: {n}",
+    partsManualKind: "Package form",
+    partsManualGull: "Gull-wing leads (SOIC, SOT, QFP)",
+    partsManualNoLead: "No leads (DFN, QFN)",
+    partsManualChip: "Two-terminal chip (R, C)",
+    partsManualHole: "Through hole (DIP, header)",
+    partsManualDensity: "Density level",
+    partsManualDensityA: "A: largest pads",
+    partsManualDensityB: "B: nominal",
+    partsManualDensityC: "C: smallest pads",
+    partsManualPerSide: "Positions on the left/right side",
+    partsManualPerEnd: "Positions at the bottom/top (0 = two-sided)",
+    partsManualColumn: "Holes in one column",
+    partsManualColumns: "Columns",
+    partsManualColSpacing: "Column spacing (mm)",
+    partsManualDrill: "Hole diameter (mm)",
+    partsManualPadDia: "Pad diameter (mm)",
+    partsManualSkip: "Positions without a lead (e.g. 5)",
+    partsManualPitch: "Pitch e (mm)",
+    partsManualSpan: "L: over the lead tips (mm)",
+    partsManualSpanEnd: "L bottom/top (empty = same)",
+    partsManualLeadLen: "T: soldered length (mm)",
+    partsManualLeadWid: "W: lead width (mm)",
+    partsManualBodyX: "Body X, largest (mm)",
+    partsManualBodyY: "Body Y, largest (mm)",
+    partsManualEp: "Thermal pad X × Y (mm, empty = none)",
+    partsManualEpNo: "Thermal pad number",
+    partsManualMin: "min",
+    partsManualMax: "max",
+    partsManualOrder: "Positions start at the top left and count counter-clockwise. Point or comma works as decimal separator.",
+    partsManualLand: "Pad calculation",
+    partsManualLandSides: "Left/right: Z {z}, G {g}, X {x} mm",
+    partsManualLandEnds: "Bottom/top: Z {z}, G {g}, X {x} mm",
+    partsManualGoals: "Goals: toe {toe}, heel {heel}, side {side}, courtyard {cy} mm; F {f}, P {p} mm",
+    partsManualGap: "Narrowest pad gap: {n} mm",
+    partsManualUserPads: "Hole and pad diameters are the values you entered.",
+    partsManualBadNumber: "Not a number: {field}",
+    panelEnlarge: "Enlarge panel",
+    panelRestore: "Restore panel size (Esc)",
+    pcbTipUndo: "Undo last move (Ctrl+Z)",
+    pcbTipRedo: "Redo move (Ctrl+Y)",
+    pcbTipZoomIn: "Zoom in (+)",
+    pcbTipZoomOut: "Zoom out (-)",
+    btnPcbFit: "Fit",
+    pcbLblGrid: "Grid",
+    pcbKeysHint: "wheel: zoom · drag empty area: pan · arrows: nudge 0.5 mm · R: rotate 90°",
+    pcbMoveHint: "Drag components directly on the board with your mouse or enter coordinates to re-route.",
+    btnPcbDownloadZip: "⬇ Gerber ZIP",
+    btnPcbDownloadKicad: "⬇ KiCad (.kicad_pcb)",
+    btnPcbDownloadSvg: "⬇ SVG",
+    pcbMsgSynced: "Synced R_f / BW / Q from active project",
+    pcbMsgNoProj: "Active project has no R_f / BW / Q parameters",
+    pcbMsgZipDone: "Downloaded Gerber + KiCad ZIP",
+    pcbMsgKicadDone: "Downloaded KiCad (.kicad_pcb)",
+    pcbMsgSvgDone: "Downloaded board SVG",
+    pcbDragTip: "Drag to reposition",
+    pcbMsgRunFirst: "Run PCB layout first",
     pcbLayoutTitle: "Board layout · airwires → routed copper",
     pcbLegend: "red F.Cu · blue B.Cu · white via · orange pad",
     pcbPulseTitle: "TIA output pulse: ideal vs with extracted parasitics",
@@ -2094,6 +2961,7 @@ const I18N = {
     pcbAdviceTitle: "Layout advice (df-pcb rule-based analysis)",
     pcbAdvice2: "Current 2-layer board",
     pcbAdvice4: "Same placement, 4-layer",
+    pcbRinging: "Ringing makes the edge steeper: rise time {board} ns instead of {bare} ns. Not a timing gain.",
     pcbAdviceFaulty: "This board ships with deliberate faults to show DRC; first violation per rule code:",
     pcbDrcPass: "PASS",
     pcbDrcFail: "FAIL",
@@ -2170,6 +3038,8 @@ const I18N = {
     specAdvLblLive: "Live Time (s)",
     specAdvLblArea: "Area (cm²)",
     specAdvLblHypermet: "Hypermet EMG Fit",
+    specAdvLblAutoCal: "Auto-Calibrate (Cs/Co)",
+    btnSpectroUpload: "↑ Upload Spectrum (.csv/.mca/.spe/.chn)",
     btnSpectroN42Upload: "↑ Upload N42.42",
     btnSpectroN42Download: "↓ Download N42.42",
     btnSpectroN42Parse: "Validate XML",
@@ -2293,19 +3163,363 @@ const I18N = {
     aboutChangelogMissing: "CHANGELOG.md not found.",
     aboutChangelogEmpty: "(empty)",
     aboutVersionLoadFailed: "Failed to load version info (is the server running?).",
+    ucmpTitle: "Compare my measurement",
+    ucmpExpNote: "Experimental qualitative comparison workflow: uploaded measurements are never fit inputs; the gate stays closed while required setup fields are missing.",
+    ucmpBtnRun: "▶ Compare Measurement",
+    ucmpBtnRunning: "⏳ Comparing…",
+    ucmpBtnFile: "📂 Upload Measurement",
+    ucmpNoFile: "No file selected (.csv, .mca, .json, .n42, .chn)",
+    ucmpLblRun: "Simulation Run",
+    ucmpNoRuns: "— no archived study runs —",
+    ucmpLblRole: "Dataset Role",
+    ucmpRoleCalib: "Calibration",
+    ucmpRoleVal: "Validation",
+    ucmpLblStudyId: "Study ID",
+    ucmpPhStudyId: "default",
+    ucmpLblPreset: "Setup",
+    ucmpPresetActive: "Active project setup",
+    ucmpPresetLyso: "LYSO 3×3×20 mm + SiPM (29.5 V, 21 °C)",
+    ucmpPresetNai: "NaI(Tl) + PMT (950 V, 22 °C)",
+    ucmpPresetLabr3: "LaBr₃:Ce + SiPM (55 V, 20 °C)",
+    ucmpPresetCustom: "Custom setup",
+    ucmpLblCrystal: "Crystal",
+    ucmpPhCrystal: "e.g. LYSO 3x3x20 mm",
+    ucmpLblSensor: "Sensor",
+    ucmpPhSensor: "e.g. SiPM 3x3 mm",
+    ucmpLblBias: "Bias [V]",
+    ucmpLblTemp: "Temperature [°C]",
+    ucmpLblElec: "Electronics",
+    ucmpPhElec: "optional (e.g. Fast TIA)",
+    ucmpLblNorm: "Normalization",
+    ucmpNormArea: "Area (integral)",
+    ucmpNormPeak: "Peak height",
+    ucmpNormLs: "Least squares (χ²)",
+    ucmpNormLive: "Live-time ratio",
+    ucmpNormNone: "Unscaled (1.0×)",
+    ucmpLblAlign: "Align photopeak",
+    ucmpStatusIdle: "Upload a measurement file, choose setup and dataset role (calibration/validation), then press Compare.",
+    ucmpNeedFile: "Select a measurement file first (.csv, .mca, .json, .n42, .chn).",
+    ucmpNeedRun: "No archived simulation run found; click 'Compute Study' first.",
+    ucmpOverlayTitle: "Overlay Spectrum (Measured vs Scaled Simulation)",
+    ucmpResidTitle: "Residual Plot: (Measured − Simulation) / σ [σ]",
+    ucmpSynthBanner: "⚠ SYNTHETIC EXAMPLE DATA — NOT A MEASUREMENT: This file is marked as synthetic example data; it is not a real measurement and is not labelled as independent validation.",
+    ucmpGateClosed: "⛔ Comparison gate closed — missing or invalid setup fields:",
+    ucmpSplitIndep: "✓ Independent validation: This file does not overlap calibration data and is not synthetic.",
+    ucmpSplitCalib: "ℹ Dataset role: Recorded as calibration; SHA-256 tracked for leakage checks.",
+    ucmpSplitLeak: "⚠ DATA LEAKAGE DETECTED (not independent validation):",
+    ucmpSplitValNote: "ℹ Dataset role: Validation — independent validation label withheld due to synthetic data or warning.",
+    ucmpMetricChi2: "Goodness of Fit (χ²/ndf)",
+    ucmpMetricPeak: "Peak Diff (Δμ = Meas − Sim; same sign as residual)",
+    ucmpMetricFwhm: "FWHM Diff (ΔFWHM = Meas − Sim)",
+    ucmpMetricAudit: "Dataset Role & Scale",
+    ucmpAxisCounts: "Counts [cnt]",
+    ucmpAxisLogCounts: "log₁₀(Counts+1)",
+    ucmpAxisPull: "Pull (Meas−Sim)/σ [σ]",
+    ucmpEmptyOverlay: "Upload a measurement file and press ▶ Compare Measurement",
+    ucmpEmptyResid: "Pull residuals (O−E)/σ will appear here after comparison",
+    ucmpLblUserCompare: "Measurement Compare",
+    ucmpDone: "Comparison complete",
+    ucmpBtnExportJson: "⬇ Report JSON",
+    ucmpBtnExportHtml: "⬇ Report HTML",
+    ucmpExportNeedCompare: "Run a comparison first before exporting a report.",
+    ucmpExportedJson: "Comparison report downloaded as JSON",
+    ucmpExportedHtml: "Comparison report downloaded as HTML",
+    ucmpLblReportExport: "Report Export",
+    uqMcaTitle: "Uncertainty Budget (Energy FWHM)",
+    uqBtnOpenDetail: "Detailed Budget (Opt & UQ) →",
+    uqBudgetTitle: "Uncertainty Budget",
+    uqExpNote: "Experimental uncertainty propagation (Sobol/MC): inputs without a stated source are automatically labelled \"assumption\"; results are not yet validated against lab measurements.",
+    uqBtnSync: "⇄ Sync Active Run",
+    uqBtnReset: "Defaults",
+    uqBtnRun: "▶ Compute Uncertainty Budget",
+    uqBtnRunning: "⏳ Computing…",
+    uqLblObs: "Observable",
+    uqObsFwhm: "Energy FWHM [%]",
+    uqObsLce: "LCE — Light Collection [%]",
+    uqObsCtr: "CTR — Timing Resolution [ps]",
+    uqObsEff: "Detection Efficiency [%]",
+    uqLblSampling: "Sampling",
+    uqLblSamples: "Samples (N)",
+    uqLblStatCounts: "Stat. Counts",
+    uqLblRho: "Corr. ρ",
+    uqStatusIdle: "Adjust observable and input uncertainties, then press Compute.",
+    uqColParam: "Input Parameter",
+    uqColNominal: "Nominal",
+    uqColUnc: "± Uncertainty",
+    uqColDist: "Distribution",
+    uqColSource: "Uncertainty Source",
+    uqDistNormal: "Normal (1σ)",
+    uqDistUniform: "Uniform (±a)",
+    uqDistTriangular: "Triangular (±a)",
+    uqSrcDatasheet: "datasheet",
+    uqSrcUser: "user",
+    uqSrcAssumption: "assumption",
+    uqSrcUnspecified: "unspecified (→ assumption)",
+    uqSrcStat: "statistical",
+    uqAutoTag: "auto",
+    uqChartTitle: "Uncertainty Contribution Bar Chart (Share of Total Variance [%])",
+    uqBreakdownTitle: "Contributor Ranking & Source Labels (Sobol)",
+    uqColContrib: "Contributor",
+    uqColSourceShort: "Source",
+    uqColShare: "Share [%]",
+    uqAxisShare: "Share of Total Variance [%]",
+    uqAxisContrib: "Contributor",
+    uqKpiResult: "Value ± Total Uncertainty (1σ)",
+    uqKpiCi: "Confidence Intervals (68% / 95%)",
+    uqKpiDecomp: "Statistical vs Parameter Split",
+    uqKpiDominant: "Dominant Contributor & Sources",
+    uqStatLabel: "Statistical (finite counts)",
+    uqNoneLabel: "None",
+    uqEmptyChart: "Press ▶ Compute Uncertainty Budget to plot contribution bars",
+    uqEmptyTable: "No uncertainty budget computed yet.",
+    uqDone: "Uncertainty budget computed",
+    uqLblBudget: "Uncertainty Budget",
+    uqBannerAssumed: "⚠ Provenance audit: {assumed} input(s) labelled \"assumption\" ({unspec} auto-assigned because no source was specified).",
+    uqBannerVerified: "✓ Provenance audit: All input uncertainties are tagged as datasheet or user sources (no assumptions).",
+    uqMcaNoteFmt: "95% CI: [{lo}, {hi}] % · Dominant: {dom} · Assumption inputs: {assumed} (auto: {unspec})",
+    uqSyncedFromRun: "Synced nominal values from active run.",
+    uqNoRunToSync: "No active run or fit to sync from; nothing computed. Tick the demo checkbox to use demo inputs.",
+    uqLblDemoMode: "Demo inputs (not a measurement)",
+    uqBtnDemoPreset: "Demo Inputs",
+    uqBtnExportJson: "⬇ JSON",
+    uqBtnExportPng: "⬇ PNG",
+    uqDemoTag: "demo input, not a measurement",
+    uqDemoBanner: "⚠ DEMO INPUT, NOT A MEASUREMENT: this result was computed from example values and does not represent a measurement or an active run.",
+    uqNoSource: "Nothing computed: no active run/fit. Create a run and press 'Sync Active Run', or explicitly choose demo inputs.",
+    uqErrNominal: "Invalid nominal ({name}): must be finite and >= 0.",
+    uqErrUnc: "Invalid uncertainty ({name}): must be finite and >= 0.",
+    uqErrRho: "Invalid correlation rho: must be within 0 to 0.95.",
+    uqErrNoRows: "Input table is empty.",
+    uqEmptyParams: "No inputs: use Sync Active Run or Demo Inputs.",
+    uqSyncNoGain: "Sensor gain missing in catalog; not synced.",
+    ucmpBiasWarnUnit: "Bias voltage unit could not be read from the project (expected V / kV / mV); field left empty, enter it manually in Volts.",
+    ucmpTempWarnUnit: "Temperature unit could not be read from the project (K vs °C ambiguous); field left empty, enter it manually.",
+    ucmpTempWarnRange: "Project temperature is outside 200-400 K ({k} K); rejected, field left empty.",
+    ucmpTempWarnMissing: "No T_op in project; temperature left empty.",
+    ucmpSetupWarnMissing: "Missing setup fields left empty: {fields}. The gate stays closed until they are filled.",
+    uqP_photopeak_mv: "Photopeak centroid",
+    uqP_baseline_noise_rms_mv: "Baseline noise (RMS)",
+    uqP_mean_charge_pc: "Mean pulse charge",
+    uqP_sensor_gain: "Sensor gain",
+    uqP_excess_noise_factor: "Excess noise factor (ENF)",
+    uqP_r_intrinsic_pct: "Intrinsic resolution (R_intr)",
+    uqP_reflectivity: "Wrap reflectivity",
+    uqP_coupling_eff: "Optical coupling eff.",
+    uqP_area_fraction: "Sensor area fraction",
+    uqP_length_mm: "Crystal length",
+    uqP_atten_length_mm: "Optical atten. length",
+    uqP_n_pe: "Photoelectrons (N_pe)",
+    uqP_tau_rise_ns: "Rise time (τ_rise)",
+    uqP_tau_decay_ns: "Decay time (τ_decay)",
+    uqP_sptr_ps: "Single-photon SPTR",
+    uqP_elec_jitter_ps: "Electronics jitter",
+    uqP_geom_eff: "Geometric efficiency",
+    uqP_mu_per_cm: "Attenuation coeff. (μ)",
+    uqP_thickness_cm: "Detector thickness",
+    uqP_photofraction: "Photofraction",
+    uqP_live_fraction: "Live-time fraction",
+    valStTitle: "Validation Status (Recorded Benchmark Checks)",
+    valStReadOnly: "read-only JSON",
+    valStBtnRefresh: "↻ Refresh",
+    valStNote: "Read-only view from recorded validation JSON files in the repository. FAIL, NOT_EVALUATED, and unreadable records are never hidden and appear at the top by default. Calibration data and independent validation are separated; no overall pass percentage is shown.",
+    valStSplitAll: "All",
+    valStSplitIndep: "Independent test",
+    valStSplitCalib: "Calibration data",
+    valStSplitCode: "Code / analytic",
+    valStSplitMixed: "Calib + holdout (mixed)",
+    valStColName: "Model / Benchmark",
+    valStColVerdict: "Status",
+    valStColSplit: "Data Role",
+    valStColBlind: "Blindness",
+    valStColDoi: "Source DOI",
+    valStColCriterion: "Criterion",
+    valStColResult: "Result",
+    valStLoading: "Loading validation records…",
+    valStLoadErr: "Validation JSON records could not be read",
+    valStUnreadable: "unreadable",
+    valStUnreadableWarn: "⚠ {n} validation JSON file(s) missing or corrupt (unreadable); none counted as PASS.",
+    valStBlindYes: "Blind (pre-registered)",
+    valStBlindMixed: "Blind (FAIL) + post-hoc",
+    valStBlindNo: "Not blind (post-hoc)",
+    valStBlindUnknown: "Not stated",
+    valStSumFail: "FAIL",
+    valStSumNotEval: "NOT_EVALUATED",
+    valStSumUnreadable: "Unreadable",
+    valStSumPass: "PASS",
+    valStSumTotal: "Records",
+    valStSumIndep: "Independent",
+    valStSumCalib: "Calibration",
+    valStSumMixed: "Mixed",
+    valStSumCode: "Code/Analytic",
+    valStNoDoi: "No DOI",
+    valStEmptyFilter: "No entries match this data-role filter.",
+    btnThemeDark: "☾ Dark",
+    btnThemeLight: "☀ Light",
+    ttlThemeToggle: "Toggle light / dark theme",
+    btnHelpMenu: "? Help ▾",
+    ttlHelpMenu: "Help and quick start tour",
+    popHelpTitle: "Help & Shortcuts",
+    btnStartTour: "🧭 Open Guided Tour",
+    btnHelpQuickSearch: "🔎 Search Tabs (Ctrl+K)",
+    catBasic: "Basic (6)",
+    ttlCatBasic: "Core workspace tabs",
+    btnTabSearch: "🔎 Ctrl+K",
+    ttlTabSearch: "Search and jump to tab (Ctrl+K)",
+    lblRecentTabs: "Recent:",
+    tabSearchTitle: "Jump to Tab (Ctrl+K)",
+    phTabSearch: "Type a tab name, category, or key (e.g. MCA, PCB, calib)...",
+    tabSearchHint: "↑/↓ to select · Enter to jump · Esc to close",
+    tabSearchRecent: "recent",
+    tabSearchNoMatch: "No matching tabs found.",
+    btnTourSkip: "Skip",
+    btnTourPrev: "← Back",
+    btnTourNext: "Next →",
+    btnTourDone: "Done ✓",
+    tourStep1Title: "1. Pick a Project or Example",
+    tourStep1Body: "Open a detector setup from the Project or Gallery menu in the top bar, or drag and drop your own file.",
+    tourStep2Title: "2. Model Tree & Settings",
+    tourStep2Body: "Use the left Model Builder tree to inspect and edit geometry, scintillator, source, sensor, and electronics parameters.",
+    tourStep3Title: "3. Compute the Study",
+    tourStep3Body: "Click Compute Study to update radiation transport, SPICE pulse response, and the MCA spectrum in one step.",
+    tourStep4Title: "4. Basic / All Tabs & Ctrl+K",
+    tourStep4Body: "Basic view keeps the 6 core tabs up front; All (22) shows every tab, recent tabs stay on top, and Ctrl+K jumps to any tab.",
+    tourStep5Title: "5. Theme, Language & Help",
+    tourStep5Body: "Switch TR/EN language or light/dark theme in the top-right bar, and reopen this tour anytime from the Help menu.",
+    cfStripLabel: "Flow",
+    cfStepDetector: "Detector",
+    cfStepPreamp: "Preamplifier",
+    cfStepBoard: "Board",
+    cfStepResult: "Result",
+    cfStaleBadge: "Stale",
+    cfStripIdle: "Single detector-to-board flow",
+    cfStripRunning: "Computing chain…",
+    cfStripStaleBoard: "Board changed · Result is stale",
+    cfStripStaleInputs: "Inputs changed · Result is stale",
+    cfStripDoneBoard: "{net}: CTR {bare} → {board} ps · t_r {rise} ns",
+    cfStripDoneBare: "Bare CTR {ctr} ps · t_r {rise} ns",
+    cfStripDoneGeneric: "Chain computed",
+    cfBtnRun: "▶ Compute",
+    cfBtnRunning: "⏳ Computing…",
+    cfBtnRefresh: "↻ Refresh",
+    cfBtnRecompute: "↻ Recompute",
+    cfBtnRefreshNow: "↻ Refresh Now",
+    cfBtnRefreshResult: "↻ Refresh Result",
+    cfBtnToResult: "Go to Result →",
+    cfBtnRunToResult: "▶ Compute & View Result",
+    cfBtnCloseTtl: "Close flow view",
+    cfBoardSrcPulse: "Pulse ← Step 2 (Preamplifier)",
+    cfBoardDocLoading: "Board ← PCB Editor",
+    cfBoardDocInfo: "Board ← PCB Editor: {name} ({parts} parts, {tracks} tracks)",
+    cfBoardDocNotLoaded: "Board ← PCB Editor (not loaded yet)",
+    cfLblInputNet: "Input net",
+    cfLblIncludeBoard: "Include board",
+    cfBoardStaleMsg: "Board changed · Result is stale",
+    cfDetTitle: "1 · Detector (Crystal + SiPM + Coupling)",
+    cfDetSrcDefault: "Input source: Active project (.dfproj.json) and component catalog (df-catalog)",
+    cfDetSrcNamed: "Input source: Active project ({project}) and component catalog (df-catalog)",
+    cfNoProjectName: "no project",
+    cfBtnSyncProj: "⇄ Sync Active Project",
+    cfBtnOpenDetSettings: "Open in Model Tree",
+    cfBtnNextPreamp: "Preamplifier →",
+    cfCardCrystal: "Scintillator Crystal",
+    cfCardSensor: "SiPM Sensor",
+    cfCardCoupling: "Coupling & Source",
+    cfSrcProj: "Project",
+    cfSrcCatalog: "Catalog",
+    cfSrcCustom: "Flow override",
+    cfSrcDefault: "Has defaults",
+    cfNoteDefaults: "Fields missing from the project were filled with defaults, please check: {fields}.",
+    cfNoteEventsClamped: "The project's event count ({project}) is outside this chain's limit; {used} is used.",
+    cfSrcStep1: "Step 1 → 2",
+    cfLblCrystal: "Component",
+    cfLblSensor: "Component (SiPM)",
+    cfLblBias: "Bias V_bias (V)",
+    cfLblTemp: "Temperature T (K)",
+    cfLblLce: "Optical collection eff. (0–1)",
+    cfLblEnergy: "Energy (keV)",
+    cfLblEvents: "Events",
+    cfCatRefPrefix: "Catalog",
+    cfOpticNotMeasuredNote: "Optical transit time is NOT MEASURED in this chain.",
+    cfNoteBoxApproximation: "The active project uses a non-box crystal; this endpoint takes box dimensions (X×Y×Z).",
+    cfNoteSipmRequired: "The active project sensor ({projSensor}) is not a SiPM; selected {picked} from catalog for this chain.",
+    cfPreTitle: "2 · Preamplifier (Behavioral TIA)",
+    cfPreSrcLine: "Input: Step 1 (Detector single-cell charge, df-engine-lod0) + Active project electronics → df-spice-chain",
+    cfBtnPrevDet: "← Detector",
+    cfBtnOpenElec: "Electronics Settings",
+    cfBtnNextBoard: "Board (PCB) →",
+    cfCardPreamp: "TIA Parameters",
+    cfPreNoiseNote: "Thermal noise comes from the feedback resistor (df-engine-lod0 4_electronics); amplifier voltage noise and the board's effect on noise are NOT MEASURED.",
+    cfCardUpstreamDet: "Inputs from Step 1",
+    cfUpChargeOrigin: "Single-cell charge",
+    cfUpChargeEngine: "df-engine-lod0 (3_sensor: SiPM gain × e)",
+    cfResTitle: "4 · Result — Without Board vs With Board",
+    cfResProvIdle: "Input: Step 1 (Detector) → Step 2 (Preamplifier) → Step 3 (Board) → chain engine",
+    cfResProvFilled: "Input: {crystal} → {sensor} → {preamp} → {board}",
+    cfProvNoBoard: "No board (detector + preamplifier only)",
+    cfBtnBackBoard: "← Edit Board",
+    cfResStaleMsg: "Flow inputs changed — the displayed result is stale.",
+    cfResStaleBoardMsg: "A trace or part changed on the board — the displayed result is stale.",
+    cfResEmpty: "Not computed yet. Click ▶ Compute to run the detector, preamplifier and board flow.",
+    cfTblTimingTitle: "Timing & Pulse — Without Board vs With Board Side by Side",
+    cfColMetric: "Quantity",
+    cfColBare: "Without Board",
+    cfColBoard: "With Board",
+    cfColDiff: "Difference (With − Without)",
+    cfColOrigin: "Source / Engine",
+    cfUncFootNote: "± values are MC counting statistical uncertainty only (distribution-free jackknife 1σ on CTR = √2·2.3548·σ from the 5σ-clipped sample SD); difference uncertainty is independent quadrature (upper bound under shared seed). See the blind-test warning beside this table for systematic model bias.",
+    cfRowCtrLe: "CTR — Leading Edge (FWHM)",
+    cfRowCtrCfd: "CTR — Constant Fraction (CFD FWHM)",
+    cfRowThreshold: "Leading-Edge Threshold",
+    cfRowRiseTime: "10–90% Rise Time",
+    cfRowBoardDelay: "Board Delay (50% Edge)",
+    cfRowPeak: "Single-Cell Peak",
+    cfRowCharge: "Single-Cell Charge",
+    cfRowNoise: "Baseline Noise (RMS)",
+    cfNoiseBoardNotMeas: "board effect: NOT MEASURED",
+    cfNotMeasured: "NOT MEASURED",
+    cfRingingWarn: "⚠ Ringing makes the edge steeper: rise time with board ({board} ns) is shorter than without ({bare} ns). This is not counted as a timing gain; timing keeps its value without the board, board effect is NOT MEASURED.",
+    cfPulsePlotTitle: "Single-Cell Pulse: Without Board vs With Board",
+    cfLgBare: "Without Board",
+    cfLgBoard: "With Board",
+    cfBoardParTitle: "Board Input Net Parasitics",
+    cfNoBoardSelected: "Board excluded; only detector + preamplifier were evaluated.",
+    cfParLength: "Trace length",
+    cfParL: "Series inductance (L)",
+    cfParC: "Net capacitance (C_net)",
+    cfParR: "Series resistance (R)",
+    cfParCSipm: "SiPM terminal cap. (C_SiPM)",
+    cfParDamping: "Damping ratio (ζ)",
+    cfWarnTitle: "⚠ Blind Test Warning",
+    cfWarnFallback: "Blind-test status is loaded from the server when the chain is computed; no test outcome is assumed before results arrive.",
+    cfNotesTitle: "Model Notes",
+    cfErrInvalidFields: "Invalid or missing flow input: {fields}",
+    cfErrRequest: "Chain computation error",
   },
 };
+
+const _memStorage = new Map();
+function safeStorageGet(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (_) {
+    return _memStorage.has(key) ? _memStorage.get(key) : null;
+  }
+}
+function safeStorageSet(key, value) {
+  _memStorage.set(key, String(value));
+  try {
+    window.localStorage.setItem(key, String(value));
+  } catch (_) {
+    /* ignore storage restrictions in embedded previews or blocked storage */
+  }
+}
 
 const _dfUrlParams = new URLSearchParams(window.location.search);
 const _dfUrlLang = _dfUrlParams.get("lang");
 function detectInitialLang() {
   if (_dfUrlLang === "tr" || _dfUrlLang === "en") return _dfUrlLang;
-  try {
-    const saved = localStorage.getItem("df_studio_lang");
-    if (saved === "tr" || saved === "en") return saved;
-  } catch (_) {
-    /* ignore storage restrictions in embedded previews */
-  }
+  const saved = safeStorageGet("df_studio_lang");
+  if (saved === "tr" || saved === "en") return saved;
   const nav = typeof navigator !== "undefined" && navigator.language ? String(navigator.language).toLowerCase() : "";
   return nav.startsWith("tr") ? "tr" : "en";
 }
@@ -2314,6 +3528,37 @@ const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key]
 /** Translated text with `{name}` placeholders filled from `vars`; shared with fem.js / analysis.js. */
 const tf = (key, vars = {}) => t(key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 window.dfT = tf;
+window.dfGetActivePcbParams = () => {
+  const rf = Number(project?.parameters?.R_f?.expr);
+  const bw = Number(project?.parameters?.BW_tia?.expr);
+  const qRun = Number(lastRun?.analysis?.mean_charge_pc);
+  const qParam = Number(project?.parameters?.Q_pulse_pC?.expr);
+  const q = Number.isFinite(qRun) && qRun >= 0.1 && qRun <= 1000
+    ? Number(qRun.toFixed(2))
+    : (Number.isFinite(qParam) && qParam >= 0.1 && qParam <= 1000 ? qParam : null);
+  return {
+    feedback_r_ohm: Number.isFinite(rf) && rf >= 10 && rf <= 1e6 ? rf : null,
+    bandwidth_mhz: Number.isFinite(bw) && bw >= 1 && bw <= 5000 ? bw : null,
+    charge_pc: q,
+    project_name: project?.name || "",
+  };
+};
+window.dfRegisterExportedField = (relPath, material) => {
+  if (!relPath) return;
+  if (appState && Array.isArray(appState.sample_field_files)) {
+    if (!appState.sample_field_files.includes(relPath)) {
+      appState.sample_field_files.unshift(relPath);
+    }
+  }
+  const mat = material || fieldFileMaterial(relPath) || "czt";
+  if ($("selFieldMat")) $("selFieldMat").value = mat;
+  if ($("selSemiMat")) $("selSemiMat").value = mat;
+  populateFieldSelector(relPath);
+  if ($("selFieldFile")) $("selFieldFile").value = relPath;
+  if ($("selSemiField")) $("selSemiField").value = relPath;
+  document.querySelector('.tab[data-tab="field"]')?.click();
+  setTimeout(() => runFieldSim(false), 50);
+};
 
 let appState = null;
 let project = null;
@@ -2329,6 +3574,12 @@ let lastChain = null;
 let lastEngines = null;
 let lastSemiMca = null;
 let lastCalibFit = null;
+let lastValidationStatus = null;
+let valStatusSplitFilter = "all";
+let ucmpSelectedFile = null; // { name, isBinary, text, base64, size }
+let lastUserCompare = null;
+let ucmpLogScale = false;
+let ucmpPlotGeom = null;
 let lastOptics = null;
 let lastOpticsCompare = null;
 let lastDaq = null;
@@ -2337,6 +3588,13 @@ let lastCalibPoints = [];
 let baselineRunBeforeCalib = null;
 let lastRootInspect = null;
 let lastBudget = null;
+let lastBudgetRunKey = null;
+let lastUqBudget = null;
+let uqBudgetBarGeom = null;
+let uqBudgetInFlight = false;
+let uqBudgetPending = false;
+let uqBudgetPendingSync = false;
+let uqBudgetPendingForceSync = false;
 let lastExpCompare = null;
 let lastHwBridge = null;
 let storedBackgroundMca = null;
@@ -2381,11 +3639,7 @@ function getTreeSections() {
 
 function applyLanguage(lang) {
   currentLang = lang === "en" ? "en" : "tr";
-  try {
-    localStorage.setItem("df_studio_lang", currentLang);
-  } catch (_) {
-    /* ignore storage restrictions in embedded previews */
-  }
+  safeStorageSet("df_studio_lang", currentLang);
   document.documentElement.lang = currentLang;
   $("btnLangTr")?.classList.toggle("active", currentLang === "tr");
   $("btnLangEn")?.classList.toggle("active", currentLang === "en");
@@ -2449,6 +3703,22 @@ function applyLanguage(lang) {
     renderSpectroMdaTable();
   }
   updateSpectroScaleButton();
+  if (typeof renderUserCompareResults === "function" && lastUserCompare) {
+    renderUserCompareResults();
+  }
+  if ($("ucmpFileInfo") && !ucmpSelectedFile) {
+    $("ucmpFileInfo").textContent = t("ucmpNoFile");
+  }
+  if (typeof refreshUqBudgetLabels === "function") {
+    refreshUqBudgetLabels();
+  }
+  if (typeof renderValidationStatus === "function" && lastValidationStatus) {
+    renderValidationStatus();
+  }
+  updateThemeButton();
+  renderTourStep();
+  renderRecentTabsBar();
+  renderTabSearchList($("inpTabSearch")?.value || "");
   drawAllPlots();
 }
 
@@ -2525,6 +3795,7 @@ function drawAllPlots() {
   drawChainPlots();
   drawSemiMcaPlots();
   drawCalibPlots();
+  drawUserComparePlots();
   drawHwBridgePlots();
   drawOpticsPlots();
   if (lastOptics?.tracks?.length) kickOpticsTracks(false);
@@ -2535,10 +3806,52 @@ function drawAllPlots() {
   drawRadiationPlots();
   drawNeutronPlots();
   drawSpectroPlots();
+  drawUqBudgetBarChart();
+  drawOptuqPlots();
+  drawHwLivePlot();
+  redrawLabScan();
   renderFeatureTree();
 }
 
+function redrawLabScan() {
+  if (lastLabScanReport) drawLabScanPlot(lastLabScanReport);
+  else drawLabScanPlaceholder();
+}
+
+// Size changes that fire no window `resize` (enlarged panel, collapsed sidebar, tab switch) must also redraw,
+// otherwise the old bitmap is stretched by CSS. One observer per canvas redraws only that canvas.
+function watchCanvasSize() {
+  if (typeof ResizeObserver === "undefined") return;
+  const draws = {
+    canvasLabScan: redrawLabScan,
+    canvasHwCompare: drawHwBridgePlots,
+    canvasHwResid: drawHwBridgePlots,
+    canvasHwWave: drawHwBridgePlots,
+    canvasHwLive: drawHwLivePlot,
+    canvasOptuqConv: drawOptuqPlots,
+    canvasOptuqDist: drawOptuqPlots,
+  };
+  const pending = new Set();
+  const flush = () => {
+    const fns = new Set(pending);
+    pending.clear();
+    fns.forEach((f) => f());
+  };
+  const ro = new ResizeObserver((entries) => {
+    let any = false;
+    for (const e of entries) {
+      const f = draws[e.target.id];
+      // Hidden tabs report 0x0; they redraw when shown (activateTab).
+      if (f && e.contentRect.width > 0) { pending.add(f); any = true; }
+    }
+    if (any) requestAnimationFrame(flush);
+  });
+  Object.keys(draws).forEach((id) => { const c = $(id); if (c) ro.observe(c); });
+}
+
+const BASIC_TABS = ["3d", "spice", "mca", "sweep", "calib", "history"];
 const TAB_CATEGORIES = {
+  basic: BASIC_TABS,
   geo: ["3d", "optics", "field", "fem"],
   elec: ["spice", "chain", "daq", "hw", "pcb"],
   spec: ["mca", "spectro", "coinc"],
@@ -2546,18 +3859,203 @@ const TAB_CATEGORIES = {
   study: ["sweep", "optuq", "calib"],
   tools: ["analysis", "history", "assistant"],
 };
-let activeCategory = "geo";
+const TAB_CATEGORY_KEYS = {
+  geo: "catGeo",
+  elec: "catElec",
+  spec: "catSpec",
+  adv: "catAdv",
+  study: "catStudy",
+  tools: "catTools",
+};
+let activeCategory = "basic";
+
+const RECENT_TABS_KEY = "df_studio_recent_tabs";
+const RECENT_TABS_MAX = 6;
+let recentTabs = [];
+
+const THEME_STORAGE_KEY = "df_studio_theme";
+let currentTheme = "light";
+
+const TOUR_DONE_KEY = "df_studio_tour_done";
+const TOUR_STEPS = [
+  { target: "#selProject", titleKey: "tourStep1Title", bodyKey: "tourStep1Body" },
+  { target: "#modelTree", titleKey: "tourStep2Title", bodyKey: "tourStep2Body" },
+  { target: "#btnRun", titleKey: "tourStep3Title", bodyKey: "tourStep3Body" },
+  { target: ".cat-ribbon", titleKey: "tourStep4Title", bodyKey: "tourStep4Body" },
+  { target: "#btnThemeToggle", titleKey: "tourStep5Title", bodyKey: "tourStep5Body" },
+];
+let tourIndex = 0;
+let tourOpen = false;
+let tourHighlightedEl = null;
+
+let tabSearchSelIdx = 0;
+let tabSearchMatches = [];
+
+function detectInitialTheme() {
+  const urlTheme = _dfUrlParams.get("theme");
+  if (urlTheme === "dark" || urlTheme === "light") return urlTheme;
+  const saved = safeStorageGet(THEME_STORAGE_KEY);
+  if (saved === "dark" || saved === "light") return saved;
+  return "light";
+}
+
+function updateThemeButton() {
+  const btn = $("btnThemeToggle");
+  if (!btn) return;
+  const isDark = currentTheme === "dark";
+  btn.textContent = isDark ? t("btnThemeLight") : t("btnThemeDark");
+  btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+  btn.title = t("ttlThemeToggle");
+}
+
+function applyTheme(theme, persist = true) {
+  currentTheme = theme === "dark" ? "dark" : "light";
+  if (currentTheme === "dark") {
+    document.documentElement.dataset.theme = "dark";
+  } else {
+    delete document.documentElement.dataset.theme;
+  }
+  if (persist) safeStorageSet(THEME_STORAGE_KEY, currentTheme);
+  updateThemeButton();
+}
+
+function toggleTheme() {
+  applyTheme(currentTheme === "dark" ? "light" : "dark", true);
+}
+
+function clearTourHighlight() {
+  if (tourHighlightedEl) {
+    tourHighlightedEl.classList.remove("df-tour-target");
+    tourHighlightedEl = null;
+  }
+}
+
+function renderTourStep() {
+  const step = TOUR_STEPS[Math.max(0, Math.min(TOUR_STEPS.length - 1, tourIndex))];
+  if (!step) return;
+  const badge = $("tourStepBadge");
+  const title = $("tourStepTitle");
+  const body = $("tourStepBody");
+  const prev = $("btnTourPrev");
+  const next = $("btnTourNext");
+  if (badge) badge.textContent = `${tourIndex + 1} / ${TOUR_STEPS.length}`;
+  if (title) title.textContent = t(step.titleKey);
+  if (body) body.textContent = t(step.bodyKey);
+  if (prev) prev.disabled = tourIndex <= 0;
+  if (next) next.textContent = tourIndex >= TOUR_STEPS.length - 1 ? t("btnTourDone") : t("btnTourNext");
+  clearTourHighlight();
+  if (tourOpen && step.target) {
+    const targetEl = document.querySelector(step.target);
+    if (targetEl) {
+      targetEl.classList.add("df-tour-target");
+      tourHighlightedEl = targetEl;
+    }
+  }
+}
+
+function startTour(stepIdx = 0) {
+  tourIndex = Math.max(0, Math.min(TOUR_STEPS.length - 1, Number(stepIdx) || 0));
+  tourOpen = true;
+  $("tourCard")?.classList.remove("hidden");
+  renderTourStep();
+}
+
+function closeTour(markDone = true) {
+  tourOpen = false;
+  $("tourCard")?.classList.add("hidden");
+  clearTourHighlight();
+  if (markDone) safeStorageSet(TOUR_DONE_KEY, "1");
+}
+
+function maybeAutoStartTour() {
+  renderTourStep();
+  if (_dfUrlParams.get("capture") === "1" || _dfUrlParams.get("tour") === "0") return;
+  if (_dfUrlParams.get("tour") === "1" || safeStorageGet(TOUR_DONE_KEY) !== "1") {
+    startTour(0);
+  }
+}
+
+function loadRecentTabs() {
+  const valid = new Set(Array.from(document.querySelectorAll(".tabbar .tab[data-tab]")).map((el) => el.dataset.tab));
+  let parsed = [];
+  const raw = safeStorageGet(RECENT_TABS_KEY);
+  if (raw) {
+    try {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) parsed = arr.filter((k) => typeof k === "string" && valid.has(k));
+    } catch (_) {
+      parsed = [];
+    }
+  }
+  const activeTab = document.querySelector(".tabbar .tab.active")?.dataset?.tab || "3d";
+  if (!parsed.length && valid.has(activeTab)) parsed = [activeTab];
+  recentTabs = parsed.slice(0, RECENT_TABS_MAX);
+  applyTabRecentOrder();
+  renderRecentTabsBar();
+}
+
+function getTabLabel(tabName, langOverride) {
+  const btn = document.querySelector(`.tabbar .tab[data-tab="${tabName}"]`);
+  if (!btn) return tabName;
+  const i18nEl = btn.hasAttribute("data-i18n") ? btn : btn.querySelector("[data-i18n]");
+  if (i18nEl) {
+    const key = i18nEl.getAttribute("data-i18n");
+    if (langOverride && I18N[langOverride]?.[key]) return I18N[langOverride][key];
+    return t(key);
+  }
+  return btn.textContent.trim();
+}
+
+function applyTabRecentOrder() {
+  const rank = new Map();
+  recentTabs.forEach((tabName, idx) => rank.set(tabName, -100 + idx));
+  document.querySelectorAll(".tabbar .tab[data-tab]").forEach((tabEl) => {
+    const r = rank.get(tabEl.dataset.tab);
+    tabEl.style.order = r !== undefined ? String(r) : "0";
+  });
+}
+
+function renderRecentTabsBar() {
+  const bar = $("recentTabsBar");
+  const list = $("recentTabsList");
+  if (!bar || !list) return;
+  if (recentTabs.length <= 1) {
+    bar.classList.add("hidden");
+    list.innerHTML = "";
+    return;
+  }
+  bar.classList.remove("hidden");
+  const cur = document.querySelector(".tabbar .tab.active")?.dataset?.tab || "";
+  list.innerHTML = "";
+  for (const tabName of recentTabs) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "recent-tab-chip" + (tabName === cur ? " active" : "");
+    chip.dataset.recentTab = tabName;
+    chip.textContent = getTabLabel(tabName);
+    chip.addEventListener("click", () => jumpToTab(tabName));
+    list.appendChild(chip);
+  }
+}
+
+function recordRecentTab(tabName) {
+  if (!tabName) return;
+  recentTabs = [tabName, ...recentTabs.filter((x) => x !== tabName)].slice(0, RECENT_TABS_MAX);
+  safeStorageSet(RECENT_TABS_KEY, JSON.stringify(recentTabs));
+  applyTabRecentOrder();
+  renderRecentTabsBar();
+}
 
 function categoryOfTab(tabName) {
-  for (const [cat, list] of Object.entries(TAB_CATEGORIES)) {
-    if (list.includes(tabName)) return cat;
+  for (const cat of ["geo", "elec", "spec", "adv", "study", "tools"]) {
+    if ((TAB_CATEGORIES[cat] || []).includes(tabName)) return cat;
   }
   return "geo";
 }
 
 function setActiveCategory(cat, openFirst = false) {
   activeCategory = cat;
-  document.querySelectorAll(".cat-btn").forEach((b) => {
+  document.querySelectorAll(".cat-btn[data-cat]").forEach((b) => {
     b.classList.toggle("active", b.dataset.cat === cat);
   });
   const tabbar = document.querySelector(".tabbar");
@@ -2568,6 +4066,7 @@ function setActiveCategory(cat, openFirst = false) {
     const visible = showAll || allowed.includes(tabEl.dataset.tab);
     tabEl.classList.toggle("tab-cat-hidden", !visible);
   });
+  applyTabRecentOrder();
   if (openFirst && !showAll && allowed.length) {
     const cur = document.querySelector(".tabbar .tab.active")?.dataset?.tab;
     if (!allowed.includes(cur)) {
@@ -2577,20 +4076,132 @@ function setActiveCategory(cat, openFirst = false) {
   }
 }
 
-function activateTab(tabName) {
+function jumpToTab(tabName) {
+  const btn = document.querySelector(`.tabbar .tab[data-tab="${tabName}"]`);
+  if (!btn) return false;
   if (activeCategory !== "all") {
-    const cat = categoryOfTab(tabName);
-    if (cat !== activeCategory) setActiveCategory(cat, false);
+    const allowed = TAB_CATEGORIES[activeCategory] || [];
+    if (!allowed.includes(tabName)) {
+      setActiveCategory(categoryOfTab(tabName), false);
+    }
+  }
+  btn.click();
+  return true;
+}
+
+function getTabSearchEntries(query) {
+  const rawQ = String(query || "").trim();
+  const qLo = rawQ.toLowerCase();
+  const qTr = rawQ.toLocaleLowerCase("tr");
+  const recentRank = new Map();
+  recentTabs.forEach((tabName, idx) => recentRank.set(tabName, idx));
+
+  const entries = Array.from(document.querySelectorAll(".tabbar .tab[data-tab]")).map((btn, domIdx) => {
+    const id = btn.dataset.tab;
+    const catKey = categoryOfTab(id);
+    const label = getTabLabel(id);
+    const labelTr = getTabLabel(id, "tr");
+    const labelEn = getTabLabel(id, "en");
+    const catLabel = t(TAB_CATEGORY_KEYS[catKey] || "catGeo");
+    const catTr = I18N.tr[TAB_CATEGORY_KEYS[catKey] || "catGeo"] || "";
+    const catEn = I18N.en[TAB_CATEGORY_KEYS[catKey] || "catGeo"] || "";
+    const hay = `${id} ${label} ${labelTr} ${labelEn} ${catKey} ${catLabel} ${catTr} ${catEn}`;
+    return {
+      id,
+      label,
+      catLabel,
+      domIdx,
+      recentIdx: recentRank.has(id) ? recentRank.get(id) : 999,
+      isRecent: recentRank.has(id),
+      hayLo: hay.toLowerCase(),
+      hayTr: hay.toLocaleLowerCase("tr"),
+    };
+  });
+
+  const filtered = rawQ
+    ? entries.filter((e) => e.hayLo.includes(qLo) || e.hayTr.includes(qTr))
+    : entries;
+
+  filtered.sort((a, b) => {
+    if (a.recentIdx !== b.recentIdx) return a.recentIdx - b.recentIdx;
+    return a.domIdx - b.domIdx;
+  });
+  return filtered;
+}
+
+function renderTabSearchList(query = "") {
+  const list = $("tabSearchList");
+  if (!list) return;
+  tabSearchMatches = getTabSearchEntries(query);
+  if (tabSearchSelIdx >= tabSearchMatches.length) tabSearchSelIdx = Math.max(0, tabSearchMatches.length - 1);
+  if (!tabSearchMatches.length) {
+    list.innerHTML = `<div class="tab-search-empty">${escapeHtml(t("tabSearchNoMatch"))}</div>`;
+    return;
+  }
+  list.innerHTML = "";
+  tabSearchMatches.forEach((item, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("role", "option");
+    btn.className = "tab-search-item" + (idx === tabSearchSelIdx ? " active" : "");
+    btn.dataset.searchTab = item.id;
+    btn.setAttribute("aria-selected", idx === tabSearchSelIdx ? "true" : "false");
+    const recHtml = item.isRecent ? `<span class="tab-search-recent">${escapeHtml(t("tabSearchRecent"))}</span>` : "";
+    btn.innerHTML = `<span>${escapeHtml(item.label)}</span><span class="tab-search-meta">${recHtml}<span class="tab-search-cat">${escapeHtml(item.catLabel)}</span></span>`;
+    btn.addEventListener("click", () => {
+      closeTabSearch();
+      jumpToTab(item.id);
+    });
+    list.appendChild(btn);
+  });
+}
+
+function openTabSearch() {
+  closeAllDropdowns();
+  const modal = $("tabSearchModal");
+  const inp = $("inpTabSearch");
+  if (!modal) return;
+  modal.classList.remove("hidden");
+  tabSearchSelIdx = 0;
+  if (inp) inp.value = "";
+  renderTabSearchList("");
+  requestAnimationFrame(() => inp?.focus());
+}
+
+function closeTabSearch() {
+  $("tabSearchModal")?.classList.add("hidden");
+}
+
+function closeOpenPageModals() {
+  closeAllDropdowns();
+  closeTabSearch();
+  $("wizardModal")?.classList.add("hidden");
+  $("saveProjectModal")?.classList.add("hidden");
+  $("addCompModal")?.classList.add("hidden");
+  $("aboutModal")?.classList.add("hidden");
+}
+
+function activateTab(tabName) {
+  closeOpenPageModals();
+  if (activeCategory !== "all") {
+    const allowed = TAB_CATEGORIES[activeCategory] || [];
+    if (!allowed.includes(tabName)) {
+      setActiveCategory(categoryOfTab(tabName), false);
+    }
   }
   document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x.dataset.tab === tabName));
   document.querySelectorAll(".tab-panel").forEach((x) => x.classList.toggle("active", x.id === `tab-${tabName}`));
+  document.dispatchEvent(new CustomEvent("detforge:tab-changed", { detail: tabName }));
+  recordRecentTab(tabName);
   drawAllPlots();
   if (tabName === "calib") {
     requestAnimationFrame(() => {
       drawCalibPlots();
-      if (lastLabScanReport) drawLabScanPlot(lastLabScanReport);
-      else drawLabScanPlaceholder();
+      drawUserComparePlots();
+      redrawLabScan();
     });
+    if (!$("selUcmpRun")?.value) loadUserCompareRuns();
+    if (!lastValidationStatus) loadValidationStatus();
   }
 }
 
@@ -2752,6 +4363,12 @@ async function runGalleryEntry() {
     await runCoincStudy();
     return;
   }
+  if (e.kind === "pcb-sim") {
+    const run = window.__dfPcbEditor?.runSimulationExample(e.args); // claims the first load before the tab opens
+    activateTab("pcb");
+    await run;
+    return;
+  }
   const done = new Promise((res) => {
     document.addEventListener("detforge:project", res, { once: true });
     setTimeout(res, 15000);
@@ -2759,6 +4376,7 @@ async function runGalleryEntry() {
   $("selProject").value = `examples/${e.project}`;
   $("selProject").dispatchEvent(new Event("change"));
   await done;
+  activateTab("mca"); // the result, also when another tab was open
   $("btnRun").click();
 }
 
@@ -3001,6 +4619,7 @@ function renderInspectorCore() {
         <span class="param-unit" title="${def.unit}">${def.unit}</span>`;
       row.querySelector("input").addEventListener("input", (e) => {
         project.parameters[key].expr = e.target.value;
+        refreshSensorBiasWarnings();
         draw3D();
       });
       card.appendChild(row);
@@ -3205,7 +4824,7 @@ function renderInspectorCore() {
     if (project.shielding_layers.length === 0) {
       rowsHtml = `<div class="small muted" style="margin:4px 0;">${t("shieldEmptyHint")}</div>`;
     } else {
-      rowsHtml = `<div class="shield-row" style="background:transparent; border:none; padding:0 6px; margin-bottom:2px; font-size:10px; color:#94a3b8;">
+      rowsHtml = `<div class="shield-row" style="background:transparent; border:none; padding:0 6px; margin-bottom:2px; font-size:10px; color:var(--muted);">
         <span>${t("lblShieldMat")}</span><span>${t("lblShieldThick")}</span><span>${t("lblShieldAper")}</span><span></span>
       </div>`;
       project.shielding_layers.forEach((lay, li) => {
@@ -3600,11 +5219,67 @@ function renderInspectorCore() {
   }
 }
 
-function evalSimpleParam(expr) {
-  const s = String(expr || "").trim();
-  if (project?.parameters?.[s]) return parseFloat(project.parameters[s].expr) || 10;
-  const v = parseFloat(s);
-  return Number.isFinite(v) ? v : 10;
+// Strictly evaluates a positive finite 3D geometry dimension (mm) from a literal or
+// project parameter. Never invents a fallback (such as 10) on invalid/non-finite input;
+// returns null so callers can report "invalid value" instead of drawing an invented shape.
+function evalSimpleParam(expr, params = project?.parameters) {
+  const r = strictProjectNumber(expr, params);
+  return r && Number.isFinite(r.value) && r.value > 0 && r.value <= 1e6 ? r.value : null;
+}
+
+function collectInvalidGeometryDims(proj = project) {
+  const bad = [];
+  if (!proj || !Array.isArray(proj.geometry)) return bad;
+  const params = proj.parameters;
+  const check = (nodeId, field, expr) => {
+    if (evalSimpleParam(expr, params) == null) {
+      const ref = String(expr ?? "").trim();
+      const showRef = ref
+        && params
+        && Object.prototype.hasOwnProperty.call(params, ref)
+        && !/infinity|nan/i.test(ref);
+      bad.push(showRef ? `${nodeId}.${field} (${ref})` : `${nodeId}.${field}`);
+    }
+  };
+  for (const g of proj.geometry) {
+    const id = String(g?.id || g?.role || "geometry");
+    const sh = g?.shape;
+    if (!sh) continue;
+    if (sh.kind === "box") {
+      check(id, "x_mm", sh.x_mm);
+      check(id, "y_mm", sh.y_mm);
+      check(id, "z_mm", sh.z_mm);
+    } else if (sh.kind === "cylinder") {
+      check(id, "radius_mm", sh.radius_mm);
+      check(id, "length_mm", sh.length_mm);
+    } else if (sh.kind === "hex-prism") {
+      check(id, "across_flats_mm", sh.across_flats_mm);
+      check(id, "length_mm", sh.length_mm);
+    }
+  }
+  return bad;
+}
+
+function getInvalidGeometryParamMsg(proj = project, lang = currentLang) {
+  const bad = collectInvalidGeometryDims(proj);
+  if (!bad.length) return null;
+  const list = bad.map(escapeHtml).join(", ");
+  return lang === "tr"
+    ? `⚠ 3B Geometri: geçersiz değer (${list}) — sonlu ve pozitif bir boyut (mm) girin.`
+    : `⚠ 3D Geometry: invalid value (${list}) — enter a finite positive dimension (mm).`;
+}
+
+function refreshGeometryParamWarning() {
+  const el = $("geo3dWarn");
+  if (!el) return;
+  const msg = getInvalidGeometryParamMsg();
+  if (!msg) {
+    el.classList.add("hidden");
+    el.innerHTML = "";
+  } else {
+    el.classList.remove("hidden");
+    el.innerHTML = msg;
+  }
 }
 
 function drawWatermark(ctx, w, h) {
@@ -3746,6 +5421,7 @@ function drawStlWireframe(ctx, px, py, pz, triangles, w, h, scale, stroke, fill)
 function draw3D() {
   const canvas = $("canvas3d");
   if (!canvas || !project) return;
+  refreshGeometryParamWarning();
   if (window.dfCad3d?.isWebGL?.()) {
     const ok = window.dfCad3d.renderScene({
       project,
@@ -3797,12 +5473,14 @@ function draw3D() {
   const scintNode = project.geometry.find((g) => g.role === "scintillator") || project.geometry[0];
   let zLen = 20;
   if (scintNode?.shape.kind === "cylinder" || scintNode?.shape.kind === "hex-prism") {
-    zLen = evalSimpleParam(scintNode.shape.length_mm);
+    const v = evalSimpleParam(scintNode.shape.length_mm);
+    if (v != null) zLen = v;
   } else if (scintNode?.shape.kind === "external-cad") {
     const cached = cadMeshCache.get(`${scintNode.shape.path}|${scintNode.shape.unit || "mm"}`);
     zLen = cached ? Math.max(...cached.summary.size_mm) : 20;
-  } else {
-    zLen = evalSimpleParam(scintNode?.shape.z_mm || 20);
+  } else if (scintNode?.shape) {
+    const v = evalSimpleParam(scintNode.shape.z_mm);
+    if (v != null) zLen = v;
   }
   const maxDim = Math.max(zLen, 12);
   const scale = 135 / maxDim;
@@ -3882,18 +5560,39 @@ function draw3D() {
     const stroke = isScint ? "rgba(56, 189, 248, 0.9)" : "rgba(245, 158, 11, 0.9)";
     const fill = isScint ? "rgba(56, 189, 248, 0.08)" : "rgba(245, 158, 11, 0.16)";
     if (g.shape.kind === "cylinder") {
-      drawWireCyl(ctx, px, py, pz, evalSimpleParam(g.shape.radius_mm), evalSimpleParam(g.shape.length_mm), w, h, scale, stroke);
+      const r = evalSimpleParam(g.shape.radius_mm);
+      const len = evalSimpleParam(g.shape.length_mm);
+      if (r != null && len != null) drawWireCyl(ctx, px, py, pz, r, len, w, h, scale, stroke);
     } else if (g.shape.kind === "hex-prism") {
-      const r = evalSimpleParam(g.shape.across_flats_mm) / Math.sqrt(3);
-      drawWireCyl(ctx, px, py, pz, r, evalSimpleParam(g.shape.length_mm), w, h, scale, stroke, 6);
+      const af = evalSimpleParam(g.shape.across_flats_mm);
+      const len = evalSimpleParam(g.shape.length_mm);
+      if (af != null && len != null) drawWireCyl(ctx, px, py, pz, af / Math.sqrt(3), len, w, h, scale, stroke, 6);
     } else if (g.shape.kind === "box") {
-      drawWireBox(ctx, px, py, pz, evalSimpleParam(g.shape.x_mm), evalSimpleParam(g.shape.y_mm), evalSimpleParam(g.shape.z_mm), w, h, scale, stroke, fill);
+      const dx = evalSimpleParam(g.shape.x_mm);
+      const dy = evalSimpleParam(g.shape.y_mm);
+      const dz = evalSimpleParam(g.shape.z_mm);
+      if (dx != null && dy != null && dz != null) drawWireBox(ctx, px, py, pz, dx, dy, dz, w, h, scale, stroke, fill);
     } else if (g.shape.kind === "external-cad") {
       const cached = cadMeshCache.get(`${g.shape.path}|${g.shape.unit || "mm"}`);
       if (cached && cached.triangles.length > 0) {
         drawStlWireframe(ctx, px, py, pz, cached.triangles, w, h, scale, stroke, fill);
       }
     }
+  }
+
+  const invalidGeo = collectInvalidGeometryDims(project);
+  if (invalidGeo.length) {
+    ctx.save();
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 12px monospace";
+    ctx.fillText(
+      currentLang === "tr"
+        ? `⚠ Geçersiz değer: ${invalidGeo.join(", ")}`
+        : `⚠ Invalid value: ${invalidGeo.join(", ")}`,
+      12,
+      20
+    );
+    ctx.restore();
   }
 
   const tracks = lastRun?.tracks || [];
@@ -4014,7 +5713,7 @@ function drawNiceYAxis(ctx, pad, plotW, plotH, dMin, dMax, unit, maxTicks = 5, c
   if (unit) {
     ctx.fillStyle = "#cbd5e1";
     ctx.textAlign = "left";
-    ctx.fillText(unit, 4, Math.max(11, pad.top - 4));
+    ctx.fillText(unit, pad.left, Math.max(11, pad.top - 6));
   }
   ctx.restore();
 }
@@ -4449,10 +6148,19 @@ function renderFieldResults() {
   drawFieldPlots();
 }
 
+// Opening a tab starts an example run. If the user uploads a file or starts another run meanwhile,
+// a late reply must not replace the newer result: only the last claimed run of a tab may draw.
+const latestRun = {};
+function claimRun(tab) {
+  const n = (latestRun[tab] = (latestRun[tab] || 0) + 1);
+  return () => latestRun[tab] === n;
+}
+
 async function runFieldSim(ramoOnlyPreview = false, uploadedPayload = null) {
   const btn = $("btnRunField");
   btn.disabled = true;
   btn.textContent = t("btnSolving");
+  const isLatest = claimRun("field");
   try {
     const payload = uploadedPayload || {
       path: $("selFieldFile").value,
@@ -4468,6 +6176,7 @@ async function runFieldSim(ramoOnlyPreview = false, uploadedPayload = null) {
       body: JSON.stringify(payload),
     });
     const data = await res.json();
+    if (!isLatest()) return;
     if (!res.ok) throw new Error(data.error || "Field simulation failed");
     lastField = data;
     if (data.sample_field_files) {
@@ -4477,6 +6186,7 @@ async function runFieldSim(ramoOnlyPreview = false, uploadedPayload = null) {
     renderFieldResults();
     setAdvisory(`✓ Shockley–Ramo '${data.field_source}' (err ${data.ramo.ramo_relative_error_pct.toFixed(4)}%${data.spice ? ` → ${data.spice.engine_used} V_peak=${data.spice.peak_voltage_mv.toFixed(2)} mV` : ""}).`);
   } catch (err) {
+    if (!isLatest()) return;
     setAdvisory(`${tf("errOf", { what: t("lblField") })}: ${err.message}`, "err-text");
   } finally {
     btn.disabled = false;
@@ -4715,10 +6425,10 @@ function getActiveSensorObj() {
 function getNominalBiasForSensor(sen) {
   if (!sen) return 41.0;
   if (sen.category === "pmt") {
-    return Number(sen.parameters?.nominal_hv_v || 1000.0);
+    return strictFiniteNumber(sen.parameters?.nominal_hv_v) ?? 1000.0;
   }
-  const vbr = Number(sen.parameters?.breakdown_v || 38.0);
-  const vov = Number(sen.parameters?.nominal_overvoltage_v || 3.0);
+  const vbr = strictFiniteNumber(sen.parameters?.breakdown_v) ?? 38.0;
+  const vov = strictFiniteNumber(sen.parameters?.nominal_overvoltage_v) ?? 3.0;
   return Number((vbr + vov).toFixed(2));
 }
 
@@ -4738,20 +6448,101 @@ function applyNominalSensorBias(sensorId) {
   return nom;
 }
 
-function getSensorBiasMismatchMsg() {
-  const sen = getActiveSensorObj();
-  if (!sen || !project?.sensor) return null;
-  const vBias = Math.abs(evalSimpleParam(project.sensor.bias_v));
+function isNonFiniteNumericLiteral(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s) return false;
+  if (/^[+-]?infinity$/i.test(s) || /^nan$/i.test(s)) return true;
+  if (/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s)) {
+    return !Number.isFinite(Number(s));
+  }
+  return false;
+}
+
+// Strictly evaluates sensor.bias_v (or the parameter it references) in Volts.
+// Never returns Infinity/NaN and never falls back to a fabricated default voltage.
+function parseSensorBiasV(proj) {
+  const expr = String(proj?.sensor?.bias_v ?? "").trim();
+  if (!expr) return { kind: "unresolved", reason: "empty" };
+  const params = proj?.parameters;
+  const hasParam = Boolean(params && Object.prototype.hasOwnProperty.call(params, expr));
+  const def = hasParam ? params[expr] : null;
+  const raw = def ? String(def.expr ?? "").trim() : expr;
+  if (!raw) return { kind: "unresolved", reason: "empty" };
+  if (isNonFiniteNumericLiteral(raw)) return { kind: "nonfinite", raw };
+  const val = strictFiniteNumber(raw);
+  if (val == null) return { kind: "unresolved", reason: "expr" };
+  let volts = val;
+  if (hasParam) {
+    const rawUnit = String(def.unit ?? "").replace(/\s+/g, "");
+    const u = rawUnit.toLowerCase();
+    if (rawUnit === "MV") return { kind: "unresolved", reason: "unit", unit: rawUnit };
+    if (u === "" || u === "v" || u === "volt" || u === "volts" || u === "vdc") {
+      volts = val;
+    } else if (u === "kv" || u === "kilovolt" || u === "kilovolts") {
+      volts = val * 1e3;
+    } else if (u === "mv" || u === "millivolt" || u === "millivolts") {
+      volts = val * 1e-3;
+    } else if (u === "uv" || u === "µv" || u === "μv" || u === "microvolt" || u === "microvolts") {
+      volts = val * 1e-6;
+    } else {
+      return { kind: "unresolved", reason: "unit", unit: rawUnit };
+    }
+  }
+  if (!Number.isFinite(volts)) return { kind: "nonfinite", raw };
+  return { kind: "ok", volts };
+}
+
+function formatBiasV(vAbs) {
+  if (!Number.isFinite(vAbs)) return "—";
+  if (vAbs >= 1e5 || (vAbs > 0 && vAbs < 0.05)) return vAbs.toExponential(2);
+  return vAbs.toFixed(1);
+}
+
+function getSensorBiasMismatchMsg(proj = project, sen = getActiveSensorObj(), lang = currentLang) {
+  if (!sen || !proj?.sensor) return null;
+  const parsed = parseSensorBiasV(proj);
   const nom = getNominalBiasForSensor(sen);
+  const part = escapeHtml(sen.part_number || sen.id || "");
+  const cat = escapeHtml(String(sen.category || "").toUpperCase());
+  if (parsed.kind === "nonfinite") {
+    return lang === "tr"
+      ? `⚠ Geçersiz Besleme: ${part} (${cat}) besleme gerilimi sonlu bir sayı (V) olmalıdır (nominal ${nom} V).`
+      : `⚠ Invalid Bias: ${part} (${cat}) bias must be a finite voltage in V (nominal ${nom} V).`;
+  }
+  if (parsed.kind === "unresolved") {
+    if (parsed.reason === "unit") {
+      const rawU = String(parsed.unit ?? "").trim();
+      const safeU = !rawU || /infinity|nan/i.test(rawU) ? "?" : escapeHtml(rawU);
+      return lang === "tr"
+        ? `ℹ Besleme doğrulanamadı: ${part} (${cat}) gerilim birimi ('${safeU}') tanınmadı; V, kV, mV veya µV kullanın (nominal ${nom} V).`
+        : `ℹ Bias could not be verified: unrecognized voltage unit ('${safeU}') for ${part} (${cat}); use V, kV, mV, or µV (nominal ${nom} V).`;
+    }
+    if (parsed.reason === "empty") {
+      return lang === "tr"
+        ? `ℹ Besleme doğrulanamadı: ${part} (${cat}) besleme gerilimi boş (nominal ${nom} V).`
+        : `ℹ Bias could not be verified: ${part} (${cat}) bias voltage is empty (nominal ${nom} V).`;
+    }
+    return lang === "tr"
+      ? `ℹ Besleme doğrulanamadı: ${part} (${cat}) besleme ifadesi tarayıcıda çözülemedi (nominal ${nom} V).`
+      : `ℹ Bias could not be verified: ${part} (${cat}) bias expression could not be resolved in the browser (nominal ${nom} V).`;
+  }
+  if (parsed.kind !== "ok") return null;
+  const vBias = Math.abs(parsed.volts);
+  const vTxt = formatBiasV(vBias);
   if (sen.category === "pmt" && vBias < 200) {
-    return currentLang === "tr"
-      ? `⚠ Fiziksel Uyumsuzluk: ${sen.part_number} (PMT) şu an ${vBias.toFixed(1)} V (SiPM aralığı) ile besleniyor! PMT için tipik HV 750–1200 V (nominal ${nom} V).`
-      : `⚠ Physics Mismatch: ${sen.part_number} (PMT) is biased at ${vBias.toFixed(1)} V (SiPM range)! Typical PMT HV is 750–1200 V (nominal ${nom} V).`;
+    return lang === "tr"
+      ? `⚠ Fiziksel Uyumsuzluk: ${part} (PMT) şu an ${vTxt} V (SiPM aralığı) ile besleniyor! PMT için tipik HV 750–1200 V (nominal ${nom} V).`
+      : `⚠ Physics Mismatch: ${part} (PMT) is biased at ${vTxt} V (SiPM range)! Typical PMT HV is 750–1200 V (nominal ${nom} V).`;
+  }
+  if (sen.category === "pmt" && vBias > 2500) {
+    return lang === "tr"
+      ? `⚠ Fiziksel Uyumsuzluk: ${part} (PMT) şu an ${vTxt} V (> 2500 V güvenli üst sınır) ile besleniyor! Nominal PMT HV ${nom} V.`
+      : `⚠ Physics Mismatch: ${part} (PMT) is biased at ${vTxt} V (exceeds 2500 V safe limit)! Nominal PMT HV is ${nom} V.`;
   }
   if (sen.category === "sipm" && vBias > 120) {
-    return currentLang === "tr"
-      ? `⚠ Fiziksel Uyumsuzluk: ${sen.part_number} (SiPM) şu an ${vBias.toFixed(1)} V (PMT HV aralığı) ile besleniyor! Nominal SiPM voltajı ${nom} V.`
-      : `⚠ Physics Mismatch: ${sen.part_number} (SiPM) is biased at ${vBias.toFixed(1)} V (PMT HV range)! Nominal SiPM bias is ${nom} V.`;
+    return lang === "tr"
+      ? `⚠ Fiziksel Uyumsuzluk: ${part} (SiPM) şu an ${vTxt} V (PMT HV aralığı) ile besleniyor! Nominal SiPM voltajı ${nom} V.`
+      : `⚠ Physics Mismatch: ${part} (SiPM) is biased at ${vTxt} V (PMT HV range)! Nominal SiPM bias is ${nom} V.`;
   }
   return null;
 }
@@ -5070,6 +6861,49 @@ async function verifyParetoCellInLod1(xVal, yVal) {
   activateTab("mca");
 }
 
+// Strictly parses a comma-separated list of finite sweep values.
+// Never silently drops invalid, blank, or non-finite entries (e.g. "1.5, 1e400, 2.5"):
+// throws an error naming the field (`values`, `values_x`, `values_y`) and item index
+// without leaking raw "Infinity" or "NaN" strings into the UI.
+function parseSweepValueList(raw, fieldName, minCount = 1, lang = currentLang) {
+  const s = String(raw ?? "").trim();
+  const field = String(fieldName || "values");
+  const isTr = lang === "tr";
+  if (!s) {
+    throw new Error(
+      isTr
+        ? `${field}: en az ${minCount} sonlu sayısal değer girin.`
+        : `${field}: enter at least ${minCount} finite numeric value${minCount === 1 ? "" : "s"}.`
+    );
+  }
+  const parts = s.split(",");
+  const values = [];
+  for (let i = 0; i < parts.length; i++) {
+    const tok = parts[i].trim();
+    const num = strictFiniteNumber(tok);
+    if (num == null) {
+      const itemRef = `${field}[${i}]`;
+      const safeTok = !tok
+        ? (isTr ? "(boş)" : "(empty)")
+        : (/infinity|nan/i.test(tok) ? (isTr ? "(sonlu olmayan değer)" : "(non-finite literal)") : `'${tok}'`);
+      throw new Error(
+        isTr
+          ? `${itemRef}: geçersiz veya sonlu olmayan sayı ${safeTok}.`
+          : `${itemRef}: invalid or non-finite number ${safeTok}.`
+      );
+    }
+    values.push(num);
+  }
+  if (values.length < minCount) {
+    throw new Error(
+      isTr
+        ? `${field}: en az ${minCount} sonlu sayısal değer girin.`
+        : `${field}: enter at least ${minCount} finite numeric value${minCount === 1 ? "" : "s"}.`
+    );
+  }
+  return values;
+}
+
 async function runSweep2dStudy() {
   const btn = $("btnRunSweep2d");
   if (!btn) return;
@@ -5080,9 +6914,8 @@ async function runSweep2dStudy() {
   try {
     const param_x = $("selSweep2dX").value;
     const param_y = $("selSweep2dY").value;
-    const values_x = $("inpSweep2dXVals").value.split(",").map((s) => Number(s.trim())).filter(Number.isFinite);
-    const values_y = $("inpSweep2dYVals").value.split(",").map((s) => Number(s.trim())).filter(Number.isFinite);
-    if (values_x.length < 2 || values_y.length < 2) throw new Error(currentLang === "tr" ? "Her iki eksen için en az 2 sayısal değer girin." : "Enter at least 2 numeric values on both axes.");
+    const values_x = parseSweepValueList($("inpSweep2dXVals").value, "values_x", 2);
+    const values_y = parseSweepValueList($("inpSweep2dYVals").value, "values_y", 2);
     const fastLod0 = $("chkSweep2dFast")?.checked ?? true;
     const res = await fetch("/api/sweep-2d", {
       method: "POST",
@@ -5116,15 +6949,15 @@ async function runSweep2dStudy() {
     const tb = $("sweep2dTable")?.querySelector("tbody");
     if (tb) {
       tb.innerHTML = data.cells
-        .map((c, idx) => `<tr style="text-align:right; border-bottom:1px solid #1e293b; ${c.is_pareto_optimal ? "background:rgba(52,211,153,0.10);" : ""}">
-          <td style="padding:3px 6px; color:#7dd3fc;">${c.x}</td>
-          <td style="padding:3px 6px; color:#fbbf24;">${c.y}</td>
+        .map((c, idx) => `<tr style="text-align:right; border-bottom:1px solid var(--border-soft); ${c.is_pareto_optimal ? "background:rgba(52,211,153,0.10);" : ""}">
+          <td style="padding:3px 6px; color:var(--info-link);">${c.x}</td>
+          <td style="padding:3px 6px; color:var(--warn-accent);">${c.y}</td>
           <td style="padding:3px 6px;">${c.interaction_eff_pct.toFixed(1)}</td>
           <td style="padding:3px 6px;">${c.photopeak_mv != null ? c.photopeak_mv.toFixed(1) : "—"}</td>
           <td style="padding:3px 6px; font-weight:${c.is_pareto_optimal ? "700" : "400"};">${c.resolution_pct != null ? c.resolution_pct.toFixed(2) : "—"}</td>
           <td style="padding:3px 6px;">${c.snr.toFixed(1)}</td>
-          <td style="padding:3px 6px; color:${c.is_pareto_optimal ? "#fde047" : "#64748b"};">${c.is_pareto_optimal ? "★ Pareto" : "—"}</td>
-          <td style="padding:3px 6px; color:#34d399;">${c.cache_hits}/${c.total_stages}</td>
+          <td style="padding:3px 6px; color:${c.is_pareto_optimal ? "var(--warn-fg)" : "var(--muted)"};">${c.is_pareto_optimal ? "★ Pareto" : "—"}</td>
+          <td style="padding:3px 6px; color:var(--ok-accent);">${c.cache_hits}/${c.total_stages}</td>
           <td style="padding:3px 6px;"><button type="button" class="btn small-btn" data-verpareto="${idx}" style="padding:1px 6px; font-size:10px;">⚡ LOD-1</button></td>
         </tr>`).join("");
       tb.querySelectorAll("[data-verpareto]").forEach((b) => {
@@ -5137,7 +6970,7 @@ async function runSweep2dStudy() {
     drawSweep2dPlots();
     setAdvisory(`✓ ${tf("msgSweep2dDone", { x: data.param_x, y: data.param_y, n: pCount, ms: data.total_elapsed_ms.toFixed(0) })}`);
   } catch (err) {
-    setAdvisory(`${tf("errOf", { what: t("lbl2DSweep") })}: ${err.message}`, "err-text");
+    setAdvisory(`${tf("errOf", { what: t("lbl2DSweep") })}: ${escapeHtml(err.message)}`, "err-text");
   } finally {
     btn.disabled = false;
     btn.textContent = orig;
@@ -5229,8 +7062,7 @@ async function runSweepStudy() {
   btn.textContent = t("btnSweeping");
   try {
     const parameter = $("selSweepParam").value;
-    const values = $("inpSweepVals").value.split(",").map((s) => Number(s.trim())).filter((v) => Number.isFinite(v));
-    if (!values.length) throw new Error("Enter at least one numeric value.");
+    const values = parseSweepValueList($("inpSweepVals").value, "values", 1);
     const res = await fetch("/api/sweep", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -5245,20 +7077,20 @@ async function runSweepStudy() {
     $("sweepMeta").textContent = `${data.parameter} [${data.unit}] · ${data.transport_backend} → ${data.electronics_backend} · ${data.total_elapsed_ms.toFixed(0)} ms`;
     const tbody = $("sweepTable").querySelector("tbody");
     tbody.innerHTML = data.points
-      .map((pt) => `<tr style="text-align:right; border-bottom:1px solid #1e293b;">
-        <td style="padding:4px 8px; color:#7dd3fc;">${pt.value}</td>
+      .map((pt) => `<tr style="text-align:right; border-bottom:1px solid var(--border-soft);">
+        <td style="padding:4px 8px; color:var(--info-link);">${pt.value}</td>
         <td style="padding:4px 8px;">${pt.interaction_eff_pct.toFixed(1)}</td>
         <td style="padding:4px 8px;">${pt.photopeak_mv != null ? pt.photopeak_mv.toFixed(1) : "—"}</td>
         <td style="padding:4px 8px;">${pt.resolution_pct != null ? pt.resolution_pct.toFixed(2) : "—"}</td>
-        <td style="padding:4px 8px; color:${pt.clipped_events > 0 || pt.clipped_fraction_pct > 1 ? "#fbbf24" : "#94a3b8"};" title="near-rail peaks: ${(pt.clipped_fraction_pct ?? 0).toFixed(1)} %">${pt.clipped_events}${pt.clipped_fraction_pct > 1 ? ` (${pt.clipped_fraction_pct.toFixed(0)}%)` : ""}</td>
-        <td style="padding:4px 8px; color:#34d399;">${pt.cache_hits}/${pt.total_stages}</td>
+        <td style="padding:4px 8px; color:${pt.clipped_events > 0 || pt.clipped_fraction_pct > 1 ? "var(--warn-accent)" : "var(--muted)"};" title="near-rail peaks: ${(pt.clipped_fraction_pct ?? 0).toFixed(1)} %">${pt.clipped_events}${pt.clipped_fraction_pct > 1 ? ` (${pt.clipped_fraction_pct.toFixed(0)}%)` : ""}</td>
+        <td style="padding:4px 8px; color:var(--ok-accent);">${pt.cache_hits}/${pt.total_stages}</td>
         <td style="padding:4px 8px;">${pt.elapsed_ms.toFixed(1)}</td>
       </tr>`).join("");
     drawSweepPlot();
   drawSweep2dPlots();
     setAdvisory(`✓ ${tf("msgSweepDone", { p: data.parameter, n: data.points.length, ms: data.total_elapsed_ms.toFixed(0) })}`);
   } catch (err) {
-    setAdvisory(`${tf("errOf", { what: t("lblSweep") })}: ${err.message}`, "err-text");
+    setAdvisory(`${tf("errOf", { what: t("lblSweep") })}: ${escapeHtml(err.message)}`, "err-text");
   } finally {
     btn.disabled = false;
     btn.textContent = t("btnRunSweep");
@@ -5269,14 +7101,24 @@ async function runSweepStudy() {
 function opticsRequestFromUi() {
   const photons = Math.round(Number($("numOpticsPhotons").value));
   const pde = Number($("numOpticsPde").value);
-  return {
+  const arrN = Math.round(Number($("selOpticsArray")?.value || 1));
+  const req = {
     crystal: $("selOpticsCrystal").value,
     finish: $("selOpticsFinish").value,
+    lut_profile: $("selOpticsLut")?.value || "analytic_polished_esr",
     grease: $("chkOpticsGrease").checked,
     detector: $("chkOpticsDetector").checked,
     pde: Number.isFinite(pde) ? pde : 0.3,
     photons: Number.isFinite(photons) && photons > 0 ? photons : 2000,
   };
+  if (arrN > 1) {
+    // Monolithic 12 x 12 x 10 mm block with off-center gamma deposit to show Anger positioning & DOI spread
+    req.half_sizes = [6.0, 6.0, 5.0];
+    req.sipm_array = [arrN, arrN];
+    req.sipm_dead_gap_mm = 0.2;
+    req.emission_pos_mm = [2.2, -1.6, 2.5];
+  }
+  return req;
 }
 
 async function postOptics(path, req) {
@@ -5299,11 +7141,15 @@ function renderOpticsSummary() {
   }
   const r = lastOptics;
   const mean = r.mean_arrival_ns != null ? `${Number(r.mean_arrival_ns).toFixed(2)} ns` : "—";
+  const arr = r.array_readout;
+  const angerCard = arr
+    ? `<div class="metric-card"><span>${escapeHtml(t("opticsKpiAnger"))}</span><strong>${arr.x_anger_mm != null ? `${Number(arr.x_anger_mm).toFixed(2)}, ${Number(arr.y_anger_mm).toFixed(2)} mm` : "—"}</strong><small>σ_xy ${arr.sigma_xy_mm != null ? Number(arr.sigma_xy_mm).toFixed(2) : "—"} mm · err ${arr.position_error_mm != null ? Number(arr.position_error_mm).toFixed(2) : "—"} mm · gap ${arr.dead_gap_hits ?? 0}</small></div>`
+    : "";
   box.innerHTML = `
     <div class="metric-card"><span>${escapeHtml(t("opticsKpiEmitted"))}</span><strong>${r.emitted.toLocaleString()}</strong></div>
     <div class="metric-card"><span>${escapeHtml(t("opticsKpiDetected"))}</span><strong>${r.detected.toLocaleString()}</strong><small>${escapeHtml(t("opticsThAbsorbed"))}: ${r.absorbed.toLocaleString()} · ${escapeHtml(t("opticsThEscaped"))}: ${r.escaped.toLocaleString()} · ${escapeHtml(t("opticsThLost"))}: ${r.lost.toLocaleString()}</small></div>
     <div class="metric-card"><span>${escapeHtml(t("opticsKpiLce"))}</span><strong>${(r.lce * 100).toFixed(2)}%</strong></div>
-    <div class="metric-card"><span>${escapeHtml(t("opticsKpiMeanArrival"))}</span><strong>${mean}</strong></div>`;
+    <div class="metric-card"><span>${escapeHtml(t("opticsKpiMeanArrival"))}</span><strong>${mean}</strong></div>${angerCard}`;
 }
 
 function renderOpticsCompare() {
@@ -5328,29 +7174,132 @@ function renderOpticsCompare() {
     .join("")}</tbody></table><div class="small muted" style="margin-top:4px;">${escapeHtml(tf("opticsCompareNote", { n: (rows[0]?.emitted ?? 0).toLocaleString() }))}</div>`;
 }
 
+function opticsHistBinGeometry(pts) {
+  if (!Array.isArray(pts) || !pts.length) return null;
+  const n = pts.length;
+  const centers = pts.map((p) => Number(p[0]));
+  if (centers.some((c) => !Number.isFinite(c))) return null;
+  const edges = new Array(n + 1);
+  if (n === 1) {
+    const c0 = centers[0];
+    const half = c0 > 0 ? c0 : 0.5;
+    edges[0] = c0 > 0 ? 0 : c0 - half;
+    edges[1] = c0 + half;
+  } else {
+    for (let i = 1; i < n; i++) {
+      edges[i] = 0.5 * (centers[i - 1] + centers[i]);
+    }
+    const leftEdge = centers[0] - 0.5 * (centers[1] - centers[0]);
+    const rightEdge = centers[n - 1] + 0.5 * (centers[n - 1] - centers[n - 2]);
+    edges[0] = Math.abs(leftEdge) < 1e-12 ? 0 : leftEdge;
+    edges[n] = rightEdge;
+  }
+  const xMin = edges[0];
+  const xMax = Math.max(xMin + 1e-6, edges[n]);
+  return { xMin, xMax, edges };
+}
+
 function drawOpticsPlots() {
   const canvas = $("canvasOpticsHist");
   if (!canvas || !lastOptics?.arrival_hist?.length) return;
   const pts = lastOptics.arrival_hist; // [[center ns, count], ...]
+  const geom = opticsHistBinGeometry(pts);
+  if (!geom) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { left: 58, right: 20, top: 20, bottom: 30 };
+  const pad = { left: 56, right: 20, top: 22, bottom: 32 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
-  drawGrid(ctx, pad, plotW, plotH);
-  const tMax = Math.max(...pts.map((p) => p[0]));
-  const cMax = Math.max(1, ...pts.map((p) => p[1]));
-  const bw = plotW / pts.length;
+  const { xMin, xMax, edges } = geom;
+  const xSpan = Math.max(1e-6, xMax - xMin);
+  const cMax = Math.max(1, ...pts.map((p) => Number(p[1]) || 0)) * 1.12;
+  drawNiceYAxis(ctx, pad, plotW, plotH, 0, cMax, t("opticsAxisCounts"), 4);
+  drawNiceXAxis(ctx, pad, plotW, plotH, xMin, xMax, "ns", 5);
   ctx.fillStyle = "#38bdf8";
   pts.forEach((p, i) => {
-    const bh = (p[1] / cMax) * plotH;
-    ctx.fillRect(pad.left + i * bw + 1, pad.top + plotH - bh, Math.max(1, bw - 2), bh);
+    const count = Math.max(0, Number(p[1]) || 0);
+    const bh = (count / cMax) * plotH;
+    const px0 = pad.left + ((edges[i] - xMin) / xSpan) * plotW;
+    const px1 = pad.left + ((edges[i + 1] - xMin) / xSpan) * plotW;
+    const leftPx = Math.min(px0, px1);
+    const spanPx = Math.abs(px1 - px0);
+    const gap = spanPx >= 3 ? 1 : 0;
+    const barW = Math.max(1, spanPx - gap);
+    ctx.fillRect(leftPx + gap * 0.5, pad.top + plotH - bh, barW, bh);
   });
-  ctx.font = "11px monospace";
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillText("0 ns", pad.left, h - 10);
-  ctx.fillText(`${tMax.toFixed(1)} ns`, w - 64, h - 10);
-  ctx.fillText(`${t("opticsAxisCounts")} max ${Math.round(cMax)}`, 4, pad.top + 10);
   drawWatermark(ctx, w, h);
+  drawOpticsArrayMap();
+}
+
+function drawOpticsArrayMap() {
+  const canvas = $("canvasOpticsArray");
+  const badge = $("opticsAngerBadge");
+  if (!canvas) return;
+  const { ctx, w, h } = prepCanvas(canvas);
+  ctx.fillStyle = "#0b1220";
+  ctx.fillRect(0, 0, w, h);
+  const arr = lastOptics?.array_readout;
+  if (!arr || !arr.nx || !arr.ny) {
+    if (badge) badge.textContent = "1×1";
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(t("opticsArrayHint"), 18, h / 2);
+    return;
+  }
+  const { nx, ny, counts } = arr;
+  const maxC = Math.max(1, ...counts);
+  const pad = 28;
+  const side = Math.max(60, Math.min(w - 2 * pad, h - 2 * pad));
+  const ox = (w - side) / 2;
+  const oy = (h - side) / 2;
+  const cw = side / nx;
+  const ch = side / ny;
+  for (let iy = 0; iy < ny; iy++) {
+    for (let ix = 0; ix < nx; ix++) {
+      const c = counts[iy * nx + ix] || 0;
+      const frac = Math.sqrt(c / maxC);
+      const r = Math.round(15 + 240 * Math.pow(frac, 1.3));
+      const g = Math.round(25 + 195 * Math.sin(frac * Math.PI * 0.85));
+      const b = Math.round(60 + 185 * (1 - frac * 0.65));
+      const x = ox + ix * cw;
+      const y = oy + (ny - 1 - iy) * ch;
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(x + 1, y + 1, Math.max(2, cw - 2), Math.max(2, ch - 2));
+      if (nx <= 4) {
+        ctx.fillStyle = frac > 0.55 ? "#0b1220" : "#e2e8f0";
+        ctx.font = "10px monospace";
+        ctx.fillText(String(c), x + 4, y + ch / 2 + 3);
+      }
+    }
+  }
+  ctx.strokeStyle = "#475569";
+  ctx.strokeRect(ox, oy, side, side);
+  const hs = opticsHalfSizes();
+  const mapX = (xm) => ox + ((xm + hs[0]) / (2 * hs[0])) * side;
+  const mapY = (ym) => oy + side - ((ym + hs[1]) / (2 * hs[1])) * side;
+  if (Array.isArray(arr.true_xy_mm)) {
+    const tx = mapX(arr.true_xy_mm[0]);
+    const ty = mapY(arr.true_xy_mm[1]);
+    ctx.strokeStyle = "#22d3ee";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(tx, ty, 6, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (arr.x_anger_mm != null && arr.y_anger_mm != null) {
+    const ax = mapX(arr.x_anger_mm);
+    const ay = mapY(arr.y_anger_mm);
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ax - 7, ay);
+    ctx.lineTo(ax + 7, ay);
+    ctx.moveTo(ax, ay - 7);
+    ctx.lineTo(ax, ay + 7);
+    ctx.stroke();
+  }
+  if (badge) {
+    badge.textContent = `${nx}×${ny} · Anger (${arr.x_anger_mm != null ? Number(arr.x_anger_mm).toFixed(2) : "—"}, ${arr.y_anger_mm != null ? Number(arr.y_anger_mm).toFixed(2) : "—"}) mm · σ_xy ${arr.sigma_xy_mm != null ? Number(arr.sigma_xy_mm).toFixed(2) : "—"} mm`;
+  }
 }
 
 // Ray-trace preview: the engine returns the first 200 photon paths (polyline vertices in mm,
@@ -5533,19 +7482,23 @@ function initOpticsTracksView() {
 async function runOpticsStudy() {
   const req = opticsRequestFromUi();
   $("opticsStatus").textContent = t("opticsMsgRunning");
+  const isLatest = claimRun("optics");
   try {
     const [single, compare] = await Promise.all([
       postOptics("/api/optics", req),
       postOptics("/api/optics/compare", req),
     ]);
+    if (!isLatest()) return;
     lastOptics = single;
     lastOpticsCompare = compare;
     renderOpticsSummary();
     renderOpticsCompare();
     drawOpticsPlots();
     kickOpticsTracks(true);
-    $("opticsStatus").textContent = `${t("opticsMsgDone")} · LCE ${(single.lce * 100).toFixed(2)}%`;
+    const warnStr = Array.isArray(single.warnings) && single.warnings.length ? ` · ⚠ ${single.warnings[0]}` : "";
+    $("opticsStatus").textContent = `${t("opticsMsgDone")} · LCE ${(single.lce * 100).toFixed(2)}%${warnStr}`;
   } catch (err) {
+    if (!isLatest()) return;
     $("opticsStatus").textContent = `${tf("errOf", { what: t("lblOptics") })}: ${err.message}`;
   }
 }
@@ -5868,9 +7821,14 @@ function syncImagingMode() {
   if (pt) pt.textContent = t(compton ? "imgProfilesTitleCompton" : "imgProfilesTitle");
 }
 
-async function runImagingStudy() {
+async function runImagingStudyFromCsv(csvText, filename) {
+  const mode = $("selImgMode")?.value || "osem2d";
   const req = imagingRequestFromUi();
+  if (mode === "compton2d") req.compton_csv = csvText;
+  else if (mode === "muon3d") req.muon_csv = csvText;
+  else req.sinogram_csv = csvText;
   $("imgStatus").textContent = t("imgMsgRunning");
+  const isLatest = claimRun("imaging");
   try {
     const res = await fetch("/api/imaging", {
       method: "POST",
@@ -5878,6 +7836,77 @@ async function runImagingStudy() {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
+    if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
+    lastImaging = data;
+    const dims = data.dims || [];
+    const maxSlice = dims.length === 3 ? Math.max(0, dims[2] - 1) : 0;
+    const rng = $("rngImgSlice");
+    if (rng) { rng.max = String(maxSlice); rng.value = "0"; }
+    const lbl = $("imgSliceLabel");
+    if (lbl) lbl.textContent = `0 / ${maxSlice}`;
+    const axSel = $("selImgAxis");
+    if (axSel) axSel.disabled = dims.length !== 3;
+    renderImagingSummary();
+    drawImagingView();
+    drawImagingProfiles();
+    $("imgStatus").textContent = `${t("imgMsgUploadedDone")} (${filename})`;
+  } catch (err) {
+    if (!isLatest()) return;
+    $("imgStatus").textContent = `${tf("errOf", { what: t("tabImaging") })}: ${err.message}`;
+  }
+}
+
+async function runImagingImportRoot() {
+  const rootPath = ($("inpImgRootPath")?.value || "").trim();
+  if (!rootPath) {
+    $("imgStatus").textContent = t("imgRootNeedPath");
+    return;
+  }
+  const req = imagingRequestFromUi();
+  req.root_path = rootPath;
+  $("imgStatus").textContent = t("imgMsgRunning");
+  const isLatest = claimRun("imaging");
+  try {
+    const res = await fetch("/api/imaging/import-root", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req),
+    });
+    const data = await readJson(res);
+    if (!isLatest()) return;
+    if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
+    lastImaging = data;
+    const dims = data.dims || [];
+    const maxSlice = dims.length === 3 ? Math.max(0, dims[2] - 1) : 0;
+    const rng = $("rngImgSlice");
+    if (rng) { rng.max = String(maxSlice); rng.value = "0"; }
+    const lbl = $("imgSliceLabel");
+    if (lbl) lbl.textContent = `0 / ${maxSlice}`;
+    const axSel = $("selImgAxis");
+    if (axSel) axSel.disabled = dims.length !== 3;
+    renderImagingSummary();
+    drawImagingView();
+    drawImagingProfiles();
+    $("imgStatus").textContent = `${t("imgMsgRootDone")} (${data.root_object || rootPath})`;
+  } catch (err) {
+    if (!isLatest()) return;
+    $("imgStatus").textContent = `${tf("errOf", { what: t("tabImaging") })}: ${err.message}`;
+  }
+}
+
+async function runImagingStudy() {
+  const req = imagingRequestFromUi();
+  $("imgStatus").textContent = t("imgMsgRunning");
+  const isLatest = claimRun("imaging");
+  try {
+    const res = await fetch("/api/imaging", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req),
+    });
+    const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastImaging = data;
     const dims = data.dims || [];
@@ -5898,6 +7927,7 @@ async function runImagingStudy() {
         : `PSNR ${Number(data.metrics?.psnr_db ?? NaN).toFixed(2)} dB`;
     $("imgStatus").textContent = `${t("imgMsgDone")} · ${extra}`;
   } catch (err) {
+    if (!isLatest()) return;
     $("imgStatus").textContent = `${tf("errOf", { what: t("tabImaging") })}: ${err.message}`;
   }
 }
@@ -6013,18 +8043,18 @@ function renderRadiationSummary() {
   if (banner) {
     banner.classList.remove("hidden");
     if (eol.exceeded) {
-      banner.style.background = "rgba(239, 68, 68, 0.16)";
-      banner.style.borderColor = "rgba(239, 68, 68, 0.55)";
-      banner.style.color = "#fca5a5";
+      banner.style.background = "var(--bad-bg)";
+      banner.style.borderColor = "var(--bad-border)";
+      banner.style.color = "var(--bad-fg)";
       banner.textContent = tf("radEolBreach", {
         metric: eol.first_breach_metric || "?",
         years: Number(eol.first_breach_years ?? 0).toFixed(2),
         days: Number(eol.first_breach_days ?? 0).toFixed(0),
       });
     } else {
-      banner.style.background = "rgba(16, 185, 129, 0.14)";
-      banner.style.borderColor = "rgba(16, 185, 129, 0.45)";
-      banner.style.color = "#6ee7b7";
+      banner.style.background = "var(--ok-bg)";
+      banner.style.borderColor = "var(--ok-border)";
+      banner.style.color = "var(--ok-fg)";
       banner.textContent = tf("radEolOk", {
         years: Number(s.total_years).toFixed(2),
       });
@@ -6038,7 +8068,7 @@ function renderRadiationSummary() {
     <div class="metric-card"><span>${escapeHtml(t("radMetricLce"))}</span><strong>${(s.final_lce * 100).toFixed(1)}% (${(s.final_lce_ratio * 100).toFixed(1)}%)</strong><small>LY ${(s.final_ly_ratio * 100).toFixed(1)}% · Tx ${(s.final_transmission_ratio * 100).toFixed(1)}% · PDE ${(s.final_pde_ratio * 100).toFixed(1)}%</small></div>
     <div class="metric-card"><span>${escapeHtml(t("radMetricRes"))}</span><strong>${s.final_energy_res_fwhm_pct.toFixed(2)}%</strong><small>t=0: ${s.pristine_energy_res_fwhm_pct.toFixed(2)}% · Δμ ${s.final_delta_mu_per_cm.toFixed(4)} cm⁻¹</small></div>
     <div class="metric-card"><span>${escapeHtml(t("radMetricCtr"))}</span><strong>${s.final_ctr_ps.toFixed(1)} ps</strong><small>t=0: ${s.pristine_ctr_ps.toFixed(1)} ps · L_abs ${s.aged_absorption_length_um.toFixed(1)} µm</small></div>
-    <div class="metric-card"><span>${escapeHtml(t("radMetricEol"))}</span><strong style="color:${eol.exceeded ? "#f87171" : "#34d399"}">${eolShort}</strong><small>D_eff ${s.eff_dose_gy.toFixed(0)} Gy · Φ_eff ${s.eff_phi_eq_cm2.toExponential(2)}</small></div>`;
+    <div class="metric-card"><span>${escapeHtml(t("radMetricEol"))}</span><strong style="color:${eol.exceeded ? "var(--bad-accent)" : "var(--ok-accent)"}">${eolShort}</strong><small>D_eff ${s.eff_dose_gy.toFixed(0)} Gy · Φ_eff ${s.eff_phi_eq_cm2.toExponential(2)}</small></div>`;
 }
 
 function drawRadiationCurve(canvasId, xs, curves, yUnit, thresholdVal, minZero = true) {
@@ -6169,6 +8199,7 @@ function exportRadiationCsv() {
 async function runRadiationStudy() {
   const statusEl = $("radStatus");
   if (statusEl) statusEl.textContent = t("radMsgRunning");
+  const isLatest = claimRun("radiation");
   try {
     const req = radiationRequestFromUi();
     const res = await fetch("/api/radiation", {
@@ -6177,6 +8208,7 @@ async function runRadiationStudy() {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastRadiation = data;
     renderRadiationSummary();
@@ -6186,6 +8218,7 @@ async function runRadiationStudy() {
       statusEl.textContent = `${t("radMsgDone")} · ${data.scintillator} · ${s.total_years.toFixed(1)} ${t("radAxisYears")}`;
     }
   } catch (err) {
+    if (!isLatest()) return;
     if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("tabRadiation") })}: ${err.message}`;
   }
 }
@@ -6581,9 +8614,59 @@ function exportNeutronCsv() {
   }
 }
 
+let lastNeutronWaveformCsv = null;
+let lastNeutronWaveformName = "";
+
+async function runNeutronWaveformCsv(csvText, filename) {
+  const statusEl = $("neutStatus");
+  if (statusEl) statusEl.textContent = t("neutMsgRunning");
+  lastNeutronWaveformCsv = csvText;
+  lastNeutronWaveformName = filename || "waveforms.csv";
+  const isLatest = claimRun("neutron");
+  try {
+    const num = (id, fb) => {
+      const v = Number($(id)?.value);
+      return Number.isFinite(v) ? v : fb;
+    };
+    const splitRaw = ($("numNeutSplit")?.value ?? "").trim();
+    const splitVal = splitRaw === "" ? null : Number(splitRaw);
+    const req = {
+      mode: "waveform_csv",
+      waveform_csv: csvText,
+      baseline_samples: Math.max(0, Math.min(256, Math.round(num("numNeutBase", 8)))),
+      short_gate: Math.max(1, Math.min(4096, Math.round(num("numNeutShortGate", 16)))),
+      e_bins: Math.round(num("numNeutEBins", 48)),
+      ratio_bins: Math.round(num("numNeutRBins", 48)),
+      seed: Math.max(0, Math.round(num("numNeutSeed", 42))),
+    };
+    if (splitVal !== null && Number.isFinite(splitVal)) req.split_ratio = splitVal;
+    const res = await fetch("/api/neutron", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req),
+    });
+    const data = await readJson(res);
+    if (!isLatest()) return;
+    if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
+    lastNeutron = data;
+    if ($("selNeutMode")) $("selNeutMode").value = "psd_density";
+    syncNeutronMode();
+    renderNeutronSummary();
+    drawNeutronPlots();
+    if (statusEl) {
+      const fomStr = data.fom != null ? Number(data.fom).toFixed(3) : "—";
+      statusEl.textContent = `${t("neutMsgCsvDone")} (${filename}) · ${data.uploaded_pulses ?? 0} pulses · FoM = ${fomStr}`;
+    }
+  } catch (err) {
+    if (!isLatest()) return;
+    if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("tabNeutron") })}: ${err.message}`;
+  }
+}
+
 async function runNeutronStudy() {
   const statusEl = $("neutStatus");
   if (statusEl) statusEl.textContent = t("neutMsgRunning");
+  const isLatest = claimRun("neutron");
   try {
     const req = neutronRequestFromUi();
     const res = await fetch("/api/neutron", {
@@ -6592,6 +8675,7 @@ async function runNeutronStudy() {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastNeutron = data;
     syncNeutronMode();
@@ -6604,6 +8688,7 @@ async function runNeutronStudy() {
       statusEl.textContent = `${t("neutMsgDone")} · ${detail}`;
     }
   } catch (err) {
+    if (!isLatest()) return;
     if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("tabNeutron") })}: ${err.message}`;
   }
 }
@@ -6661,6 +8746,7 @@ function spectroRequestFromUi() {
     live_time_s: Math.max(1, num("numSpectroLive", 300)),
     detector_area_cm2: Math.max(0.1, num("numSpectroArea", 45)),
     fit_hypermet: Boolean($("chkSpectroHypermet")?.checked),
+    auto_calibrate: Boolean($("chkSpectroAutoCal")?.checked),
   };
 }
 
@@ -6702,22 +8788,22 @@ function renderSpectroSummary() {
   if (bEl) {
     bEl.classList.remove("hidden");
     if (d._imported) {
-      bEl.style.borderColor = "#38bdf8";
-      bEl.style.color = "#0369a1";
+      bEl.style.borderColor = "var(--info-border)";
+      bEl.style.color = "var(--info-link)";
       bEl.textContent = tf("specAdvAlarmImport", { source: d.source || "N42.42", n: idents.length });
     } else if (isMixtureOk) {
-      bEl.style.borderColor = "#10b981";
-      bEl.style.color = "#047857";
+      bEl.style.borderColor = "var(--ok-border)";
+      bEl.style.color = "var(--ok-accent)";
       const sumPct = ((Number(idents[0].posterior || 0) + Number(idents[1].posterior || 0)) * 100).toFixed(1);
       const pair = `${idents[0].name} (${(Number(idents[0].posterior || 0) * 100).toFixed(1)}%) + ${idents[1].name} (${(Number(idents[1].posterior || 0) * 100).toFixed(1)}%)`;
       bEl.textContent = tf("specAdvAlarmMix", { pair, sum: sumPct, thr: thrPct });
     } else if (effFalseAlarm) {
-      bEl.style.borderColor = "#f59e0b";
-      bEl.style.color = "#b45309";
+      bEl.style.borderColor = "var(--warn-border)";
+      bEl.style.color = "var(--warn-accent)";
       bEl.textContent = tf("specAdvAlarmWarn", { pct: topPct, thr: thrPct });
     } else {
-      bEl.style.borderColor = "#10b981";
-      bEl.style.color = "#047857";
+      bEl.style.borderColor = "var(--ok-border)";
+      bEl.style.color = "var(--ok-accent)";
       bEl.textContent = tf("specAdvAlarmOk", { iso: top ? top.name : "—", pct: topPct, thr: thrPct });
     }
   }
@@ -6725,7 +8811,7 @@ function renderSpectroSummary() {
   const alarmText = isMixtureOk
     ? t("specAdvStatusMixture")
     : (effFalseAlarm ? t("specAdvStatusFalseAlarm") : t("specAdvStatusConfident"));
-  const alarmColor = effFalseAlarm ? "#d97706" : "#059669";
+  const alarmColor = effFalseAlarm ? "var(--warn-accent)" : "var(--ok-accent)";
   const subIso = second && second.posterior >= 0.05
     ? `${second.name}: ${(second.posterior * 100).toFixed(1)}%`
     : (top ? `${top.matched_lines ?? 0}/${top.total_lines ?? top.matched_lines ?? 0} γ` : "—");
@@ -6783,7 +8869,7 @@ function renderSpectroPeaksTable() {
       const lbl = spectroPeakLabel(p, idx);
       const isCustom = spectroCustomLabels.has(idx);
       const lblHtml = lbl
-        ? `<span style="color:${isCustom ? "#fbbf24" : "#34d399"}; font-weight:600;">${escapeHtml(lbl)}</span>`
+        ? `<span style="color:${isCustom ? "var(--warn-accent)" : "var(--ok-accent)"}; font-weight:600;">${escapeHtml(lbl)}</span>`
         : `<span class="muted">${escapeHtml(t("specAdvUnlabeled"))}</span>`;
       const fitTxt = p.fit_converged ? t("specAdvFitYes") : t("specAdvFitNo");
       return `<tr data-peak-idx="${idx}" style="cursor:pointer; ${bg}">
@@ -6813,7 +8899,7 @@ function renderSpectroMdaTable() {
   tb.innerHTML = rows
     .map((r) => {
       const st = r.detected
-        ? `<span style="color:#34d399; font-weight:600;">${escapeHtml(t("specAdvStatusDetected"))}</span>`
+        ? `<span style="color:var(--ok-accent); font-weight:600;">${escapeHtml(t("specAdvStatusDetected"))}</span>`
         : `<span class="muted">${escapeHtml(t("specAdvStatusBelowLc"))}</span>`;
       return `<tr>
         <td><strong>${escapeHtml(r.isotope)}</strong></td>
@@ -6839,6 +8925,29 @@ function drawSpectroEmpty(canvasId) {
   ctx.fillStyle = "#94a3b8";
   ctx.fillText(t("specAdvEmpty"), pad.left + 8, pad.top + 20);
   drawWatermark(ctx, w, h);
+}
+
+function spectroPlacePeakLabelY(tx, lw, baseY, placedLabels, minY, maxY, labelH = 13) {
+  const stepY = labelH + 2;
+  const clampedBase = Math.min(maxY, Math.max(minY, baseY));
+  const overlaps = (y) => {
+    const top = y - 10;
+    const bot = top + labelH;
+    return placedLabels.some((b) => {
+      const bTop = b.y - 10;
+      const bBot = bTop + (b.h ?? labelH);
+      return tx < b.x + b.w + 3 && tx + lw + 3 > b.x && top < bBot + 1 && bot + 1 > bTop;
+    });
+  };
+  if (!overlaps(clampedBase)) return clampedBase;
+  const maxSteps = Math.max(1, Math.ceil((maxY - minY) / stepY) + 1);
+  for (let k = 1; k <= maxSteps; k++) {
+    const up = clampedBase - k * stepY;
+    if (up >= minY && !overlaps(up)) return up;
+    const dn = clampedBase + k * stepY;
+    if (dn <= maxY && !overlaps(dn)) return dn;
+  }
+  return clampedBase;
 }
 
 function drawSpectroSpectrum() {
@@ -6931,8 +9040,10 @@ function drawSpectroSpectrum() {
     ctx.restore();
   }
 
-  // Peak markers & interactive labels
+  // Peak markers & collision-free interactive labels
   ctx.font = "10px monospace";
+  const placedLabels = [];
+  const labelH = 13;
   peaks.forEach((p, idx) => {
     const px = mapX(p.energy_kev);
     const py = mapY(p.height || 0);
@@ -6950,9 +9061,14 @@ function drawSpectroSpectrum() {
     ctx.arc(px, Math.max(pad.top + 4, py), sel ? 4.5 : 3, 0, Math.PI * 2);
     ctx.fill();
     const lbl = spectroPeakLabel(p, idx) || `${Number(p.energy_kev).toFixed(0)} keV`;
-    const tx = Math.min(pad.left + plotW - 90, Math.max(pad.left + 2, px - 20));
-    const ty = Math.max(pad.top + 12, py - 8 - (idx % 2) * 11);
-    ctx.fillText(lbl, tx, ty);
+    const lw = ctx.measureText(lbl).width + 6;
+    const tx = Math.min(pad.left + plotW - lw - 2, Math.max(pad.left + 2, px - lw * 0.5));
+    const ty = spectroPlacePeakLabelY(tx, lw, py - 8, placedLabels, pad.top + 12, pad.top + plotH - 4, labelH);
+    placedLabels.push({ x: tx, y: ty, w: lw, h: labelH });
+    ctx.fillStyle = "rgba(11, 17, 27, 0.78)";
+    ctx.fillRect(tx - 2, ty - 10, lw, labelH);
+    ctx.fillStyle = color;
+    ctx.fillText(lbl, tx + 1, ty);
   });
 
   drawWatermark(ctx, w, h);
@@ -7236,10 +9352,56 @@ function exportSpectroCsv() {
   downloadBlob("detforge_spectro_spectrum.csv", lines.join("\n") + "\n", "text/csv;charset=utf-8");
 }
 
+async function runSpectroStudyFromFile(payload, filename, isBinaryChn = false) {
+  const statusEl = $("spectroStatus");
+  const n42El = $("spectroN42Status");
+  if (statusEl) statusEl.textContent = t("specAdvMsgRunning");
+  const isLatest = claimRun("spectro");
+  try {
+    const req = spectroRequestFromUi();
+    delete req.isotopes;
+    if (isBinaryChn) req.spectrum_b64 = payload;
+    else req.spectrum_text = payload;
+    req.source_label = filename || "Uploaded Lab Spectrum";
+    const res = await fetch("/api/spectro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req),
+    });
+    const data = await readJson(res);
+    if (!isLatest()) return;
+    if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
+    lastSpectro = data;
+    if ($("numSpectroKevCh") && Number.isFinite(Number(data.kev_per_channel))) {
+      $("numSpectroKevCh").value = Number(data.kev_per_channel).toFixed(3);
+    }
+    spectroCustomLabels.clear();
+    spectroSelectedPeak = (data.peaks && data.peaks.length) ? 0 : -1;
+    if ($("txtSpectroN42Xml")) $("txtSpectroN42Xml").value = data.n4242_xml || "";
+    if (n42El) n42El.textContent = t("specAdvN42RoundtripOk");
+    renderSpectroSummary();
+    updateSpectroSelectedInfo();
+    renderSpectroPeaksTable();
+    renderSpectroMdaTable();
+    drawSpectroPlots();
+    if (statusEl) {
+      const top = data.identifications?.[0];
+      const topStr = top ? `${top.name} ${(top.posterior * 100).toFixed(1)}%` : "—";
+      const ac = data.auto_calibration;
+      const calStr = ac ? ` · cal=${Number(ac.kev_per_channel).toFixed(3)} keV/ch R²=${Number(ac.r2).toFixed(4)}` : "";
+      statusEl.textContent = `${t("specAdvMsgDone")} (${filename}) · ${topStr} · ${(data.peaks || []).length} pk${calStr}`;
+    }
+  } catch (err) {
+    if (!isLatest()) return;
+    if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("tabSpectro") })}: ${err.message}`;
+  }
+}
+
 async function runSpectroStudy() {
   const statusEl = $("spectroStatus");
   const n42El = $("spectroN42Status");
   if (statusEl) statusEl.textContent = t("specAdvMsgRunning");
+  const isLatest = claimRun("spectro");
   try {
     const req = spectroRequestFromUi();
     const res = await fetch("/api/spectro", {
@@ -7248,6 +9410,7 @@ async function runSpectroStudy() {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastSpectro = data;
     spectroCustomLabels.clear();
@@ -7265,6 +9428,7 @@ async function runSpectroStudy() {
       statusEl.textContent = `${t("specAdvMsgDone")} · ${topStr} · ${(data.peaks || []).length} pk`;
     }
   } catch (err) {
+    if (!isLatest()) return;
     if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("tabSpectro") })}: ${err.message}`;
   }
 }
@@ -7321,9 +9485,18 @@ function renderOptuqSummary() {
     const s1 = Array.isArray(r.sobol_first) ? r.sobol_first : [];
     const st = Array.isArray(r.sobol_total) ? r.sobol_total : [];
     const ci = Array.isArray(r.ci95) ? r.ci95 : [0, 0];
+    const estTag = r.sobol_estimator === "saltelli_jansen"
+      ? "Saltelli/Jansen"
+      : escapeHtml(String(r.sobol_estimator || "Saltelli/Jansen"));
+    const perDim = s1.length
+      ? s1.map((v, i) => `x${i + 1}: ${fmt(v)} / ${fmt(st[i])}`).join(" · ")
+      : "—";
+    const warn = Array.isArray(r.warnings) && r.warnings.length
+      ? ` · ⚠ ${escapeHtml(String(r.warnings[0]))}`
+      : "";
     cards = `
       <div class="metric-card"><span>${escapeHtml(t("optuqKpiMean"))}</span><strong>${fmt(r.mean)}</strong><small>${escapeHtml(t("optuqKpiStd"))}: ${fmt(r.std)} · N=${r.n}</small></div>
-      <div class="metric-card"><span>${escapeHtml(t("optuqKpiSobol"))}</span><strong>${fmt(s1[0])} / ${fmt(st[0])}</strong></div>
+      <div class="metric-card"><span>${escapeHtml(t("optuqKpiSobol"))}</span><strong>${escapeHtml(perDim)}</strong><small>${estTag}${warn}</small></div>
       <div class="metric-card"><span>${escapeHtml(t("optuqKpiCi95"))}</span><strong>[${fmt(ci[0])}, ${fmt(ci[1])}]</strong><small>±${fmt((ci[1] - ci[0]) / 2)}</small></div>`;
   } else {
     cards = `
@@ -7336,72 +9509,62 @@ function renderOptuqSummary() {
 function optuqDrawLine(canvas, series, xLabel, yLabel) {
   if (!canvas || !series?.length) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { left: 62, right: 16, top: 24, bottom: 30 };
+  const pad = { left: 64, right: 18, top: 24, bottom: 34 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
-  drawGrid(ctx, pad, plotW, plotH);
   const n = series.length;
   const yMin = Math.min(...series);
   const yMax = Math.max(...series);
-  const ySpan = Math.max(1e-12, yMax - yMin);
+  const ySc = niceScale(yMin, yMax, 5);
+  const yLo = ySc.niceMin;
+  const yHi = Math.max(yLo + 1e-12, ySc.niceMax);
+  drawNiceYAxis(ctx, pad, plotW, plotH, yLo, yHi, yLabel, 5);
+  drawNiceXAxis(ctx, pad, plotW, plotH, 1, Math.max(2, n), xLabel, 5);
   ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
   series.forEach((v, i) => {
     const x = pad.left + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
-    const y = pad.top + plotH - ((v - yMin) / ySpan) * plotH;
+    const y = pad.top + plotH - ((v - yLo) / (yHi - yLo)) * plotH;
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   });
   ctx.stroke();
-  ctx.font = "11px monospace";
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillText(`min ${yMin.toPrecision(3)}`, 4, pad.top + 10);
-  ctx.fillText(`max ${yMax.toPrecision(3)}`, 4, pad.top + plotH);
-  ctx.fillText(xLabel, w / 2 - 30, h - 6);
-  ctx.save();
-  ctx.translate(12, pad.top + plotH / 2 + 30);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillText(yLabel, 0, 0);
-  ctx.restore();
   drawWatermark(ctx, w, h);
 }
 
 function optuqDrawScatter(canvas, pts, xLabel, yLabel, highlight) {
   if (!canvas || !pts?.length) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { left: 62, right: 16, top: 24, bottom: 30 };
+  const pad = { left: 64, right: 18, top: 24, bottom: 34 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
-  drawGrid(ctx, pad, plotW, plotH);
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
-  const xMin = Math.min(...xs), xMax = Math.max(...xs);
-  const yMin = Math.min(...ys), yMax = Math.max(...ys);
-  const xSpan = Math.max(1e-12, xMax - xMin);
-  const ySpan = Math.max(1e-12, yMax - yMin);
-  ctx.fillStyle = "rgba(56, 189, 248, 0.55)";
+  const xSc = niceScale(Math.min(...xs), Math.max(...xs), 5);
+  const ySc = niceScale(Math.min(...ys), Math.max(...ys), 5);
+  const xLo = xSc.niceMin, xHi = Math.max(xLo + 1e-12, xSc.niceMax);
+  const yLo = ySc.niceMin, yHi = Math.max(yLo + 1e-12, ySc.niceMax);
+  drawNiceYAxis(ctx, pad, plotW, plotH, yLo, yHi, yLabel, 5);
+  drawNiceXAxis(ctx, pad, plotW, plotH, xLo, xHi, xLabel, 5);
+  ctx.fillStyle = "rgba(56, 189, 248, 0.6)";
   pts.forEach((p) => {
-    const x = pad.left + ((p[0] - xMin) / xSpan) * plotW;
-    const y = pad.top + plotH - ((p[1] - yMin) / ySpan) * plotH;
+    const x = pad.left + ((p[0] - xLo) / (xHi - xLo)) * plotW;
+    const y = pad.top + plotH - ((p[1] - yLo) / (yHi - yLo)) * plotH;
     ctx.beginPath();
-    ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+    ctx.arc(x, y, 2.4, 0, Math.PI * 2);
     ctx.fill();
   });
   if (highlight?.length) {
     ctx.fillStyle = "#f472b6";
     highlight.forEach((p) => {
-      const x = pad.left + ((p[0] - xMin) / xSpan) * plotW;
-      const y = pad.top + plotH - ((p[1] - yMin) / ySpan) * plotH;
+      const x = pad.left + ((p[0] - xLo) / (xHi - xLo)) * plotW;
+      const y = pad.top + plotH - ((p[1] - yLo) / (yHi - yLo)) * plotH;
       ctx.beginPath();
-      ctx.arc(x, y, 3.4, 0, Math.PI * 2);
+      ctx.arc(x, y, 3.6, 0, Math.PI * 2);
       ctx.fill();
     });
   }
-  ctx.font = "11px monospace";
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillText(`${xLabel}: ${xMin.toPrecision(3)} … ${xMax.toPrecision(3)}`, pad.left, h - 6);
-  ctx.fillText(`${yLabel}: ${yMin.toPrecision(3)} … ${yMax.toPrecision(3)}`, 4, pad.top + 10);
   drawWatermark(ctx, w, h);
 }
 
@@ -7429,10 +9592,9 @@ function drawOptuqPlots() {
 function optuqDrawHist(canvas, values, xLabel, yLabel) {
   if (!canvas || !values?.length) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { left: 62, right: 16, top: 24, bottom: 30 };
+  const pad = { left: 64, right: 18, top: 24, bottom: 34 };
   const plotW = w - pad.left - pad.right;
   const plotH = h - pad.top - pad.bottom;
-  drawGrid(ctx, pad, plotW, plotH);
   const nb = Math.min(48, Math.max(8, Math.ceil(Math.sqrt(values.length))));
   const vMin = Math.min(...values);
   const vMax = Math.max(...values);
@@ -7442,17 +9604,15 @@ function optuqDrawHist(canvas, values, xLabel, yLabel) {
     const b = Math.min(nb - 1, Math.floor(((v - vMin) / span) * nb));
     bins[b] += 1;
   });
-  const cMax = Math.max(1, ...bins);
+  const cMax = Math.max(1, ...bins) * 1.12;
+  drawNiceYAxis(ctx, pad, plotW, plotH, 0, cMax, yLabel, 4);
+  drawNiceXAxis(ctx, pad, plotW, plotH, vMin, vMax, xLabel, 5);
   const bw = plotW / nb;
   ctx.fillStyle = "#38bdf8";
   bins.forEach((c, i) => {
     const bh = (c / cMax) * plotH;
     ctx.fillRect(pad.left + i * bw + 1, pad.top + plotH - bh, Math.max(1, bw - 2), bh);
   });
-  ctx.font = "11px monospace";
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillText(`${xLabel}: ${vMin.toPrecision(3)} … ${vMax.toPrecision(3)}`, pad.left, h - 6);
-  ctx.fillText(`${yLabel} max ${cMax}`, 4, pad.top + 10);
   drawWatermark(ctx, w, h);
 }
 
@@ -7650,6 +9810,7 @@ async function runDaqStudy() {
   const fallbackNote = req.source_mode === "analog_trace" && !req.analog_t_ns
     ? ` · ${t("daqMsgNoStudyWave")}`
     : "";
+  const isLatest = claimRun("daq");
   try {
     const res = await fetch("/api/daq", {
       method: "POST",
@@ -7657,6 +9818,7 @@ async function runDaqStudy() {
       body: JSON.stringify(req),
     });
     const data = await res.json();
+    if (!isLatest()) return;
     if (!res.ok) throw new Error(data.error || data.message || `HTTP ${res.status}`);
     lastDaq = data;
     renderDaqSummary();
@@ -7665,6 +9827,7 @@ async function runDaqStudy() {
       statusEl.textContent = `${t("daqMsgDone")} · ${data.source_used} · ${data.dsp.n_triggers_accepted} trig${fallbackNote}`;
     }
   } catch (err) {
+    if (!isLatest()) return;
     if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("lblDaq") })}: ${err.message}`;
   }
 }
@@ -7865,6 +10028,7 @@ async function runCoincStudy() {
   const btn = $("btnRunCoinc");
   btn.disabled = true;
   btn.textContent = t("btnRunning");
+  const isLatest = claimRun("coinc");
   try {
     const res = await fetch("/api/coinc", {
       method: "POST",
@@ -7903,6 +10067,7 @@ async function runCoincStudy() {
       }),
     });
     const data = await res.json();
+    if (!isLatest()) return;
     if (!res.ok) throw new Error(data.error || "Coincidence run failed");
     lastCoinc = data;
     renderCoincMetrics();
@@ -7911,6 +10076,7 @@ async function runCoincStudy() {
     drawTomographyPlots();
     setAdvisory(`✓ ${t("lblCoincidence")} (${data.mode}) · ${data.advisories.join(" · ")}`);
   } catch (err) {
+    if (!isLatest()) return;
     setAdvisory(`${tf("errOf", { what: t("lblCoincidence") })}: ${err.message}`, "err-text");
   } finally {
     btn.disabled = false;
@@ -8112,7 +10278,7 @@ function setupViewportInteractions() {
       if (tabEl.dataset.tab === "radiation" && !lastRadiation) runRadiationStudy();
       if (tabEl.dataset.tab === "neutron" && !lastNeutron) runNeutronStudy();
       if (tabEl.dataset.tab === "spectro" && !lastSpectro) runSpectroStudy();
-      if (tabEl.dataset.tab === "optuq" && !lastOptuq) runOptuq();
+      if (tabEl.dataset.tab === "optuq") { if (!lastOptuq) runOptuq(); if (!lastUqBudget) uqBudgetSyncThenRun(); }
       if (tabEl.dataset.tab === "suite") { if (!lastEngines) loadEnginesSuite(); if (!lastSemiMca) runSemiMcaStudy(); }
       if (tabEl.dataset.tab === "calib") { if (!$("txtCalibPoints")?.value?.trim()) loadFlexRayPreset(); if (!lastCalibFit) runCalibFitUi(); }
     });
@@ -8146,6 +10312,7 @@ function setupViewportInteractions() {
     draw3D();
   });
   window.addEventListener("resize", drawAllPlots);
+  watchCanvasSize();
 
   $("btnRunField").addEventListener("click", () => runFieldSim(false));
   $("btnRunSweep").addEventListener("click", runSweepStudy);
@@ -8182,6 +10349,14 @@ function setupViewportInteractions() {
   });
   $("btnDaqPng")?.addEventListener("click", () => exportCanvasPng("canvasDaqWave", "detforge_daq_dsp_waveforms.png"));
   $("btnRunImaging")?.addEventListener("click", runImagingStudy);
+  $("btnImgUploadCsv")?.addEventListener("click", () => $("inpImgCsvFile")?.click());
+  $("btnImgImportRoot")?.addEventListener("click", runImagingImportRoot);
+  $("inpImgCsvFile")?.addEventListener("change", async (ev) => {
+    const f = ev.target?.files?.[0];
+    if (!f) return;
+    await runImagingStudyFromCsv(await f.text(), f.name);
+    ev.target.value = "";
+  });
   $("btnImgPng")?.addEventListener("click", () => exportCanvasPng("canvasImgView", "detforge_imaging_view.png"));
   $("btnImgCsv")?.addEventListener("click", exportImagingCsv);
   $("selSemiMat")?.addEventListener("change", () => matchFieldFileToMaterial("selSemiField", "selSemiMat"));
@@ -8210,6 +10385,18 @@ function setupViewportInteractions() {
   $("btnRadCsv")?.addEventListener("click", exportRadiationCsv);
   $("btnRadPng")?.addEventListener("click", () => exportCanvasPng("canvasRadDcr", "detforge_radiation_aging.png"));
   $("btnRunNeutron")?.addEventListener("click", runNeutronStudy);
+  $("btnNeutUploadCsv")?.addEventListener("click", () => $("inpNeutCsvFile")?.click());
+  $("inpNeutCsvFile")?.addEventListener("change", async (ev) => {
+    const f = ev.target?.files?.[0];
+    if (!f) return;
+    await runNeutronWaveformCsv(await f.text(), f.name);
+    ev.target.value = "";
+  });
+  ["numNeutBase", "numNeutShortGate", "numNeutSplit"].forEach((id) => {
+    $(id)?.addEventListener("change", () => {
+      if (lastNeutronWaveformCsv) runNeutronWaveformCsv(lastNeutronWaveformCsv, lastNeutronWaveformName);
+    });
+  });
   $("btnNeutFomDemo")?.addEventListener("click", () => { loadNeutronFomDemo(); runNeutronStudy(); });
   $("btnNeutPng")?.addEventListener("click", () => exportCanvasPng("canvasNeutMain", "detforge_neutron_psd.png"));
   $("btnNeutCsv")?.addEventListener("click", exportNeutronCsv);
@@ -8230,6 +10417,18 @@ function setupViewportInteractions() {
   });
   $("btnSpectroPng")?.addEventListener("click", () => exportCanvasPng("canvasSpectroSpec", "detforge_spectro_n4242.png"));
   $("btnSpectroCsv")?.addEventListener("click", exportSpectroCsv);
+  $("btnSpectroUpload")?.addEventListener("click", () => $("inpSpectroFile")?.click());
+  $("inpSpectroFile")?.addEventListener("change", async (ev) => {
+    const f = ev.target?.files?.[0];
+    if (!f) return;
+    const isChn = /\.chn$/i.test(f.name);
+    if (isChn) {
+      await runSpectroStudyFromFile(arrayBufferToBase64(await f.arrayBuffer()), f.name, true);
+    } else {
+      await runSpectroStudyFromFile(await f.text(), f.name, false);
+    }
+    ev.target.value = "";
+  });
   $("btnSpectroN42Upload")?.addEventListener("click", () => $("inpSpectroN42File")?.click());
   $("inpSpectroN42File")?.addEventListener("change", async (ev) => {
     const f = ev.target?.files?.[0];
@@ -8285,6 +10484,9 @@ function setupViewportInteractions() {
   syncHoldoutButton();
   $("btnApplyCalib")?.addEventListener("click", applyCalibToProject);
   $("inpCalibFile")?.addEventListener("change", handleCalibFileUpload);
+  setupUserCompareInteractions();
+  setupUqBudgetInteractions();
+  setupValidationStatusInteractions();
   $("btnRunHwBridge")?.addEventListener("click", runHardwareBridgeUi);
   $("btnHwDemoPmt")?.addEventListener("click", loadHwDemoPmt);
   $("btnHwDemoStm32")?.addEventListener("click", loadHwDemoStm32);
@@ -8303,13 +10505,80 @@ function setupViewportInteractions() {
     ev.stopPropagation();
     const m = $("enginesPopover");
     $("filePopover")?.classList.add("hidden");
+    $("helpPopover")?.classList.add("hidden");
     m?.classList.toggle("hidden");
     if (!lastEngines) loadEnginesSuite(); else renderEnginesPopover();
   });
   $("btnFileMenu")?.addEventListener("click", (ev) => {
     ev.stopPropagation();
     $("enginesPopover")?.classList.add("hidden");
+    $("helpPopover")?.classList.add("hidden");
     $("filePopover")?.classList.toggle("hidden");
+  });
+  $("btnHelpMenu")?.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    $("enginesPopover")?.classList.add("hidden");
+    $("filePopover")?.classList.add("hidden");
+    $("helpPopover")?.classList.toggle("hidden");
+  });
+  $("btnThemeToggle")?.addEventListener("click", toggleTheme);
+  $("btnStartTour")?.addEventListener("click", () => {
+    closeAllDropdowns();
+    startTour(0);
+  });
+  $("btnHelpQuickSearch")?.addEventListener("click", () => {
+    closeAllDropdowns();
+    openTabSearch();
+  });
+  $("btnTourSkip")?.addEventListener("click", () => closeTour(true));
+  $("btnTourClose")?.addEventListener("click", () => closeTour(true));
+  $("btnTourPrev")?.addEventListener("click", () => {
+    if (tourIndex > 0) {
+      tourIndex -= 1;
+      renderTourStep();
+    }
+  });
+  $("btnTourNext")?.addEventListener("click", () => {
+    if (tourIndex < TOUR_STEPS.length - 1) {
+      tourIndex += 1;
+      renderTourStep();
+    } else {
+      closeTour(true);
+    }
+  });
+  $("btnTabSearch")?.addEventListener("click", openTabSearch);
+  $("btnCloseTabSearch")?.addEventListener("click", closeTabSearch);
+  $("tabSearchModal")?.addEventListener("click", (ev) => {
+    if (ev.target === $("tabSearchModal")) closeTabSearch();
+  });
+  $("inpTabSearch")?.addEventListener("input", (ev) => {
+    tabSearchSelIdx = 0;
+    renderTabSearchList(ev.target.value);
+  });
+  $("inpTabSearch")?.addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowDown") {
+      ev.preventDefault();
+      if (tabSearchMatches.length) {
+        tabSearchSelIdx = (tabSearchSelIdx + 1) % tabSearchMatches.length;
+        renderTabSearchList($("inpTabSearch").value);
+      }
+    } else if (ev.key === "ArrowUp") {
+      ev.preventDefault();
+      if (tabSearchMatches.length) {
+        tabSearchSelIdx = (tabSearchSelIdx - 1 + tabSearchMatches.length) % tabSearchMatches.length;
+        renderTabSearchList($("inpTabSearch").value);
+      }
+    } else if (ev.key === "Enter") {
+      ev.preventDefault();
+      const chosen = tabSearchMatches[tabSearchSelIdx] || tabSearchMatches[0];
+      if (chosen) {
+        closeTabSearch();
+        jumpToTab(chosen.id);
+      }
+    } else if (ev.key === "Escape") {
+      ev.preventDefault();
+      closeTabSearch();
+    }
   });
   $("btnTogglePanels")?.addEventListener("click", () => {
     const wb = document.querySelector(".workbench");
@@ -8325,6 +10594,7 @@ function setupViewportInteractions() {
     wb.classList.toggle("inspector-collapsed");
     setTimeout(drawAllPlots, 60);
   });
+  $("catBtnBasic")?.addEventListener("click", () => setActiveCategory("basic", true));
   $("catBtnGeo")?.addEventListener("click", () => setActiveCategory("geo", true));
   $("catBtnElec")?.addEventListener("click", () => setActiveCategory("elec", true));
   $("catBtnSpec")?.addEventListener("click", () => setActiveCategory("spec", true));
@@ -8333,15 +10603,24 @@ function setupViewportInteractions() {
   $("catBtnTools")?.addEventListener("click", () => setActiveCategory("tools", true));
   $("catBtnAll")?.addEventListener("click", () => {
     const cur = document.querySelector(".tabbar .tab.active")?.dataset?.tab || "3d";
-    setActiveCategory(activeCategory === "all" ? categoryOfTab(cur) : "all", false);
+    const backCat = BASIC_TABS.includes(cur) ? "basic" : categoryOfTab(cur);
+    setActiveCategory(activeCategory === "all" ? backCat : "all", false);
   });
-  setActiveCategory("geo", false);
+  loadRecentTabs();
+  setActiveCategory("basic", false);
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest(".dropdown-wrap")) closeAllDropdowns();
   });
   document.addEventListener("keydown", (ev) => {
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === "k") {
+      ev.preventDefault();
+      openTabSearch();
+      return;
+    }
     if (ev.key === "Escape") {
       closeAllDropdowns();
+      closeTabSearch();
+      if (tourOpen) closeTour(true);
       $("aboutModal")?.classList.add("hidden");
       $("diagDrawer")?.classList.add("hidden");
       $("wizardModal")?.classList.add("hidden");
@@ -8567,41 +10846,228 @@ function exportCanvasPng(canvasId, filename) {
     drawAllPlots();
   }
 }
-async function updateResolutionBudget() {
+function uqSourceColor(srcKey) {
+  if (srcKey === "datasheet") return "#38bdf8";
+  if (srcKey === "user") return "#10b981";
+  if (srcKey === "statistical") return "#ec4899";
+  return "#f59e0b";
+}
+
+function uqSourceClass(srcKey) {
+  if (srcKey === "datasheet") return "uq-src-datasheet";
+  if (srcKey === "user") return "uq-src-user";
+  if (srcKey === "statistical") return "uq-src-stat";
+  return "uq-src-assumption";
+}
+
+function uqFormatParamName(name) {
+  if (name === "istatistik" || name === "statistical") return t("uqStatLabel");
+  if (name === "yok" || name === "none") return t("uqNoneLabel");
+  const key = `uqP_${name}`;
+  const translated = t(key);
+  return translated !== key ? translated : name;
+}
+
+function uqSourceLabel(item) {
+  if (item.isStat) return t("uqSrcStat");
+  const base = currentLang === "tr"
+    ? (item.source_label_tr || t("uqSrcAssumption"))
+    : (item.source_label_en || t("uqSrcAssumption"));
+  return item.source_was_assumed ? `${base} (${t("uqAutoTag")})` : base;
+}
+
+function uqBudgetContributorsSorted(b) {
+  if (!b) return [];
+  const optNum = (v) => strictFiniteNumber(v);
+  const items = [];
+  const statSig = strictFiniteNumber(b.statistical?.sigma);
+  const statShare = strictFiniteNumber(b.statistical?.share_of_total_pct);
+  if (b.statistical && ((statSig != null && statSig > 0) || (statShare != null && statShare > 0))) {
+    items.push({
+      isStat: true,
+      rank: null,
+      name: "statistical",
+      displayName: t("uqStatLabel"),
+      sourceKey: "statistical",
+      source_label_tr: I18N.tr.uqSrcStat,
+      source_label_en: I18N.en.uqSrcStat,
+      source_was_assumed: false,
+      sobol_first: null,
+      sobol_total: null,
+      sigma: optNum(b.statistical.sigma),
+      share_of_total_pct: optNum(b.statistical.share_of_total_pct),
+      input_sigma: null,
+      unit: b.unit || "",
+      note: b.statistical.note || "",
+    });
+  }
+  for (const p of (b.parameters || [])) {
+    items.push({
+      isStat: false,
+      rank: p.rank,
+      name: p.name,
+      displayName: uqFormatParamName(p.name),
+      sourceKey: p.source || "assumption",
+      source_label_tr: p.source_label_tr,
+      source_label_en: p.source_label_en,
+      source_was_assumed: Boolean(p.source_was_assumed),
+      sobol_first: optNum(p.sobol_first),
+      sobol_total: optNum(p.sobol_total),
+      sigma: optNum(p.sigma),
+      share_of_total_pct: optNum(p.share_of_total_pct),
+      input_sigma: optNum(p.input_sigma),
+      nominal: optNum(p.nominal),
+      paramUnit: p.unit || "",
+      unit: b.unit || "",
+    });
+  }
+  items.sort((a, b2) => (Number(b2.share_of_total_pct) || 0) - (Number(a.share_of_total_pct) || 0));
+  return items;
+}
+
+function renderResolutionBudget() {
   const host = $("resBudgetBar");
-  if (!host || !lastRun?.report?.analysis?.mca?.fit) { if (host) host.innerHTML = ""; lastBudget = null; return; }
+  const uqBox = $("mcaUqBudgetBox");
+  if (!host || !lastBudget) {
+    if (host) host.innerHTML = "";
+    if (uqBox) uqBox.classList.add("hidden");
+    return;
+  }
+  const b = lastBudget;
+  const pctW = (v) => {
+    const n = strictFiniteNumber(v);
+    return n != null && n > 0 ? Math.min(100, n).toFixed(1) : "0.0";
+  };
+  const nPeNum = strictFiniteNumber(b.estimated_n_pe);
+  const nPeTxt = nPeNum != null ? Math.round(nPeNum).toLocaleString() : "—";
+  host.innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <strong>${t("budgetTitle")} · N_pe ≈ ${nPeTxt}</strong>
+      <span class="muted">${escapeHtml(b.dominant_source || "")}</span>
+    </div>
+    <div class="budget-bar">
+      <div class="budget-seg-stat" style="width:${pctW(b.share_stat_pct)}%"></div>
+      <div class="budget-seg-enf" style="width:${pctW(b.share_enf_pct)}%"></div>
+      <div class="budget-seg-elec" style="width:${pctW(b.share_elec_pct)}%"></div>
+      <div class="budget-seg-intr" style="width:${pctW(b.share_intrinsic_pct)}%"></div>
+    </div>
+    <div class="budget-legend">
+      <span style="color:var(--info-link);">■ Stat: ${uqFx(b.r_stat_pct, 2)}% (${uqFx(b.share_stat_pct, 0)}%)</span>
+      <span style="color:var(--warn-accent);">■ ENF: ${uqFx(b.r_enf_pct, 2)}% (${uqFx(b.share_enf_pct, 0)}%)</span>
+      <span style="color:var(--bad-accent);">■ Elec: ${uqFx(b.r_elec_pct, 3)}% (${uqFx(b.share_elec_pct, 1)}%)</span>
+      <span style="color:var(--purple-budget);">■ Intr/Geom: ${uqFx(b.r_intrinsic_pct, 2)}% (${uqFx(b.share_intrinsic_pct, 0)}%)</span>
+    </div>
+    <div class="muted" style="margin-top:3px;">${escapeHtml(b.recommendation || "")}</div>`;
+
+  const uq = b.uncertainty_budget;
+  if (!uqBox) return;
+  if (!uq) {
+    uqBox.classList.add("hidden");
+    return;
+  }
+  uqBox.classList.remove("hidden");
+  const unit = uq.unit || "%";
+  const headEl = $("mcaUqHeadline");
+  if (headEl) {
+    headEl.textContent = `FWHM = ${uqFx(uq.nominal, 2)} ± ${uqFx(uq.total_sigma, 2)} ${unit}`;
+  }
+  const items = uqBudgetContributorsSorted(uq);
+  const barEl = $("mcaUqBar");
+  if (barEl) {
+    barEl.innerHTML = items
+      .filter((it) => Number(it.share_of_total_pct) > 0.2)
+      .map((it) => `<div style="width:${pctW(it.share_of_total_pct)}%; background:${uqSourceColor(it.sourceKey)};" title="${escapeHtml(`${it.displayName}: ${uqFx(it.share_of_total_pct, 1)}% (${uqSourceLabel(it)})`)}"></div>`)
+      .join("");
+  }
+  const legEl = $("mcaUqLegend");
+  if (legEl) {
+    legEl.innerHTML = items
+      .map((it) => {
+        const col = uqSourceColor(it.sourceKey);
+        const cls = uqSourceClass(it.sourceKey);
+        const srcTxt = uqSourceLabel(it);
+        return `<span class="uq-chip"><span class="uq-dot" style="background:${col};"></span><span>${escapeHtml(it.displayName)}: ${uqFx(it.share_of_total_pct, 1)}%</span><span class="uq-src-badge ${cls}">${escapeHtml(srcTxt)}</span></span>`;
+      })
+      .join("");
+  }
+  const noteEl = $("mcaUqNote");
+  if (noteEl) {
+    const ci95 = Array.isArray(uq.ci95) ? uq.ci95 : [null, null];
+    noteEl.textContent = tf("uqMcaNoteFmt", {
+      lo: uqFx(ci95[0], 2),
+      hi: uqFx(ci95[1], 2),
+      dom: uqFormatParamName(uq.dominant_contributor),
+      assumed: uq.assumption_count ?? 0,
+      unspec: uq.unspecified_source_count ?? 0,
+    });
+  }
+}
+
+async function updateResolutionBudget(force = false) {
+  const host = $("resBudgetBar");
+  if (!host || !lastRun?.report?.analysis?.mca?.fit) {
+    if (host) host.innerHTML = "";
+    if ($("mcaUqBudgetBox")) $("mcaUqBudgetBox").classList.add("hidden");
+    lastBudget = null;
+    lastBudgetRunKey = null;
+    return;
+  }
   const a = lastRun.report.analysis, fit = a.mca.fit;
   const sObj = (appState?.catalog || []).find((c) => c.id === project?.sensor?.component_id);
+  const gain = strictFiniteNumber(sObj?.parameters?.gain);
+  if (gain == null || gain <= 0) {
+    if (host) host.innerHTML = "";
+    if ($("mcaUqBudgetBox")) $("mcaUqBudgetBox").classList.add("hidden");
+    lastBudget = null;
+    lastBudgetRunKey = null;
+    return;
+  }
+  const enf = sObj?.category === "pmt" ? 1.25 : 1.18;
+  const runKey = `${fit.resolution_pct}|${fit.mean_mv}|${a.baseline_noise_rms_mv}|${a.mean_charge_pc}|${gain}|${enf}|${a.mca.total_counts}`;
+  if (!force && lastBudget && lastBudgetRunKey === runKey) {
+    renderResolutionBudget();
+    return;
+  }
+  const peakSig = Number.isFinite(fit.mean_std_err_mv) && fit.mean_std_err_mv > 0
+    ? fit.mean_std_err_mv
+    : Math.max(0.05, Math.abs(fit.mean_mv) * 0.01);
+  const qVal = strictFiniteNumber(a.mean_charge_pc);
+  const nzVal = strictFiniteNumber(a.baseline_noise_rms_mv);
+  const paramUqs = [
+    { name: "sensor_gain", unit: "", nominal: gain, sigma: Math.max(1.0, Math.abs(gain) * 0.10), source: "datasheet" },
+    { name: "excess_noise_factor", unit: "", nominal: enf, sigma: 0.04 },
+    { name: "photopeak_mv", unit: "mV", nominal: Math.max(0.1, fit.mean_mv), sigma: peakSig, source: "user" },
+  ];
+  if (qVal != null) {
+    paramUqs.push({ name: "mean_charge_pc", unit: "pC", nominal: Math.max(0.01, qVal), sigma: Math.max(0.005, Math.abs(qVal) * 0.03), source: "user" });
+  }
+  if (nzVal != null) {
+    paramUqs.push({ name: "baseline_noise_rms_mv", unit: "mV", nominal: Math.max(0.0, nzVal), sigma: Math.max(0.001, Math.abs(nzVal) * 0.10), source: "user" });
+  }
+  const reqBody = {
+    total_resolution_pct: fit.resolution_pct,
+    photopeak_mv: fit.mean_mv,
+    baseline_noise_rms_mv: a.baseline_noise_rms_mv,
+    mean_charge_pc: a.mean_charge_pc,
+    sensor_gain: gain,
+    excess_noise_factor: enf,
+    n_samples: 1024,
+    sampling: "sobol",
+    parameter_uncertainties: paramUqs,
+  };
+  if (Number.isFinite(a.mca.total_counts) && a.mca.total_counts >= 1) {
+    reqBody.statistical_counts = Math.round(a.mca.total_counts);
+  }
   try {
     const res = await fetch("/api/resolution-budget", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        total_resolution_pct: fit.resolution_pct, photopeak_mv: fit.mean_mv,
-        baseline_noise_rms_mv: a.baseline_noise_rms_mv, mean_charge_pc: a.mean_charge_pc,
-        sensor_gain: Number(sObj?.parameters?.gain) || 1.7e6, excess_noise_factor: sObj?.category === "pmt" ? 1.25 : 1.18,
-      }),
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(reqBody),
     });
     if (!res.ok) return;
     lastBudget = await res.json();
-    const b = lastBudget;
-    host.innerHTML = `
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <strong>${t("budgetTitle")} · N_pe ≈ ${Math.round(b.estimated_n_pe).toLocaleString()}</strong>
-        <span class="muted">${b.dominant_source}</span>
-      </div>
-      <div class="budget-bar">
-        <div class="budget-seg-stat" style="width:${b.share_stat_pct.toFixed(1)}%"></div>
-        <div class="budget-seg-enf" style="width:${b.share_enf_pct.toFixed(1)}%"></div>
-        <div class="budget-seg-elec" style="width:${b.share_elec_pct.toFixed(1)}%"></div>
-        <div class="budget-seg-intr" style="width:${b.share_intrinsic_pct.toFixed(1)}%"></div>
-      </div>
-      <div class="budget-legend">
-        <span style="color:#38bdf8;">■ Stat: ${b.r_stat_pct.toFixed(2)}% (${b.share_stat_pct.toFixed(0)}%)</span>
-        <span style="color:#f59e0b;">■ ENF: ${b.r_enf_pct.toFixed(2)}% (${b.share_enf_pct.toFixed(0)}%)</span>
-        <span style="color:#ef4444;">■ Elec: ${b.r_elec_pct.toFixed(3)}% (${b.share_elec_pct.toFixed(1)}%)</span>
-        <span style="color:#c084fc;">■ Intr/Geom: ${b.r_intrinsic_pct.toFixed(2)}% (${b.share_intrinsic_pct.toFixed(0)}%)</span>
-      </div>
-      <div class="muted" style="margin-top:3px;">${b.recommendation}</div>`;
+    lastBudgetRunKey = runKey;
+    renderResolutionBudget();
   } catch (_) {}
 }
 async function runExpCompare(expText, label) {
@@ -8820,6 +11286,7 @@ async function runSpiceChainStudy() {
   const btn = $("btnRunChain");
   btn.disabled = true;
   btn.textContent = t("btnSolving");
+  const isLatest = claimRun("chain");
   try {
     const res = await fetch("/api/spice-chain", {
       method: "POST",
@@ -8836,6 +11303,7 @@ async function runSpiceChainStudy() {
       }),
     });
     const data = await res.json();
+    if (!isLatest()) return;
     if (!res.ok) throw new Error(data.error || "SPICE chain run failed");
     lastChain = data;
     $("chainMetrics").innerHTML = `
@@ -8847,6 +11315,7 @@ async function runSpiceChainStudy() {
     drawChainPlots();
     setAdvisory(`✓ ${data.notes.join(" · ")}`);
   } catch (err) {
+    if (!isLatest()) return;
     setAdvisory(`${tf("errOf", { what: t("lblSPICEChain") })}: ${err.message}`, "err-text");
   } finally {
     btn.disabled = false;
@@ -8898,7 +11367,7 @@ function drawSemiMcaPlots() {
   const cCce = $("canvasSemiCce");
   if (cCce && lastSemiMca.cce_z_um?.length >= 2) {
     const { ctx, w, h } = prepCanvas(cCce);
-    const pad = { left: 48, right: 34, top: 18, bottom: 26 };
+    const pad = { left: 48, right: 34, top: 22, bottom: 28 };
     const plotW = w - pad.left - pad.right, plotH = h - pad.top - pad.bottom;
     const zs = lastSemiMca.cce_z_um;
     const zMax = Math.max(1, zs[zs.length - 1]);
@@ -8929,7 +11398,7 @@ function drawSemiMcaPlots() {
   const cMca = $("canvasSemiMca");
   if (cMca && lastSemiMca.mca_counts?.length) {
     const { ctx, w, h } = prepCanvas(cMca);
-    const pad = { left: 52, right: 34, top: 18, bottom: 26 };
+    const pad = { left: 52, right: 34, top: 22, bottom: 28 };
     const plotW = w - pad.left - pad.right, plotH = h - pad.top - pad.bottom;
     const cnts = lastSemiMca.mca_counts, es = lastSemiMca.mca_energy_kev;
     const n = cnts.length;
@@ -8972,14 +11441,14 @@ async function runSemiMcaStudy() {
     const d = await res.json();
     const vb = $("semiValBanner");
     if (!res.ok) {
-      if (vb) { vb.classList.remove("hidden"); vb.style.background = "rgba(239,68,68,0.18)"; vb.style.color = "#fca5a5"; vb.textContent = `⚠ ${d.error || "Field validation failed"}`; }
+      if (vb) { vb.classList.remove("hidden"); vb.style.background = "var(--bad-bg)"; vb.style.color = "var(--bad-fg)"; vb.textContent = `⚠ ${d.error || "Field validation failed"}`; }
       throw new Error(d.error || "3D Semi MCA failed");
     }
     lastSemiMca = d;
     if (vb) {
       if (d.validation_issues?.length) {
         vb.classList.remove("hidden");
-        vb.style.background = "rgba(245,158,11,0.16)"; vb.style.color = "#fcd34d";
+        vb.style.background = "var(--warn-bg)"; vb.style.color = "var(--warn-fg)";
         vb.textContent = d.validation_issues.map((x) => `[${x.severity.toUpperCase()} · ${x.field_path}] ${x.message}`).join(" | ");
       } else {
         vb.classList.add("hidden");
@@ -9054,6 +11523,7 @@ async function runComsolBatchStudy() {
 }
 
 async function init() {
+  applyTheme(detectInitialTheme(), false);
   document.documentElement.lang = currentLang;
   $("btnLangTr")?.classList.toggle("active", currentLang === "tr");
   $("btnLangEn")?.classList.toggle("active", currentLang === "en");
@@ -9093,7 +11563,12 @@ async function init() {
   loadEnginesSuite();
   loadCalibDatasets();
   loadEvBenchmarks();
+  loadValidationStatus();
   loadFlexRayPreset();
+  populateUserCompareDatalists();
+  applyUserCompareSetupPreset("active");
+  loadUserCompareRuns();
+  renderUqBudgetParamRows($("selUqBudgetObs")?.value || "energy_fwhm");
   if ($("txtLabScanCsv") && !$("txtLabScanCsv").value.trim()) {
     $("txtLabScanCsv").value = DEMO_HV_PLATEAU_CSV;
   }
@@ -9159,6 +11634,7 @@ async function init() {
   applyLanguage(currentLang);
   setAdvisory(t("readyMsg"));
   await initSession();
+  maybeAutoStartTour();
 
   const urlTab = _dfUrlParams.get("tab");
   const captureMode = _dfUrlParams.get("capture") === "1";
@@ -9658,6 +12134,7 @@ async function handleCalibFileUpload(ev) {
 function closeAllDropdowns() {
   $("enginesPopover")?.classList.add("hidden");
   $("filePopover")?.classList.add("hidden");
+  $("helpPopover")?.classList.add("hidden");
 }
 
 function renderEnginesPopover() {
@@ -9666,8 +12143,8 @@ function renderEnginesPopover() {
   el.innerHTML = lastEngines.engines
     .map((e) => {
       const pill = e.available
-        ? '<span style="color:#34d399; font-weight:700;">READY</span>'
-        : `<span style="color:#94a3b8;">${e.optional ? (currentLang === "tr" ? "İsteğe bağlı" : "Optional") : "OFF"}</span>`;
+        ? '<span style="color:var(--ok-accent); font-weight:700;">READY</span>'
+        : `<span style="color:var(--muted);">${e.optional ? (currentLang === "tr" ? "İsteğe bağlı" : "Optional") : "OFF"}</span>`;
       return `<div class="pop-eng-row"><span>${e.name.split(" (")[0]}</span>${pill}</div>`;
     })
     .join("");
@@ -9682,14 +12159,14 @@ async function loadEvBenchmarks() {
     const d = await res.json();
     if (!res.ok || !Array.isArray(d.studies)) return;
     tb.innerHTML = d.studies
-      .map((s) => `<tr style="border-bottom:1px solid rgba(148,163,184,0.12); text-align:right;">
-        <td style="text-align:left; padding:3px 4px; color:#e2e8f0;">${s.id}</td>
-        <td style="text-align:left; padding:3px 4px; color:#94a3b8;">${s.readout} · ${s.surface}</td>
+      .map((s) => `<tr style="border-bottom:1px solid var(--border-soft); text-align:right;">
+        <td style="text-align:left; padding:3px 4px; color:var(--text-strong);">${s.id}</td>
+        <td style="text-align:left; padding:3px 4px; color:var(--muted);">${s.readout} · ${s.surface}</td>
         <td style="padding:3px 4px;">${s.lce_pct.toFixed(2)}</td>
         <td style="padding:3px 4px;">${s.fwhm_pct.toFixed(2)}</td>
         <td style="padding:3px 4px;">${s.mean_pe.toFixed(0)}</td>
         <td style="padding:3px 4px;">${s.ctr_stage4_ps.toFixed(1)}</td>
-        <td style="padding:3px 4px; color:#34d399; font-weight:700;">${s.ctr_stage5_doi_ps.toFixed(1)}</td>
+        <td style="padding:3px 4px; color:var(--ok-accent); font-weight:700;">${s.ctr_stage5_doi_ps.toFixed(1)}</td>
         <td style="padding:3px 4px;">${s.doi_fwhm_mm != null ? s.doi_fwhm_mm.toFixed(2) : "—"}</td>
       </tr>`)
       .join("");
@@ -10524,7 +13001,7 @@ function renderPhysicsDiagnostics(diag) {
           <strong>${iconFor(it.severity)} ${it.title}</strong>
           <span class="muted" style="font-family:monospace;">${it.measured}</span>
         </div>
-        <div style="margin-top:3px; color:#cbd5e1;">${it.message}</div>
+        <div style="margin-top:3px; color:var(--text-sub);">${it.message}</div>
         ${it.severity !== "ok" ? `<div class="diag-rec"><b>${t("diagRecPrefix")}</b> ${it.recommendation}</div>` : ""}
       </div>`;
     })
@@ -11884,3 +14361,1777 @@ async function applyAssistantRecommendation() {
   setAdvisory(tf("asstApplied", { id: payload.gallery_id, tab: payload.target_tab || "3d" }));
 }
 
+// === Compare My Measurement (MW.3, experimental) inside Calibration tab ===
+const UCMP_PRESETS = {
+  lyso_sipm: { crystal: "LYSO 3x3x20 mm", sensor: "SiPM 6 mm", bias_v: 29.5, temperature_c: 21.0, electronics: "Fast TIA" },
+  nai_pmt: { crystal: "NaI(Tl) 2x2 in", sensor: "PMT", bias_v: 950.0, temperature_c: 22.0, electronics: "CSA + CR-RC" },
+  labr3_sipm: { crystal: "LaBr3:Ce 10x10x10 mm", sensor: "SiPM 6 mm", bias_v: 55.0, temperature_c: 20.0, electronics: "Fast TIA" },
+};
+
+function populateUserCompareDatalists() {
+  const cat = appState?.catalog || [];
+  const dlC = $("dlUcmpCrystal");
+  if (dlC) {
+    const scints = cat.filter((c) => c.category === "scintillator");
+    dlC.innerHTML =
+      scints.map((c) => `<option value="${escapeHtml(c.part_number || c.id)}"></option>`).join("") +
+      `<option value="none"></option>`;
+  }
+  const dlS = $("dlUcmpSensor");
+  if (dlS) {
+    const sens = cat.filter((c) => c.category === "sipm" || c.category === "pmt");
+    dlS.innerHTML = sens
+      .map((c) => `<option value="${escapeHtml(`${c.vendor} ${c.part_number}`.trim())}"></option>`)
+      .join("");
+  }
+}
+
+// Strict finite number parser: rejects null, undefined, booleans, empty/whitespace strings, NaN, Infinity.
+// (In JS, Number(null) === 0 and Number("") === 0, which would fabricate 0 for missing measurements.)
+function strictFiniteNumber(v) {
+  if (v == null || typeof v === "boolean") return null;
+  if (typeof v === "string") {
+    if (v.trim() === "") return null;
+  } else if (typeof v !== "number") {
+    return null;
+  }
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+// Strict project-parameter reader: no invented fallback values (DZ.2).
+// Returns { value, unit, fromParam } or null when the expression is missing/non-numeric.
+function strictProjectNumber(expr, params) {
+  const s = String(expr ?? "").trim();
+  if (!s) return null;
+  const hasParam = Boolean(params && Object.prototype.hasOwnProperty.call(params, s));
+  const def = hasParam ? params[s] : null;
+  const raw = def ? String(def.expr ?? "").trim() : s;
+  if (!raw) return null;
+  const v = strictFiniteNumber(raw);
+  if (v == null) return null;
+  return { value: v, unit: def ? String(def.unit ?? "").trim() : "", fromParam: hasParam };
+}
+
+// Bias voltage of the project in Volts, with the parameter unit checked and converted.
+// Direct numeric literals in sensor.bias_v are defined in Volts by schema; parameter references
+// convert V / kV / mV / uV (µV) to V and reject missing or unknown units without guessing.
+function ucmpProjectBiasV(proj) {
+  const r = strictProjectNumber(proj?.sensor?.bias_v, proj?.parameters);
+  if (!r) return { biasV: null, warn: null };
+  let volts = null;
+  if (!r.fromParam) {
+    volts = r.value;
+  } else {
+    const rawUnit = r.unit.replace(/\s+/g, "");
+    const u = rawUnit.toLowerCase();
+    if (rawUnit === "MV") {
+      return { biasV: null, warn: "unit", unit: r.unit };
+    } else if (u === "v" || u === "volt" || u === "volts" || u === "vdc") {
+      volts = r.value;
+    } else if (u === "kv" || u === "kilovolt" || u === "kilovolts") {
+      volts = r.value * 1e3;
+    } else if (u === "mv" || u === "millivolt" || u === "millivolts") {
+      volts = r.value * 1e-3;
+    } else if (u === "uv" || u === "µv" || u === "μv" || u === "microvolt" || u === "microvolts") {
+      volts = r.value * 1e-6;
+    } else {
+      return { biasV: null, warn: "unit", unit: r.unit };
+    }
+  }
+  if (!Number.isFinite(volts) || volts <= 0) return { biasV: null, warn: null };
+  return { biasV: Number(volts.toPrecision(10)), warn: null };
+}
+
+// Temperature of the project in °C, with the unit taken from the project itself.
+// Kelvin vs °C that cannot be told apart => null + warning code; outside 200-400 K => rejected.
+function ucmpProjectTempC(proj) {
+  const senT = String(proj?.sensor?.temperature_k ?? "").trim();
+  const elecT = String(proj?.electronics?.temperature_k ?? "").trim();
+  const name = senT || (elecT && proj?.parameters?.[elecT] ? elecT : "T_op");
+  const r = strictProjectNumber(name, proj?.parameters);
+  if (!r) return { tempC: null, warn: "missing" };
+  const u = r.unit.toLowerCase().replace(/\s+/g, "").replace("℃", "c").replace("°", "").replace("deg", "");
+  let k = null;
+  if (u === "k" || u === "kelvin") k = r.value;
+  else if (u === "c" || u === "celsius") k = r.value + 273.15;
+  else return { tempC: null, warn: "unit" };
+  if (!(k >= 200 && k <= 400)) return { tempC: null, warn: "range", k };
+  return { tempC: Number((k - 273.15).toFixed(2)), warn: null };
+}
+
+function ucmpComputeActiveSetup(proj, catalog) {
+  const cat = catalog || [];
+  const scintId = String(proj?.scintillator_component_id ?? "").trim();
+  const senId = String(proj?.sensor?.component_id ?? "").trim();
+  const elecId = String(proj?.electronics?.circuit_component_id ?? "").trim();
+  const scintObj = scintId ? cat.find((c) => c.id === scintId) : null;
+  const senObj = senId ? cat.find((c) => c.id === senId) : null;
+  const elecObj = elecId ? cat.find((c) => c.id === elecId) : null;
+  const bias = ucmpProjectBiasV(proj);
+  const temp = ucmpProjectTempC(proj);
+  const out = {
+    crystal: String(scintObj ? scintObj.part_number : scintId).trim(),
+    sensor: (senObj ? `${senObj.vendor} ${senObj.part_number}` : senId).trim(),
+    bias: bias.biasV == null ? "" : String(bias.biasV),
+    temp: temp.tempC == null ? "" : String(temp.tempC),
+    elec: String(elecObj ? elecObj.part_number : elecId).trim(),
+    biasWarn: bias.warn,
+    tempWarn: temp.warn,
+    tempK: temp.k,
+  };
+  out.missing = [];
+  if (!out.crystal) out.missing.push("crystal");
+  if (!out.sensor) out.missing.push("sensor");
+  if (!out.bias) out.missing.push("bias");
+  if (!out.temp) out.missing.push("temperature");
+  return out;
+}
+
+function applyUserCompareSetupPreset(key) {
+  if (key === "custom") return;
+  const warnEl = $("ucmpSetupWarn");
+  if (warnEl) { warnEl.classList.add("hidden"); warnEl.textContent = ""; }
+  if (key === "active") {
+    const o = ucmpComputeActiveSetup(project || {}, appState?.catalog);
+    if ($("inpUcmpCrystal")) $("inpUcmpCrystal").value = o.crystal;
+    if ($("inpUcmpSensor")) $("inpUcmpSensor").value = o.sensor;
+    if ($("inpUcmpBias")) $("inpUcmpBias").value = o.bias;
+    if ($("inpUcmpTemp")) $("inpUcmpTemp").value = o.temp;
+    if ($("inpUcmpElec")) $("inpUcmpElec").value = o.elec;
+    const msgs = [];
+    if (o.biasWarn === "unit") msgs.push(t("ucmpBiasWarnUnit"));
+    if (o.tempWarn === "unit") msgs.push(t("ucmpTempWarnUnit"));
+    else if (o.tempWarn === "range") msgs.push(tf("ucmpTempWarnRange", { k: ucmpFx(o.tempK, 1) }));
+    else if (o.tempWarn === "missing") msgs.push(t("ucmpTempWarnMissing"));
+    if (o.missing.length) msgs.push(tf("ucmpSetupWarnMissing", { fields: o.missing.join(", ") }));
+    if (warnEl && msgs.length) {
+      warnEl.textContent = msgs.join(" ");
+      warnEl.classList.remove("hidden");
+    }
+    return;
+  }
+  const p = UCMP_PRESETS[key];
+  if (!p) return;
+  if ($("inpUcmpCrystal")) $("inpUcmpCrystal").value = p.crystal;
+  if ($("inpUcmpSensor")) $("inpUcmpSensor").value = p.sensor;
+  if ($("inpUcmpBias")) $("inpUcmpBias").value = String(p.bias_v);
+  if ($("inpUcmpTemp")) $("inpUcmpTemp").value = String(p.temperature_c);
+  if ($("inpUcmpElec")) $("inpUcmpElec").value = p.electronics;
+}
+
+async function loadUserCompareRuns(preferId) {
+  const sel = $("selUcmpRun");
+  if (!sel) return;
+  const prev = preferId || sel.value || lastRun?.run_id || "";
+  try {
+    const res = await fetch("/api/runs");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await readJson(res);
+    const runs = (data.runs || [])
+      .filter((r) => !r.problem && r.kind === "study")
+      .sort((a, b) => b.created_unix - a.created_unix);
+    if (!runs.length) {
+      sel.innerHTML = `<option value="">${escapeHtml(t("ucmpNoRuns"))}</option>`;
+      return;
+    }
+    sel.innerHTML = runs
+      .map((r) => {
+        const lbl = `${r.run_id} · ${r.project_name || r.label || "study"}`;
+        return `<option value="${escapeHtml(r.run_id)}">${escapeHtml(lbl.length > 62 ? lbl.slice(0, 59) + "…" : lbl)}</option>`;
+      })
+      .join("");
+    if (prev && runs.some((r) => r.run_id === prev)) {
+      sel.value = prev;
+    } else {
+      sel.value = runs[0].run_id;
+    }
+  } catch (_) {
+    sel.innerHTML = `<option value="">${escapeHtml(t("ucmpNoRuns"))}</option>`;
+  }
+}
+
+async function handleUserCompareFileSelect(file) {
+  if (!file) return;
+  const isChn = /\.chn$/i.test(file.name);
+  if (isChn) {
+    const b64 = arrayBufferToBase64(await file.arrayBuffer());
+    ucmpSelectedFile = { name: file.name, isBinary: true, text: "", base64: b64, size: file.size };
+  } else {
+    const text = await file.text();
+    ucmpSelectedFile = { name: file.name, isBinary: false, text, base64: null, size: file.size };
+  }
+  const chip = $("ucmpFileInfo");
+  if (chip) {
+    chip.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+    chip.classList.remove("muted");
+  }
+  if ($("ucmpGateBanner")) $("ucmpGateBanner").classList.add("hidden");
+}
+
+function ucmpFormatXAxisLabel(rawUnit) {
+  const u = String(rawUnit || "channel").trim() || "channel";
+  const low = u.toLowerCase();
+  if (low === "kev") return currentLang === "tr" ? "Enerji [keV]" : "Energy [keV]";
+  if (low === "mev") return currentLang === "tr" ? "Enerji [MeV]" : "Energy [MeV]";
+  if (low === "mv") return currentLang === "tr" ? "Darbe Yüksekliği [mV]" : "Pulse Height [mV]";
+  if (low === "ns") return currentLang === "tr" ? "Zaman [ns]" : "Time [ns]";
+  if (low === "channel" || low === "ch") return currentLang === "tr" ? "Kanal [ch]" : "Channel [ch]";
+  return `${currentLang === "tr" ? "Eksen" : "Axis"} [${u}]`;
+}
+
+function ucmpFmtSigned(v, digits = 2) {
+  const n = strictFiniteNumber(v);
+  if (n == null) return "—";
+  return `${n >= 0 ? "+" : ""}${n.toFixed(digits)}`;
+}
+
+function renderUserCompareResults() {
+  const d = lastUserCompare;
+  const synEl = $("ucmpSyntheticBanner");
+  const gateEl = $("ucmpGateBanner");
+  const splitEl = $("ucmpSplitBanner");
+  const metEl = $("ucmpMetrics");
+  if (!d) return;
+
+  const canExport = Boolean(d.comparison_report);
+  if ($("btnUcmpExportJson")) $("btnUcmpExportJson").disabled = !canExport;
+  if ($("btnUcmpExportHtml")) $("btnUcmpExportHtml").disabled = !canExport;
+
+  if (synEl) {
+    if (d.synthetic) {
+      synEl.classList.remove("hidden");
+      const srvLbl = d.label ? ` · ${d.label}` : "";
+      synEl.textContent = `${t("ucmpSynthBanner")}${srvLbl}`;
+    } else {
+      synEl.classList.add("hidden");
+      synEl.textContent = "";
+    }
+  }
+
+  if (gateEl) {
+    if (d.gate && !d.gate.open) {
+      gateEl.classList.remove("hidden");
+      const reasons = (d.gate.reasons || []).map((r) => `• ${escapeHtml(r)}`).join("<br>");
+      gateEl.innerHTML = `<strong>${escapeHtml(t("ucmpGateClosed"))}</strong><br>${reasons}`;
+    } else {
+      gateEl.classList.add("hidden");
+      gateEl.innerHTML = "";
+    }
+  }
+
+  if (splitEl) {
+    splitEl.classList.remove("hidden", "ucmp-banner-ok", "ucmp-banner-warn", "ucmp-banner-info");
+    const shaShort = d.dataset_sha256 ? d.dataset_sha256.slice(0, 12) : "—";
+    const warnHtml = Array.isArray(d.warnings) && d.warnings.length
+      ? `<div style="margin-top:3px;">${d.warnings.map((w) => escapeHtml(w)).join("<br>")}</div>`
+      : "";
+    if (d.leakage_detected) {
+      splitEl.classList.add("ucmp-banner-warn");
+      splitEl.innerHTML = `<strong>${escapeHtml(t("ucmpSplitLeak"))}</strong> (SHA-256: <code>${escapeHtml(shaShort)}</code>)${warnHtml}`;
+    } else if (d.independent_validation && d.validation_label) {
+      splitEl.classList.add("ucmp-banner-ok");
+      splitEl.innerHTML = `<strong>${escapeHtml(t("ucmpSplitIndep"))}</strong> · SHA-256: <code>${escapeHtml(shaShort)}</code>`;
+    } else if (d.dataset_role === "calibration" || d.dataset_role_label === "ayar") {
+      splitEl.classList.add("ucmp-banner-info");
+      splitEl.innerHTML = `${escapeHtml(t("ucmpSplitCalib"))} · SHA-256: <code>${escapeHtml(shaShort)}</code>${warnHtml}`;
+    } else {
+      splitEl.classList.add("ucmp-banner-info");
+      splitEl.innerHTML = `${escapeHtml(t("ucmpSplitValNote"))} · SHA-256: <code>${escapeHtml(shaShort)}</code>${warnHtml}`;
+    }
+  }
+
+  if (!metEl) return;
+  const c = d.comparison;
+  if (!c) {
+    metEl.innerHTML = "";
+    return;
+  }
+  const u = escapeHtml(c.x_unit || "ch");
+  const chi2Ndf = ucmpFx(c.chi2_ndf, 3);
+  const chi2Val = ucmpFx(c.chi2, 1);
+  const ksD = ucmpFx(c.ks_d, 3);
+  const ksPNum = strictFiniteNumber(c.ks_p);
+  const ksP = ksPNum != null ? ksPNum.toExponential(2) : "—";
+
+  const mp = c.measured_peak;
+  const sp = c.simulated_peak;
+  const dPosNum = strictFiniteNumber(c.d_position);
+  const dPosPctNum = strictFiniteNumber(c.d_position_pct);
+  const dPosStr = dPosNum != null
+    ? `${ucmpFmtSigned(dPosNum, 2)} ${u}${dPosPctNum != null ? ` (${ucmpFmtSigned(dPosPctNum, 2)}%)` : ""}`
+    : "—";
+  const peakSub = mp && sp
+    ? `${currentLang === "tr" ? "Ölç" : "Meas"}: ${ucmpFx(mp.position, 1)} · Sim: ${ucmpFx(sp.position, 1)} ${u} · scale ${ucmpFx(c.scale, 3)}`
+    : `${currentLang === "tr" ? "Tepe uyumu yok" : "Peak unavailable"}`;
+
+  const dFwhmNum = strictFiniteNumber(c.d_fwhm);
+  const dResPpNum = strictFiniteNumber(c.d_resolution_pp);
+  const dFwhmStr = dFwhmNum != null
+    ? `${ucmpFmtSigned(dFwhmNum, 2)} ${u}${dResPpNum != null ? ` (${ucmpFmtSigned(dResPpNum, 2)} pp)` : ""}`
+    : "—";
+  const fwhmSub = mp && sp
+    ? `${currentLang === "tr" ? "Ölç" : "Meas"}: ${ucmpFx(mp.fwhm, 1)} (${ucmpFx(mp.resolution_pct, 2)}%) · Sim: ${ucmpFx(sp.fwhm, 1)} (${ucmpFx(sp.resolution_pct, 2)}%) ${u}`
+    : "—";
+
+  const roleBadge = d.leakage_detected
+    ? (currentLang === "tr" ? "SIZINTI ⚠" : "LEAKAGE ⚠")
+    : d.synthetic
+      ? (currentLang === "tr" ? "SENTETİK (Ölçüm değil)" : "SYNTHETIC (Not a meas.)")
+      : d.independent_validation && d.validation_label
+        ? d.validation_label
+        : (d.dataset_role_label || "—");
+
+  metEl.innerHTML = `
+    <div class="metric-card">
+      <span>${escapeHtml(t("ucmpMetricChi2"))}</span>
+      <strong>${chi2Ndf}</strong>
+      <small>χ²=${chi2Val} · ndf=${c.ndf ?? "—"} · KS D=${ksD} (p=${ksP})</small>
+    </div>
+    <div class="metric-card">
+      <span>${escapeHtml(t("ucmpMetricPeak"))}</span>
+      <strong>${dPosStr}</strong>
+      <small>${peakSub}</small>
+    </div>
+    <div class="metric-card">
+      <span>${escapeHtml(t("ucmpMetricFwhm"))}</span>
+      <strong>${dFwhmStr}</strong>
+      <small>${fwhmSub}</small>
+    </div>
+    <div class="metric-card">
+      <span>${escapeHtml(t("ucmpMetricAudit"))}</span>
+      <strong>${escapeHtml(roleBadge)}</strong>
+      <small>norm=${ucmpFx(c.norm, 3)}× (${escapeHtml(String(c.normalization || ""))}) · ${c.used_bins ?? "—"} bins · k=${c.n_free_params ?? "—"}</small>
+    </div>`;
+}
+
+function drawUserCompareEmpty(canvas, hint, xUnitLabel, yUnitLabel) {
+  if (!canvas) return;
+  const { ctx, w, h } = prepCanvas(canvas);
+  const pad = { left: 58, right: 18, top: 24, bottom: 34 };
+  const plotW = Math.max(20, w - pad.left - pad.right);
+  const plotH = Math.max(20, h - pad.top - pad.bottom);
+  ctx.fillStyle = "#0b111b";
+  ctx.fillRect(0, 0, w, h);
+  // No grid/ticks here: an axis with invented 0-1000 / 0-100 ranges would look like data.
+  canvas.dataset.empty = "1";
+  canvas.dataset.xUnit = xUnitLabel;
+  canvas.dataset.yUnit = yUnitLabel;
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "12px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(hint, pad.left + plotW * 0.5, pad.top + plotH * 0.5);
+  ctx.textAlign = "left";
+  drawWatermark(ctx, w, h);
+}
+
+// Nearest sample index for an x value on a (possibly non-uniformly spaced) ascending axis.
+function ucmpNearestIndex(xs, xv) {
+  const n = xs.length;
+  if (!n) return -1;
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (xs[mid] <= xv) lo = mid; else hi = mid;
+  }
+  return Math.abs(xs[lo] - xv) <= Math.abs(xs[hi] - xv) ? lo : hi;
+}
+
+// [left, right] bin edges of sample i = midpoints to the neighbours (half-gap at the ends).
+function ucmpBinEdges(xs, i) {
+  const n = xs.length;
+  const prev = i > 0 ? xs[i - 1] : null;
+  const next = i < n - 1 ? xs[i + 1] : null;
+  const gapL = prev != null ? xs[i] - prev : (next != null ? next - xs[i] : 0);
+  const gapR = next != null ? next - xs[i] : gapL;
+  return [xs[i] - gapL / 2, xs[i] + gapR / 2];
+}
+
+function ucmpFx(v, d = 2) {
+  const n = strictFiniteNumber(v);
+  return n == null ? "—" : n.toFixed(d);
+}
+
+function drawUserComparePlots() {
+  const cOv = $("canvasUcmpOverlay");
+  const cRes = $("canvasUcmpResid");
+  if (!cOv || !cRes) return;
+
+  const cmp = lastUserCompare?.comparison;
+  if (!cmp || !Array.isArray(cmp.x) || cmp.x.length < 2) {
+    ucmpPlotGeom = null;
+    const defX = ucmpFormatXAxisLabel("keV");
+    cOv.dataset.empty = "1"; cRes.dataset.empty = "1";
+    drawUserCompareEmpty(cOv, t("ucmpEmptyOverlay"), defX, ucmpLogScale ? t("ucmpAxisLogCounts") : t("ucmpAxisCounts"));
+    drawUserCompareEmpty(cRes, t("ucmpEmptyResid"), defX, t("ucmpAxisPull"));
+    return;
+  }
+
+  cOv.dataset.empty = "0"; cRes.dataset.empty = "0";
+  const xs = cmp.x;
+  const meas = cmp.measured || [];
+  const sim = cmp.simulated || [];
+  const pulls = cmp.pull || [];
+  const n = xs.length;
+  const xMin = xs[0];
+  const xMax = Math.max(xMin + 1e-9, xs[n - 1]);
+  const xSpan = xMax - xMin;
+  const xLabel = ucmpFormatXAxisLabel(cmp.x_unit);
+  const yOvLabel = ucmpLogScale ? t("ucmpAxisLogCounts") : t("ucmpAxisCounts");
+  const yResLabel = t("ucmpAxisPull");
+
+  // 1. Overlay Spectrum (Measured vs Scaled Simulation)
+  {
+    const { ctx, w, h } = prepCanvas(cOv);
+    const pad = { left: 58, right: 18, top: 24, bottom: 34 };
+    const plotW = Math.max(20, w - pad.left - pad.right);
+    const plotH = Math.max(20, h - pad.top - pad.bottom);
+    ctx.fillStyle = "#0b111b";
+    ctx.fillRect(0, 0, w, h);
+
+    const yTrans = (v) => (ucmpLogScale ? Math.log10(Math.max(0, v) + 1) : Math.max(0, v));
+    let yMax = 1;
+    for (let i = 0; i < n; i++) {
+      yMax = Math.max(yMax, yTrans(meas[i] || 0), yTrans(sim[i] || 0));
+    }
+    const ySc = niceScale(0, yMax * 1.12, 5);
+    const yTop = Math.max(1, ySc.niceMax);
+    const mx = (xv) => pad.left + ((xv - xMin) / xSpan) * plotW;
+    const my = (v) => pad.top + plotH - (Math.min(yTop, Math.max(0, yTrans(v))) / yTop) * plotH;
+
+    // Highlight comparison window
+    if (Array.isArray(cmp.window) && cmp.window.length === 2) {
+      const wx0 = Math.max(pad.left, mx(cmp.window[0]));
+      const wx1 = Math.min(pad.left + plotW, mx(cmp.window[1]));
+      if (wx1 > wx0) {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.06)";
+        ctx.fillRect(wx0, pad.top, wx1 - wx0, plotH);
+      }
+    }
+
+    drawGrid(ctx, pad, plotW, plotH);
+    drawNiceYAxis(ctx, pad, plotW, plotH, 0, yTop, yOvLabel, 5);
+    drawNiceXAxis(ctx, pad, plotW, plotH, xMin, xMax, xLabel, 6);
+    cOv.dataset.xUnit = xLabel;
+    cOv.dataset.yUnit = yOvLabel;
+    ucmpPlotGeom = { pad, plotW, plotH, xMin, xMax, w, h };
+
+    // Scaled simulation histogram bars + polyline (cyan)
+    ctx.fillStyle = "rgba(56, 189, 248, 0.34)";
+    for (let i = 0; i < n; i++) {
+      const y = my(sim[i] || 0);
+      const [e0, e1] = ucmpBinEdges(xs, i);
+      const x0 = Math.max(pad.left, mx(e0));
+      const x1 = Math.min(pad.left + plotW, mx(e1));
+      ctx.fillRect(x0, y, Math.max(1, x1 - x0), Math.max(0, pad.top + plotH - y));
+    }
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const px = mx(xs[i]), py = my(sim[i] || 0);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Measured spectrum polyline + dots (pink)
+    ctx.strokeStyle = "#f472b6";
+    ctx.fillStyle = "#f472b6";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const px = mx(xs[i]), py = my(meas[i] || 0);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    if (n <= 300) {
+      const stepDot = Math.max(1, Math.floor(n / 90));
+      for (let i = 0; i < n; i += stepDot) {
+        ctx.beginPath();
+        ctx.arc(mx(xs[i]), my(meas[i] || 0), 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Photopeak vertical guides
+    const drawPeakLine = (pk, col, lbl, row) => {
+      if (!pk || !Number.isFinite(pk.position) || pk.position < xMin || pk.position > xMax) return;
+      const px = mx(pk.position);
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(px, pad.top);
+      ctx.lineTo(px, pad.top + plotH);
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = "10px monospace";
+      const tx = Math.min(pad.left + plotW - 88, Math.max(pad.left + 4, px + 4));
+      ctx.fillText(`${lbl} ${pk.position.toFixed(1)}`, tx, pad.top + 12 + row * 12);
+      ctx.restore();
+    };
+    drawPeakLine(cmp.measured_peak, "#f472b6", currentLang === "tr" ? "Ölç" : "Meas", 0);
+    drawPeakLine(cmp.simulated_peak, "#38bdf8", "Sim", 1);
+
+    if (lastUserCompare?.synthetic) {
+      ctx.save();
+      ctx.fillStyle = "rgba(251, 191, 36, 0.92)";
+      ctx.font = "bold 10px monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(currentLang === "tr" ? "SENTETİK (ÖLÇÜM DEĞİL)" : "SYNTHETIC (NOT A MEASUREMENT)", pad.left + plotW - 4, pad.top + 12);
+      ctx.restore();
+    }
+    drawWatermark(ctx, w, h);
+  }
+
+  // 2. Residuals Plot: Pull (Measured - Simulated) / sigma [sigma]
+  {
+    const { ctx, w, h } = prepCanvas(cRes);
+    const pad = { left: 58, right: 18, top: 24, bottom: 34 };
+    const plotW = Math.max(20, w - pad.left - pad.right);
+    const plotH = Math.max(20, h - pad.top - pad.bottom);
+    ctx.fillStyle = "#0b111b";
+    ctx.fillRect(0, 0, w, h);
+
+    const pAbs = pulls.reduce((m, v) => (Number.isFinite(v) ? Math.max(m, Math.abs(v)) : m), 3.5) * 1.12;
+    const pSc = niceScale(-pAbs, pAbs, 5);
+    const pLo = pSc.niceMin;
+    const pHi = Math.max(pLo + 1, pSc.niceMax);
+    const mx = (xv) => pad.left + ((xv - xMin) / xSpan) * plotW;
+    const my = (v) => pad.top + plotH - ((v - pLo) / (pHi - pLo)) * plotH;
+
+    drawGrid(ctx, pad, plotW, plotH);
+    drawNiceYAxis(ctx, pad, plotW, plotH, pLo, pHi, yResLabel, 5);
+    drawNiceXAxis(ctx, pad, plotW, plotH, xMin, xMax, xLabel, 6);
+    cRes.dataset.xUnit = xLabel;
+    cRes.dataset.yUnit = yResLabel;
+
+    // 0, +/-1 sigma, +/-2 sigma guides
+    ctx.save();
+    for (const [lvl, col, dash] of [
+      [0, "rgba(148,163,184,0.55)", []],
+      [1, "rgba(52,211,153,0.45)", [4, 3]],
+      [-1, "rgba(52,211,153,0.45)", [4, 3]],
+      [2, "rgba(251,191,36,0.42)", [4, 3]],
+      [-2, "rgba(251,191,36,0.42)", [4, 3]],
+    ]) {
+      if (lvl >= pLo && lvl <= pHi) {
+        ctx.strokeStyle = col;
+        ctx.setLineDash(dash);
+        ctx.lineWidth = lvl === 0 ? 1.3 : 1.0;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, my(lvl));
+        ctx.lineTo(pad.left + plotW, my(lvl));
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    const y0 = my(0);
+    for (let i = 0; i < n; i++) {
+      const pv = pulls[i] || 0;
+      if (!Number.isFinite(pv) || pv === 0) continue;
+      const [e0, e1] = ucmpBinEdges(xs, i);
+      const bx0 = Math.max(pad.left, mx(e0));
+      const bx1 = Math.min(pad.left + plotW, mx(e1));
+      const spanPx = Math.max(0, bx1 - bx0);
+      const inset = Math.min(2, spanPx * 0.14);
+      const barW = Math.max(1.2, spanPx - 2 * inset);
+      const rx0 = bx0 + inset;
+      const py = my(Math.max(pLo, Math.min(pHi, pv)));
+      ctx.fillStyle = Math.abs(pv) > 2.5 ? "#ef4444" : "#f59e0b";
+      ctx.fillRect(rx0, Math.min(py, y0), barW, Math.max(1, Math.abs(py - y0)));
+    }
+    drawWatermark(ctx, w, h);
+  }
+}
+
+async function runUserCompareUi() {
+  const statusEl = $("ucmpStatus");
+  const gateEl = $("ucmpGateBanner");
+  if (!ucmpSelectedFile) {
+    if (statusEl) statusEl.textContent = t("ucmpNeedFile");
+    if (gateEl) {
+      gateEl.classList.remove("hidden");
+      gateEl.textContent = t("ucmpNeedFile");
+    }
+    return;
+  }
+
+  let runId = ($("selUcmpRun")?.value || "").trim();
+  if (!runId) {
+    await loadUserCompareRuns();
+    runId = ($("selUcmpRun")?.value || lastRun?.run_id || "").trim();
+  }
+  if (!runId) {
+    if (statusEl) statusEl.textContent = t("ucmpNeedRun");
+    if (gateEl) {
+      gateEl.classList.remove("hidden");
+      gateEl.textContent = t("ucmpNeedRun");
+    }
+    return;
+  }
+
+  const rawBias = ($("inpUcmpBias")?.value ?? "").trim();
+  const rawTemp = ($("inpUcmpTemp")?.value ?? "").trim();
+  const biasV = rawBias === "" ? null : Number(rawBias);
+  const tempC = rawTemp === "" ? null : Number(rawTemp);
+  const setup = {
+    crystal: ($("inpUcmpCrystal")?.value || "").trim(),
+    sensor: ($("inpUcmpSensor")?.value || "").trim(),
+    bias_v: biasV != null && Number.isFinite(biasV) ? biasV : null,
+    temperature_c: tempC != null && Number.isFinite(tempC) ? tempC : null,
+    electronics: ($("inpUcmpElec")?.value || "").trim(),
+  };
+
+  const studyRaw = ($("inpUcmpStudyId")?.value || "").trim();
+  const payload = {
+    file_name: ucmpSelectedFile.name,
+    content: ucmpSelectedFile.isBinary ? "" : ucmpSelectedFile.text,
+    content_base64: ucmpSelectedFile.isBinary ? ucmpSelectedFile.base64 : null,
+    setup,
+    run_id: runId,
+    normalization: $("selUcmpNorm")?.value || "area",
+    align_photopeak: Boolean($("chkUcmpAlign")?.checked),
+    dataset_role: $("selUcmpRole")?.value || "sınama",
+  };
+  if (studyRaw) payload.study_id = studyRaw;
+
+  const btn = $("btnUcmpRun");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = t("ucmpBtnRunning");
+  }
+  if (statusEl) statusEl.textContent = t("ucmpBtnRunning");
+
+  try {
+    const res = await fetch("/api/user-compare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await readJson(res);
+    if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
+    lastUserCompare = data;
+    renderUserCompareResults();
+    drawUserComparePlots();
+    if (statusEl) {
+      const c = data.comparison;
+      statusEl.textContent = c
+        ? `✓ ${t("ucmpDone")} · ${ucmpSelectedFile.name} vs ${runId} · χ²/ndf = ${Number.isFinite(c.chi2_ndf) ? c.chi2_ndf.toFixed(3) : "—"}`
+        : t("ucmpGateClosed");
+    }
+    setAdvisory(
+      data.comparison
+        ? `✓ ${t("ucmpLblUserCompare")}: ${ucmpSelectedFile.name} (χ²/ndf=${Number.isFinite(data.comparison.chi2_ndf) ? data.comparison.chi2_ndf.toFixed(3) : "—"})`
+        : t("ucmpGateClosed"),
+      data.gate && !data.gate.open ? "warn-text" : ""
+    );
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("ucmpLblUserCompare") })}: ${err.message}`;
+    if (gateEl) {
+      gateEl.classList.remove("hidden");
+      gateEl.textContent = `${tf("errOf", { what: t("ucmpLblUserCompare") })}: ${err.message}`;
+    }
+    setAdvisory(`${tf("errOf", { what: t("ucmpLblUserCompare") })}: ${err.message}`, "err-text");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = t("ucmpBtnRun");
+    }
+  }
+}
+
+async function exportUserCompareReport(fmt) {
+  const rep = lastUserCompare?.comparison_report;
+  if (!rep) {
+    setAdvisory(t("ucmpExportNeedCompare"), "warn-text");
+    return;
+  }
+  const format = fmt === "html" ? "html" : "json";
+  const btnId = format === "html" ? "btnUcmpExportHtml" : "btnUcmpExportJson";
+  const btn = $(btnId);
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch("/api/comparison-report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ format, report: rep }),
+    });
+    if (!res.ok) {
+      const errData = await readJson(res).catch(() => ({}));
+      throw apiError(errData, `HTTP ${res.status}`);
+    }
+    const text = await res.text();
+    const rawStem = String(rep.inputs?.run_id || ucmpSelectedFile?.name || "comparison")
+      .replace(/[^a-zA-Z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "") || "comparison";
+    const filename = `detforge_comparison_${rawStem}.${format}`;
+    const mime = format === "html" ? "text/html;charset=utf-8" : "application/json;charset=utf-8";
+    triggerTextDownload(filename, text, mime);
+    const msg = format === "html" ? t("ucmpExportedHtml") : t("ucmpExportedJson");
+    if ($("ucmpStatus")) $("ucmpStatus").textContent = `✓ ${msg}: ${filename}`;
+    setAdvisory(`✓ ${msg} (${filename})`);
+  } catch (err) {
+    setAdvisory(`${tf("errOf", { what: t("ucmpLblReportExport") })}: ${err.message}`, "err-text");
+  } finally {
+    if (btn) btn.disabled = !lastUserCompare?.comparison_report;
+  }
+}
+
+function setupUserCompareInteractions() {
+  $("inpUcmpFile")?.addEventListener("change", async (ev) => {
+    const f = ev.target?.files?.[0];
+    if (!f) return;
+    await handleUserCompareFileSelect(f);
+    ev.target.value = "";
+  });
+  $("selUcmpPreset")?.addEventListener("change", (ev) => {
+    applyUserCompareSetupPreset(ev.target.value);
+  });
+  ["inpUcmpCrystal", "inpUcmpSensor", "inpUcmpBias", "inpUcmpTemp", "inpUcmpElec"].forEach((id) => {
+    $(id)?.addEventListener("input", () => {
+      if ($("selUcmpPreset")) $("selUcmpPreset").value = "custom";
+      if ($("ucmpSetupWarn")) { $("ucmpSetupWarn").classList.add("hidden"); $("ucmpSetupWarn").textContent = ""; }
+    });
+  });
+  $("btnUcmpRefreshRuns")?.addEventListener("click", () => loadUserCompareRuns());
+  $("btnUcmpRun")?.addEventListener("click", runUserCompareUi);
+  $("btnUcmpExportJson")?.addEventListener("click", () => exportUserCompareReport("json"));
+  $("btnUcmpExportHtml")?.addEventListener("click", () => exportUserCompareReport("html"));
+  $("btnUcmpScale")?.addEventListener("click", () => {
+    ucmpLogScale = !ucmpLogScale;
+    if ($("btnUcmpScale")) $("btnUcmpScale").textContent = ucmpLogScale ? "Y: Log" : "Y: Lin";
+    drawUserComparePlots();
+  });
+  document.addEventListener("detforge:run-archived", (ev) => {
+    loadUserCompareRuns(ev.detail?.run_id);
+  });
+  document.addEventListener("detforge:project", () => {
+    if ($("selUcmpPreset")?.value === "active") applyUserCompareSetupPreset("active");
+  });
+
+  const ucmpHover = (x, y, w, h) => {
+    const cmp = lastUserCompare?.comparison;
+    const g = ucmpPlotGeom;
+    if (!cmp?.x?.length || !g) return null;
+    if (x < g.pad.left || x > w - g.pad.right || y < g.pad.top || y > h - g.pad.bottom) return null;
+    const frac = (x - g.pad.left) / Math.max(1, w - g.pad.left - g.pad.right);
+    const xv = g.xMin + frac * (g.xMax - g.xMin);
+    const idx = ucmpNearestIndex(cmp.x, xv);
+    if (idx < 0) return null;
+    const u = cmp.x_unit || "ch";
+    const m = cmp.measured?.[idx];
+    const s = cmp.simulated?.[idx];
+    const r = cmp.residuals?.[idx] ?? (m != null && s != null ? m - s : null);
+    const p = cmp.pull?.[idx];
+    return `x = ${ucmpFx(cmp.x[idx], 2)} ${u}\n${currentLang === "tr" ? "Ölçüm" : "Meas"} = ${ucmpFx(m, 1)}\nSim = ${ucmpFx(s, 1)}\n${currentLang === "tr" ? "Artık (Ölçüm−Sim)" : "Resid (Meas−Sim)"} = ${ucmpFx(r, 1)}\nPull = ${ucmpFx(p, 2)} σ`;
+  };
+  attachHoverTooltip("canvasUcmpOverlay", ucmpHover);
+  attachHoverTooltip("canvasUcmpResid", ucmpHover);
+}
+
+// === Uncertainty Budget (UQ.2, experimental) inside MCA & Optimizasyon & UQ tabs ===
+const UQ_BUDGET_PRESETS = {
+  energy_fwhm: {
+    counts: 10000,
+    params: [
+      { name: "sensor_gain", unit: "", nominal: 1.7e6, unc: 1.7e5, dist: "normal", source: "datasheet" },
+      { name: "excess_noise_factor", unit: "", nominal: 1.18, unc: 0.04, dist: "normal", source: "" },
+      { name: "r_intrinsic_pct", unit: "%", nominal: 4.2, unc: 0.3, dist: "normal", source: "user" },
+      { name: "mean_charge_pc", unit: "pC", nominal: 553.95, unc: 16.0, dist: "normal", source: "user" },
+      { name: "baseline_noise_rms_mv", unit: "mV", nominal: 0.024, unc: 0.005, dist: "uniform", source: "user" },
+    ],
+  },
+  lce: {
+    counts: 20000,
+    params: [
+      { name: "reflectivity", unit: "", nominal: 0.94, unc: 0.03, dist: "uniform", source: "datasheet" },
+      { name: "coupling_eff", unit: "", nominal: 0.88, unc: 0.04, dist: "normal", source: "" },
+      { name: "area_fraction", unit: "", nominal: 0.92, unc: 0.02, dist: "uniform", source: "user" },
+      { name: "atten_length_mm", unit: "mm", nominal: 400.0, unc: 40.0, dist: "normal", source: "datasheet" },
+      { name: "length_mm", unit: "mm", nominal: 20.0, unc: 0.2, dist: "uniform", source: "user" },
+    ],
+  },
+  ctr: {
+    counts: 3000,
+    params: [
+      { name: "n_pe", unit: "p.e.", nominal: 1500.0, unc: 120.0, dist: "normal", source: "user" },
+      { name: "sptr_ps", unit: "ps", nominal: 90.0, unc: 10.0, dist: "normal", source: "datasheet" },
+      { name: "tau_rise_ns", unit: "ns", nominal: 0.07, unc: 0.015, dist: "uniform", source: "" },
+      { name: "tau_decay_ns", unit: "ns", nominal: 40.0, unc: 2.0, dist: "normal", source: "datasheet" },
+      { name: "elec_jitter_ps", unit: "ps", nominal: 30.0, unc: 5.0, dist: "triangular", source: "user" },
+    ],
+  },
+  efficiency: {
+    counts: 10000,
+    params: [
+      { name: "geom_eff", unit: "", nominal: 0.25, unc: 0.02, dist: "normal", source: "user" },
+      { name: "mu_per_cm", unit: "cm⁻¹", nominal: 0.87, unc: 0.015, dist: "normal", source: "datasheet" },
+      { name: "thickness_cm", unit: "cm", nominal: 2.0, unc: 0.05, dist: "uniform", source: "user" },
+      { name: "photofraction", unit: "", nominal: 0.32, unc: 0.02, dist: "normal", source: "" },
+      { name: "live_fraction", unit: "", nominal: 0.98, unc: 0.01, dist: "uniform", source: "assumption" },
+    ],
+  },
+};
+
+function uqBudgetFmtVal(v, digits = 3) {
+  const n = strictFiniteNumber(v);
+  if (n == null) return "—";
+  const a = Math.abs(n);
+  if (a > 0 && (a >= 1e5 || a < 1e-3)) return n.toExponential(2);
+  return n.toFixed(digits);
+}
+
+// null/undefined/NaN-safe toFixed (Number(null) is 0, which would show a false value).
+function uqFx(v, digits = 2) {
+  const n = strictFiniteNumber(v);
+  return n == null ? "—" : n.toFixed(digits);
+}
+
+function uqBudgetDemoOn() {
+  return Boolean($("chkUqBudgetDemo")?.checked);
+}
+
+function uqBudgetHasRunSource(obs) {
+  if (obs === "energy_fwhm") return Boolean(lastRun?.report?.analysis?.mca?.fit);
+  if (obs === "lce") return Boolean(lastOptics);
+  if (obs === "ctr") return Boolean(lastCoinc?.tof_fit);
+  return false;
+}
+
+function renderUqBudgetParamRows(obsKey, rowsOverride = null) {
+  const tb = $("uqBudgetParamBody");
+  if (!tb) return;
+  const preset = UQ_BUDGET_PRESETS[obsKey] || UQ_BUDGET_PRESETS.energy_fwhm;
+  // Presets are DEMO values: they are only shown when demo input is explicitly selected.
+  const rows = rowsOverride || (uqBudgetDemoOn() ? preset.params : []);
+  if (!rowsOverride && uqBudgetDemoOn() && $("numUqBudgetCounts")) {
+    $("numUqBudgetCounts").value = String(preset.counts);
+  }
+  if (!rows.length) {
+    tb.innerHTML = `<tr class="uq-empty-row"><td colspan="5" class="muted" style="text-align:center; padding:8px;">${escapeHtml(t("uqEmptyParams"))}</td></tr>`;
+    return;
+  }
+  tb.innerHTML = rows
+    .map((r) => {
+      const unitBadge = r.unit ? ` <span class="muted">[${escapeHtml(r.unit)}]</span>` : "";
+      const selDist = (d) => (r.dist === d ? "selected" : "");
+      const selSrc = (s) => (r.source === s ? "selected" : "");
+      const nomNum = strictFiniteNumber(r.nominal);
+      const uncNum = strictFiniteNumber(r.unc);
+      const nomV = r.nominalRaw !== undefined ? r.nominalRaw : (nomNum != null ? String(nomNum) : "");
+      const uncV = r.uncRaw !== undefined ? r.uncRaw : (uncNum != null ? String(uncNum) : "");
+      return `<tr data-uq-param="${escapeHtml(r.name)}" data-uq-unit="${escapeHtml(r.unit || "")}">
+        <td><strong>${escapeHtml(uqFormatParamName(r.name))}</strong>${unitBadge}<div class="small muted"><code>${escapeHtml(r.name)}</code></div></td>
+        <td><input type="number" step="any" class="uq-inp-nom" value="${escapeHtml(nomV)}" style="width:92px;" /></td>
+        <td><input type="number" step="any" class="uq-inp-unc" value="${escapeHtml(uncV)}" style="width:82px;" /></td>
+        <td>
+          <select class="uq-sel-dist">
+            <option value="normal" ${selDist("normal")}>${escapeHtml(t("uqDistNormal"))}</option>
+            <option value="uniform" ${selDist("uniform")}>${escapeHtml(t("uqDistUniform"))}</option>
+            <option value="triangular" ${selDist("triangular")}>${escapeHtml(t("uqDistTriangular"))}</option>
+          </select>
+        </td>
+        <td>
+          <select class="uq-sel-src">
+            <option value="datasheet" ${selSrc("datasheet")}>${escapeHtml(t("uqSrcDatasheet"))}</option>
+            <option value="user" ${selSrc("user")}>${escapeHtml(t("uqSrcUser"))}</option>
+            <option value="assumption" ${selSrc("assumption")}>${escapeHtml(t("uqSrcAssumption"))}</option>
+            <option value="" ${selSrc("")}>${escapeHtml(t("uqSrcUnspecified"))}</option>
+          </select>
+        </td>
+      </tr>`;
+    })
+    .join("");
+}
+
+// Lenient reader: keeps every row (raw strings included) so a re-render never drops a bad row.
+function readUqBudgetRowsFromTable() {
+  const tb = $("uqBudgetParamBody");
+  if (!tb) return [];
+  const rows = [];
+  tb.querySelectorAll("tr[data-uq-param]").forEach((tr) => {
+    const name = tr.dataset.uqParam;
+    if (!name) return;
+    const nominalRaw = tr.querySelector(".uq-inp-nom")?.value ?? "";
+    const uncRaw = tr.querySelector(".uq-inp-unc")?.value ?? "";
+    const nominalNum = strictFiniteNumber(nominalRaw);
+    const uncNum = strictFiniteNumber(uncRaw);
+    rows.push({
+      name,
+      unit: tr.dataset.uqUnit || "",
+      nominalRaw,
+      uncRaw,
+      nominal: nominalNum == null ? NaN : nominalNum,
+      unc: uncNum == null ? NaN : uncNum,
+      dist: tr.querySelector(".uq-sel-dist")?.value || "normal",
+      source: tr.querySelector(".uq-sel-src")?.value ?? "",
+    });
+  });
+  return rows;
+}
+
+// Strict validation: bad/negative nominal, bad uncertainty or rho are errors, never silently clipped.
+function validateUqInputs(rows, rhoRawStr) {
+  const errors = [];
+  for (const r of rows) {
+    const nom = strictFiniteNumber(r.nominal);
+    const unc = strictFiniteNumber(r.unc);
+    if (nom == null || nom < 0) errors.push(tf("uqErrNominal", { name: r.name }));
+    if (unc == null || unc < 0) errors.push(tf("uqErrUnc", { name: r.name }));
+  }
+  const rhoNum = strictFiniteNumber(rhoRawStr);
+  const rho = rhoNum == null ? NaN : rhoNum;
+  if (!Number.isFinite(rho) || rho < 0 || rho > 0.95) errors.push(t("uqErrRho"));
+  if (!rows.length) errors.push(t("uqErrNoRows"));
+  return { errors, rho };
+}
+
+function refreshUqBudgetLabels() {
+  renderResolutionBudget();
+  const obs = $("selUqBudgetObs")?.value || "energy_fwhm";
+  const curRows = readUqBudgetRowsFromTable();
+  if (curRows.length) renderUqBudgetParamRows(obs, curRows);
+  else renderUqBudgetParamRows(obs);
+  if (lastUqBudget) renderUqBudgetResults();
+}
+
+// Input rows for an observable from the active run. Returns null when no run/fit exists
+// (nothing is invented: rows not taken from the run carry the "assumption" source label).
+function uqRowsFromActiveRun(obs, ctx = null) {
+  const run = ctx && "run" in ctx ? ctx.run : lastRun;
+  const catalog = ctx && "catalog" in ctx ? ctx.catalog : (appState?.catalog || []);
+  const proj = ctx && "project" in ctx ? ctx.project : project;
+  const budget = ctx && "budget" in ctx ? ctx.budget : lastBudget;
+  const optics = ctx && "optics" in ctx ? ctx.optics : lastOptics;
+  const coinc = ctx && "coinc" in ctx ? ctx.coinc : lastCoinc;
+  if (obs === "energy_fwhm" && run?.report?.analysis?.mca?.fit) {
+    const a = run.report.analysis;
+    const sObj = catalog.find((c) => c.id === proj?.sensor?.component_id);
+    const gain = strictFiniteNumber(sObj?.parameters?.gain);
+    if (gain == null || gain <= 0) return { error: "uqSyncNoGain" };
+    const enf = sObj?.category === "pmt" ? 1.25 : 1.18;
+    const rows = [
+      { name: "sensor_gain", unit: "", nominal: gain, unc: Number((gain * 0.10).toPrecision(3)), dist: "normal", source: "datasheet" },
+      { name: "excess_noise_factor", unit: "", nominal: enf, unc: 0.04, dist: "normal", source: "assumption" },
+    ];
+    const rIntrRaw = strictFiniteNumber(budget?.r_intrinsic_pct);
+    if (rIntrRaw != null) {
+      const rIntr = Math.max(0.0, rIntrRaw);
+      rows.push({ name: "r_intrinsic_pct", unit: "%", nominal: Number(rIntr.toFixed(3)), unc: Number(Math.max(0.1, rIntr * 0.08).toFixed(3)), dist: "normal", source: "user" });
+    }
+    const q = strictFiniteNumber(a.mean_charge_pc);
+    const nz = strictFiniteNumber(a.baseline_noise_rms_mv);
+    if (q != null) rows.push({ name: "mean_charge_pc", unit: "pC", nominal: Number(q.toFixed(3)), unc: Number(Math.max(0.01, Math.abs(q) * 0.03).toFixed(3)), dist: "normal", source: "user" });
+    if (nz != null) rows.push({ name: "baseline_noise_rms_mv", unit: "mV", nominal: Number(nz.toFixed(4)), unc: Number(Math.max(0.001, Math.abs(nz) * 0.10).toFixed(4)), dist: "uniform", source: "user" });
+    const cnt = strictFiniteNumber(a.mca.total_counts);
+    return { rows, counts: cnt != null && cnt > 0 ? Math.round(cnt) : null };
+  }
+  if (obs === "lce" && optics) {
+    const hs = opticsHalfSizes();
+    const lenMm = Number((hs[2] * 2).toFixed(2));
+    const rows = UQ_BUDGET_PRESETS.lce.params.map((r) => (r.name === "length_mm"
+      ? { ...r, nominal: lenMm, source: "user" }
+      : { ...r, source: "assumption" }));
+    const em = strictFiniteNumber(optics.emitted);
+    return { rows, counts: em != null && em > 0 ? Math.round(em) : null };
+  }
+  if (obs === "ctr" && coinc?.tof_fit) {
+    const nPe = strictFiniteNumber(budget?.estimated_n_pe);
+    const rows = UQ_BUDGET_PRESETS.ctr.params.map((r) => (r.name === "n_pe" && nPe != null && nPe > 0
+      ? { ...r, nominal: Math.max(50, Math.round(nPe)), unc: Math.max(10, Math.round(nPe * 0.08)), source: "user" }
+      : { ...r, source: "assumption" }));
+    const tc = strictFiniteNumber(coinc.true_coincidences);
+    return { rows, counts: tc != null && tc > 0 ? Math.round(tc) : null };
+  }
+  return null;
+}
+
+// Late-bound through `window` so the Playwright smoke can wrap it and observe the sync-before-fetch order.
+function syncUqBudgetFromActiveRun() {
+  const hook = window.syncUqBudgetFromActiveRun;
+  if (syncUqHookBusy || !hook || hook === syncUqBudgetFromActiveRun) return syncUqBudgetFromActiveRunImpl();
+  syncUqHookBusy = true;
+  const done = () => {
+    syncUqHookBusy = false;
+  };
+  let out;
+  try {
+    out = hook();
+  } catch (err) {
+    done();
+    throw err;
+  }
+  if (out && typeof out.then === "function") out.then(done, done);
+  else done();
+  return out;
+}
+let syncUqHookBusy = false;
+window.syncUqBudgetFromActiveRun = syncUqBudgetFromActiveRun;
+function syncUqBudgetFromActiveRunImpl() {
+  const obs = $("selUqBudgetObs")?.value || "energy_fwhm";
+  const statusEl = $("uqBudgetStatus");
+  const r = uqRowsFromActiveRun(obs);
+  if (r && r.error) {
+    if (statusEl) statusEl.textContent = t(r.error);
+    return false;
+  }
+  if (!r) {
+    renderUqBudgetParamRows(obs, uqBudgetDemoOn() ? null : []);
+    if (statusEl) statusEl.textContent = t("uqNoRunToSync");
+    return false;
+  }
+  if ($("chkUqBudgetDemo")) $("chkUqBudgetDemo").checked = false;
+  if (r.counts != null && $("numUqBudgetCounts")) $("numUqBudgetCounts").value = String(r.counts);
+  renderUqBudgetParamRows(obs, r.rows);
+  if (statusEl) statusEl.textContent = t("uqSyncedFromRun");
+  return true;
+}
+
+function uqBudgetDemoNote() {
+  return t("uqDemoTag");
+}
+
+function renderUqBudgetResults() {
+  const metEl = $("uqBudgetMetrics");
+  const banEl = $("uqBudgetSourceBanner");
+  const demoEl = $("uqBudgetDemoBanner");
+  const tb = $("uqBudgetResultBody");
+  if (!metEl || !tb) return;
+  const b = lastUqBudget;
+  const isDemo = Boolean(b && b.demo_input);
+  if (demoEl) {
+    demoEl.classList.toggle("hidden", !isDemo);
+    demoEl.textContent = isDemo ? t("uqDemoBanner") : "";
+  }
+  if ($("btnUqBudgetExportJson")) $("btnUqBudgetExportJson").disabled = !b;
+  if ($("btnUqBudgetExportPng")) $("btnUqBudgetExportPng").disabled = !b;
+  if (!b) {
+    metEl.innerHTML = "";
+    if (banEl) banEl.classList.add("hidden");
+    tb.innerHTML = `<tr><td colspan="6" class="muted" style="text-align:center; padding:8px;">${escapeHtml(t("uqEmptyTable"))}</td></tr>`;
+    return;
+  }
+  const unit = b.unit || "";
+  const uSuffix = unit ? ` ${unit}` : "";
+  const obsLbl = currentLang === "tr" ? b.observable_label_tr : b.observable_label_en;
+  const digits = Math.abs(Number(b.nominal)) >= 100 ? 1 : 2;
+  const relNum = strictFiniteNumber(b.relative_total_pct);
+  const relStr = relNum != null ? ` · ±${uqFx(relNum, 2)}%` : "";
+  const demoTag = isDemo ? ` [${escapeHtml(uqBudgetDemoNote())}]` : "";
+
+  const srcCounts = { datasheet: 0, user: 0, assumption: 0 };
+  for (const p of (b.parameters || [])) {
+    if (p.source === "datasheet") srcCounts.datasheet += 1;
+    else if (p.source === "user") srcCounts.user += 1;
+    else srcCounts.assumption += 1;
+  }
+
+  if (banEl) {
+    banEl.classList.remove("hidden", "ucmp-banner-ok", "ucmp-banner-synth", "ucmp-banner-info");
+    if ((b.assumption_count || 0) > 0) {
+      banEl.classList.add("ucmp-banner-synth");
+      banEl.textContent = tf("uqBannerAssumed", {
+        assumed: b.assumption_count,
+        unspec: b.unspecified_source_count || 0,
+      });
+    } else {
+      banEl.classList.add("ucmp-banner-ok");
+      banEl.textContent = t("uqBannerVerified");
+    }
+  }
+
+  const ci68 = Array.isArray(b.ci68) ? b.ci68 : [null, null];
+  const ci95 = Array.isArray(b.ci95) ? b.ci95 : [null, null];
+  metEl.innerHTML = `
+    <div class="metric-card">
+      <span>${escapeHtml(t("uqKpiResult"))} (${escapeHtml(obsLbl)})${demoTag}</span>
+      <strong>${uqFx(b.nominal, digits)} ± ${uqFx(b.total_sigma, digits)}${escapeHtml(uSuffix)}</strong>
+      <small>μ = ${uqFx(b.mean, digits)}${escapeHtml(uSuffix)}${relStr} · N=${escapeHtml(String(b.n_samples ?? "—"))} (${escapeHtml(String(b.sampling ?? "—"))})</small>
+    </div>
+    <div class="metric-card">
+      <span>${escapeHtml(t("uqKpiCi"))}</span>
+      <strong>[${uqFx(ci95[0], digits)}, ${uqFx(ci95[1], digits)}]${escapeHtml(uSuffix)}</strong>
+      <small>68%: [${uqFx(ci68[0], digits)}, ${uqFx(ci68[1], digits)}]${escapeHtml(uSuffix)}</small>
+    </div>
+    <div class="metric-card">
+      <span>${escapeHtml(t("uqKpiDecomp"))}</span>
+      <strong>${uqFx(b.statistical?.share_of_total_pct, 1)}% / ${uqFx(b.parameter_share_of_total_pct, 1)}%</strong>
+      <small>${escapeHtml(t("uqSrcStat"))}: ±${uqFx(b.statistical?.sigma, digits)}${escapeHtml(uSuffix)} · Param: ±${uqFx(b.parameter_sigma, digits)}${escapeHtml(uSuffix)}</small>
+    </div>
+    <div class="metric-card">
+      <span>${escapeHtml(t("uqKpiDominant"))}</span>
+      <strong>${escapeHtml(uqFormatParamName(b.dominant_contributor))}</strong>
+      <small>${escapeHtml(t("uqSrcDatasheet"))}: ${srcCounts.datasheet} · ${escapeHtml(t("uqSrcUser"))}: ${srcCounts.user} · ${escapeHtml(t("uqSrcAssumption"))}: ${srcCounts.assumption}</small>
+    </div>`;
+
+  const items = uqBudgetContributorsSorted(b);
+  tb.innerHTML = items
+    .map((it, idx) => {
+      const cls = uqSourceClass(it.sourceKey);
+      const srcTxt = uqSourceLabel(it);
+      const sobolTxt = it.isStat ? "—" : `${uqFx(it.sobol_first, 2)} / ${uqFx(it.sobol_total, 2)}`;
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td><strong>${escapeHtml(it.displayName)}</strong></td>
+        <td><span class="uq-src-badge ${cls}">${escapeHtml(srcTxt)}</span></td>
+        <td>${sobolTxt}</td>
+        <td>±${uqBudgetFmtVal(it.sigma, digits)}${escapeHtml(uSuffix)}</td>
+        <td><strong>${uqFx(it.share_of_total_pct, 1)}%</strong></td>
+      </tr>`;
+    })
+    .join("");
+}
+
+function drawUqBudgetBarChart() {
+  const c = $("canvasUqBudgetBars");
+  if (!c) return;
+  const xLabel = t("uqAxisShare");
+  const yLabel = t("uqAxisContrib");
+  c.dataset.xUnit = xLabel;
+  c.dataset.yUnit = yLabel;
+
+  const { ctx, w, h } = prepCanvas(c);
+  ctx.fillStyle = "#0b111b";
+  ctx.fillRect(0, 0, w, h);
+
+  const b = lastUqBudget;
+  const items = uqBudgetContributorsSorted(b);
+  if (!b || !items.length) {
+    // Empty state: no grid/axis (an axis would look like data); only the hint text.
+    uqBudgetBarGeom = null;
+    c.dataset.empty = "1";
+    c.dataset.demo = "0";
+    c.dataset.demoLabel = "";
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "12px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(t("uqEmptyChart"), w * 0.5, h * 0.5);
+    ctx.textAlign = "left";
+    drawWatermark(ctx, w, h);
+    return;
+  }
+  c.dataset.empty = "0";
+
+  const leftPad = Math.max(110, Math.min(175, Math.round(w * 0.30)));
+  const rightPad = Math.max(125, Math.min(185, Math.round(w * 0.31)));
+  const isDemo = Boolean(b.demo_input);
+  c.dataset.demo = isDemo ? "1" : "0";
+  c.dataset.demoLabel = isDemo ? uqBudgetDemoNote() : "";
+  const pad = { left: leftPad, right: rightPad, top: isDemo ? 32 : 18, bottom: 34 };
+  const plotW = Math.max(40, w - pad.left - pad.right);
+  const plotH = Math.max(30, h - pad.top - pad.bottom);
+
+  const maxShare = items.reduce((m, it) => Math.max(m, Number(it.share_of_total_pct) || 0), 10);
+  const xMax = maxShare > 60 ? 100 : Math.min(100, Math.ceil(maxShare / 10) * 10 + 10);
+
+  drawGrid(ctx, pad, plotW, plotH);
+  drawNiceXAxis(ctx, pad, plotW, plotH, 0, xMax, xLabel, 5);
+
+  const shown = items.slice(0, 10);
+  const rowH = plotH / Math.max(1, shown.length);
+  const barH = Math.max(10, Math.min(22, rowH * 0.62));
+  const unit = b.unit || "";
+  const uSuffix = unit ? ` ${unit}` : "";
+  const digits = Math.abs(Number(b.nominal)) >= 100 ? 1 : 2;
+  uqBudgetBarGeom = { pad, plotW, plotH, items: shown, rowH, unit: uSuffix, digits };
+
+  if (isDemo) {
+    ctx.save();
+    ctx.fillStyle = "rgba(251, 191, 36, 0.95)";
+    ctx.font = "bold 11px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(`⚠ ${uqBudgetDemoNote().toUpperCase()}`, pad.left, 14);
+    ctx.restore();
+  }
+
+  ctx.font = "11px monospace";
+  shown.forEach((it, idx) => {
+    const yMid = pad.top + (idx + 0.5) * rowH;
+    const share = Math.max(0, Math.min(xMax, Number(it.share_of_total_pct) || 0));
+    const bw = Math.max(2, (share / xMax) * plotW);
+    const col = uqSourceColor(it.sourceKey);
+
+    ctx.fillStyle = "rgba(148, 163, 184, 0.08)";
+    ctx.fillRect(pad.left, yMid - barH / 2, plotW, barH);
+
+    ctx.fillStyle = col;
+    ctx.fillRect(pad.left, yMid - barH / 2, bw, barH);
+
+    const maxChars = Math.max(12, Math.floor((pad.left - 14) / 6.7));
+    const lbl = it.displayName.length > maxChars ? `${it.displayName.slice(0, maxChars - 1)}…` : it.displayName;
+    ctx.fillStyle = "#e2e8f0";
+    ctx.textAlign = "right";
+    ctx.fillText(lbl, pad.left - 8, yMid + 4);
+
+    ctx.textAlign = "left";
+    const srcShort = currentLang === "tr"
+      ? (it.isStat ? I18N.tr.uqSrcStat : (it.source_label_tr || I18N.tr.uqSrcAssumption))
+      : (it.isStat ? I18N.en.uqSrcStat : (it.source_label_en || I18N.en.uqSrcAssumption));
+    const rightTxt = `${uqFx(it.share_of_total_pct, 1)}% (±${uqFx(it.sigma, digits)}${uSuffix}) · ${srcShort}`;
+    ctx.fillStyle = col;
+    ctx.fillText(rightTxt, pad.left + plotW + 6, yMid + 4);
+  });
+  ctx.textAlign = "left";
+  drawWatermark(ctx, w, h);
+}
+
+// Build the request payload from the table. Pure (no DOM writes) so it can be tested.
+// The energy "resolution_budget" base and `parameters` come from the SAME source: table rows win,
+// run/demo values only fill rows that are absent from the table.
+function buildUqBudgetPayload(obs, rows, opts) {
+  const { sampling, nSamples, statCounts, rho, demo, run, sensorObj } = opts;
+  const parameters = rows.map((r) => {
+    const dto = { name: r.name, unit: r.unit, nominal: r.nominal, distribution: r.dist };
+    if (r.dist === "normal") dto.sigma = r.unc;
+    else dto.half_width = r.unc;
+    if (r.source) dto.source = r.source;
+    return dto;
+  });
+  const payload = { observable: obs, sampling, n_samples: nSamples, rho, parameters };
+  if (statCounts >= 1) payload.statistical_counts = statCounts;
+  if (obs === "energy_fwhm") {
+    payload.model = "resolution_budget";
+    const pick = (name, fb) => {
+      const r = rows.find((x) => x.name === name);
+      return r ? r.nominal : fb;
+    };
+    if (demo) {
+      payload.resolution_budget = {
+        total_resolution_pct: 6.75,
+        photopeak_mv: pick("photopeak_mv", 1757.7),
+        baseline_noise_rms_mv: pick("baseline_noise_rms_mv", 0.024),
+        mean_charge_pc: pick("mean_charge_pc", 553.95),
+        sensor_gain: pick("sensor_gain", 1.7e6),
+        excess_noise_factor: pick("excess_noise_factor", 1.18),
+      };
+    } else {
+      const a = run?.report?.analysis;
+      const fit = a?.mca?.fit;
+      payload.resolution_budget = {
+        total_resolution_pct: fit?.resolution_pct,
+        photopeak_mv: pick("photopeak_mv", fit?.mean_mv),
+        baseline_noise_rms_mv: pick("baseline_noise_rms_mv", a?.baseline_noise_rms_mv),
+        mean_charge_pc: pick("mean_charge_pc", a?.mean_charge_pc),
+        sensor_gain: pick("sensor_gain", strictFiniteNumber(sensorObj?.parameters?.gain)),
+        excess_noise_factor: pick("excess_noise_factor", sensorObj?.category === "pmt" ? 1.25 : 1.18),
+      };
+    }
+  }
+  return payload;
+}
+
+async function runUqBudgetUi(opts = {}) {
+  const btn = $("btnRunUqBudget");
+  const statusEl = $("uqBudgetStatus");
+  const syncFirst = Boolean(opts && opts.syncFirst);
+  const forceSync = Boolean(opts && opts.forceSync);
+  if (uqBudgetInFlight) {
+    // Never drop the latest request: queue it (and any sync-before-run requirement) until current ends.
+    uqBudgetPending = true;
+    if (syncFirst) uqBudgetPendingSync = true;
+    if (forceSync) uqBudgetPendingForceSync = true;
+    return;
+  }
+
+  uqBudgetInFlight = true;
+  try {
+    if (syncFirst && (forceSync || !uqBudgetDemoOn())) {
+      const synced = await syncUqBudgetFromActiveRun();
+      if (forceSync && !synced) return;
+    }
+
+    const obs = $("selUqBudgetObs")?.value || "energy_fwhm";
+    const demo = uqBudgetDemoOn();
+    if (!demo) {
+      if (!uqBudgetHasRunSource(obs)) {
+        if (statusEl) statusEl.textContent = t("uqNoSource");
+        return;
+      }
+      if (!readUqBudgetRowsFromTable().length) {
+        await syncUqBudgetFromActiveRun();
+      }
+    }
+    const sampling = $("selUqBudgetSampling")?.value || "sobol";
+    const nSamples = Math.max(64, Math.min(16384, Math.round(Number($("numUqBudgetSamples")?.value) || 2048)));
+    const statCounts = Math.round(Number($("numUqBudgetCounts")?.value) || 0);
+
+    const rows = readUqBudgetRowsFromTable();
+    const { errors, rho } = validateUqInputs(rows, $("numUqBudgetRho")?.value);
+    if (errors.length) {
+      const msg = errors.join(" ");
+      if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("uqLblBudget") })}: ${msg}`;
+      setAdvisory(`${tf("errOf", { what: t("uqLblBudget") })}: ${msg}`, "err-text");
+      return;
+    }
+
+    const sObj = (appState?.catalog || []).find((c) => c.id === project?.sensor?.component_id);
+    const payload = buildUqBudgetPayload(obs, rows, { sampling, nSamples, statCounts, rho, demo, run: lastRun, sensorObj: sObj });
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = t("uqBtnRunning");
+    }
+    if (statusEl) statusEl.textContent = t("uqBtnRunning");
+
+    const res = await fetch("/api/uncertainty-budget", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await readJson(res);
+    if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
+    data.demo_input = demo;
+    if (demo) data.demo_note = "demo input, not a measurement";
+    lastUqBudget = data;
+    renderUqBudgetResults();
+    drawUqBudgetBarChart();
+    const obsLbl = currentLang === "tr" ? data.observable_label_tr : data.observable_label_en;
+    const unit = data.unit ? ` ${data.unit}` : "";
+    const digits = Math.abs(Number(data.nominal)) >= 100 ? 1 : 2;
+    if (statusEl) {
+      statusEl.textContent = `✓ ${t("uqDone")} · ${obsLbl}: ${uqFx(data.nominal, digits)} ± ${uqFx(data.total_sigma, digits)}${unit}${demo ? ` [${uqBudgetDemoNote()}]` : ""}`;
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("uqLblBudget") })}: ${err.message}`;
+    setAdvisory(`${tf("errOf", { what: t("uqLblBudget") })}: ${err.message}`, "err-text");
+  } finally {
+    uqBudgetInFlight = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = t("uqBtnRun");
+    }
+    if (uqBudgetPending) {
+      const nextSync = uqBudgetPendingSync;
+      const nextForce = uqBudgetPendingForceSync;
+      uqBudgetPending = false;
+      uqBudgetPendingSync = false;
+      uqBudgetPendingForceSync = false;
+      runUqBudgetUi({ syncFirst: nextSync, forceSync: nextForce });
+    }
+  }
+}
+
+// Open the Opt&UQ tab (or jump from MCA): synchronise from the active run FIRST, then compute.
+function uqBudgetSyncThenRun(opts = {}) {
+  return runUqBudgetUi({ syncFirst: true, forceSync: Boolean(opts && opts.forceSync) });
+}
+
+function exportUqBudgetJson() {
+  const b = lastUqBudget;
+  if (!b) return;
+  const out = { ...b };
+  if (b.demo_input) out.demo_note = "demo input, not a measurement";
+  triggerTextDownload(`detforge_uncertainty_budget${b.demo_input ? "_DEMO" : ""}.json`, JSON.stringify(out, null, 2), "application/json;charset=utf-8");
+}
+
+function setupUqBudgetInteractions() {
+  const reloadInputs = () => {
+    const obs = $("selUqBudgetObs")?.value || "energy_fwhm";
+    if (uqBudgetDemoOn()) renderUqBudgetParamRows(obs);
+    else if (!syncUqBudgetFromActiveRun()) renderUqBudgetParamRows(obs, []);
+    if (lastUqBudget) drawUqBudgetBarChart();
+  };
+  $("selUqBudgetObs")?.addEventListener("change", reloadInputs);
+  $("chkUqBudgetDemo")?.addEventListener("change", reloadInputs);
+  $("btnUqBudgetSync")?.addEventListener("click", () => {
+    syncUqBudgetFromActiveRun();
+  });
+  $("btnUqBudgetReset")?.addEventListener("click", () => {
+    if ($("chkUqBudgetDemo")) $("chkUqBudgetDemo").checked = true;
+    renderUqBudgetParamRows($("selUqBudgetObs")?.value || "energy_fwhm");
+  });
+  $("btnRunUqBudget")?.addEventListener("click", () => runUqBudgetUi());
+  $("btnUqBudgetExportJson")?.addEventListener("click", exportUqBudgetJson);
+  $("btnUqBudgetExportPng")?.addEventListener("click", () => {
+    if (lastUqBudget) exportCanvasPng("canvasUqBudgetBars", `detforge_uncertainty_budget${lastUqBudget.demo_input ? "_DEMO" : ""}.png`);
+  });
+  $("btnMcaOpenUqBudget")?.addEventListener("click", () => {
+    if ($("selUqBudgetObs")) $("selUqBudgetObs").value = "energy_fwhm";
+    activateTab("optuq");
+    uqBudgetSyncThenRun({ forceSync: Boolean(lastRun?.report?.analysis?.mca?.fit) });
+    requestAnimationFrame(() => {
+      $("uqBudgetCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  attachHoverTooltip("canvasUqBudgetBars", (x, y) => {
+    const g = uqBudgetBarGeom;
+    if (!g || !g.items?.length) return null;
+    if (y < g.pad.top || y > g.pad.top + g.plotH) return null;
+    const idx = Math.floor((y - g.pad.top) / g.rowH);
+    const it = g.items[idx];
+    if (!it) return null;
+    const srcTxt = uqSourceLabel(it);
+    const lines = [
+      it.displayName,
+      `${t("uqColShare")}: ${uqFx(it.share_of_total_pct, 2)}%`,
+      `±σ: ${uqFx(it.sigma, g.digits)}${g.unit}`,
+      `${t("uqColSourceShort")}: ${srcTxt}`,
+    ];
+    if (!it.isStat) {
+      lines.push(`Sobol S₁=${uqFx(it.sobol_first, 3)}, S_T=${uqFx(it.sobol_total, 3)}`);
+    }
+    if (lastUqBudget?.demo_input) lines.push(`⚠ ${uqBudgetDemoNote()}`);
+    return lines.join("\n");
+  });
+}
+
+// ---- Validation Status View (YN.3, read-only JSON) ----
+function valStatusVerdictRank(verdict) {
+  if (verdict === "FAIL") return 0;
+  if (verdict === "NOT_EVALUATED") return 1;
+  if (verdict === "UNREADABLE") return 2;
+  return 3;
+}
+
+function valStatusVerdictBadge(verdict, readable) {
+  if (readable === false || verdict === "UNREADABLE") {
+    return `<span class="valst-badge valst-pill-unreadable">${escapeHtml(t("valStUnreadable"))}</span>`;
+  }
+  if (verdict === "FAIL") {
+    return `<span class="valst-badge valst-pill-fail">FAIL</span>`;
+  }
+  if (verdict === "NOT_EVALUATED") {
+    return `<span class="valst-badge valst-pill-noteval">NOT_EVALUATED</span>`;
+  }
+  if (verdict === "PASS") {
+    return `<span class="valst-badge valst-pill-pass">PASS</span>`;
+  }
+  return `<span class="valst-badge valst-pill-unreadable">${escapeHtml(t("valStUnreadable"))}</span>`;
+}
+
+function valStatusSplitBadge(role) {
+  if (role === "independent_validation") {
+    return `<span class="valst-badge valst-split-indep">${escapeHtml(t("valStSplitIndep"))}</span>`;
+  }
+  if (role === "calibration_data") {
+    return `<span class="valst-badge valst-split-calib">${escapeHtml(t("valStSplitCalib"))}</span>`;
+  }
+  if (role === "mixed_calib_and_holdout") {
+    return `<span class="valst-badge valst-split-mixed">${escapeHtml(t("valStSplitMixed"))}</span>`;
+  }
+  if (role === "code_or_analytic") {
+    return `<span class="valst-badge valst-split-code">${escapeHtml(t("valStSplitCode"))}</span>`;
+  }
+  if (role === "unknown") {
+    return `<span class="valst-badge valst-blind-unknown">${escapeHtml(t("valStBlindUnknown"))}</span>`;
+  }
+  return `<span class="valst-badge valst-pill-unreadable">${escapeHtml(t("valStUnreadable"))}</span>`;
+}
+
+function valStatusBlindBadge(status, note) {
+  const ttl = note ? ` title="${escapeHtml(note)}"` : "";
+  if (status === "blind") {
+    return `<span class="valst-badge valst-blind-yes"${ttl}>${escapeHtml(t("valStBlindYes"))}</span>`;
+  }
+  if (status === "mixed_blind_post_hoc") {
+    return `<span class="valst-badge valst-blind-mixed"${ttl}>${escapeHtml(t("valStBlindMixed"))}</span>`;
+  }
+  if (status === "not_blind_post_hoc") {
+    return `<span class="valst-badge valst-blind-no"${ttl}>${escapeHtml(t("valStBlindNo"))}</span>`;
+  }
+  if (status === "unreadable") {
+    return `<span class="valst-badge valst-pill-unreadable"${ttl}>${escapeHtml(t("valStUnreadable"))}</span>`;
+  }
+  return `<span class="valst-badge valst-blind-unknown"${ttl}>${escapeHtml(t("valStBlindUnknown"))}</span>`;
+}
+
+function valStatusMatchesFilter(entry, filter) {
+  if (filter === "all") return true;
+  if (entry.readable === false || entry.verdict === "UNREADABLE") return true;
+  if (filter === "indep") {
+    return entry.data_split === "independent_validation" || entry.data_split === "mixed_calib_and_holdout";
+  }
+  if (filter === "calib") {
+    return entry.data_split === "calibration_data" || entry.data_split === "mixed_calib_and_holdout";
+  }
+  if (filter === "code") {
+    return entry.data_split === "code_or_analytic";
+  }
+  return true;
+}
+
+function valStatusRenderDois(entry) {
+  const dois = Array.isArray(entry.dois) ? entry.dois : [];
+  const links = dois
+    .filter((d) => typeof d === "string" && d.startsWith("10."))
+    .map((d) => {
+      const href = `https://doi.org/${encodeURI(d)}`;
+      return `<a class="valst-doi-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(d)}</a>`;
+    });
+  const top = links.length ? links.join("<br/>") : `<span class="muted">${escapeHtml(t("valStNoDoi"))}</span>`;
+  const sub = entry.source_ref ? `<span class="valst-sub">${escapeHtml(entry.source_ref)}</span>` : "";
+  return `${top}${sub}`;
+}
+
+function renderValidationStatusFromData(data) {
+  lastValidationStatus = data;
+  renderValidationStatus();
+}
+
+function renderValidationStatus() {
+  const sumEl = $("valStatusSummary");
+  const bannerEl = $("valStatusFileBanner");
+  const bodyEl = $("valStatusBody");
+  if (!bodyEl) return;
+
+  const data = lastValidationStatus;
+  if (!data || !Array.isArray(data.entries)) {
+    if (sumEl) {
+      sumEl.innerHTML = `<span class="valst-pill valst-pill-unreadable">${escapeHtml(t("valStSumUnreadable"))}: 1</span>`;
+    }
+    if (bannerEl) {
+      bannerEl.classList.remove("hidden");
+      bannerEl.textContent = `${t("valStLoadErr")} (${t("valStUnreadable")}).`;
+    }
+    bodyEl.innerHTML = `<tr class="valst-row-unreadable"><td colspan="7">${escapeHtml(t("valStLoadErr"))} (${escapeHtml(t("valStUnreadable"))})</td></tr>`;
+    return;
+  }
+
+  // Recompute exact integer counts from entries (never compute a pass percentage!)
+  const sorted = [...data.entries].sort((a, b) => {
+    const ra = valStatusVerdictRank(a.readable === false ? "UNREADABLE" : a.verdict);
+    const rb = valStatusVerdictRank(b.readable === false ? "UNREADABLE" : b.verdict);
+    if (ra !== rb) return ra - rb;
+    return String(a.id || "").localeCompare(String(b.id || ""));
+  });
+
+  let nFail = 0;
+  let nNotEval = 0;
+  let nUnreadable = 0;
+  let nPass = 0;
+  let nIndep = 0;
+  let nCalib = 0;
+  let nMixed = 0;
+  let nCode = 0;
+  for (const e of sorted) {
+    const v = e.readable === false ? "UNREADABLE" : e.verdict;
+    if (v === "FAIL") nFail += 1;
+    else if (v === "NOT_EVALUATED") nNotEval += 1;
+    else if (v === "PASS") nPass += 1;
+    else nUnreadable += 1;
+
+    if (e.data_split === "independent_validation") nIndep += 1;
+    else if (e.data_split === "calibration_data") nCalib += 1;
+    else if (e.data_split === "mixed_calib_and_holdout") nMixed += 1;
+    else if (e.data_split === "code_or_analytic") nCode += 1;
+  }
+
+  if (sumEl) {
+    const parts = [
+      `<span class="valst-pill valst-pill-fail">${escapeHtml(t("valStSumFail"))}: ${nFail}</span>`,
+      `<span class="valst-pill valst-pill-noteval">${escapeHtml(t("valStSumNotEval"))}: ${nNotEval}</span>`,
+      `<span class="valst-pill valst-pill-unreadable">${escapeHtml(t("valStSumUnreadable"))}: ${nUnreadable}</span>`,
+      `<span class="valst-pill valst-pill-pass">${escapeHtml(t("valStSumPass"))}: ${nPass}</span>`,
+      `<span class="valst-pill valst-pill-meta">${escapeHtml(t("valStSumIndep"))}: ${nIndep} · ${escapeHtml(t("valStSumCalib"))}: ${nCalib} · ${escapeHtml(t("valStSumMixed"))}: ${nMixed} · ${escapeHtml(t("valStSumCode"))}: ${nCode}</span>`,
+      `<span class="valst-pill valst-pill-meta">${escapeHtml(t("valStSumTotal"))}: ${sorted.length}</span>`,
+    ];
+    sumEl.innerHTML = parts.join("");
+  }
+
+  const badFiles = Array.isArray(data.source_files)
+    ? data.source_files.filter((f) => f && f.readable === false)
+    : [];
+  const unreadableCount = Math.max(nUnreadable, badFiles.length);
+  if (bannerEl) {
+    if (unreadableCount > 0) {
+      const detail = badFiles.length
+        ? " " + badFiles.map((f) => `${f.path} (${f.error || t("valStUnreadable")})`).join("; ")
+        : "";
+      bannerEl.classList.remove("hidden");
+      bannerEl.textContent = tf("valStUnreadableWarn", { n: unreadableCount }) + detail;
+    } else {
+      bannerEl.classList.add("hidden");
+      bannerEl.textContent = "";
+    }
+  }
+
+  const visible = sorted.filter((e) => valStatusMatchesFilter(e, valStatusSplitFilter));
+  if (!visible.length) {
+    bodyEl.innerHTML = `<tr><td colspan="7" class="muted">${escapeHtml(t("valStEmptyFilter"))}</td></tr>`;
+    return;
+  }
+
+  bodyEl.innerHTML = visible
+    .map((e) => {
+      const isBad = e.readable === false || e.verdict === "UNREADABLE";
+      const effVerdict = isBad ? "UNREADABLE" : e.verdict;
+      const rowCls = effVerdict === "FAIL"
+        ? "valst-row-fail"
+        : effVerdict === "NOT_EVALUATED"
+          ? "valst-row-noteval"
+          : effVerdict === "UNREADABLE"
+            ? "valst-row-unreadable"
+            : "";
+      const resultText = isBad
+        ? (e.error ? `${t("valStUnreadable")}: ${e.error}` : t("valStUnreadable"))
+        : (e.result || "—");
+      const critText = isBad ? t("valStUnreadable") : (e.criterion || "—");
+      return `<tr class="${rowCls}" data-verdict="${escapeHtml(effVerdict)}" data-split="${escapeHtml(e.data_split || "unreadable")}" data-id="${escapeHtml(e.id || "")}">
+        <td><strong>${escapeHtml(e.name || e.id || "")}</strong><span class="valst-sub"><code>${escapeHtml(e.id || "")}</code> · ${escapeHtml(e.source_file || "")}</span></td>
+        <td>${valStatusVerdictBadge(effVerdict, !isBad)}</td>
+        <td>${valStatusSplitBadge(isBad ? "unreadable" : e.data_split)}</td>
+        <td>${valStatusBlindBadge(isBad ? "unreadable" : e.blind_status, e.blind_note)}</td>
+        <td>${valStatusRenderDois(e)}</td>
+        <td>${escapeHtml(critText)}</td>
+        <td>${escapeHtml(resultText)}</td>
+      </tr>`;
+    })
+    .join("");
+}
+
+async function loadValidationStatus() {
+  try {
+    const res = await fetch("/api/validation-status");
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+    lastValidationStatus = data;
+    renderValidationStatus();
+  } catch (err) {
+    lastValidationStatus = {
+      schema: "detforge.validation_status/v1",
+      read_only: true,
+      source_files: [{ path: "/api/validation-status", readable: false, error: err?.message || "fetch error" }],
+      entries: [{
+        id: "validation_status_endpoint",
+        name: "GET /api/validation-status",
+        verdict: "UNREADABLE",
+        readable: false,
+        dois: [],
+        source_ref: "/api/validation-status",
+        criterion: "",
+        result: `${t("valStUnreadable")}: ${err?.message || "fetch error"}`,
+        blind_status: "unreadable",
+        blind_note: "",
+        data_split: "unreadable",
+        source_file: "/api/validation-status",
+        error: err?.message || "fetch error",
+      }],
+    };
+    renderValidationStatus();
+  }
+}
+
+function setValStatusSplitFilter(filter) {
+  valStatusSplitFilter = filter;
+  const map = {
+    all: "btnValSplitAll",
+    indep: "btnValSplitIndep",
+    calib: "btnValSplitCalib",
+    code: "btnValSplitCode",
+  };
+  for (const [k, btnId] of Object.entries(map)) {
+    $(btnId)?.classList.toggle("active", k === filter);
+  }
+  if (lastValidationStatus) renderValidationStatus();
+}
+
+function setupValidationStatusInteractions() {
+  $("btnValStatusRefresh")?.addEventListener("click", () => loadValidationStatus());
+  $("btnValSplitAll")?.addEventListener("click", () => setValStatusSplitFilter("all"));
+  $("btnValSplitIndep")?.addEventListener("click", () => setValStatusSplitFilter("indep"));
+  $("btnValSplitCalib")?.addEventListener("click", () => setValStatusSplitFilter("calib"));
+  $("btnValSplitCode")?.addEventListener("click", () => setValStatusSplitFilter("code"));
+}
+
+// Test hooks for the Playwright smoke (pure helpers; no side effects).
+window.__dfUi = Object.assign(window.__dfUi || {}, {
+  strictFiniteNumber,
+  parseSweepValueList,
+  evalSimpleParam,
+  collectInvalidGeometryDims,
+  getInvalidGeometryParamMsg,
+  refreshGeometryParamWarning,
+  parseSensorBiasV,
+  formatBiasV,
+  getSensorBiasMismatchMsg,
+  refreshSensorBiasWarnings,
+  opticsHistBinGeometry,
+  spectroPlacePeakLabelY,
+  renderValidationStatusFromData,
+  loadValidationStatus,
+  getLastValidationStatus: () => lastValidationStatus,
+  ucmpComputeActiveSetup,
+  ucmpProjectBiasV,
+  ucmpProjectTempC,
+  ucmpNearestIndex,
+  ucmpBinEdges,
+  ucmpFx,
+  uqRowsFromActiveRun,
+  renderUqBudgetParamRows,
+  readUqBudgetRowsFromTable,
+  buildUqBudgetPayload,
+  validateUqInputs,
+  uqFx,
+  runUqBudgetUi,
+  uqBudgetSyncThenRun,
+  getLastUqBudget: () => lastUqBudget,
+  getLastUserCompare: () => lastUserCompare,
+  getLastRun: () => lastRun,
+  applyTheme,
+  getTheme: () => currentTheme,
+  startTour,
+  closeTour,
+  openTabSearch,
+  closeTabSearch,
+  setActiveCategory,
+  getActiveCategory: () => activeCategory,
+  getRecentTabs: () => [...recentTabs],
+  BASIC_TABS,
+  TOUR_STEPS,
+  testRenderNullSafety: () => {
+    const prevUq = lastUqBudget;
+    const prevUc = lastUserCompare;
+    const prevRes = lastBudget;
+    try {
+      lastUqBudget = {
+        observable: "energy_fwhm", observable_label_tr: "enerji FWHM", observable_label_en: "energy FWHM",
+        unit: "%", nominal: null, mean: null, total_sigma: null, relative_total_pct: null,
+        ci68: [null, null], ci95: [null, null],
+        statistical: { sigma: null, share_of_total_pct: null },
+        parameter_sigma: null, parameter_share_of_total_pct: null,
+        dominant_contributor: "none", assumption_count: 0, unspecified_source_count: 0,
+        parameters: [{ rank: 1, name: "sensor_gain", source: "user", sobol_first: null, sobol_total: null, sigma: null, share_of_total_pct: null }],
+      };
+      renderUqBudgetResults();
+      drawUqBudgetBarChart();
+      lastUserCompare = {
+        gate: { open: true, reasons: [] }, synthetic: false, dataset_sha256: "0".repeat(64),
+        comparison: {
+          x_unit: "keV", chi2: null, chi2_ndf: null, ndf: 0, ks_d: null, ks_p: null,
+          scale: null, norm: null, normalization: "area", used_bins: 0, n_free_params: 0,
+          d_position: null, d_position_pct: null, d_fwhm: null, d_resolution_pp: null,
+          measured_peak: { position: null, fwhm: null, resolution_pct: null },
+          simulated_peak: { position: null, fwhm: null, resolution_pct: null },
+          x: [], measured: [], simulated: [], pull: [],
+        },
+      };
+      renderUserCompareResults();
+      drawUserComparePlots();
+      lastBudget = {
+        estimated_n_pe: null, share_stat_pct: null, share_enf_pct: null, share_elec_pct: null,
+        share_intrinsic_pct: null, r_stat_pct: null, r_enf_pct: null, r_elec_pct: null,
+        r_intrinsic_pct: null, dominant_source: "", recommendation: "",
+        uncertainty_budget: lastUqBudget,
+      };
+      renderResolutionBudget();
+      return {
+        uqMetrics: $("uqBudgetMetrics")?.textContent || "",
+        ucmpMetrics: $("ucmpMetrics")?.textContent || "",
+        mcaUqHeadline: $("mcaUqHeadline")?.textContent || "",
+      };
+    } finally {
+      lastUqBudget = prevUq;
+      lastUserCompare = prevUc;
+      lastBudget = prevRes;
+      renderUqBudgetResults();
+      drawUqBudgetBarChart();
+      if (lastUserCompare) renderUserCompareResults();
+      drawUserComparePlots();
+      renderResolutionBudget();
+    }
+  },
+});

@@ -1,0 +1,28 @@
+{
+  "base_reproduces_recorded_centres_within_ps": 1e-6,
+  "photon_count": {
+    "limit": 0.005,
+    "ok": true,
+    "ratio": 1.0000204326250541
+  },
+  "prompt_mean": {
+    "limit": 0.01,
+    "ok": true,
+    "ratio": 0.9997400000000001
+  },
+  "prompt_variance": {
+    "limit": 0.02,
+    "ok": true,
+    "ratio": 1.002887053491231
+  },
+  "single_photon_ctr": {
+    "limit": 0.03,
+    "ok": true,
+    "ratio": 0.9912190927803805
+  },
+  "single_photon_ctr_20gs": {
+    "limit": 0.03,
+    "ok": true,
+    "ratio": 0.9949511155040274
+  }
+}

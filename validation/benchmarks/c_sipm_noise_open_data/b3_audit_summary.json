@@ -1,0 +1,55 @@
+{
+  "id": "c2_sipm_dcr_independent",
+  "verdict": "NOT_EVALUATED",
+  "status_tr": "AÇIK VERİ BULUNAMADI",
+  "classification": "no_open_data",
+  "c_sipm_noise_open_data_preserved_verdict": "FAIL",
+  "flexray_uncertainty_audit": {
+    "record": "Zenodo 10639136 (doi:10.5281/zenodo.10639136)",
+    "license": "CC-BY-4.0",
+    "file": "darkCountVsTemperature.xlsx",
+    "sha256": "59cdd8a9d6a0a871580861b9c6e7828bb4eb45fb5d2139367856ddae7778133d",
+    "companion_paper_linked": false,
+    "temperature_accuracy_reported": false,
+    "dwell_time_reported": false,
+    "bias_uncertainty_reported": false,
+    "second_chi2_computed": false,
+    "note": "No experimental temperature, dwell-time, or bias uncertainty is reported in the Zenodo metadata or Excel workbook; per Rule 2/B3 no uncertainty was invented and benchmark c remains FAIL (chi2/ndf = 18.54 and 698.91 vs criterion <= 3.0)."
+  },
+  "search_date": "2026-12-22",
+  "repositories_searched": [
+    {
+      "repository": "Zenodo REST API (https://zenodo.org/api/records)",
+      "queries": [
+        "\"dark count rate\" SiPM temperature",
+        "SiPM \"overvoltage\" \"dark count\"",
+        "SiPM \"DCR\" temperature",
+        "MPPC \"dark count\" temperature",
+        "\"silicon photomultiplier\" \"dark count\"",
+        "FBK NUV-HD OR NUV-MT dark count",
+        "Hamamatsu S13360 OR S14160 \"dark count\""
+      ],
+      "outcome": "No independent open-licensed SiPM DCR(T, V_ov) dataset with repeat measurements or full error budget found (only 10639136 [benchmark c], 14520936 [IV dark current, measurement T unrecorded], 10639303 [IV/C only], 14936939 [diffuse optical spectroscopy], 4993319 [InGaAs 1550 nm SPAD])."
+    },
+    {
+      "repository": "Hamburg ZFDM API (https://www.fdr.uni-hamburg.de/api/records)",
+      "queries": ["SiPM", "SiPM dark count"],
+      "outcome": "3 SiPM records: 18483 (uhh_sipm_single_step: indirect DC I_dark only, no direct pulse-counting DCR in HDF5, -5 C condensation step), 18553 (uhh_sipm_dcr_mip: irradiated DCR vs fluence at fixed T, electronics unrecorded), 18576 (uhh_sipm_systematic: registered HOLDOUT, excluded per Rule 6)."
+    },
+    {
+      "repository": "Figshare REST API (https://api.figshare.com/v2/articles/search)",
+      "queries": ["SiPM dark count rate temperature overvoltage"],
+      "outcome": "0 matching datasets."
+    },
+    {
+      "repository": "CERN Open Data API (https://opendata.cern.ch/api/records)",
+      "queries": ["SiPM dark count"],
+      "outcome": "0 matching records."
+    },
+    {
+      "repository": "Harvard Dataverse API (https://dataverse.harvard.edu/api/search)",
+      "queries": ["SiPM dark count"],
+      "outcome": "HTTP 403 Forbidden (automated search blocked)."
+    }
+  ]
+}

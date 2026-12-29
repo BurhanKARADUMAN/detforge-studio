@@ -21,6 +21,7 @@ members = [
     "crates/df-neutron",
     "crates/df-spectro",
     "crates/df-pcb",
+    "crates/df-parts",
     "crates/df-orchestrator",
     "crates/df-analysis",
     "crates/df-calib",
@@ -31,7 +32,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.0.3"
+version = "1.1.0"
 edition = "2021"
 authors = ["Burhan Karaduman"]
 license = "AGPL-3.0-or-later"

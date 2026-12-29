@@ -1,0 +1,394 @@
+{
+  "ej299_33_psd": {
+    "dataset": "Zenodo 7754573 (arXiv:2305.18242)",
+    "scintillator": "EJ299-33 plastic (NOT EJ-309)",
+    "source": "241Am-Be, 1 GS/s (1 ns/sample), 8-bit, 200 MHz BW, 500 mV (~1.6 MeVee) trigger",
+    "license": "CC-BY-4.0",
+    "fom_definition": "FoM = |mu_n - mu_g| / (FWHM_n + FWHM_g), FWHM = 2.354820 * sigma",
+    "gates_samples": {
+      "pre_peak": 10,
+      "tail_start_offset": 27,
+      "tail_end_offset": 90
+    },
+    "published_cc_fom": 1.328536,
+    "runs": {
+      "detforge_raw_match_paper": {
+        "n_pulses": 14404,
+        "baseline_samples": 0,
+        "otsu_threshold": 0.1824786,
+        "n_gamma": 11292,
+        "n_neutron": 3112,
+        "rust_separation_fom": 1.2939348,
+        "rust_separation_fom_ci95": [
+          1.2720599998730655,
+          1.3172359433145293
+        ],
+        "rust_separation_rel_err_pct": -2.6044608501387994,
+        "double_gauss_mu_g": 0.1313031694166515,
+        "double_gauss_fwhm_g": 0.031087258652372156,
+        "double_gauss_mu_n": 0.23296475377670892,
+        "double_gauss_fwhm_n": 0.04616592665613552,
+        "double_gauss_fom": 1.3159533028194985,
+        "double_gauss_fom_ci95": [
+          1.280440602503395,
+          1.353053262347984
+        ],
+        "double_gauss_rel_err_pct": -0.9471099902826438
+      },
+      "detforge_baseline10": {
+        "n_pulses": 14404,
+        "baseline_samples": 10,
+        "otsu_threshold": 0.14998339,
+        "n_gamma": 11284,
+        "n_neutron": 3120,
+        "rust_separation_fom": 1.45030434,
+        "rust_separation_fom_ci95": [
+          1.4252809181852808,
+          1.472860573212569
+        ],
+        "rust_separation_rel_err_pct": 9.165603340820274,
+        "double_gauss_mu_g": 0.09249749702767886,
+        "double_gauss_fwhm_g": 0.030900555722513653,
+        "double_gauss_mu_n": 0.20979843049514926,
+        "double_gauss_fwhm_n": 0.04851580777794164,
+        "double_gauss_fom": 1.47703732955234,
+        "double_gauss_fom_ci95": [
+          1.437411537781003,
+          1.518663440567024
+        ],
+        "double_gauss_rel_err_pct": 11.177817503804194
+      }
+    },
+    "status": "PASS"
+  },
+  "ne213a_ej305_psd": {
+    "dataset": "Zenodo 6611420 (version of 10.5281/zenodo.6611419)",
+    "license": "CC-BY-4.0",
+    "data_type": "Pre-processed TOF-tagged pulse-shape histograms (.npy: x, yGamma, yNeutron) \u2014 NOT raw waveforms",
+    "scintillators": [
+      "NE 213A liquid",
+      "EJ-305 liquid (NOT EJ-309)"
+    ],
+    "slices": [
+      {
+        "scintillator": "NE 213A",
+        "archive": "NE213A_DATA_PS_Tn.zip",
+        "slice": "PS/MeV1500",
+        "mu_g": 0.2305239828621047,
+        "fwhm_g": 0.10848758042449652,
+        "mu_n": 0.4562765590297436,
+        "fwhm_n": 0.1625571418720846,
+        "fom_gauss": 0.8328978858353019,
+        "fom_gauss_ci95": [
+          0.8151308790143468,
+          0.8497491952782441
+        ]
+      },
+      {
+        "scintillator": "NE 213A",
+        "archive": "NE213A_DATA_PS_Tn.zip",
+        "slice": "PS/MeV2000",
+        "mu_g": 0.2305239828621047,
+        "fwhm_g": 0.10848758042449652,
+        "mu_n": 0.451345561214306,
+        "fwhm_n": 0.15314096666655708,
+        "fom_gauss": 0.844027078877404,
+        "fom_gauss_ci95": [
+          0.8310927326186791,
+          0.8572798557771816
+        ]
+      },
+      {
+        "scintillator": "NE 213A",
+        "archive": "NE213A_DATA_PS_Tn.zip",
+        "slice": "PS/MeV3000",
+        "mu_g": 0.2305239828621047,
+        "fwhm_g": 0.10848758042449652,
+        "mu_n": 0.43594121664075086,
+        "fwhm_n": 0.13274199061341324,
+        "fom_gauss": 0.8515425073917011,
+        "fom_gauss_ci95": [
+          0.8393038948343907,
+          0.8638017701991967
+        ]
+      },
+      {
+        "scintillator": "NE 213A",
+        "archive": "NE213A_DATA_PS_Tn.zip",
+        "slice": "PS/MeV4000",
+        "mu_g": 0.2305239828621047,
+        "fwhm_g": 0.10848758042449652,
+        "mu_n": 0.4219769130368412,
+        "fwhm_n": 0.1177534224203265,
+        "fom_gauss": 0.8462344480768262,
+        "fom_gauss_ci95": [
+          0.8335225033697345,
+          0.8606457709461239
+        ]
+      },
+      {
+        "scintillator": "NE 213A",
+        "archive": "NE213A_DATA_PS_Tn.zip",
+        "slice": "PS/MeV5000",
+        "mu_g": 0.2305239828621047,
+        "fwhm_g": 0.10848758042449652,
+        "mu_n": 0.4080738157169527,
+        "fwhm_n": 0.10200118809614261,
+        "fom_gauss": 0.843512146052765,
+        "fom_gauss_ci95": [
+          0.829933276522393,
+          0.8574709912626819
+        ]
+      },
+      {
+        "scintillator": "EJ-305",
+        "archive": "EJ305_DATA_PS_Tn.zip",
+        "slice": "PS/MeV1500",
+        "mu_g": 0.16910837814700475,
+        "fwhm_g": 0.04361769793697525,
+        "mu_n": 0.2480221574314961,
+        "fwhm_n": 0.08640858917725502,
+        "fom_gauss": 0.6069063497534486,
+        "fom_gauss_ci95": [
+          0.582140496428372,
+          0.6326954752749862
+        ]
+      },
+      {
+        "scintillator": "EJ-305",
+        "archive": "EJ305_DATA_PS_Tn.zip",
+        "slice": "PS/MeV2000",
+        "mu_g": 0.16910837814700475,
+        "fwhm_g": 0.04361769793697525,
+        "mu_n": 0.25213563027192976,
+        "fwhm_n": 0.08639032413769285,
+        "fom_gauss": 0.6386317613326938,
+        "fom_gauss_ci95": [
+          0.6220422148018762,
+          0.6572314939865849
+        ]
+      },
+      {
+        "scintillator": "EJ-305",
+        "archive": "EJ305_DATA_PS_Tn.zip",
+        "slice": "PS/MeV3000",
+        "mu_g": 0.16910837814700475,
+        "fwhm_g": 0.04361769793697525,
+        "mu_n": 0.2489277683980818,
+        "fwhm_n": 0.0748643161490972,
+        "fom_gauss": 0.6736836039357963,
+        "fom_gauss_ci95": [
+          0.6661251710257378,
+          0.6817982094358546
+        ]
+      },
+      {
+        "scintillator": "EJ-305",
+        "archive": "EJ305_DATA_PS_Tn.zip",
+        "slice": "PS/MeV4000",
+        "mu_g": 0.16910837814700475,
+        "fwhm_g": 0.04361769793697525,
+        "mu_n": 0.24175541271653686,
+        "fwhm_n": 0.06461980335272093,
+        "fom_gauss": 0.6711817411147855,
+        "fom_gauss_ci95": [
+          0.6637486678735331,
+          0.6781549892927151
+        ]
+      },
+      {
+        "scintillator": "EJ-305",
+        "archive": "EJ305_DATA_PS_Tn.zip",
+        "slice": "PS/MeV5000",
+        "mu_g": 0.16910837814700475,
+        "fwhm_g": 0.04361769793697525,
+        "mu_n": 0.2349962596623311,
+        "fwhm_n": 0.05617596333614743,
+        "fom_gauss": 0.660241148333054,
+        "fom_gauss_ci95": [
+          0.653768292635847,
+          0.6669263569983952
+        ]
+      },
+      {
+        "scintillator": "EJ-305",
+        "archive": "EJ305_DATA_PS_thresholds.zip",
+        "slice": "thresholds/keV250",
+        "mu_g": 0.1697940864723677,
+        "fwhm_g": 0.058195707257727,
+        "mu_n": 0.24444419219129748,
+        "fwhm_n": 0.08013371632866023,
+        "fom_gauss": 0.5396545708318556,
+        "fom_gauss_ci95": [
+          0.5369098899543459,
+          0.542198528994488
+        ]
+      },
+      {
+        "scintillator": "EJ-305",
+        "archive": "EJ305_DATA_PS_thresholds.zip",
+        "slice": "thresholds/keV500",
+        "mu_g": 0.16910590746228504,
+        "fwhm_g": 0.04333829559525159,
+        "mu_n": 0.240306078724385,
+        "fwhm_n": 0.06655343762021,
+        "fom_gauss": 0.6479119873603214,
+        "fom_gauss_ci95": [
+          0.6447168916502741,
+          0.65104689971197
+        ]
+      },
+      {
+        "scintillator": "EJ-305",
+        "archive": "EJ305_DATA_PS_thresholds.zip",
+        "slice": "thresholds/keV1000",
+        "mu_g": 0.16956221339498392,
+        "fwhm_g": 0.03494008455587489,
+        "mu_n": 0.2335728152931332,
+        "fwhm_n": 0.05093146813944879,
+        "fom_gauss": 0.745422667798519,
+        "fom_gauss_ci95": [
+          0.7407435426796055,
+          0.7501086064230845
+        ]
+      },
+      {
+        "scintillator": "EJ-305",
+        "archive": "EJ305_DATA_PS_thresholds.zip",
+        "slice": "thresholds/keV1500",
+        "mu_g": 0.170311142285505,
+        "fwhm_g": 0.030522119139599905,
+        "mu_n": 0.2284134209635423,
+        "fwhm_n": 0.04282686676406695,
+        "fom_gauss": 0.7921347236394806,
+        "fom_gauss_ci95": [
+          0.7847328096058842,
+          0.7989172843880482
+        ]
+      }
+    ],
+    "status": "PASS"
+  },
+  "ortec_chn_real": {
+    "dataset": "Zenodo 25331567 (Rio de Janeiro INAA soils, ORTEC DSPEC-PRO SN 6181113)",
+    "doi": "10.5281/zenodo.25331567",
+    "license": "CC-BY-4.0",
+    "total_files": 22,
+    "parsed_ok": 22,
+    "failed": 0,
+    "failures": [],
+    "samples": [
+      {
+        "file": "76 S218 primeiro dia cont1(1).Chn",
+        "uploaded_format": "ortec_chn",
+        "n_channels": 16384,
+        "live_time_s": 3113.66,
+        "e_offset_kev": 0.06885570287704468,
+        "kev_per_channel": 0.14855338633060455,
+        "n_peaks_found": 11,
+        "top_peaks_kev": [
+          1.55,
+          846.61,
+          94.73
+        ]
+      },
+      {
+        "file": "76 S218 primeiro dia cont2(1).Chn",
+        "uploaded_format": "ortec_chn",
+        "n_channels": 16384,
+        "live_time_s": 1800.0,
+        "e_offset_kev": 0.06885570287704468,
+        "kev_per_channel": 0.14855338633060455,
+        "n_peaks_found": 5,
+        "top_peaks_kev": [
+          1.55,
+          846.59,
+          94.72
+        ]
+      },
+      {
+        "file": "76 S218 primeiro dia cont3(1).Chn",
+        "uploaded_format": "ortec_chn",
+        "n_channels": 16384,
+        "live_time_s": 1800.0,
+        "e_offset_kev": 0.06885570287704468,
+        "kev_per_channel": 0.14855338633060455,
+        "n_peaks_found": 4,
+        "top_peaks_kev": [
+          1.55,
+          846.41,
+          94.73
+        ]
+      },
+      {
+        "file": "81 S 2227  dia seguinte cont 1(1).Chn",
+        "uploaded_format": "ortec_chn",
+        "n_channels": 16384,
+        "live_time_s": 1800.0,
+        "e_offset_kev": 0.06885570287704468,
+        "kev_per_channel": 0.14855338633060455,
+        "n_peaks_found": 2,
+        "top_peaks_kev": [
+          1.55,
+          5.89
+        ]
+      },
+      {
+        "file": "81 S 2227 primeiro dia cont 1(1).Chn",
+        "uploaded_format": "ortec_chn",
+        "n_channels": 16384,
+        "live_time_s": 1800.0,
+        "e_offset_kev": 0.06885570287704468,
+        "kev_per_channel": 0.14855338633060455,
+        "n_peaks_found": 3,
+        "top_peaks_kev": [
+          4.01,
+          846.57,
+          5.71
+        ]
+      },
+      {
+        "file": "81 S 2227 primeiro dia cont 2(1).Chn",
+        "uploaded_format": "ortec_chn",
+        "n_channels": 16384,
+        "live_time_s": 1800.0,
+        "e_offset_kev": 0.06885570287704468,
+        "kev_per_channel": 0.14855338633060455,
+        "n_peaks_found": 2,
+        "top_peaks_kev": [
+          1.55,
+          846.38
+        ]
+      }
+    ],
+    "status": "PASS"
+  },
+  "kicad_cli_drc": {
+    "kicad_cli": "C:\\Program Files\\KiCad\\10.0\\bin\\kicad-cli.exe",
+    "boards": {
+      "2layer": {
+        "kicad_version": "10.0.7",
+        "exit_code": 0,
+        "pcb_bytes": 33439,
+        "errors": 0,
+        "unconnected": 0,
+        "warnings": 16,
+        "by_type": {
+          "warning:lib_footprint_issues": 16
+        }
+      },
+      "4layer": {
+        "kicad_version": "10.0.7",
+        "exit_code": 0,
+        "pcb_bytes": 33485,
+        "errors": 0,
+        "unconnected": 0,
+        "warnings": 16,
+        "by_type": {
+          "warning:lib_footprint_issues": 16
+        }
+      }
+    },
+    "status": "PASS"
+  }
+}

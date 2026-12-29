@@ -1,0 +1,16 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "circuit.csa_cr_rc",
+  "vendor": "DetForge Standard Library",
+  "part_number": "CSA-CRRC-1P",
+  "category": "circuit",
+  "description": "Charge-sensitive preamplifier (CSA) with pole-zero compensated CR-RC semi-Gaussian shaper for spectroscopy (ngspice/LTspice)",
+  "datasheet_ref": "Standard Knoll / Spieler nuclear spectroscopy CSA + CR-RC shaper topology (tau = RF * CF)",
+  "parameters": {
+    "default_rf_ohm": 50000.0,
+    "default_bw_mhz": 1.6
+  },
+  "tables": {},
+  "spice_file": "spice/csa_cr_rc.cir",
+  "geometry_file": null
+}

@@ -1,0 +1,385 @@
+{
+  "C2_overall_primary": "PASS",
+  "blind": false,
+  "blind_note": "post-hoc, kor degil: olculen CTR degerleri ve TM.4-TM.7 sonuclari kilitten once biliniyordu; hicbir parametre CTR olcumune gore secilmedi.",
+  "events_centre": 6000,
+  "events_per_corner": 2000,
+  "mu_total_per_cm_xcom_511keV": 0.81863,
+  "noise_note": "noise_rms_mv = 0 (TM.4 kilidi): elektronik gurultu modelde yok; lider-kenar esik taramasi yalniz foton istatistigi ve sensor yukselmesiyle sekillenir, gercek gurultulu en iyi esik OLCULMEDI.",
+  "points": [
+    {
+      "C2_primary_led_best_doi_on": "PASS",
+      "crlb_centre_doi_off": {
+        "ctr_fwhm_ps": 57.93308619854222,
+        "method": "adaptive_fisher",
+        "n_pe": 8039
+      },
+      "crlb_note": "yalniz bilgi, olcut degil; tek ustel yukselme; zaman damgasi DOI'den bagimsiz tek dagilim",
+      "crlb_status": "EVALUATED",
+      "id": "A_2x2x3_teflon",
+      "lce_uniform": {
+        "centre": 0.782112,
+        "max": 0.800031,
+        "min": 0.499615
+      },
+      "length_mm": 3.0,
+      "measured_ctr_fwhm_ps": 67.0,
+      "measured_err_ps": 2.0,
+      "modes": {
+        "doi_off": {
+          "cfd": {
+            "C2": "PASS",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 66.96920743025774,
+            "deviation_centre": -0.00045959059316806584,
+            "measured_in_range": true,
+            "range_corners_ok": 128,
+            "range_ps": [
+              51.73073219952222,
+              124.41144828357952
+            ]
+          },
+          "corners_evaluated": true,
+          "led_best": {
+            "C2": "PASS",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 61.41522414252197,
+            "deviation_centre": -0.08335486354444818,
+            "measured_in_range": true,
+            "range_corners_ok": 128,
+            "range_ps": [
+              44.3283909402806,
+              110.13634211409811
+            ]
+          },
+          "led_ctr_by_threshold_ps_centre_eval": [
+            67.2422473427029,
+            63.49345437001395,
+            62.0470470221707,
+            61.41522414252197,
+            61.1494475609515,
+            61.437116021904515,
+            62.652887570981804,
+            64.20818282905715,
+            67.60055682107924,
+            70.97964801956184,
+            77.3555811282029,
+            83.33932346564923,
+            94.67028675934539,
+            105.57476248338051
+          ],
+          "threshold_best_spe": 2.0
+        },
+        "doi_on": {
+          "cfd": {
+            "C2": "PASS",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 67.12103974610018,
+            "deviation_centre": 0.0018065633746295585,
+            "measured_in_range": true,
+            "range_corners_ok": 128,
+            "range_ps": [
+              53.2058671172157,
+              124.68611354592817
+            ]
+          },
+          "corners_evaluated": true,
+          "led_best": {
+            "C2": "PASS",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 61.11082844382934,
+            "deviation_centre": -0.08789808292792028,
+            "measured_in_range": true,
+            "range_corners_ok": 128,
+            "range_ps": [
+              44.90232048792091,
+              112.34095565987154
+            ]
+          },
+          "led_ctr_by_threshold_ps_centre_eval": [
+            66.0294697689421,
+            62.55502316808157,
+            61.48512025350367,
+            61.11082844382934,
+            61.26269835278285,
+            61.87627943858849,
+            63.415636322727224,
+            64.94911166356215,
+            67.97557601688483,
+            71.00139231273756,
+            76.9804587651526,
+            82.87770543962394,
+            94.37000773802194,
+            105.71703537498693
+          ],
+          "threshold_best_spe": 2.0
+        },
+        "doi_on_entry_at_sensor_face": {
+          "cfd": {
+            "C2": "NOT_EVALUATED",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 67.30346996829152,
+            "deviation_centre": 0.004529402511813779,
+            "measured_in_range": false,
+            "range_corners_ok": 0,
+            "range_ps": null
+          },
+          "corners_evaluated": false,
+          "led_best": {
+            "C2": "NOT_EVALUATED",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 62.286409936163345,
+            "deviation_centre": -0.07035209050502471,
+            "measured_in_range": false,
+            "range_corners_ok": 0,
+            "range_ps": null
+          },
+          "led_ctr_by_threshold_ps_centre_eval": [
+            68.64020829198815,
+            64.66217653899639,
+            63.22921678478214,
+            62.576419021307714,
+            62.286409936163345,
+            62.58375949499398,
+            63.673923986731104,
+            64.89675060514875,
+            67.49884887958434,
+            70.23433362259436,
+            75.84661536089882,
+            81.47223234288354,
+            92.52713272114653,
+            103.6529528646288
+          ],
+          "threshold_best_spe": 3.0
+        },
+        "doi_optical_only": {
+          "cfd": {
+            "C2": "NOT_EVALUATED",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 66.63100387625214,
+            "deviation_centre": -0.005507404832057652,
+            "measured_in_range": false,
+            "range_corners_ok": 0,
+            "range_ps": null
+          },
+          "corners_evaluated": false,
+          "led_best": {
+            "C2": "NOT_EVALUATED",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 61.03412142223118,
+            "deviation_centre": -0.08904296384729582,
+            "measured_in_range": false,
+            "range_corners_ok": 0,
+            "range_ps": null
+          },
+          "led_ctr_by_threshold_ps_centre_eval": [
+            66.395951716024,
+            62.74061417711461,
+            61.53587487289873,
+            61.05426588582469,
+            61.03412142223118,
+            61.51892037266563,
+            62.88326394309873,
+            64.30841582708537,
+            67.2052475466527,
+            70.1620184499294,
+            76.06071488202488,
+            81.91507115045609,
+            93.37261517750497,
+            104.72461061920289
+          ],
+          "threshold_best_spe": 3.0
+        }
+      }
+    },
+    {
+      "C2_primary_led_best_doi_on": "PASS",
+      "crlb_centre_doi_off": {
+        "ctr_fwhm_ps": 87.29291936555322,
+        "method": "adaptive_fisher",
+        "n_pe": 6403
+      },
+      "crlb_note": "yalniz bilgi, olcut degil; tek ustel yukselme; zaman damgasi DOI'den bagimsiz tek dagilim",
+      "crlb_status": "EVALUATED",
+      "id": "B_3x3x19_teflon",
+      "lce_uniform": {
+        "centre": 0.622891,
+        "max": 0.644324,
+        "min": 0.206291
+      },
+      "length_mm": 19.0,
+      "measured_ctr_fwhm_ps": 108.0,
+      "measured_err_ps": 2.0,
+      "modes": {
+        "doi_off": {
+          "cfd": {
+            "C2": "PASS",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 99.30605769005855,
+            "deviation_centre": -0.08049946583279119,
+            "measured_in_range": true,
+            "range_corners_ok": 128,
+            "range_ps": [
+              83.07434305863977,
+              226.630305916998
+            ]
+          },
+          "corners_evaluated": true,
+          "led_best": {
+            "C2": "PASS",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 97.6473653932828,
+            "deviation_centre": -0.0958577278399741,
+            "measured_in_range": true,
+            "range_corners_ok": 128,
+            "range_ps": [
+              80.23060862216678,
+              222.75424290511774
+            ]
+          },
+          "led_ctr_by_threshold_ps_centre_eval": [
+            112.3663694584498,
+            105.46929180399887,
+            102.20670296504134,
+            100.2616505248727,
+            98.306980333437,
+            97.59307580082427,
+            97.6473653932828,
+            98.51739723527723,
+            101.08507577797607,
+            104.01825182410022,
+            110.5702145643643,
+            117.32098057255592,
+            131.33972740249305,
+            145.30810363723307
+          ],
+          "threshold_best_spe": 6.0
+        },
+        "doi_on": {
+          "cfd": {
+            "C2": "PASS",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 100.84907638732464,
+            "deviation_centre": -0.06621225567291997,
+            "measured_in_range": true,
+            "range_corners_ok": 128,
+            "range_ps": [
+              88.91535224884588,
+              416.289940742959
+            ]
+          },
+          "corners_evaluated": true,
+          "led_best": {
+            "C2": "PASS",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 102.85937022217328,
+            "deviation_centre": -0.0475984238687659,
+            "measured_in_range": true,
+            "range_corners_ok": 128,
+            "range_ps": [
+              88.14503907494647,
+              517.3861156865214
+            ]
+          },
+          "led_ctr_by_threshold_ps_centre_eval": [
+            111.376189116268,
+            107.27805467092439,
+            105.55407698694825,
+            104.61863237489149,
+            103.58071345507625,
+            103.07180752494543,
+            102.85937022217328,
+            103.03991227146243,
+            104.36531959301371,
+            106.65716012905375,
+            112.51507215965371,
+            119.13155231893639,
+            133.24745780060954,
+            147.54308779349867
+          ],
+          "threshold_best_spe": 6.0
+        },
+        "doi_on_entry_at_sensor_face": {
+          "cfd": {
+            "C2": "NOT_EVALUATED",
+            "centre_within_25pct": false,
+            "ctr_centre_ps": 190.78276480352866,
+            "deviation_centre": 0.7665070815141543,
+            "measured_in_range": false,
+            "range_corners_ok": 0,
+            "range_ps": null
+          },
+          "corners_evaluated": false,
+          "led_best": {
+            "C2": "NOT_EVALUATED",
+            "centre_within_25pct": false,
+            "ctr_centre_ps": 187.82326815698653,
+            "deviation_centre": 0.7391043347869123,
+            "measured_in_range": false,
+            "range_corners_ok": 0,
+            "range_ps": null
+          },
+          "led_ctr_by_threshold_ps_centre_eval": [
+            210.8188319799914,
+            209.11278317025932,
+            208.19541272562404,
+            207.3740835410496,
+            205.61886933777166,
+            203.81835707817686,
+            200.55829971441398,
+            197.6541876951229,
+            192.95628641712682,
+            189.89345410972223,
+            187.33780043405065,
+            187.82326815698653,
+            193.18267524761868,
+            201.80856540000406
+          ],
+          "threshold_best_spe": 32.0
+        },
+        "doi_optical_only": {
+          "cfd": {
+            "C2": "NOT_EVALUATED",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 130.14415482227972,
+            "deviation_centre": 0.20503847057666405,
+            "measured_in_range": false,
+            "range_corners_ok": 0,
+            "range_ps": null
+          },
+          "corners_evaluated": false,
+          "led_best": {
+            "C2": "NOT_EVALUATED",
+            "centre_within_25pct": true,
+            "ctr_centre_ps": 132.683746882806,
+            "deviation_centre": 0.22855321187783326,
+            "measured_in_range": false,
+            "range_corners_ok": 0,
+            "range_ps": null
+          },
+          "led_ctr_by_threshold_ps_centre_eval": [
+            150.5094989746668,
+            146.5139232621009,
+            144.3310787662763,
+            142.80867774945457,
+            140.52707632606985,
+            138.7712862653917,
+            136.29189416964158,
+            134.54440812470506,
+            132.77129110676984,
+            132.683746882806,
+            135.07564859809122,
+            139.35463871089715,
+            150.37414036573878,
+            162.88878370510724
+          ],
+          "threshold_best_spe": 16.0
+        }
+      }
+    }
+  ],
+  "seed": 20230224,
+  "task": "TM.8",
+  "tm4_lock_bytes": 2396,
+  "tm8_lock_bytes": 6911
+}

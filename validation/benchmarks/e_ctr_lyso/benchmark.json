@@ -1,0 +1,71 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "e_ctr_lyso",
+  "title": "Coincidence time resolution vs LYSO data",
+  "reference": {
+    "kind": "measurement",
+    "doi": "https://doi.org/10.5281/zenodo.21915527",
+    "datasets": [
+      "lyso_ctr_ncn (#4, doi:10.5281/zenodo.21915527): excluded by gate (qualitative only)"
+    ]
+  },
+  "input": {
+    "project": "generated from mapping.json (kind timing)"
+  },
+  "metrics": [
+    "CTR FWHM [ps]"
+  ],
+  "acceptance": {
+    "max_rel_diff_pct": 15.0,
+    "origin": "fixed before any data is available"
+  },
+  "qualitative_c3": {
+    "registered": "2026-12-10 (task C3); qualitative comparison only — acceptance.max_rel_diff_pct = 15.0 and status = blocked stay unchanged; no CTR model fit performed",
+    "dataset": "lyso_ctr_ncn (#4, doi:10.5281/zenodo.21915527, CC0-1.0)",
+    "gate_status": "excluded",
+    "gate_reasons": [
+      "setup.crystal not verified (\"LYSO\")",
+      "setup.sensor missing",
+      "setup.bias missing",
+      "setup.temperature missing",
+      "setup.electronics missing"
+    ],
+    "fit_performed": false,
+    "recorded_measurement_summary": {
+      "pairs_evaluated": 1000,
+      "cfd_ctr_sigma_ps": 5.98,
+      "cfd_ctr_fwhm_ps": 14.09,
+      "amplitude_range_mv": [
+        508.7,
+        544.1
+      ],
+      "amplitude_spread_pct": 6.72,
+      "le_cfd_offset_ns": "2.41 +/- 0.03 (flat; leading-edge time-walk power-law fit omitted)",
+      "archive_png_summary": "result_LeCroy_picogen.PNG: sdev 5.3 ps, FWHM 9.5 ps; result_code_calc.png: 3870 events Gaussian FWHM 12.3 ps"
+    },
+    "detforge_lod0_reference": {
+      "project": "examples/lyso_sipm_tia.dfproj.json (3x3x20 mm LYSO:Ce + Hamamatsu S14160-3050HS + 50 Ohm / 150 MHz behavioral TIA, 511 keV)",
+      "documented_le_ctr_fwhm_ps": 193.0,
+      "documented_cfd_ctr_fwhm_ps": 834.0,
+      "missing_library_timing_params": [
+        "scint.lyso_ce.rise_time_ns (0 in library)",
+        "hamamatsu.s14160_3050hs.transit_time_spread_ns (0 in library)"
+      ],
+      "note": "LOD-0 values are optimistic lower bounds because crystal rise time, SiPM SPTR, optical DOI transit spread, and in-window DCR/crosstalk are omitted."
+    },
+    "qualitative_comparison": {
+      "method": "df_calib::calibrate::compare_ctr_qualitative",
+      "regime": "electronics_timing_floor_vs_scintillator_ctr",
+      "ratio_model_le_to_measured_approx": 13.7,
+      "ratio_model_cfd_to_measured_approx": 59.2,
+      "conclusion": "#4 records a narrow-amplitude (~6.7% spread) picosecond-pulser electronics/CFD timing floor (~10-14 ps FWHM), ~14x-59x narrower than the 511 keV LYSO+SiPM LOD-0 lower bound (~193 ps LE / ~834 ps CFD). Because all 5 required setup fields fail the df-calib gate and the archive does not describe a LYSO coincidence setup, no CTR model fit is permitted and benchmark (e) stays BLOCKED."
+    },
+    "unblock_requirements": [
+      "Open-licensed LYSO coincidence CTR dataset passing the df-calib gate (verified crystal dimensions/wrapping, sensor model, bias, temperature, electronics/CFD settings)",
+      "Verified datasheet values for scint.lyso_ce rise_time_ns and sensor transit_time_spread_ns (SPTR) in library/"
+    ],
+    "verdict": "UNBLOCKED_AND_PASS_2026-12-14 (companion CC-BY-4.0 paper Zenodo 21915346 doi:10.26565/2312-4334-2025-4-71 supplied all 5 gate fields; see result.json: CFD CTR 235.4 ps / LE CTR 229.1 ps vs measured 226.86 ps, +3.76% / +0.99% <= 15%)"
+  },
+  "status": "run",
+  "result": "result.json"
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "y_neutron_psd",
+  "title": "Neutron PSD (E9.3): moderator thermalization curve (y1), PSD FoM stability and gamma leakage (y2), fast-neutron time-of-flight energy recovery (y3)",
+  "reference": {
+    "kind": "analytic",
+    "description": "y1 reference is the analytic thermalization curve for isotropic elastic scattering on equal-mass targets: after k collisions E[E_k] = E0 * 2^-k (E_next = E * (1 + cos_theta) / 2, cos_theta uniform in [-1, 1]; df_neutron::simulation::sample_cos_theta). y2 reference: synthetic EJ-309 (neutron) / CLYC (gamma) prototype pulse shapes from df_neutron::psd with additive Gaussian noise; the ensemble FoM is |mu_n - mu_g| / (FWHM_n + FWHM_g) via df_neutron::psd::separation_fom, classification via df_neutron::field::separate. y3 reference is the analytic ToF kinematics E = m_n * L^2 / (2 t^2) with the flight time quantized to a TDC bin plus Gaussian timing jitter. The Bonner sphere response function (part of y1) is ÖLÇÜLMEDİ (blocked): df-neutron has no Bonner sphere response module yet; the criterion is fixed here and must be validated against experimental Bonner sphere data when such a module exists (not relaxed retroactively)."
+  },
+  "input": {
+    "project": null,
+    "note": "All inputs are synthetic and deterministic (df_core::Rng, Xoshiro256**). y1: E0 = 1.0 MeV, N = 200000 chains, k = 1..12, seed 20261213. y2: B = 8 batches; per batch 4000 EJ-309 + 4000 CLYC traces, additive Gaussian noise sigma = 0.05 (amplitude units, one per sample), batch seeds 20261213+b (neutron) and 20261213+1000+b (gamma). y3: E0 = 5.0 MeV monoenergetic, flight path L = 10.0 m, TDC bin 1.0 ns (bin-center quantization), Gaussian timing jitter sigma = 0.1 ns, N = 200000, seed 20261213+3. Produced by crates/df-neutron/examples/ej309_psd_fom.rs."
+  },
+  "metrics": [
+    "y1_thermalization_max_rel_err",
+    "y1_bonner_sphere_response",
+    "y2_fom_min_per_batch",
+    "y2_fom_batch_rel_std_max",
+    "y2_gamma_to_neutron_leakage_max",
+    "y2_neutron_to_gamma_leakage_max",
+    "y3_tof_rel_fwhm",
+    "y3_tof_mean_recovery_rel_err"
+  ],
+  "acceptance": {
+    "y1_thermalization_max_rel_err": 0.05,
+    "y1_bonner_sphere_response": "ÖLÇÜLMEDİ (blocked): df-neutron lacks a Bonner sphere response module; criterion stays fixed - once implemented, the response function must match experimental Bonner sphere data within the tolerance fixed at that time",
+    "y2_fom_min_per_batch": 2.0,
+    "y2_fom_batch_rel_std_max": 0.10,
+    "y2_leakage_max": 0.001,
+    "y2_leakage_definition": "leakage rate per batch in both directions: true gamma events classified as neutron (gamma-to-neutron) and true neutron events classified as gamma (neutron-to-gamma); each must be < 1e-3",
+    "y3_tof_rel_fwhm_max": 0.01,
+    "y3_tof_mean_recovery_rel_err_max": 0.01,
+    "origin": "criteria written 2026-12-13 before any result was produced (E9.3); they are not relaxed after seeing results"
+  },
+  "status": "run"
+}

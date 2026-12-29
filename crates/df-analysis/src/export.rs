@@ -5,10 +5,24 @@
 
 use crate::archive::{read_manifest, valid_run_id, RunManifest, MANIFEST_FILE};
 use std::fs::File;
-use std::io::{self, Seek, Write};
+use std::io::{self, Read, Seek, Write};
 use std::path::{Path, PathBuf};
 use zip::write::SimpleFileOptions;
 use zip::CompressionMethod;
+
+const ZIP_COPY_BUF_BYTES: usize = 64 * 1024;
+
+fn copy_buffered(src: &mut File, dst: &mut impl Write, buf: &mut [u8]) -> io::Result<u64> {
+    let mut total = 0u64;
+    loop {
+        let n = src.read(buf)?;
+        if n == 0 {
+            return Ok(total);
+        }
+        dst.write_all(&buf[..n])?;
+        total += n as u64;
+    }
+}
 
 /// Why a lookup failed; maps to HTTP 400 / 404.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,20 +50,32 @@ pub fn run_manifest(runs_dir: &Path, run_id: &str) -> Result<RunManifest, Lookup
     read_manifest(&runs_dir.join(run_id)).map_err(LookupError::NoSuchRun)
 }
 
-/// Absolute path of `name` inside a run, if the manifest lists it.
-pub fn run_file(runs_dir: &Path, run_id: &str, name: &str) -> Result<PathBuf, LookupError> {
-    let m = run_manifest(runs_dir, run_id)?;
+/// Absolute path of `name` inside a run whose manifest is already loaded.
+pub(crate) fn run_file_in_manifest(
+    runs_dir: &Path,
+    m: &RunManifest,
+    name: &str,
+) -> Result<PathBuf, LookupError> {
+    if !valid_run_id(&m.run_id) {
+        return Err(LookupError::BadRunId);
+    }
     if name != MANIFEST_FILE && !m.files.iter().any(|f| f.name == name) {
         return Err(LookupError::NoSuchFile);
     }
     let path = name
         .split('/')
-        .fold(runs_dir.join(run_id), |p, part| p.join(part));
+        .fold(runs_dir.join(&m.run_id), |p, part| p.join(part));
     if path.is_file() {
         Ok(path)
     } else {
         Err(LookupError::NoSuchFile)
     }
+}
+
+/// Absolute path of `name` inside a run, if the manifest lists it.
+pub fn run_file(runs_dir: &Path, run_id: &str, name: &str) -> Result<PathBuf, LookupError> {
+    let m = run_manifest(runs_dir, run_id)?;
+    run_file_in_manifest(runs_dir, &m, name)
 }
 
 const README: &str = "DetForge Studio run archive (schema detforge.run/v1).\n\
@@ -58,14 +84,17 @@ report.md (+ report.png when there is a spectrum or sweep table) is generated at
 seed, DetForge versions, project SHA-256, summary and plot.\n\
 Format reference: docs/manual/veri-bicimi.md in the DetForge Studio repository.\n";
 
-/// Writes `<run_id>/manifest.json`, `<run_id>/README.txt` and every manifest file into a zip.
-/// Already-compressed formats (ROOT) are stored, everything else deflated.
-pub fn write_run_zip<W: Write + Seek>(
+/// Writes `<run_id>/manifest.json`, `<run_id>/README.txt` and every manifest file into a zip
+/// using an already-loaded manifest (avoiding a second `manifest.json` disk read/parse).
+pub fn write_run_zip_with_manifest<W: Write + Seek>(
     runs_dir: &Path,
-    run_id: &str,
+    m: &RunManifest,
     out: W,
-) -> Result<RunManifest, String> {
-    let m = run_manifest(runs_dir, run_id).map_err(|e| e.to_string())?;
+) -> Result<(), String> {
+    let run_id = &m.run_id;
+    if !valid_run_id(run_id) {
+        return Err(LookupError::BadRunId.to_string());
+    }
     let dir = runs_dir.join(run_id);
     let mut zip = zip::ZipWriter::new(out);
     let deflate = SimpleFileOptions::default()
@@ -81,22 +110,24 @@ pub fn write_run_zip<W: Write + Seek>(
     zip.write_all(README.as_bytes())
         .map_err(|e| e.to_string())?;
     // Generated report (reproducibility info + plot); never part of the manifest itself.
-    let report = crate::report::run_report(runs_dir, run_id).map_err(|e| e.to_string())?;
+    let (_, report_md, report_png) = crate::report::build_report_parts(runs_dir, m);
     zip.start_file(format!("{run_id}/{}", crate::report::REPORT_MD), deflate)
         .map_err(ze)?;
-    zip.write_all(report.markdown.as_bytes())
+    zip.write_all(report_md.as_bytes())
         .map_err(|e| e.to_string())?;
-    if let Some(png) = &report.png {
+    if let Some(png) = &report_png {
         zip.start_file(format!("{run_id}/{}", crate::report::REPORT_PNG), deflate)
             .map_err(ze)?;
         zip.write_all(png).map_err(|e| e.to_string())?;
     }
-    let mut names: Vec<(&str, bool)> = vec![(MANIFEST_FILE, false)];
+    let mut names: Vec<(&str, bool)> = Vec::with_capacity(m.files.len() + 1);
+    names.push((MANIFEST_FILE, false));
     names.extend(
         m.files
             .iter()
             .map(|f| (f.name.as_str(), f.format == "root")),
     );
+    let mut copy_buf = vec![0u8; ZIP_COPY_BUF_BYTES];
     for (name, stored) in names {
         let src = name.split('/').fold(dir.clone(), |p, part| p.join(part));
         let mut f =
@@ -106,30 +137,55 @@ pub fn write_run_zip<W: Write + Seek>(
             if stored { store } else { deflate },
         )
         .map_err(ze)?;
-        io::copy(&mut f, &mut zip).map_err(|e| format!("Failed zipping '{name}': {e}"))?;
+        copy_buffered(&mut f, &mut zip, &mut copy_buf)
+            .map_err(|e| format!("Failed zipping '{name}': {e}"))?;
     }
     zip.finish().map_err(ze)?;
+    Ok(())
+}
+
+/// Writes `<run_id>/manifest.json`, `<run_id>/README.txt` and every manifest file into a zip.
+/// Already-compressed formats (ROOT) are stored, everything else deflated.
+pub fn write_run_zip<W: Write + Seek>(
+    runs_dir: &Path,
+    run_id: &str,
+    out: W,
+) -> Result<RunManifest, String> {
+    let m = run_manifest(runs_dir, run_id).map_err(|e| e.to_string())?;
+    write_run_zip_with_manifest(runs_dir, &m, out)?;
     Ok(m)
 }
 
-/// Writes the run zip to `dest` (via a temp file and rename).
-pub fn export_run_zip(runs_dir: &Path, run_id: &str, dest: &Path) -> Result<RunManifest, String> {
+/// Writes the run zip to `dest` (via a temp file and rename) using an already-loaded manifest.
+pub fn export_run_zip_with_manifest(
+    runs_dir: &Path,
+    m: &RunManifest,
+    dest: &Path,
+) -> Result<(), String> {
+    if !valid_run_id(&m.run_id) {
+        return Err(LookupError::BadRunId.to_string());
+    }
     let file_name = dest
         .file_name()
         .and_then(|n| n.to_str())
         .ok_or_else(|| format!("bad output path '{}'", dest.display()))?;
-    let tmp = dest.with_file_name(format!(".{file_name}.{}.tmp", std::process::id()));
+    let tmp = dest.with_file_name(format!(".{file_name}.{}.tmp", tmp_tag()));
     let out =
         File::create(&tmp).map_err(|e| format!("Failed creating '{}': {e}", tmp.display()))?;
-    let res = write_run_zip(runs_dir, run_id, io::BufWriter::new(out)).and_then(|m| {
-        std::fs::rename(&tmp, dest)
-            .map_err(|e| format!("Failed writing '{}': {e}", dest.display()))?;
-        Ok(m)
+    let res = write_run_zip_with_manifest(runs_dir, m, io::BufWriter::new(out)).and_then(|()| {
+        std::fs::rename(&tmp, dest).map_err(|e| format!("Failed writing '{}': {e}", dest.display()))
     });
     if res.is_err() {
         let _ = std::fs::remove_file(&tmp);
     }
     res
+}
+
+/// Writes the run zip to `dest` (via a temp file and rename).
+pub fn export_run_zip(runs_dir: &Path, run_id: &str, dest: &Path) -> Result<RunManifest, String> {
+    let m = run_manifest(runs_dir, run_id).map_err(|e| e.to_string())?;
+    export_run_zip_with_manifest(runs_dir, &m, dest)?;
+    Ok(m)
 }
 
 // ------------------------------------------------------------------ analysis zip
@@ -292,18 +348,27 @@ pub fn write_analysis_zip<W: Write + Seek>(
         }
     }
     for name in [MANIFEST_FILE, "project.dfproj.json"] {
-        if let Ok(p) = run_file(runs_dir, run_id, name) {
+        if let Ok(p) = run_file_in_manifest(runs_dir, &run, name) {
             entries.push((format!("input/{name}"), p));
         }
     }
+    let mut copy_buf = vec![0u8; ZIP_COPY_BUF_BYTES];
     for (name, src) in entries {
         let mut f = File::open(&src).map_err(|e| fail(format!("Failed opening '{name}': {e}")))?;
         zip.start_file(format!("{base}/{name}"), deflate)
             .map_err(ze)?;
-        io::copy(&mut f, &mut zip).map_err(|e| fail(format!("Failed zipping '{name}': {e}")))?;
+        copy_buffered(&mut f, &mut zip, &mut copy_buf)
+            .map_err(|e| fail(format!("Failed zipping '{name}': {e}")))?;
     }
     zip.finish().map_err(ze)?;
     Ok(rec)
+}
+
+/// Names a temp file once per write, so that two exports to one target do not share it.
+fn tmp_tag() -> String {
+    static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    format!("{}-{seq}", std::process::id())
 }
 
 /// Writes the analysis zip to `dest` (via a temp file and rename).
@@ -313,7 +378,7 @@ pub fn export_analysis_zip(
     analysis_id: &str,
     dest: &Path,
 ) -> Result<crate::script::AnalysisRecord, AnalysisZipError> {
-    let tmp = dest.with_extension(format!("{}.tmp", std::process::id()));
+    let tmp = dest.with_extension(format!("{}.tmp", tmp_tag()));
     let out = File::create(&tmp)
         .map_err(|e| AnalysisZipError::Io(format!("Failed creating '{}': {e}", tmp.display())))?;
     let res = write_analysis_zip(runs_dir, run_id, analysis_id, io::BufWriter::new(out)).and_then(
@@ -337,7 +402,6 @@ mod tests {
     use crate::FileEntry;
     use sha2::{Digest, Sha256};
     use std::fs;
-    use std::io::Read;
 
     fn tmp_dir(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("df_export_{name}_{}", std::process::id()));
@@ -559,6 +623,44 @@ mod tests {
             let e = write_analysis_zip(&d, run, aid, std::io::Cursor::new(Vec::new())).unwrap_err();
             assert_eq!(e.http_status(), code, "{run} {aid}: {e}");
         }
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn manifest_helpers_reject_invalid_run_id() {
+        let d = seeded("bad_manifest_id");
+        let sub = d.join("sub");
+        fs::create_dir_all(&sub).unwrap();
+        let valid = run_manifest(&d, "r").unwrap();
+
+        for bad_id in ["..", "../r", "", "r/sub", "r\\sub", ".r"] {
+            let mut bad = valid.clone();
+            bad.run_id = bad_id.into();
+            let root = if bad_id == "../r" { &sub } else { &d };
+
+            assert_eq!(
+                run_file_in_manifest(root, &bad, MANIFEST_FILE),
+                Err(LookupError::BadRunId),
+                "{bad_id:?}"
+            );
+            assert_eq!(
+                run_file_in_manifest(root, &bad, "events.csv"),
+                Err(LookupError::BadRunId),
+                "{bad_id:?}"
+            );
+
+            let mut buf = Vec::new();
+            let cursor = io::Cursor::new(&mut buf);
+            let err = write_run_zip_with_manifest(root, &bad, cursor).unwrap_err();
+            assert_eq!(err, LookupError::BadRunId.to_string(), "{bad_id:?}");
+            assert!(buf.is_empty(), "{bad_id:?}");
+
+            let dest = d.join("bad.zip");
+            let err = export_run_zip_with_manifest(root, &bad, &dest).unwrap_err();
+            assert_eq!(err, LookupError::BadRunId.to_string(), "{bad_id:?}");
+            assert!(!dest.exists(), "{bad_id:?}");
+        }
+
         let _ = fs::remove_dir_all(&d);
     }
 }

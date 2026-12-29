@@ -1,0 +1,107 @@
+name: Release Binaries
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Package (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: Linux x86_64
+            asset: detforge-linux-x86_64.tar.gz
+            archive: tar
+          - os: windows-latest
+            label: Windows x86_64
+            asset: detforge-windows-x86_64.zip
+            archive: zip
+          - os: macos-latest
+            label: macOS arm64
+            asset: detforge-macos-arm64.tar.gz
+            archive: tar
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binaries
+        run: cargo build --release -p df-cli -p df-server
+
+      - name: Stage and archive (Unix)
+        if: matrix.archive == 'tar'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 packaging/stage.py dist/detforge-studio
+          python3 packaging/check_package.py dist/detforge-studio
+          tar -C dist -czf "dist/${{ matrix.asset }}" detforge-studio
+          (cd dist && if command -v sha256sum >/dev/null 2>&1; then sha256sum "${{ matrix.asset }}"; else shasum -a 256 "${{ matrix.asset }}"; fi > "${{ matrix.asset }}.sha256")
+          cat "dist/${{ matrix.asset }}.sha256"
+
+      - name: Stage and archive (Windows)
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          $stage = "dist/detforge-studio"
+          python packaging/stage.py $stage
+          if ($LASTEXITCODE) { exit 1 }
+          python packaging/check_package.py $stage
+          if ($LASTEXITCODE) { exit 1 }
+          $zipPath = "dist/${{ matrix.asset }}"
+          Compress-Archive -Path $stage -DestinationPath $zipPath -Force
+          $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLower()
+          "$hash  ${{ matrix.asset }}" | Set-Content -Encoding ascii "$zipPath.sha256"
+          Get-Content "$zipPath.sha256"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.os }}
+          path: |
+            dist/${{ matrix.asset }}
+            dist/${{ matrix.asset }}.sha256
+
+  publish:
+    name: Attach Assets to GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Verify checksums
+        run: |
+          ls -la dist
+          (cd dist && for f in *.sha256; do sha256sum -c "$f"; done)
+
+      - name: Publish release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.sha256
+          generate_release_notes: true

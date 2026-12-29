@@ -1,0 +1,577 @@
+{
+  "K1": "MÜHÜR AÇILMADI",
+  "K2": "MÜHÜR AÇILMADI",
+  "K3": "MÜHÜR AÇILMADI",
+  "K4": "MÜHÜR AÇILMADI",
+  "blind_note": "Ölçülen değerler verilmedi, aranmadı; web ve makale açılmadı. HAFIZA NOTU: makalenin konusu tanınıyor; özetinde kısa ve uzun LYSO için CTR verildiği biliniyor ve bu düzenek ailesi için bulanık bir CTR mertebesi hatırlanıyor olabilir. Emin olunan bir değer yok, hiçbir sayı yazılmadı; hiçbir girdide, aralıkta ya da seçimde kullanılmadı. Körlük kesin kanıtlanamaz. AÇIK VERİ: KS.1 noktası P9 (standart NUV-HD, 2x2x3 mm LYSO) ve P10/P11 bu düzeneğe yakındır, ölçümleri TM.12'den beri biliniyor; merkeze uygulanmadı.",
+  "comparison": "YAPILMADI",
+  "criteria_file": "validation/ks6/criteria_ks6.json",
+  "ctr_predictions": [
+    {
+      "best_threshold_spe_centre": 1.5,
+      "common_only": {
+        "p68": [
+          49.960660855045106,
+          71.72614839747679
+        ],
+        "p68_half_width_over_centre": 0.190984947167331,
+        "p95": [
+          42.20255562929128,
+          86.94856153049396
+        ]
+      },
+      "ctr_fwhm_ps_centre": 56.98220688398522,
+      "device": "A",
+      "geom": "G2x2x3",
+      "id": "A3",
+      "mean_pe_centre": 9661.783791666667,
+      "median_of_draws": 65.2139527479035,
+      "p68": [
+        53.01830502984392,
+        79.81096824630669
+      ],
+      "p68_half_width_over_centre": 0.23509674933275362,
+      "p95": [
+        42.49481162238994,
+        99.51979133965654
+      ],
+      "sipm": "FBK NUV-HD-CHK LF2 maskesiz, 38 V",
+      "specific_only": {
+        "p68": [
+          55.95899854227075,
+          66.25743872843456
+        ],
+        "p68_half_width_over_centre": 0.09036540307337745,
+        "p95": [
+          51.78556376202182,
+          70.79280168735524
+        ]
+      }
+    },
+    {
+      "best_threshold_spe_centre": 1.0,
+      "common_only": {
+        "p68": [
+          46.621153327101126,
+          69.22497587148041
+        ],
+        "p68_half_width_over_centre": 0.20990506091619893,
+        "p95": [
+          39.72868805252956,
+          83.48919304023424
+        ]
+      },
+      "ctr_fwhm_ps_centre": 53.84296701975061,
+      "device": "B",
+      "geom": "G2x2x3",
+      "id": "B3",
+      "mean_pe_centre": 9661.783791666667,
+      "median_of_draws": 61.920342231522945,
+      "p68": [
+        51.06544384183564,
+        75.33128379159882
+      ],
+      "p68_half_width_over_centre": 0.2253389931210702,
+      "p95": [
+        41.61587332419582,
+        91.45058633179038
+      ],
+      "sipm": "FBK NUV-HD-CHK LF2 M0, 38 V",
+      "specific_only": {
+        "p68": [
+          52.41352536805415,
+          61.264007315143
+        ],
+        "p68_half_width_over_centre": 0.08218791085419125,
+        "p95": [
+          49.646923085169064,
+          68.39303185934354
+        ]
+      }
+    },
+    {
+      "best_threshold_spe_centre": 0.5,
+      "common_only": {
+        "p68": [
+          49.60682198550633,
+          72.4771529470747
+        ],
+        "p68_half_width_over_centre": 0.20362874636402165,
+        "p95": [
+          41.858138611589,
+          87.01322849520764
+        ]
+      },
+      "ctr_fwhm_ps_centre": 56.156931106091704,
+      "device": "C",
+      "geom": "G2x2x3",
+      "id": "C3",
+      "mean_pe_centre": 8637.615708333333,
+      "median_of_draws": 64.93563819732465,
+      "p68": [
+        52.732449969625726,
+        80.6632473228342
+      ],
+      "p68_half_width_over_centre": 0.2486852183966534,
+      "p95": [
+        43.59397033730953,
+        96.0321344660809
+      ],
+      "sipm": "FBK NUV-HD-CHK LF2 M1, 38 V",
+      "specific_only": {
+        "p68": [
+          54.773985960861225,
+          64.48298095831201
+        ],
+        "p68_half_width_over_centre": 0.08644520637273206,
+        "p95": [
+          51.388058374388436,
+          69.99428767630319
+        ]
+      }
+    },
+    {
+      "best_threshold_spe_centre": 0.5,
+      "common_only": {
+        "p68": [
+          54.8773551330919,
+          81.12767901615209
+        ],
+        "p68_half_width_over_centre": 0.20849145704973154,
+        "p95": [
+          46.21541218433995,
+          98.00971432840424
+        ]
+      },
+      "ctr_fwhm_ps_centre": 62.95299638296135,
+      "device": "D",
+      "geom": "G2x2x3",
+      "id": "D3",
+      "mean_pe_centre": 6792.186,
+      "median_of_draws": 73.26962815647934,
+      "p68": [
+        58.61360288190336,
+        91.56089829463644
+      ],
+      "p68_half_width_over_centre": 0.2616817094162216,
+      "p95": [
+        47.30163843065667,
+        111.57852399182575
+      ],
+      "sipm": "FBK NUV-HD-CHK LF2 M3, 38 V",
+      "specific_only": {
+        "p68": [
+          61.42468251647553,
+          72.75381720222882
+        ],
+        "p68_half_width_over_centre": 0.08998090112212351,
+        "p95": [
+          57.37624933288528,
+          78.22660979352642
+        ]
+      }
+    },
+    {
+      "best_threshold_spe_centre": 1.5,
+      "common_only": {
+        "p68": [
+          51.52253720821228,
+          71.8238614077568
+        ],
+        "p68_half_width_over_centre": 0.1748895907639825,
+        "p95": [
+          44.285237193345274,
+          83.7636781812505
+        ]
+      },
+      "ctr_fwhm_ps_centre": 58.040401692464414,
+      "device": "E",
+      "geom": "G2x2x3",
+      "id": "E3",
+      "mean_pe_centre": 9500.753916666667,
+      "median_of_draws": 65.08044956307222,
+      "p68": [
+        54.285583599981685,
+        78.46483295812561
+      ],
+      "p68_half_width_over_centre": 0.2082967093014038,
+      "p95": [
+        45.44288435073492,
+        91.31034456137075
+      ],
+      "sipm": "FBK NUV-HD standart, 37 V",
+      "specific_only": {
+        "p68": [
+          55.167461673989806,
+          66.39327855849979
+        ],
+        "p68_half_width_over_centre": 0.09670691929383621,
+        "p95": [
+          51.26264574818698,
+          71.7133353392701
+        ]
+      }
+    },
+    {
+      "best_threshold_spe_centre": 1.0,
+      "common_only": {
+        "p68": [
+          101.50615987806566,
+          136.28227242596193
+        ],
+        "p68_half_width_over_centre": 0.15364116993923096,
+        "p95": [
+          91.48366675354643,
+          162.39700520407175
+        ]
+      },
+      "ctr_fwhm_ps_centre": 113.17315717411915,
+      "device": "A",
+      "geom": "G3x3x20",
+      "id": "A20",
+      "mean_pe_centre": 5715.626958333333,
+      "median_of_draws": 119.12375938338552,
+      "p68": [
+        100.9600805407154,
+        140.88497378108755
+      ],
+      "p68_half_width_over_centre": 0.17638852815136594,
+      "p95": [
+        85.74176581009377,
+        171.75400508997612
+      ],
+      "sipm": "FBK NUV-HD-CHK LF2 maskesiz, 38 V",
+      "specific_only": {
+        "p68": [
+          106.89490258176927,
+          121.05732726249411
+        ],
+        "p68_half_width_over_centre": 0.06256971632829712,
+        "p95": [
+          100.34603551492853,
+          130.05034305103112
+        ]
+      }
+    },
+    {
+      "best_threshold_spe_centre": 0.5,
+      "common_only": {
+        "p68": [
+          98.71322743312317,
+          134.27149852592146
+        ],
+        "p68_half_width_over_centre": 0.16160864770723726,
+        "p95": [
+          89.35259055415148,
+          160.92279581025335
+        ]
+      },
+      "ctr_fwhm_ps_centre": 110.01351597599532,
+      "device": "B",
+      "geom": "G3x3x20",
+      "id": "B20",
+      "mean_pe_centre": 5715.626958333333,
+      "median_of_draws": 118.86839115185646,
+      "p68": [
+        98.74484131663165,
+        139.90445131735987
+      ],
+      "p68_half_width_over_centre": 0.18706615107960528,
+      "p95": [
+        81.29837135977607,
+        169.76757546100305
+      ],
+      "sipm": "FBK NUV-HD-CHK LF2 M0, 38 V",
+      "specific_only": {
+        "p68": [
+          105.05130789859997,
+          120.854085115507
+        ],
+        "p68_half_width_over_centre": 0.07182198058443637,
+        "p95": [
+          99.61471483877345,
+          127.95208385065577
+        ]
+      }
+    },
+    {
+      "best_threshold_spe_centre": 0.5,
+      "common_only": {
+        "p68": [
+          102.39638130780811,
+          138.04076171437993
+        ],
+        "p68_half_width_over_centre": 0.1563798658708218,
+        "p95": [
+          92.29965907321956,
+          172.16415130666124
+        ]
+      },
+      "ctr_fwhm_ps_centre": 113.96729434470801,
+      "device": "C",
+      "geom": "G3x3x20",
+      "id": "C20",
+      "mean_pe_centre": 5109.757791666667,
+      "median_of_draws": 122.11237968475389,
+      "p68": [
+        103.26785749737056,
+        144.27230499497412
+      ],
+      "p68_half_width_over_centre": 0.17989567855134211,
+      "p95": [
+        86.20735595629613,
+        174.12006912705414
+      ],
+      "sipm": "FBK NUV-HD-CHK LF2 M1, 38 V",
+      "specific_only": {
+        "p68": [
+          108.64613841971497,
+          122.07202400754073
+        ],
+        "p68_half_width_over_centre": 0.058902361703953104,
+        "p95": [
+          101.09988234439615,
+          133.35440419766832
+        ]
+      }
+    },
+    {
+      "best_threshold_spe_centre": 0.5,
+      "common_only": {
+        "p68": [
+          110.71128168360238,
+          152.76526082298736
+        ],
+        "p68_half_width_over_centre": 0.16846533595281624,
+        "p95": [
+          98.54746616509249,
+          187.4798778404996
+        ]
+      },
+      "ctr_fwhm_ps_centre": 124.81493270272365,
+      "device": "D",
+      "geom": "G3x3x20",
+      "id": "D20",
+      "mean_pe_centre": 4018.054416666667,
+      "median_of_draws": 135.28320947478127,
+      "p68": [
+        114.37522210143135,
+        159.51628487485843
+      ],
+      "p68_half_width_over_centre": 0.18083197977978013,
+      "p95": [
+        94.34885622407944,
+        195.37672321655603
+      ],
+      "sipm": "FBK NUV-HD-CHK LF2 M3, 38 V",
+      "specific_only": {
+        "p68": [
+          119.30678178259474,
+          136.27427303550684
+        ],
+        "p68_half_width_over_centre": 0.06797059809071163,
+        "p95": [
+          111.84283995092618,
+          144.15472955360445
+        ]
+      }
+    },
+    {
+      "best_threshold_spe_centre": 1.0,
+      "common_only": {
+        "p68": [
+          103.89172510053463,
+          135.57328759942598
+        ],
+        "p68_half_width_over_centre": 0.138437337784041,
+        "p95": [
+          91.03996618989152,
+          161.77001951869505
+        ]
+      },
+      "ctr_fwhm_ps_centre": 114.42564197642203,
+      "device": "E",
+      "geom": "G3x3x20",
+      "id": "E20",
+      "mean_pe_centre": 5620.363416666667,
+      "median_of_draws": 118.31057849640854,
+      "p68": [
+        101.17825858238248,
+        137.6391318330262
+      ],
+      "p68_half_width_over_centre": 0.1593212527405206,
+      "p95": [
+        86.7063968526454,
+        166.6229167182678
+      ],
+      "sipm": "FBK NUV-HD standart, 37 V",
+      "specific_only": {
+        "p68": [
+          106.2672349365032,
+          120.5674022797526
+        ],
+        "p68_half_width_over_centre": 0.06248672542381724,
+        "p95": [
+          101.06444888509586,
+          126.07677799319603
+        ]
+      }
+    }
+  ],
+  "evaluator_note": "Merkezler ve çekilişlerin bir bölümü donmuş run_timing_sensor_scan ile, kalan çekilişler dalga biçimini son eşik geçişinde kesen early_scan ile koştu; ikisi örneklenen çekilişlerde bit düzeyinde aynı (ks6_ctr audit).",
+  "inherited": {
+    "bandwidth_mhz": 3000.0,
+    "cfd_fraction": 0.02,
+    "dt_ns": 0.01,
+    "energy_mev": 0.511,
+    "feedback_r_ohm": 50.0,
+    "mu_per_cm": 0.81863,
+    "sensor_fall_ns": 2.0,
+    "threshold_scan_spe": [
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      3.0,
+      4.0,
+      6.0,
+      8.0,
+      12.0,
+      16.0,
+      24.0,
+      32.0,
+      48.0,
+      64.0
+    ]
+  },
+  "model": {
+    "blobs": {
+      "crates/df-engine-lod0/examples/tm12_ctr.rs": "02ef1e88e99992cc9b6f33df8e173ec257ef064e",
+      "crates/df-optics/examples/tm12_lce.rs": "5e5c742088fc5044a5f2c21b25ba8db586af94d7",
+      "validation/tm12/inputs_tm12.json": "6e79934c0de0111e4ba8c0e7a32620240fd14aa2",
+      "validation/tm4/criteria_tm4.json": "0d0ceb742552afa11c6ad3f7b7a32e7451a3b2f5",
+      "validation/tm8/criteria_tm8.json": "467324243f61d1ab11c5ea30709280afc6e53ae7",
+      "validation/tm8/xcom_lyso.json": "6026c023a02f4ce3b73cab173710125ad8388ce4"
+    },
+    "frozen_commit": "a1075aa6900645bcca7c6c073843c813f6881136",
+    "known_bias": "Aynı model açık veride 2x2x3 noktalarını %5-26 düşük, 20 mm noktalarını %5-7 yüksek verdi (TM12.md). Merkeze uygulanmadı; yalnız model_discrepancy genişliğine girdi.",
+    "name": "TM.12 yayımlanmış optikli ana koşul (tm12_ctr.rs, 'published'), değişmeden",
+    "not_added": "TM.13 adayları (az foton, ortak saat kayması, sabit eşik, büyük gürültü, çapraz konuşma, ışık verimi yayılımı) ne merkeze ne çekilişlere girdi. KS.1 ya da KS.4'e göre düzeltme çarpanı yok.",
+    "note": "Kaynak ağaçları TM.12 commit'inden sonra değişti (TM.13 karşı yüz seçeneği ve küçük düzeltmeler); model sonucunun aynı kaldığı, TM.12 noktaları donmuş kaynakla yeniden koşularak denetlenir. Örnek programlar aynıdır.",
+    "src_trees": {
+      "crates/df-core/src": "4cf0e330413d311accbec9918f19124d5820d8a6",
+      "crates/df-engine-lod0/src": "7bf54ee9f22517b5bbaf54161da73eb6faac7274",
+      "crates/df-optics/src": "4ddab17c3bd41fd6e302e119551cd3537b7394df"
+    },
+    "tm12_commit": "c1b7271af1452a2202d19c21737e745bb91ce991"
+  },
+  "predicted_order_fast_to_slow": [
+    "B3",
+    "C3",
+    "A3",
+    "E3",
+    "D3",
+    "B20",
+    "A20",
+    "C20",
+    "E20",
+    "D20"
+  ],
+  "ratio_predictions": [
+    {
+      "device": "A",
+      "p68": [
+        1.4388162563073572,
+        2.339474884604599
+      ],
+      "p95": [
+        1.168886630686229,
+        2.955130086296174
+      ],
+      "ratio_20mm_over_3mm_centre": 1.9861139707090976
+    },
+    {
+      "device": "B",
+      "p68": [
+        1.4816659317253633,
+        2.4284439931059683
+      ],
+      "p95": [
+        1.1963172947340541,
+        2.8640324651639486
+      ],
+      "ratio_20mm_over_3mm_centre": 2.0432290801441217
+    },
+    {
+      "device": "C",
+      "p68": [
+        1.4724616687314755,
+        2.390000068148307
+      ],
+      "p95": [
+        1.2075659192317163,
+        2.905368965770676
+      ],
+      "ratio_20mm_over_3mm_centre": 2.029443064283569
+    },
+    {
+      "device": "D",
+      "p68": [
+        1.456599176727708,
+        2.3229508631287303
+      ],
+      "p95": [
+        1.1584465465656855,
+        2.9096831898536424
+      ],
+      "ratio_20mm_over_3mm_centre": 1.9826686555702318
+    },
+    {
+      "device": "E",
+      "p68": [
+        1.4274452633278578,
+        2.2912250188827747
+      ],
+      "p95": [
+        1.160240630237859,
+        2.7972513162607755
+      ],
+      "ratio_20mm_over_3mm_centre": 1.9714825990130649
+    }
+  ],
+  "reference": {
+    "doi": "10.1088/1361-6560/ace8ee",
+    "kinetics_doi": "10.1088/1361-6560/acbde4"
+  },
+  "run_head": "a1075aa6900645bcca7c6c073843c813f6881136",
+  "sealed_answer_sha256": "1b68166c574d24c19db39aca3667e858f6e25c936f3230616a0eaa0851480588",
+  "secondary_not_a_criterion": [
+    {
+      "best_threshold_spe_centre": 1.0,
+      "ctr_fwhm_ps_centre": 59.87501850379182,
+      "device": "F",
+      "geom": "G2x2x3",
+      "id": "F3",
+      "intervals": "ÖLÇÜLMEDİ",
+      "mean_pe_centre": 8695.586958333333,
+      "sipm": "Broadcom AFBR-S4N33C013, 37 V",
+      "status": "GİRDİ EKSİK"
+    },
+    {
+      "best_threshold_spe_centre": 0.5,
+      "ctr_fwhm_ps_centre": 117.34814019405871,
+      "device": "F",
+      "geom": "G3x3x20",
+      "id": "F20",
+      "intervals": "ÖLÇÜLMEDİ",
+      "mean_pe_centre": 5144.056416666666,
+      "sipm": "Broadcom AFBR-S4N33C013, 37 V",
+      "status": "GİRDİ EKSİK"
+    }
+  ],
+  "seed": 20261227,
+  "split_note": "ortak = on noktanın hepsinde (all_points) ya da aynı kristaldeki beş noktada (same_crystal) aynı çekiliş; özgü = SiPM (3 ve 20 mm noktasında aynı çekiliş; pde_factor ve pencere dahil) ve tek nokta. Üç ayrı çekiliş kümesi: hepsi, yalnız ortak, yalnız özgü.",
+  "status": "MÜHÜR AÇILMADI",
+  "step": "1 (öngörü kilidi)",
+  "task": "KS.6"
+}

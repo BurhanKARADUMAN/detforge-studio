@@ -1,0 +1,60 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "v_opt_uq",
+  "title": "Optimization & UQ benchmark (E6.4): v1 GP+EI convergence vs random search on Branin/Hartmann-6D, v2 Ishigami Sobol S_i/S_Ti vs analytic exact values, v3 real detector design Pareto (LYSO thickness + SiPM V_ov + TIA BW -> CTR and energy resolution + uncertainty band)",
+  "reference": {
+    "kind": "analytic+detector-physics",
+    "description": "v1 references: Branin global minimum 0.397887 = 10/(8*pi) at the three published minima; Hartmann-6D published global minimum -3.32237 (Hartmann & Rego 1994). v2 reference: Ishigami (A=7, B=0.1) closed-form variance decomposition (Sobol 1993): V1 = a*pi^4/8, V2 = b*pi^4/5, V13 = a^2*b*pi^8/50; S_first = [V2/V, (V1+V13)/V, (V1+V2)/V], S_Ti = 1 - S_i, V = V1+V2+V13. v3 reference: the real DetForge LOD-0 chain (df-engine-lod0 transport -> SiPM sensor response with V_ov-dependent gain/crosstalk/PDE -> behavioral TIA with BW-dependent Johnson noise -> MCA photopeak); CTR = photopeak FWHM as percent of TIA full scale (rail), energy resolution = FWHM/mean; the two objectives are not collinear because the peak mean varies across the design space, giving a non-degenerate Pareto front; uncertainty bands from df-opt confidence_intervals over MC replicates."
+  },
+  "input": {
+    "project": "examples/lyso_sipm_tia.dfproj.json",
+    "library": "library/",
+    "note": "Deterministic fixed seeds in crates/df-opt/tests/v_opt_uq_benchmark.rs; v3 uses the committed library/ components (scint.lyso_ce, hamamatsu.s14160_3050hs) with no downloads and no Geant4."
+  },
+  "metrics": [
+    "v1_bo_branin_f_min",
+    "v1_bo_branin_regret_vs_global",
+    "v1_random_branin_f_min",
+    "v1_bo_branin_improves_random",
+    "v1_bo_hartmann6_f_min",
+    "v1_bo_hartmann6_regret_vs_global",
+    "v1_random_hartmann6_f_min",
+    "v1_bo_hartmann6_improves_random",
+    "v2_ishigami_s_first_max_abs_err",
+    "v2_ishigami_s_total_max_abs_err",
+    "v2_ishigami_n_samples",
+    "v3_ctr_pct_at_design",
+    "v3_resolution_pct_at_design",
+    "v3_pareto_front_size",
+    "v3_pareto_spread",
+    "v3_resolution_band_ci95_rel_halfwidth",
+    "v3_ctr_band_ci95_rel_halfwidth",
+    "v3_bo_design_found",
+    "v3_bo_n_objective_evals",
+    "v3_design_space_evaluations"
+  ],
+  "acceptance": {
+    "v1_bo_branin_max_regret": 2.0,
+    "v1_random_branin_f_min_max": 2.0,
+    "v1_bo_branin_wins_by_at_least": -1.0,
+    "v1_bo_hartmann6_max_regret": 0.5,
+    "v1_random_hartmann6_f_min_max": -1.0,
+    "v1_bo_hartmann6_wins_by_at_least": 0.5,
+    "v1_bo_branin_n_objective_evals": 64,
+    "v1_bo_hartmann6_n_objective_evals": 256,
+    "v2_ishigami_s_first_max_abs_err": 0.02,
+    "v2_ishigami_s_total_max_abs_err": 0.02,
+    "v2_ishigami_n_samples": 65536,
+    "v3_ctr_pct_max": 25.0,
+    "v3_resolution_pct_max": 20.0,
+    "v3_pareto_front_min_size": 2,
+    "v3_pareto_front_max_size": 200,
+    "v3_resolution_band_ci95_rel_halfwidth_max": 0.5,
+    "v3_ctr_band_ci95_rel_halfwidth_max": 0.5,
+    "v3_bo_design_max_regret": 1.0,
+    "v3_bo_resolution_pct_max": 20.0,
+    "v3_bo_n_objective_evals": 64,
+    "origin": "criteria written 2026-12-13 before any benchmark run (E6.4); tolerances set from analytic minima and MC variance bounds; they are not relaxed after seeing results"
+  },
+  "status": "run"
+}

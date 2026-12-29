@@ -16,18 +16,168 @@ use df_multiphysics::{
 };
 use df_orchestrator::{HardwareSummary, Orchestrator, RunOptions, StageStatus, SweepRequest};
 use df_schema::{ComponentCategory, ComponentManifest, FidelityLevel, ProjectFile};
+use df_server::perf_bench::{format_markdown_table, run_suite, AllocProbe, BenchConfig, ALL_OPS};
 use df_spice_bridge::{
     detect_spice_engine, generate_pwl_pulse, list_available_spice_engines, run_single_spice_pulse,
     SpiceSimParams,
 };
 use df_spice_chain::{run_spice_chain, ChainConfig};
+use std::alloc::{GlobalAlloc, Layout, System};
 use std::collections::BTreeMap;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 mod batch;
+
+struct TrackingAlloc {
+    enabled: AtomicBool,
+    live_bytes: AtomicU64,
+    window_peak_bytes: AtomicU64,
+    window_alloc_bytes: AtomicU64,
+    window_alloc_count: AtomicU64,
+}
+
+impl TrackingAlloc {
+    const fn new() -> Self {
+        Self {
+            enabled: AtomicBool::new(false),
+            live_bytes: AtomicU64::new(0),
+            window_peak_bytes: AtomicU64::new(0),
+            window_alloc_bytes: AtomicU64::new(0),
+            window_alloc_count: AtomicU64::new(0),
+        }
+    }
+
+    fn enable(&self) {
+        self.live_bytes.store(0, Ordering::Relaxed);
+        self.window_peak_bytes.store(0, Ordering::Relaxed);
+        self.window_alloc_bytes.store(0, Ordering::Relaxed);
+        self.window_alloc_count.store(0, Ordering::Relaxed);
+        self.enabled.store(true, Ordering::Release);
+    }
+
+    fn disable(&self) {
+        self.enabled.store(false, Ordering::Release);
+    }
+
+    fn reset_window(&self) {
+        let cur = self.live_bytes.load(Ordering::Relaxed);
+        self.window_peak_bytes.store(cur, Ordering::Relaxed);
+        self.window_alloc_bytes.store(0, Ordering::Relaxed);
+        self.window_alloc_count.store(0, Ordering::Relaxed);
+    }
+
+    fn sample_window(&self) -> (u64, u64, u64) {
+        (
+            self.window_peak_bytes.load(Ordering::Relaxed),
+            self.window_alloc_bytes.load(Ordering::Relaxed),
+            self.window_alloc_count.load(Ordering::Relaxed),
+        )
+    }
+
+    fn record_alloc(&self, size: usize) {
+        let sz = size as u64;
+        let cur = self
+            .live_bytes
+            .fetch_add(sz, Ordering::Relaxed)
+            .saturating_add(sz);
+        self.window_peak_bytes.fetch_max(cur, Ordering::Relaxed);
+        self.window_alloc_bytes.fetch_add(sz, Ordering::Relaxed);
+        self.window_alloc_count.fetch_add(1, Ordering::Relaxed);
+    }
+
+    fn record_dealloc(&self, size: usize) {
+        let sz = size as u64;
+        // Explicit CAS loop: `fetch_update` is deprecated on newer toolchains
+        // and its replacement `try_update` is missing on older ones.
+        let mut cur = self.live_bytes.load(Ordering::Relaxed);
+        loop {
+            match self.live_bytes.compare_exchange_weak(
+                cur,
+                cur.saturating_sub(sz),
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            ) {
+                Ok(_) => break,
+                Err(actual) => cur = actual,
+            }
+        }
+    }
+}
+
+unsafe impl GlobalAlloc for TrackingAlloc {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        let ptr = System.alloc(layout);
+        if self.enabled.load(Ordering::Relaxed) && !ptr.is_null() {
+            self.record_alloc(layout.size());
+        }
+        ptr
+    }
+
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        System.dealloc(ptr, layout);
+        if self.enabled.load(Ordering::Relaxed) {
+            self.record_dealloc(layout.size());
+        }
+    }
+
+    unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
+        let ptr = System.alloc_zeroed(layout);
+        if self.enabled.load(Ordering::Relaxed) && !ptr.is_null() {
+            self.record_alloc(layout.size());
+        }
+        ptr
+    }
+
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+        let out = System.realloc(ptr, layout, new_size);
+        if self.enabled.load(Ordering::Relaxed) && !out.is_null() {
+            if new_size >= layout.size() {
+                let diff = (new_size - layout.size()) as u64;
+                let cur = self
+                    .live_bytes
+                    .fetch_add(diff, Ordering::Relaxed)
+                    .saturating_add(diff);
+                self.window_peak_bytes.fetch_max(cur, Ordering::Relaxed);
+            } else {
+                self.record_dealloc(layout.size() - new_size);
+            }
+            self.window_alloc_bytes
+                .fetch_add(new_size as u64, Ordering::Relaxed);
+            self.window_alloc_count.fetch_add(1, Ordering::Relaxed);
+        }
+        out
+    }
+}
+
+#[global_allocator]
+static PERF_ALLOC: TrackingAlloc = TrackingAlloc::new();
+
+struct PerfAllocGuard;
+
+impl PerfAllocGuard {
+    fn start() -> Self {
+        PERF_ALLOC.enable();
+        Self
+    }
+}
+
+impl Drop for PerfAllocGuard {
+    fn drop(&mut self) {
+        PERF_ALLOC.disable();
+    }
+}
+
+fn perf_reset_probe() {
+    PERF_ALLOC.reset_window();
+}
+
+fn perf_sample_probe() -> (u64, u64, u64) {
+    PERF_ALLOC.sample_window()
+}
 
 const USAGE: &str = "DetForge Studio CLI
 
@@ -66,6 +216,7 @@ Usage:
   df-studio chain-sim | engines | semi-mca | comsol-run | root-inspect
   df-studio calib-datasets | calib-fit | calib-holdout
   df-studio assembly <project.dfproj.json> [--lod auto|0|1|2|3] [--json]
+  df-studio perf [--root DIR] [--iters N] [--warmup N] [--only OPS] [--json] [--out FILE]   (6-op latency & memory benchmark)
 
   --archive writes the run to runs/<run_id>/ (see docs/manual/veri-bicimi.md).
 
@@ -1485,10 +1636,134 @@ fn import_spice_component(cwd: &Path, args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+#[derive(Debug)]
+struct PerfCliArgs {
+    show_help: bool,
+    cfg: BenchConfig,
+    as_json: bool,
+    out_path: Option<PathBuf>,
+}
+
+fn perf_usage() -> String {
+    format!(
+        "DetForge Studio performance benchmark (df-studio perf)\n\n\
+         Usage:\n  \
+         df-studio perf [--root DIR] [--iters N] [--warmup N] [--only OPS] [--json] [--out FILE]\n\n\
+         Operations ({}):\n  {}\n",
+        ALL_OPS.len(),
+        ALL_OPS.join(", ")
+    )
+}
+
+fn parse_perf_args(default_root: PathBuf, args: &[String]) -> Result<PerfCliArgs, DfError> {
+    let mut cfg = BenchConfig::default_for(default_root);
+    let mut as_json = false;
+    let mut out_path: Option<PathBuf> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "-h" | "--help" => {
+                return Ok(PerfCliArgs {
+                    show_help: true,
+                    cfg,
+                    as_json,
+                    out_path,
+                });
+            }
+            "--root" => {
+                let v = args
+                    .get(i + 1)
+                    .ok_or_else(|| bad("--root requires a path"))?;
+                cfg.root = PathBuf::from(v);
+                i += 1;
+            }
+            "--iters" => {
+                let n = args
+                    .get(i + 1)
+                    .and_then(|s| s.parse::<usize>().ok())
+                    .ok_or_else(|| bad("--iters requires a positive integer"))?;
+                if n == 0 {
+                    return Err(bad("--iters must be >= 1"));
+                }
+                cfg.iterations = n;
+                i += 1;
+            }
+            "--warmup" => {
+                let n = args
+                    .get(i + 1)
+                    .and_then(|s| s.parse::<usize>().ok())
+                    .ok_or_else(|| bad("--warmup requires a non-negative integer"))?;
+                cfg.warmup = n;
+                i += 1;
+            }
+            "--only" => {
+                let v = args
+                    .get(i + 1)
+                    .ok_or_else(|| bad("--only requires a comma-separated list of operations"))?;
+                cfg.only = Some(v.split(',').map(str::to_string).collect());
+                i += 1;
+            }
+            "--json" => as_json = true,
+            "--out" => {
+                let v = args
+                    .get(i + 1)
+                    .ok_or_else(|| bad("--out requires a file path"))?;
+                out_path = Some(PathBuf::from(v));
+                i += 1;
+            }
+            other => {
+                return Err(bad(format!(
+                    "unknown perf flag '{other}'\n\n{}",
+                    perf_usage()
+                )));
+            }
+        }
+        i += 1;
+    }
+    Ok(PerfCliArgs {
+        show_help: false,
+        cfg,
+        as_json,
+        out_path,
+    })
+}
+
+fn run_perf_cli(args: &[String]) -> Result<(), CliFailure> {
+    let root = env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let parsed = parse_perf_args(root, args)?;
+    if parsed.show_help {
+        print!("{}", perf_usage());
+        return Ok(());
+    }
+    let _alloc_guard = PerfAllocGuard::start();
+    let probe = AllocProbe {
+        reset: perf_reset_probe,
+        sample: perf_sample_probe,
+    };
+    let report = run_suite(&parsed.cfg, Some(probe))?;
+    let rendered = if parsed.as_json {
+        let s = serde_json::to_string_pretty(&report)
+            .map_err(|e| format!("JSON serialization error: {e}"))?;
+        format!("{s}\n")
+    } else {
+        format_markdown_table(&report)
+    };
+    if let Some(path) = parsed.out_path {
+        fs::write(&path, rendered)
+            .map_err(|e| format!("cannot write '{}': {e}", path.display()))?;
+    } else {
+        print!("{rendered}");
+    }
+    Ok(())
+}
+
 fn run_cli(mut args: Vec<String>) -> Result<(), CliFailure> {
     if args.is_empty() || args[0] == "-h" || args[0] == "--help" {
         print_usage();
         return Ok(());
+    }
+    if args[0] == "perf" {
+        return run_perf_cli(&args[1..]);
     }
 
     let cwd = env::current_dir().map_err(|e| format!("cwd error: {e}"))?;
@@ -2687,5 +2962,46 @@ mod tests {
         assert_eq!(e.path.as_deref(), Some("parameters.Nope"));
         let e = load_project("does/not/exist.json", &[]).unwrap_err();
         assert_eq!(e.kind, ErrorKind::NotFound);
+    }
+
+    #[test]
+    fn perf_cli_args_parser_handles_flags_and_rejects_bad_input() {
+        let root = PathBuf::from(".");
+        let args: Vec<String> = [
+            "--root",
+            "custom_root",
+            "--iters",
+            "3",
+            "--warmup",
+            "0",
+            "--only",
+            "project_open,mca",
+            "--json",
+            "--out",
+            "perf.json",
+        ]
+        .map(String::from)
+        .to_vec();
+        let parsed = parse_perf_args(root.clone(), &args).unwrap();
+        assert!(!parsed.show_help);
+        assert_eq!(parsed.cfg.root, PathBuf::from("custom_root"));
+        assert_eq!(parsed.cfg.iterations, 3);
+        assert_eq!(parsed.cfg.warmup, 0);
+        assert_eq!(
+            parsed.cfg.only,
+            Some(vec!["project_open".to_string(), "mca".to_string()])
+        );
+        assert!(parsed.as_json);
+        assert_eq!(parsed.out_path, Some(PathBuf::from("perf.json")));
+
+        let help = parse_perf_args(root.clone(), &["--help".to_string()]).unwrap();
+        assert!(help.show_help);
+
+        let bad_iters =
+            parse_perf_args(root.clone(), &["--iters".to_string(), "0".to_string()]).unwrap_err();
+        assert_eq!(bad_iters.kind, ErrorKind::BadRequest);
+
+        let bad_flag = parse_perf_args(root, &["--nope".to_string()]).unwrap_err();
+        assert_eq!(bad_flag.kind, ErrorKind::BadRequest);
     }
 }

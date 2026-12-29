@@ -39,13 +39,18 @@ pub enum Miss {
     BadArtifact,
 }
 
+/// Numbers the temp files of this process: two threads that write the same entry at the
+/// same time must not share one, or the first rename takes the file away from the second.
+static TMP_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 /// Writes `bytes` to `path` via a sibling temp file and rename.
 pub fn atomic_write(path: &Path, bytes: &[u8]) -> Result<(), String> {
     let name = path
         .file_name()
         .and_then(|n| n.to_str())
         .ok_or_else(|| format!("bad cache path '{}'", path.display()))?;
-    let tmp = path.with_file_name(format!(".{name}.{}.tmp", std::process::id()));
+    let seq = TMP_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let tmp = path.with_file_name(format!(".{name}.{}-{seq}.tmp", std::process::id()));
     fs::write(&tmp, bytes).map_err(|e| format!("Failed writing '{}': {e}", tmp.display()))?;
     fs::rename(&tmp, path).map_err(|e| {
         let _ = fs::remove_file(&tmp);
@@ -377,6 +382,25 @@ mod tests {
     }
 
     const KEY: &str = "0123456789abcdef0123456789abcdef";
+
+    #[test]
+    fn parallel_writes_of_one_entry_all_succeed() {
+        let dir = std::env::temp_dir().join(format!("df_cache_parallel_{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("artifact.json");
+        let body = vec![b'x'; 64 * 1024];
+        std::thread::scope(|s| {
+            let jobs: Vec<_> = (0..8)
+                .map(|_| s.spawn(|| (0..40).try_for_each(|_| atomic_write(&path, &body))))
+                .collect();
+            for j in jobs {
+                j.join().unwrap().unwrap();
+            }
+        });
+        assert_eq!(fs::read(&path).unwrap(), body);
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 1, "temp files left");
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn round_trip_and_every_corruption_is_a_miss() {

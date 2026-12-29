@@ -1,0 +1,46 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "k_currie_mda_mc",
+  "title": "ROI net area, Currie L_C/L_D/MDA, scaled background subtraction and energy calibration (df-academic spectroscopy) vs Monte Carlo Poisson spectra and ENSDF energies",
+  "reference": {
+    "kind": "analytic + Monte Carlo",
+    "source": "L.A. Currie, Anal. Chem. 40 (1968) 586 (alpha = beta = 0.05, k = 1.645; paired blank L_C = 2.33 sqrt(B), L_D = 2.71 + 4.65 sqrt(B)); Poisson spectra drawn with df_core::Rng; line energies from benchmark j (ENSDF via LiveChart)",
+    "role": "reference only; nothing is fitted to it"
+  },
+  "input": {
+    "program": "cargo test -p df-academic currie_mda_monte_carlo -- --nocapture",
+    "engine": "df_academic::spectroscopy::{analyze_roi_and_currie_mda, subtract_scaled_background, fit_energy_calibration}",
+    "spectra": "256 bins, linear continuum B(x) = 200 - 0.4 x counts/bin, Gaussian peak sigma = 3 bins at bin 128, ROI +-7 bins (15 bins), 8 sideband bins per side; 20000 trials per case, fixed seeds"
+  },
+  "metrics": [
+    "k1 false-positive rate: blank spectra (no peak), fraction with net > L_C; Currie alpha = 0.05",
+    "k2 detection probability: peak with true net area = mean L_D over the blank trials, fraction with net > L_C; Currie 1 - beta = 0.95",
+    "k3 net area bias and pull: peak area 2000 counts, mean(net) - 2000 and std(net)/mean(net_sigma)",
+    "k4 analytic L_C, L_D: equal ROI and total sideband width, expected B -> L_C = 1.645 sqrt(2B), L_D = 2.706 + 2 L_C",
+    "k5 MDA: MDA = L_D / (eps I_gamma T) with Cs-137 I_gamma = 0.851 (benchmark j)",
+    "k6 scaled background subtraction: blank with external background (alpha = 0.5, both spectra Poisson), false-positive rate with the bg-aware L_C",
+    "k7 energy calibration: synthetic Ba-133/Cs-137/Co-60 peak positions (ENSDF energies, quadratic ADC nonlinearity, 0.05 mV centroid noise), residual at each line",
+    "k8 asymmetric sidebands: ROI 3 bins from the spectrum edge on a sloped continuum (left sideband truncated), continuum bias"
+  ],
+  "acceptance": {
+    "k1": "|rate - 0.05| <= 0.01",
+    "k2": "|rate - 0.95| <= 0.015",
+    "k3": "|bias| <= 0.5 % of 2000 (10 counts) and pull ratio in [0.95, 1.05]",
+    "k4": "relative difference <= 1e-9 for an expected-value spectrum",
+    "k5": "relative difference <= 1e-12",
+    "k6": "|rate - 0.05| <= 0.015",
+    "k7": "|residual| <= 0.2 keV at every line for the quadratic fit; linear fit reported only",
+    "k8": "|continuum bias| <= 1 % of the true continuum under the ROI",
+    "origin": "binomial MC error with 20000 trials is 0.0015 (k1) and 0.0015 (k2); the tolerances add a margin for the discrete Poisson distribution at B ~ 3000 and for the Gaussian approximation in Currie's formula. k8 tolerance = the statistical error of the continuum estimate in one spectrum (~1 %).",
+    "written": "2026-12-08, before the first run"
+  },
+  "status": "run 2026-12-08: k1, k2, k4-k8 PASS; k3 FAIL (sideband leakage, S7), see results.json; rerun r2 2026-12-08 (sideband gap 2 sigma): k3 PASS, see results_r2.json",
+  "rerun_r2": {
+    "decision": "K13 / S7 (b): rerun k3 only, with the new optional sideband_gap_bins",
+    "change": "sideband_gap_bins = 6 (= 2 sigma of the peak), everything else as in the first run (same spectra, seeds, ROI +-7 bins, 8 sideband bins per side, 20000 trials). The bands then cover bins 113-120 and 136-143 -> 107-114 and 142-149, i.e. they start 4.3 sigma from the peak centre.",
+    "gap_choice": "fixed before the run from the peak width alone (2 sigma beyond the ROI edge), not tuned on the result",
+    "acceptance": "unchanged: k3 |bias| <= 10 counts and pull ratio in [0.95, 1.05]",
+    "output": "results_r2.json (results.json of the first run is kept)",
+    "written": "2026-12-08, before the rerun"
+  }
+}

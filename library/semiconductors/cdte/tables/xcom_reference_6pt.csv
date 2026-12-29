@@ -1,0 +1,9 @@
+# Independent NIST XCOM exact evaluations (accessed 2026-12-22, NOT part of standard grid)
+# Material: CadmiumTelluride (cdte), density = 5.8500 g/cm^3
+energy_kev,mu_rayleigh_cm2_g,mu_compton_cm2_g,mu_pe_cm2_g,mu_total_with_coh_cm2_g
+59.5,2.391000e-01,1.117000e-01,6.341000e+00,6.691000e+00
+122,6.881000e-02,1.076000e-01,8.268000e-01,1.003000e+00
+356,9.403000e-03,8.138000e-02,3.981000e-02,1.306000e-01
+511,4.666000e-03,7.102000e-02,1.554000e-02,9.122000e-02
+661.7,2.815000e-03,6.381000e-02,8.311000e-03,7.494000e-02
+1332,7.051000e-04,4.575000e-02,1.935000e-03,4.873000e-02

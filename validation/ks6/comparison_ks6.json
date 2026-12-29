@@ -1,0 +1,359 @@
+{
+  "K1": {
+    "limit_max": 0.25,
+    "limit_median": 0.15,
+    "max_abs_rel_dev": 0.15883475808022587,
+    "median_abs_rel_dev": 0.07152014929764866,
+    "status": "PASS"
+  },
+  "K2": {
+    "limit": 0.8,
+    "note": "Weak test: 3 mm and 20 mm are two separate clusters. Ties share their mean rank. within_cluster enters no criterion.",
+    "spearman": 0.9483326481409007,
+    "status": "PASS",
+    "within_cluster": {
+      "20mm": {
+        "measured_order_fast_to_slow": [
+          "B20",
+          "A20",
+          "C20",
+          "E20",
+          "D20"
+        ],
+        "measured_ps": {
+          "A20": 107,
+          "B20": 106,
+          "C20": 108,
+          "D20": 115,
+          "E20": 113
+        },
+        "predicted_order_fast_to_slow": [
+          "B20",
+          "A20",
+          "C20",
+          "E20",
+          "D20"
+        ],
+        "spearman": 1.0
+      },
+      "3mm": {
+        "measured_order_fast_to_slow": [
+          "B3",
+          "C3",
+          "D3",
+          "A3",
+          "E3"
+        ],
+        "measured_ps": {
+          "A3": 66,
+          "B3": 63,
+          "C3": 64,
+          "D3": 64,
+          "E3": 69
+        },
+        "predicted_order_fast_to_slow": [
+          "B3",
+          "C3",
+          "A3",
+          "E3",
+          "D3"
+        ],
+        "spearman": 0.5642880936468347
+      }
+    }
+  },
+  "K3": {
+    "failing": [
+      "A",
+      "B",
+      "C",
+      "E"
+    ],
+    "limit_abs_rel_dev": 0.15,
+    "ratio_20mm_over_3mm": {
+      "A": {
+        "measured": 1.621212121212121,
+        "predicted": 1.9861139707090976,
+        "rel_dev": 0.2250796454841164
+      },
+      "B": {
+        "measured": 1.6825396825396826,
+        "predicted": 2.0432290801441217,
+        "rel_dev": 0.21437200046301563
+      },
+      "C": {
+        "measured": 1.6875,
+        "predicted": 2.029443064283569,
+        "rel_dev": 0.2026329269828555
+      },
+      "D": {
+        "measured": 1.796875,
+        "predicted": 1.9826686555702318,
+        "rel_dev": 0.10339820831734636
+      },
+      "E": {
+        "measured": 1.6376811594202898,
+        "predicted": 1.9714825990130649,
+        "rel_dev": 0.20382565780443795
+      }
+    },
+    "status": "FAIL"
+  },
+  "K4": {
+    "limit_half_width": 0.2,
+    "min_covered_p95": 8,
+    "n_covered_p95": 10,
+    "p68_half_width_over_centre": {
+      "A20": 0.17638852815136594,
+      "A3": 0.23509674933275362,
+      "B20": 0.18706615107960528,
+      "B3": 0.2253389931210702,
+      "C20": 0.17989567855134211,
+      "C3": 0.2486852183966534,
+      "D20": 0.18083197977978013,
+      "D3": 0.2616817094162216,
+      "E20": 0.1593212527405206,
+      "E3": 0.2082967093014038
+    },
+    "status": "FAIL",
+    "too_wide": [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+    ]
+  },
+  "blind_note": "Ölçülen değerler verilmedi, aranmadı; web ve makale açılmadı. HAFIZA NOTU: makalenin konusu tanınıyor; özetinde kısa ve uzun LYSO için CTR verildiği biliniyor ve bu düzenek ailesi için bulanık bir CTR mertebesi hatırlanıyor olabilir. Emin olunan bir değer yok, hiçbir sayı yazılmadı; hiçbir girdide, aralıkta ya da seçimde kullanılmadı. Körlük kesin kanıtlanamaz. AÇIK VERİ: KS.1 noktası P9 (standart NUV-HD, 2x2x3 mm LYSO) ve P10/P11 bu düzeneğe yakındır, ölçümleri TM.12'den beri biliniyor; merkeze uygulanmadı.",
+  "criteria": {
+    "K1": "on noktada ortanca |merkez-ölçülen|/ölçülen <= yüzde 15 VE hiçbiri yüzde 25'i aşmaz",
+    "K2": "on nokta üzerinde merkez ile ölçülenin Spearman sıra korelasyonu >= 0,80",
+    "K3": "her SiPM (A-E) için 20 mm / 3 mm CTR merkez oranı ölçülen orandan en çok yüzde 15 sapar",
+    "K4": "yüzde 95 aralıkları on noktanın en az sekizini kapsar VE yüzde 68 aralığın yarı genişliği hiçbir noktada merkezin yüzde 20'sini aşmaz",
+    "on_fail": "model, girdi, aralık ve ölçüt değiştirilmez",
+    "overall": "K1, K2, K3 ve K4 birlikte PASS ise PASS",
+    "secondary": "F3 ve F20 hiçbir ölçüte girmez",
+    "this_step": "karşılaştırma yapılmaz: MÜHÜR AÇILMADI"
+  },
+  "measured_stat_err_ps": 3,
+  "note": "Predictions, intervals, model and criteria unchanged. Deviations use the forecast centre. Post-lock diagnostics are not used.",
+  "overall": "FAIL",
+  "points": [
+    {
+      "device": "A",
+      "geom": "G2x2x3",
+      "id": "A3",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_ps": 66,
+      "p68": [
+        53.01830502984392,
+        79.81096824630669
+      ],
+      "p95": [
+        42.49481162238994,
+        99.51979133965654
+      ],
+      "pred_centre_ps": 56.98220688398522,
+      "rel_dev": -0.13663322903052696,
+      "sipm": "FBK NUV-HD-CHK LF2 maskesiz, 38 V"
+    },
+    {
+      "device": "B",
+      "geom": "G2x2x3",
+      "id": "B3",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_ps": 63,
+      "p68": [
+        51.06544384183564,
+        75.33128379159882
+      ],
+      "p95": [
+        41.61587332419582,
+        91.45058633179038
+      ],
+      "pred_centre_ps": 53.84296701975061,
+      "rel_dev": -0.14534972984522843,
+      "sipm": "FBK NUV-HD-CHK LF2 M0, 38 V"
+    },
+    {
+      "device": "C",
+      "geom": "G2x2x3",
+      "id": "C3",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_ps": 64,
+      "p68": [
+        52.732449969625726,
+        80.6632473228342
+      ],
+      "p95": [
+        43.59397033730953,
+        96.0321344660809
+      ],
+      "pred_centre_ps": 56.156931106091704,
+      "rel_dev": -0.12254795146731712,
+      "sipm": "FBK NUV-HD-CHK LF2 M1, 38 V"
+    },
+    {
+      "device": "D",
+      "geom": "G2x2x3",
+      "id": "D3",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_ps": 64,
+      "p68": [
+        58.61360288190336,
+        91.56089829463644
+      ],
+      "p95": [
+        47.30163843065667,
+        111.57852399182575
+      ],
+      "pred_centre_ps": 62.95299638296135,
+      "rel_dev": -0.016359431516228873,
+      "sipm": "FBK NUV-HD-CHK LF2 M3, 38 V"
+    },
+    {
+      "device": "E",
+      "geom": "G2x2x3",
+      "id": "E3",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_ps": 69,
+      "p68": [
+        54.285583599981685,
+        78.46483295812561
+      ],
+      "p95": [
+        45.44288435073492,
+        91.31034456137075
+      ],
+      "pred_centre_ps": 58.040401692464414,
+      "rel_dev": -0.15883475808022587,
+      "sipm": "FBK NUV-HD standart, 37 V"
+    },
+    {
+      "device": "A",
+      "geom": "G3x3x20",
+      "id": "A20",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_ps": 107,
+      "p68": [
+        100.9600805407154,
+        140.88497378108755
+      ],
+      "p95": [
+        85.74176581009377,
+        171.75400508997612
+      ],
+      "pred_centre_ps": 113.17315717411915,
+      "rel_dev": 0.057693057702048176,
+      "sipm": "FBK NUV-HD-CHK LF2 maskesiz, 38 V"
+    },
+    {
+      "device": "B",
+      "geom": "G3x3x20",
+      "id": "B20",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_ps": 106,
+      "p68": [
+        98.74484131663165,
+        139.90445131735987
+      ],
+      "p95": [
+        81.29837135977607,
+        169.76757546100305
+      ],
+      "pred_centre_ps": 110.01351597599532,
+      "rel_dev": 0.03786335826410678,
+      "sipm": "FBK NUV-HD-CHK LF2 M0, 38 V"
+    },
+    {
+      "device": "C",
+      "geom": "G3x3x20",
+      "id": "C20",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_ps": 108,
+      "p68": [
+        103.26785749737056,
+        144.27230499497412
+      ],
+      "p95": [
+        86.20735595629613,
+        174.12006912705414
+      ],
+      "pred_centre_ps": 113.96729434470801,
+      "rel_dev": 0.05525272541396304,
+      "sipm": "FBK NUV-HD-CHK LF2 M1, 38 V"
+    },
+    {
+      "device": "D",
+      "geom": "G3x3x20",
+      "id": "D20",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_ps": 115,
+      "p68": [
+        114.37522210143135,
+        159.51628487485843
+      ],
+      "p95": [
+        94.34885622407944,
+        195.37672321655603
+      ],
+      "pred_centre_ps": 124.81493270272365,
+      "rel_dev": 0.08534724089324915,
+      "sipm": "FBK NUV-HD-CHK LF2 M3, 38 V"
+    },
+    {
+      "device": "E",
+      "geom": "G3x3x20",
+      "id": "E20",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_ps": 113,
+      "p68": [
+        101.17825858238248,
+        137.6391318330262
+      ],
+      "p95": [
+        86.7063968526454,
+        166.6229167182678
+      ],
+      "pred_centre_ps": 114.42564197642203,
+      "rel_dev": 0.012616300676301135,
+      "sipm": "FBK NUV-HD standart, 37 V"
+    }
+  ],
+  "secondary_not_a_criterion": [
+    {
+      "id": "F3",
+      "measured_ps": 75,
+      "pred_centre_ps": 59.87501850379182,
+      "rel_dev": -0.20166641994944237,
+      "sipm": "Broadcom AFBR-S4N33C013, 37 V",
+      "status": "GİRDİ EKSİK"
+    },
+    {
+      "id": "F20",
+      "measured_ps": 119,
+      "pred_centre_ps": 117.34814019405871,
+      "rel_dev": -0.013881174839842733,
+      "sipm": "Broadcom AFBR-S4N33C013, 37 V",
+      "status": "GİRDİ EKSİK"
+    }
+  ],
+  "sha256": {
+    "KOR_SINAMA_3_MUHUR.json": "1b68166c574d24c19db39aca3667e858f6e25c936f3230616a0eaa0851480588",
+    "criteria_ks6.json": "78a72ee02df60b6f00f6f558273eb763e1b5b144291e3c4a82ced0d6f7ed6547",
+    "predictions_ks6.json": "fba8b276d050df870dda220f4668ca478a9514dacb503efbc80b2fcb80e73dcd"
+  },
+  "source": "Phys. Med. Biol. 2023, DOI 10.1088/1361-6560/ace8ee, Tablo 1, LYSO:Ce,Mg, 511 keV, FWHM",
+  "step": "2 (seal opened)",
+  "task": "KS.7"
+}

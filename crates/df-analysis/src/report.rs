@@ -6,9 +6,10 @@
 //! archived `project.dfproj.json` (re-hashed and checked against the manifest).
 
 use crate::archive::{RunKind, RunManifest};
-use crate::export::{run_file, run_manifest, LookupError};
+use crate::export::{run_file_in_manifest, run_manifest, LookupError};
 use crate::plot::{self, Series, Style};
 use sha2::{Digest, Sha256};
+use std::fmt::Write as _;
 use std::path::Path;
 
 pub const REPORT_MD: &str = "report.md";
@@ -38,6 +39,16 @@ pub struct RunReport {
     pub png: Option<Vec<u8>>,
 }
 
+/// Report metadata and Markdown without rendering the PNG plot.
+#[derive(Debug, Clone)]
+pub struct RunReportSummary {
+    pub manifest: RunManifest,
+    pub provenance: Provenance,
+    pub markdown: String,
+    /// `true` iff [`run_report_png`] would produce a PNG for this run.
+    pub has_png: bool,
+}
+
 fn hex(d: &[u8]) -> String {
     d.iter().map(|b| format!("{b:02x}")).collect()
 }
@@ -45,7 +56,7 @@ fn hex(d: &[u8]) -> String {
 fn provenance(runs_dir: &Path, m: &RunManifest) -> Provenance {
     let entry = m.files.iter().find(|f| f.name == PROJECT_FILE);
     let bytes = entry
-        .and_then(|_| run_file(runs_dir, &m.run_id, PROJECT_FILE).ok())
+        .and_then(|_| run_file_in_manifest(runs_dir, m, PROJECT_FILE).ok())
         .and_then(|p| std::fs::read(p).ok());
     let (mut seed, mut seed_is_default) = (None, false);
     if let Some(b) = &bytes {
@@ -76,8 +87,8 @@ fn provenance(runs_dir: &Path, m: &RunManifest) -> Provenance {
 }
 
 /// Columns of a manifest-listed CSV by header name; empty cells become NaN.
-fn read_csv(runs_dir: &Path, run_id: &str, name: &str, cols: &[&str]) -> Option<Vec<Vec<f64>>> {
-    let text = std::fs::read_to_string(run_file(runs_dir, run_id, name).ok()?).ok()?;
+fn read_csv(runs_dir: &Path, m: &RunManifest, name: &str, cols: &[&str]) -> Option<Vec<Vec<f64>>> {
+    let text = std::fs::read_to_string(run_file_in_manifest(runs_dir, m, name).ok()?).ok()?;
     let mut lines = text.lines();
     let head: Vec<&str> = lines.next()?.split(',').map(str::trim).collect();
     let idx: Vec<usize> = cols
@@ -85,41 +96,42 @@ fn read_csv(runs_dir: &Path, run_id: &str, name: &str, cols: &[&str]) -> Option<
         .map(|c| head.iter().position(|h| h == c))
         .collect::<Option<_>>()?;
     let mut out = vec![Vec::new(); cols.len()];
+    let mut row_vals = vec![f64::NAN; cols.len()];
     for line in lines.filter(|l| !l.trim().is_empty()) {
-        let cells: Vec<&str> = line.split(',').collect();
-        for (k, i) in idx.iter().enumerate() {
-            let v = cells
-                .get(*i)
-                .and_then(|s| s.trim().parse::<f64>().ok())
-                .unwrap_or(f64::NAN);
+        row_vals.fill(f64::NAN);
+        for (cell_idx, cell) in line.split(',').enumerate() {
+            for (k, &want_idx) in idx.iter().enumerate() {
+                if cell_idx == want_idx {
+                    if let Ok(v) = cell.trim().parse::<f64>() {
+                        row_vals[k] = v;
+                    }
+                }
+            }
+        }
+        for (k, &v) in row_vals.iter().enumerate() {
             out[k].push(v);
         }
     }
     Some(out)
 }
 
-/// The plot and its Markdown caption.
-fn plot_for(runs_dir: &Path, m: &RunManifest) -> Option<(Vec<u8>, String)> {
+/// Checks whether a plot can be drawn and produces its caption without rendering PNG bytes.
+fn plot_caption_for(runs_dir: &Path, m: &RunManifest) -> (Option<String>, Option<Vec<f64>>) {
     match m.kind {
         RunKind::Study => {
-            let c = read_csv(
+            let caption = read_csv(
                 runs_dir,
-                &m.run_id,
+                m,
                 "spectrum.csv",
                 &["bin_center_mv", "counts", "fit_counts"],
-            )?;
-            let png = plot::render(&Series {
-                x: &c[0],
-                y: &c[1],
-                style: Style::Bars,
-                overlay: Some(&c[2]),
-            })?;
-            Some((
-                png,
+            )
+            .filter(|c| plot::has_plottable_points(&c[0], &c[1]))
+            .map(|_| {
                 "MCA darbe yüksekliği spektrumu (`spectrum.csv`). Yatay eksen: darbe yüksekliği [mV]; \
                  dikey eksen: olay sayısı; mavi: histogram, turuncu: fotopik Gauss fiti."
-                    .to_string(),
-            ))
+                    .to_string()
+            });
+            (caption, None)
         }
         RunKind::Sweep => {
             let param = m
@@ -128,29 +140,108 @@ fn plot_for(runs_dir: &Path, m: &RunManifest) -> Option<(Vec<u8>, String)> {
                 .and_then(|v| v.as_str())
                 .unwrap_or("?");
             let unit = m.summary.get("unit").and_then(|v| v.as_str()).unwrap_or("");
-            let c = read_csv(
+            let Some(mut c) = read_csv(
                 runs_dir,
-                &m.run_id,
+                m,
                 "sweep.csv",
                 &["value", "resolution_pct", "interaction_eff_pct"],
-            )?;
+            ) else {
+                return (None, None);
+            };
             let (y, what) = if c[1].iter().any(|v| v.is_finite()) {
                 (&c[1], "enerji çözünürlüğü FWHM/ortalama [%]")
             } else {
                 (&c[2], "etkileşim verimi [%]")
             };
-            let png = plot::render(&Series {
+            let caption = plot::has_plottable_points(&c[0], y).then(|| {
+                format!(
+                    "Tarama (`sweep.csv`). Yatay eksen: `{param}` [{unit}]; dikey eksen: {what}."
+                )
+            });
+            (caption, Some(std::mem::take(&mut c[0])))
+        }
+    }
+}
+
+struct RenderedPlot {
+    png: Vec<u8>,
+    caption: String,
+}
+
+struct PlotOutcome {
+    plot: Option<RenderedPlot>,
+    sweep_values: Option<Vec<f64>>,
+}
+
+/// The plot, its Markdown caption, and (for sweeps) the already-parsed sweep values so
+/// `reproduce_command` does not re-read `sweep.csv`.
+fn plot_for(runs_dir: &Path, m: &RunManifest) -> PlotOutcome {
+    match m.kind {
+        RunKind::Study => {
+            let plot = read_csv(
+                runs_dir,
+                m,
+                "spectrum.csv",
+                &["bin_center_mv", "counts", "fit_counts"],
+            )
+            .and_then(|c| {
+                let png = plot::render(&Series {
+                    x: &c[0],
+                    y: &c[1],
+                    style: Style::Bars,
+                    overlay: Some(&c[2]),
+                })?;
+                Some(RenderedPlot {
+                    png,
+                    caption: "MCA darbe yüksekliği spektrumu (`spectrum.csv`). Yatay eksen: darbe yüksekliği [mV]; \
+                     dikey eksen: olay sayısı; mavi: histogram, turuncu: fotopik Gauss fiti."
+                        .to_string(),
+                })
+            });
+            PlotOutcome {
+                plot,
+                sweep_values: None,
+            }
+        }
+        RunKind::Sweep => {
+            let param = m
+                .summary
+                .get("parameter")
+                .and_then(|v| v.as_str())
+                .unwrap_or("?");
+            let unit = m.summary.get("unit").and_then(|v| v.as_str()).unwrap_or("");
+            let Some(mut c) = read_csv(
+                runs_dir,
+                m,
+                "sweep.csv",
+                &["value", "resolution_pct", "interaction_eff_pct"],
+            ) else {
+                return PlotOutcome {
+                    plot: None,
+                    sweep_values: None,
+                };
+            };
+            let (y, what) = if c[1].iter().any(|v| v.is_finite()) {
+                (&c[1], "enerji çözünürlüğü FWHM/ortalama [%]")
+            } else {
+                (&c[2], "etkileşim verimi [%]")
+            };
+            let plot = plot::render(&Series {
                 x: &c[0],
                 y,
                 style: Style::Line,
                 overlay: None,
-            })?;
-            Some((
+            })
+            .map(|png| RenderedPlot {
                 png,
-                format!(
+                caption: format!(
                     "Tarama (`sweep.csv`). Yatay eksen: `{param}` [{unit}]; dikey eksen: {what}."
                 ),
-            ))
+            });
+            PlotOutcome {
+                plot,
+                sweep_values: Some(std::mem::take(&mut c[0])),
+            }
         }
     }
 }
@@ -194,7 +285,7 @@ fn option_flags(m: &RunManifest) -> String {
     s
 }
 
-fn reproduce_command(runs_dir: &Path, m: &RunManifest) -> String {
+fn reproduce_command(runs_dir: &Path, m: &RunManifest, sweep_values: Option<&[f64]>) -> String {
     let flags = option_flags(m);
     match m.kind {
         RunKind::Study => format!("df-studio run {PROJECT_FILE}{flags}"),
@@ -204,9 +295,17 @@ fn reproduce_command(runs_dir: &Path, m: &RunManifest) -> String {
                 .get("parameter")
                 .and_then(|v| v.as_str())
                 .unwrap_or("<KEY>");
-            let values = read_csv(runs_dir, &m.run_id, "sweep.csv", &["value"])
+            let fallback;
+            let vals: Option<&[f64]> = match sweep_values {
+                Some(v) => Some(v),
+                None => {
+                    fallback = read_csv(runs_dir, m, "sweep.csv", &["value"]);
+                    fallback.as_ref().map(|c| c[0].as_slice())
+                }
+            };
+            let values = vals
                 .map(|c| {
-                    c[0].iter()
+                    c.iter()
                         .map(|v| format!("{v}"))
                         .collect::<Vec<_>>()
                         .join(",")
@@ -218,9 +317,19 @@ fn reproduce_command(runs_dir: &Path, m: &RunManifest) -> String {
     }
 }
 
-fn markdown(runs_dir: &Path, m: &RunManifest, p: &Provenance, plot: Option<&str>) -> String {
-    let mut t = format!("# DetForge koşu raporu — {}\n\n", m.run_id);
-    t.push_str("## Yeniden üretilebilirlik\n\n| Alan | Değer |\n|---|---|\n");
+fn markdown(
+    runs_dir: &Path,
+    m: &RunManifest,
+    p: &Provenance,
+    plot: Option<&str>,
+    sweep_values: Option<&[f64]>,
+) -> String {
+    let mut t = String::with_capacity(2048 + m.files.len() * 140);
+    let _ = write!(
+        t,
+        "# DetForge koşu raporu — {}\n\n## Yeniden üretilebilirlik\n\n| Alan | Değer |\n|---|---|\n",
+        m.run_id
+    );
     let seed = match (p.seed, p.seed_is_default) {
         (Some(s), false) => s.to_string(),
         (Some(s), true) => format!("{s} (projede yok; şema varsayılanı)"),
@@ -267,31 +376,35 @@ fn markdown(runs_dir: &Path, m: &RunManifest, p: &Provenance, plot: Option<&str>
         ("Arşiv şeması", cell(&m.schema)),
     ];
     for (k, v) in rows {
-        t.push_str(&format!("| {k} | {v} |\n"));
+        let _ = writeln!(t, "| {k} | {v} |");
     }
-    t.push_str(&format!(
+    let _ = write!(
+        t,
         "\nAynı sonucu yeniden üretmek için arşivdeki proje dosyasıyla (geçersiz kılmalar uygulanmış \
          hâli) depo kökünden:\n\n```\n{}\n```\n",
-        reproduce_command(runs_dir, m)
-    ));
+        reproduce_command(runs_dir, m, sweep_values)
+    );
     if p.run_version != p.report_version && !p.run_version.is_empty() {
-        t.push_str(&format!(
+        let _ = writeln!(
+            t,
             "\n> Not: koşu {} sürümüyle yazıldı, rapor {} sürümüyle oluşturuldu; yeniden üretimde \
-             sonuçlar sürüm farkı kadar değişebilir.\n",
+             sonuçlar sürüm farkı kadar değişebilir.",
             p.run_version, p.report_version
-        ));
+        );
     }
 
     if let Some(obj) = m.summary.as_object().filter(|o| !o.is_empty()) {
         t.push_str("\n## Özet\n\n| Büyüklük | Değer |\n|---|---|\n");
         for (k, v) in obj {
-            t.push_str(&format!("| `{}` | {} |\n", cell(k), json_cell(v)));
+            let _ = writeln!(t, "| `{}` | {} |", cell(k), json_cell(v));
         }
     }
 
     t.push_str("\n## Grafik\n\n");
     match plot {
-        Some(caption) => t.push_str(&format!("![{REPORT_PNG}]({REPORT_PNG})\n\n{caption}\n")),
+        Some(caption) => {
+            let _ = writeln!(t, "![{REPORT_PNG}]({REPORT_PNG})\n\n{caption}");
+        }
         None => t.push_str("Bu koşuda çizilecek spektrum veya tarama tablosu yok.\n"),
     }
 
@@ -299,54 +412,93 @@ fn markdown(runs_dir: &Path, m: &RunManifest, p: &Provenance, plot: Option<&str>
         "\n## Dosyalar\n\n| Dosya | Biçim | Bayt | Satır | SHA-256 |\n|---|---|---:|---:|---|\n",
     );
     for f in &m.files {
-        t.push_str(&format!(
-            "| `{}` | {} | {} | {} | `{}` |\n",
+        let _ = writeln!(
+            t,
+            "| `{}` | {} | {} | {} | `{}` |",
             cell(&f.name),
             cell(&f.format),
             f.bytes,
             f.rows.map(|r| r.to_string()).unwrap_or_else(|| "—".into()),
             f.sha256
-        ));
+        );
     }
     if !m.truncated.is_empty() || !m.skipped.is_empty() {
         t.push_str("\n## Sınırlar\n\n");
         for tr in &m.truncated {
-            t.push_str(&format!(
-                "- `{}` kısaltıldı: {} / {} satır yazıldı.\n",
+            let _ = writeln!(
+                t,
+                "- `{}` kısaltıldı: {} / {} satır yazıldı.",
                 cell(&tr.file),
                 tr.rows_written,
                 tr.rows_total
-            ));
+            );
         }
         for s in &m.skipped {
-            t.push_str(&format!(
-                "- `{}` arşive alınmadı ({} B): {}\n",
+            let _ = writeln!(
+                t,
+                "- `{}` arşive alınmadı ({} B): {}",
                 cell(&s.name),
                 s.bytes,
                 cell(&s.reason)
-            ));
+            );
         }
     }
     t
 }
 
+/// Builds report parts from an already-loaded manifest without re-reading `manifest.json`.
+pub(crate) fn build_report_parts(
+    runs_dir: &Path,
+    m: &RunManifest,
+) -> (Provenance, String, Option<Vec<u8>>) {
+    let provenance = provenance(runs_dir, m);
+    let outcome = plot_for(runs_dir, m);
+    let markdown = markdown(
+        runs_dir,
+        m,
+        &provenance,
+        outcome.plot.as_ref().map(|p| p.caption.as_str()),
+        outcome.sweep_values.as_deref(),
+    );
+    (provenance, markdown, outcome.plot.map(|p| p.png))
+}
+
 /// Builds the report of `run_id`.
 pub fn run_report(runs_dir: &Path, run_id: &str) -> Result<RunReport, LookupError> {
     let m = run_manifest(runs_dir, run_id)?;
-    let provenance = provenance(runs_dir, &m);
-    let plot = plot_for(runs_dir, &m);
-    let markdown = markdown(
-        runs_dir,
-        &m,
-        &provenance,
-        plot.as_ref().map(|(_, c)| c.as_str()),
-    );
+    let (provenance, markdown, png) = build_report_parts(runs_dir, &m);
     Ok(RunReport {
         manifest: m,
         provenance,
         markdown,
-        png: plot.map(|(p, _)| p),
+        png,
     })
+}
+
+/// Builds provenance and Markdown of `run_id` without rasterizing or encoding the PNG plot.
+pub fn run_report_summary(runs_dir: &Path, run_id: &str) -> Result<RunReportSummary, LookupError> {
+    let m = run_manifest(runs_dir, run_id)?;
+    let provenance = provenance(runs_dir, &m);
+    let (caption, sweep_values) = plot_caption_for(runs_dir, &m);
+    let markdown = markdown(
+        runs_dir,
+        &m,
+        &provenance,
+        caption.as_deref(),
+        sweep_values.as_deref(),
+    );
+    Ok(RunReportSummary {
+        manifest: m,
+        provenance,
+        markdown,
+        has_png: caption.is_some(),
+    })
+}
+
+/// Renders only the PNG plot of `run_id`, skipping provenance hashing and Markdown generation.
+pub fn run_report_png(runs_dir: &Path, run_id: &str) -> Result<Option<Vec<u8>>, LookupError> {
+    let m = run_manifest(runs_dir, run_id)?;
+    Ok(plot_for(runs_dir, &m).plot.map(|p| p.png))
 }
 
 #[cfg(test)]
@@ -537,6 +689,79 @@ mod tests {
         );
         let r = run_report(&d, "e1").unwrap();
         assert_eq!(r.provenance.seed, Some(expected));
+        let sum = run_report_summary(&d, "e1").unwrap();
+        assert_eq!(sum.provenance, r.provenance);
+        assert_eq!(sum.markdown, r.markdown);
+        assert_eq!(sum.has_png, r.png.is_some());
+        assert_eq!(run_report_png(&d, "e1").unwrap(), r.png);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn split_summary_and_png_match_full_report_byte_for_byte() {
+        let d = tmp("split");
+        let proj = br#"{"source":{"seed":77,"events":10}}"#.to_vec();
+        write_run(
+            &d,
+            "s1",
+            RunKind::Study,
+            &[
+                ("project.dfproj.json", "json", proj.clone()),
+                ("spectrum.csv", "csv", spectrum()),
+            ],
+            serde_json::json!({"resolution_pct": 8.5}),
+        );
+        let full = run_report(&d, "s1").unwrap();
+        let sum = run_report_summary(&d, "s1").unwrap();
+        let png = run_report_png(&d, "s1").unwrap();
+        assert_eq!(sum.manifest, full.manifest);
+        assert_eq!(sum.provenance, full.provenance);
+        assert_eq!(sum.markdown, full.markdown);
+        assert!(sum.has_png);
+        assert_eq!(png, full.png);
+
+        let csv = b"value,interaction_eff_pct,resolution_pct\n10,50,\n20,60,\n".to_vec();
+        write_run(
+            &d,
+            "w1",
+            RunKind::Sweep,
+            &[
+                ("project.dfproj.json", "json", proj),
+                ("sweep.csv", "csv", csv),
+            ],
+            serde_json::json!({"parameter": "crystal_z", "unit": "mm"}),
+        );
+        let full_w = run_report(&d, "w1").unwrap();
+        let sum_w = run_report_summary(&d, "w1").unwrap();
+        let png_w = run_report_png(&d, "w1").unwrap();
+        assert_eq!(sum_w.markdown, full_w.markdown);
+        assert_eq!(sum_w.has_png, full_w.png.is_some());
+        assert_eq!(png_w, full_w.png);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn summary_matches_full_report_when_spectrum_lacks_fit_counts() {
+        let d = tmp("no_fit_col");
+        let proj = br#"{"source":{"seed":7,"events":10}}"#.to_vec();
+        let spec_no_fit = b"bin_center_mv,counts\n10.0,5\n20.0,12\n".to_vec();
+        write_run(
+            &d,
+            "nf1",
+            RunKind::Study,
+            &[
+                ("project.dfproj.json", "json", proj),
+                ("spectrum.csv", "csv", spec_no_fit),
+            ],
+            serde_json::json!({}),
+        );
+        let full = run_report(&d, "nf1").unwrap();
+        let sum = run_report_summary(&d, "nf1").unwrap();
+        let png = run_report_png(&d, "nf1").unwrap();
+        assert!(full.png.is_none());
+        assert!(png.is_none());
+        assert!(!sum.has_png);
+        assert_eq!(sum.markdown, full.markdown);
         let _ = fs::remove_dir_all(&d);
     }
 }

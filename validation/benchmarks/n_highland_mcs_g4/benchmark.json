@@ -1,0 +1,34 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "n_highland_mcs_g4",
+  "title": "Highland multiple-scattering angle theta_0 (df-coinc-engine highland_muon_theta0_mrad) vs Geant4 muon transport",
+  "reference": {
+    "kind": "simulation",
+    "source": "Geant4 11.2.2, G4EmStandardPhysics_option4 (muon multiple scattering WentzelVI + single Coulomb), standalone binary df-g4-bench-mcs (runners/g4-runner/src/bench_mcs.cpp). mu- pencil beam normally incident on a slab; projected exit angles theta_x, theta_y of the primary at the back face; secondaries killed at creation. theta_0 = RMS of the central 98 % of the projected-angle distribution (the definition used by Lynch and Dahl, NIM B58 (1991) 6, for the Highland fit; PDG 2022 sec. 34.3, Eq. 34.15, accuracy 11 % for 1e-3 < x/X0 < 100).",
+    "role": "reference only; nothing is fitted"
+  },
+  "input": {
+    "matrix": "materials Pb, W, Fe, Al, concrete (G4_Pb, G4_W, G4_Fe, G4_Al, G4_CONCRETE); x/X0 = 0.01, 0.1, 1, 10 (X0 from the engine table); p = 1, 3, 10 GeV/c; 20000 muons per point, seed fixed",
+    "program": "py tools/bench_n_highland.py (runs the binary in WSL, writes g4_runs.json and results.json)"
+  },
+  "metrics": [
+    "n1 theta_0 engine vs Geant4 at every point",
+    "n2 radiation length: engine X0 [g/cm^2] vs Geant4 material GetRadlen * density",
+    "n3 trend of theta_0 engine/G4 with x/X0 and p (reported, not judged)"
+  ],
+  "acceptance": {
+    "n1": "|theta_0,engine / theta_0,G4 - 1| <= 0.11 at every point (Highland's stated accuracy)",
+    "n2": "|X0,engine / X0,G4 - 1| <= 0.02 for the elements, <= 0.05 for concrete (composition differs between tables)",
+    "written": "2026-12-08, before the first run"
+  },
+  "status": "run 2026-12-08: n1 FAIL at 2/60 points (10 X0 Al/concrete, 1 GeV/c, energy loss; S10), n2 PASS (see results.json); rerun r2 2026-12-08 (theta_0 with momentum loss): n1 FAIL at 3/60 points, high (see results_r2.json)",
+  "rerun_r2": {
+    "decision": "K13 / S10 (b): theta_0 that integrates the momentum loss, as an option inside the existing engine; the default (entry momentum) is unchanged",
+    "change": "new df_coinc_engine::tomography::highland_muon_theta0_mrad_with_loss: theta_0^2 = (13.6 MeV)^2 [1 + 0.038 ln(x/X0)]^2 * integral_0^x ds / (X0 (beta c p(s))^2), with E(s) = E_in - (dE/dx)_min rho s (the constant PDG minimum-ionizing dE/dx already used by the K10 warning), 400 Simpson steps; the log term keeps the total x/X0 (PDG form). If the muon would stop inside the slab the function returns None.",
+    "fixed_before_run": "formula, dE/dx table and step count; nothing is adjusted after seeing the result. Same 60 Geant4 points (g4_runs.json of the first run, no new simulation).",
+    "acceptance": "unchanged: n1 |theta_0,engine / theta_0,G4 - 1| <= 0.11 at every one of the 60 points",
+    "expectation_stated_before_run": "for a linear momentum loss the integral equals x/(p_in p_out), so the two first-run failures should move up; the first-run note (results.json 'cause') suggests they may overshoot to about 1.1, i.e. the rerun can still FAIL",
+    "output": "results_r2.json (results.json of the first run is kept)",
+    "written": "2026-12-08, before the rerun"
+  }
+}

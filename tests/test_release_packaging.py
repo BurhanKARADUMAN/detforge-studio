@@ -144,8 +144,8 @@ class TestZipInspection(unittest.TestCase):
 
 
 class TestWorkspaceVersion(unittest.TestCase):
-    def test_reads_1_0_1(self):
-        self.assertEqual(pkg.read_workspace_version(ROOT), "1.0.1")
+    def test_reads_current_version(self):
+        self.assertEqual(pkg.read_workspace_version(ROOT), "1.1.0")
 
 
 if __name__ == "__main__":

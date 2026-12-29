@@ -1,0 +1,2257 @@
+{
+ "generator": "tools/bench_h_build_up.py",
+ "binary": "runners/g4-runner/build/df-g4-bench-buildup (src/bench_buildup.cpp)",
+ "geant4": "11.2.2",
+ "quick": false,
+ "missing_cases": [
+  "Water_500keV",
+  "Water_1000keV",
+  "Water_2000keV"
+ ],
+ "runs": [
+  {
+   "material": "Pb",
+   "energy_mev": 0.5,
+   "mu_nist_per_cm": 1.8318899999999998,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 1.825098354,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 0.545884,
+     "points": [
+      {
+       "depth_cm": 0.545884,
+       "mfp_g4": 0.99629199,
+       "total": 0.4644533333,
+       "total_sem": 0.001065477407,
+       "uncollided": 0.37045,
+       "uncollided_sem": 0.001050456598,
+       "uncollided_analytic": 0.369246074,
+       "build_up": 1.253815971,
+       "build_up_sem": 0.001923993769,
+       "build_up_analytic": 1.257842306,
+       "build_up_analytic_sem": 0.002885548371
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 1.825098354,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 1.091769,
+     "points": [
+      {
+       "depth_cm": 1.091769,
+       "mfp_g4": 1.992585805,
+       "total": 0.19908,
+       "total_sem": 0.0006802407555,
+       "uncollided": 0.1356666667,
+       "uncollided_sem": 0.0005379188834,
+       "uncollided_analytic": 0.1363424143,
+       "build_up": 1.467572044,
+       "build_up_sem": 0.003852903479,
+       "build_up_analytic": 1.46014724,
+       "build_up_analytic_sem": 0.004989208669
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 1.825098354,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 2.183537,
+     "points": [
+      {
+       "depth_cm": 2.183537,
+       "mfp_g4": 3.985169785,
+       "total": 0.03527,
+       "total_sem": 0.0004144601223,
+       "uncollided": 0.01903333333,
+       "uncollided_sem": 0.0003246410523,
+       "uncollided_analytic": 0.01858928787,
+       "build_up": 1.857825312,
+       "build_up_sem": 0.0195750317,
+       "build_up_analytic": 1.897329271,
+       "build_up_analytic_sem": 0.0222956428
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 1.825098354,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 3.82119,
+     "points": [
+      {
+       "depth_cm": 3.82119,
+       "mfp_g4": 6.97404758,
+       "total": 0.002313333333,
+       "total_sem": 7.963366416e-05,
+       "uncollided": 0.00101,
+       "uncollided_sem": 6.236564506e-05,
+       "uncollided_analytic": 0.0009358572719,
+       "build_up": 2.397476625,
+       "build_up_sem": 0.1171428337,
+       "build_up_analytic": 2.471886903,
+       "build_up_analytic_sem": 0.08509167643
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_Pb",
+    "energy_mev": 0.5,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 1.825098354,
+    "density_g_cm3": 11.35,
+    "radius_cm": 6.550612,
+    "points": [
+     {
+      "depth_cm": 0.545884,
+      "mfp_g4": 0.99629199,
+      "total": 0.007078289634,
+      "total_sem": 4.962155961e-06,
+      "uncollided": 0.0054727149,
+      "uncollided_sem": 4.440027909e-06,
+      "uncollided_analytic": 0.005475919277,
+      "build_up": 1.293383865,
+      "build_up_sem": 0.0007105994959,
+      "build_up_analytic": 1.292621252,
+      "build_up_analytic_sem": 0.0009061777046
+     },
+     {
+      "depth_cm": 1.091769,
+      "mfp_g4": 1.992585805,
+      "total": 0.003102724199,
+      "total_sem": 4.416433464e-06,
+      "uncollided": 0.002018414905,
+      "uncollided_sem": 2.867587427e-06,
+      "uncollided_analytic": 0.002021958004,
+      "build_up": 1.537233296,
+      "build_up_sem": 0.002009514826,
+      "build_up_analytic": 1.53451466,
+      "build_up_analytic_sem": 0.002184236001
+     },
+     {
+      "depth_cm": 2.183537,
+      "mfp_g4": 3.985169785,
+      "total": 0.0005491930695,
+      "total_sem": 1.992942748e-06,
+      "uncollided": 0.00027327241,
+      "uncollided_sem": 1.616835159e-06,
+      "uncollided_analytic": 0.0002756791391,
+      "build_up": 2.010604787,
+      "build_up_sem": 0.01020479155,
+      "build_up_analytic": 1.99214591,
+      "build_up_analytic_sem": 0.007229211302
+     },
+     {
+      "depth_cm": 3.82119,
+      "mfp_g4": 6.97404758,
+      "total": 3.783194707e-05,
+      "total_sem": 6.062999561e-07,
+      "uncollided": 1.3413735e-05,
+      "uncollided_sem": 3.610980386e-07,
+      "uncollided_analytic": 1.387876334e-05,
+      "build_up": 2.848096397,
+      "build_up_sem": 0.06829554544,
+      "build_up_analytic": 2.725887468,
+      "build_up_analytic_sem": 0.04368544525
+     }
+    ]
+   }
+  },
+  {
+   "material": "Pb",
+   "energy_mev": 1.0,
+   "mu_nist_per_cm": 0.8060769999999999,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.8029911641,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 1.240576,
+     "points": [
+      {
+       "depth_cm": 1.240576,
+       "mfp_g4": 0.9961715664,
+       "total": 0.5234066667,
+       "total_sem": 0.0008812789749,
+       "uncollided": 0.3694133333,
+       "uncollided_sem": 0.0008328433647,
+       "uncollided_analytic": 0.3692905426,
+       "build_up": 1.416914495,
+       "build_up_sem": 0.001927690419,
+       "build_up_analytic": 1.417330276,
+       "build_up_analytic_sem": 0.002386410897
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.8029911641,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 2.481153,
+     "points": [
+      {
+       "depth_cm": 2.481153,
+       "mfp_g4": 1.992343936,
+       "total": 0.2412633333,
+       "total_sem": 0.0007682968938,
+       "uncollided": 0.13671,
+       "uncollided_sem": 0.0006261602097,
+       "uncollided_analytic": 0.1363753953,
+       "build_up": 1.76513386,
+       "build_up_sem": 0.005622525631,
+       "build_up_analytic": 1.769111889,
+       "build_up_analytic_sem": 0.005633691413
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.8029911641,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 4.962305,
+     "points": [
+      {
+       "depth_cm": 4.962305,
+       "mfp_g4": 3.984687069,
+       "total": 0.04650666667,
+       "total_sem": 0.0003476706111,
+       "uncollided": 0.01915666667,
+       "uncollided_sem": 0.0002373476735,
+       "uncollided_analytic": 0.01859826339,
+       "build_up": 2.432440908,
+       "build_up_sem": 0.02511809898,
+       "build_up_analytic": 2.500591894,
+       "build_up_analytic_sem": 0.0186937137
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.8029911641,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 8.684034,
+     "points": [
+      {
+       "depth_cm": 8.684034,
+       "mfp_g4": 6.973202571,
+       "total": 0.003233333333,
+       "total_sem": 0.0001008153892,
+       "uncollided": 0.00095,
+       "uncollided_sem": 5.490555421e-05,
+       "uncollided_analytic": 0.0009366484142,
+       "build_up": 3.612096441,
+       "build_up_sem": 0.2305427801,
+       "build_up_analytic": 3.452024564,
+       "build_up_analytic_sem": 0.1076341855
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_Pb",
+    "energy_mev": 1,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 0.8029911641,
+    "density_g_cm3": 11.35,
+    "radius_cm": 14.886915,
+    "points": [
+     {
+      "depth_cm": 1.240576,
+      "mfp_g4": 0.9961715664,
+      "total": 0.01464005512,
+      "total_sem": 1.068705827e-05,
+      "uncollided": 0.01030741886,
+      "uncollided_sem": 9.808076323e-06,
+      "uncollided_analytic": 0.01029951323,
+      "build_up": 1.420351253,
+      "build_up_sem": 0.0008369471336,
+      "build_up_analytic": 1.42143175,
+      "build_up_analytic_sem": 0.00103762751
+     },
+     {
+      "depth_cm": 2.481153,
+      "mfp_g4": 1.992343936,
+      "total": 0.006821316679,
+      "total_sem": 7.442202349e-06,
+      "uncollided": 0.00379769763,
+      "uncollided_sem": 6.352269148e-06,
+      "uncollided_analytic": 0.003803509776,
+      "build_up": 1.79621834,
+      "build_up_sem": 0.001909161975,
+      "build_up_analytic": 1.793426882,
+      "build_up_analytic_sem": 0.001956667075
+     },
+     {
+      "depth_cm": 4.962305,
+      "mfp_g4": 3.984687069,
+      "total": 0.001316731992,
+      "total_sem": 4.630604785e-06,
+      "uncollided": 0.00051688537,
+      "uncollided_sem": 3.429992603e-06,
+      "uncollided_analytic": 0.0005187055659,
+      "build_up": 2.548735736,
+      "build_up_sem": 0.01206977842,
+      "build_up_analytic": 2.538495977,
+      "build_up_analytic_sem": 0.008927231727
+     },
+     {
+      "depth_cm": 8.684034,
+      "mfp_g4": 6.973202571,
+      "total": 9.465444243e-05,
+      "total_sem": 9.309410808e-07,
+      "uncollided": 2.577036e-05,
+      "uncollided_sem": 5.187839884e-07,
+      "uncollided_analytic": 2.612312427e-05,
+      "build_up": 3.694745475,
+      "build_up_sem": 0.06432833111,
+      "build_up_analytic": 3.623396706,
+      "build_up_analytic_sem": 0.035636667
+     }
+    ]
+   }
+  },
+  {
+   "material": "Pb",
+   "energy_mev": 2.0,
+   "mu_nist_per_cm": 0.5227809999999999,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.5187256722,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 1.912847,
+     "points": [
+      {
+       "depth_cm": 1.912847,
+       "mfp_g4": 0.9922428459,
+       "total": 0.5635633333,
+       "total_sem": 0.0008297181231,
+       "uncollided": 0.3755333333,
+       "uncollided_sem": 0.0008476041225,
+       "uncollided_analytic": 0.3707442356,
+       "build_up": 1.500783073,
+       "build_up_sem": 0.002523235694,
+       "build_up_analytic": 1.52008657,
+       "build_up_analytic_sem": 0.002237979834
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.5187256722,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 3.825694,
+     "points": [
+      {
+       "depth_cm": 3.825694,
+       "mfp_g4": 1.984485692,
+       "total": 0.27285,
+       "total_sem": 0.0006960519407,
+       "uncollided": 0.1412533333,
+       "uncollided_sem": 0.0006453903121,
+       "uncollided_analytic": 0.1374512883,
+       "build_up": 1.932035841,
+       "build_up_sem": 0.005274201293,
+       "build_up_analytic": 1.98506688,
+       "build_up_analytic_sem": 0.005063989937
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.5187256722,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 7.651387,
+     "points": [
+      {
+       "depth_cm": 7.651387,
+       "mfp_g4": 3.968970865,
+       "total": 0.05514333333,
+       "total_sem": 0.0003835895406,
+       "uncollided": 0.02031,
+       "uncollided_sem": 0.000260870114,
+       "uncollided_analytic": 0.01889286645,
+       "build_up": 2.720729168,
+       "build_up_sem": 0.02756538855,
+       "build_up_analytic": 2.918738323,
+       "build_up_analytic_sem": 0.02030340614
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Pb",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.5187256722,
+     "density_g_cm3": 11.35,
+     "thickness_cm": 13.389928,
+     "points": [
+      {
+       "depth_cm": 13.389928,
+       "mfp_g4": 6.945699403,
+       "total": 0.00417,
+       "total_sem": 0.0001045709698,
+       "uncollided": 0.0009966666667,
+       "uncollided_sem": 4.990634504e-05,
+       "uncollided_analytic": 0.0009627667353,
+       "build_up": 4.415613508,
+       "build_up_sem": 0.2941629209,
+       "build_up_analytic": 4.331267219,
+       "build_up_analytic_sem": 0.1086150632
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_Pb",
+    "energy_mev": 2,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 0.5187256722,
+    "density_g_cm3": 11.35,
+    "radius_cm": 22.954162,
+    "points": [
+     {
+      "depth_cm": 1.912847,
+      "mfp_g4": 0.9922428459,
+      "total": 0.02563284651,
+      "total_sem": 1.390729349e-05,
+      "uncollided": 0.01764417865,
+      "uncollided_sem": 1.738400353e-05,
+      "uncollided_analytic": 0.01738790465,
+      "build_up": 1.452781744,
+      "build_up_sem": 0.001059633054,
+      "build_up_analytic": 1.47417685,
+      "build_up_analytic_sem": 0.0007998257279
+     },
+     {
+      "depth_cm": 3.825694,
+      "mfp_g4": 1.984485692,
+      "total": 0.01221698968,
+      "total_sem": 1.158980453e-05,
+      "uncollided": 0.0066310503,
+      "uncollided_sem": 1.190607244e-05,
+      "uncollided_analytic": 0.00644646542,
+      "build_up": 1.842470452,
+      "build_up_sem": 0.002738322249,
+      "build_up_analytic": 1.895145462,
+      "build_up_analytic_sem": 0.001797854138
+     },
+     {
+      "depth_cm": 7.651387,
+      "mfp_g4": 3.968970865,
+      "total": 0.002476511842,
+      "total_sem": 5.738803728e-06,
+      "uncollided": 0.00093253615,
+      "uncollided_sem": 3.988209378e-06,
+      "uncollided_analytic": 0.0008860754363,
+      "build_up": 2.656310962,
+      "build_up_sem": 0.009378743206,
+      "build_up_analytic": 2.794922126,
+      "build_up_analytic_sem": 0.006476653672
+     },
+     {
+      "depth_cm": 13.389928,
+      "mfp_g4": 6.945699403,
+      "total": 0.0001950378184,
+      "total_sem": 1.787557894e-06,
+      "uncollided": 4.90574e-05,
+      "uncollided_sem": 8.316271349e-07,
+      "uncollided_analytic": 4.515375988e-05,
+      "build_up": 3.993339217,
+      "build_up_sem": 0.06507036097,
+      "build_up_analytic": 4.319414794,
+      "build_up_analytic_sem": 0.03958824023
+     }
+    ]
+   }
+  },
+  {
+   "material": "W",
+   "energy_mev": 0.5,
+   "mu_nist_per_cm": 2.6595400000000002,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 2.655503471,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 0.376005,
+     "points": [
+      {
+       "depth_cm": 0.376005,
+       "mfp_g4": 0.9984825828,
+       "total": 0.4790233333,
+       "total_sem": 0.0007445124783,
+       "uncollided": 0.36889,
+       "uncollided_sem": 0.0008085692367,
+       "uncollided_analytic": 0.3684380915,
+       "build_up": 1.298603082,
+       "build_up_sem": 0.001661186751,
+       "build_up_analytic": 1.300146061,
+       "build_up_analytic_sem": 0.002020726129
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 2.655503471,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 0.75201,
+     "points": [
+      {
+       "depth_cm": 0.75201,
+       "mfp_g4": 1.996965166,
+       "total": 0.2112666667,
+       "total_sem": 0.0008511567636,
+       "uncollided": 0.1362766667,
+       "uncollided_sem": 0.000839385392,
+       "uncollided_analytic": 0.1357466273,
+       "build_up": 1.550796153,
+       "build_up_sem": 0.005681115713,
+       "build_up_analytic": 1.556330871,
+       "build_up_analytic_sem": 0.006270187191
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 2.655503471,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 1.504019,
+     "points": [
+      {
+       "depth_cm": 1.504019,
+       "mfp_g4": 3.993927676,
+       "total": 0.03733,
+       "total_sem": 0.0003379150037,
+       "uncollided": 0.01837666667,
+       "uncollided_sem": 0.0002497847026,
+       "uncollided_analytic": 0.01842719575,
+       "build_up": 2.034593636,
+       "build_up_sem": 0.01717653527,
+       "build_up_analytic": 2.02581014,
+       "build_up_analytic_sem": 0.01833784197
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 2.655503471,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 2.632034,
+     "points": [
+      {
+       "depth_cm": 2.632034,
+       "mfp_g4": 6.989375424,
+       "total": 0.002383333333,
+       "total_sem": 8.541265502e-05,
+       "uncollided": 0.0008233333333,
+       "uncollided_sem": 6.255290159e-05,
+       "uncollided_analytic": 0.0009216219751,
+       "build_up": 4.121546611,
+       "build_up_sem": 1.166173817,
+       "build_up_analytic": 2.586020514,
+       "build_up_analytic_sem": 0.09267645231
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_W",
+    "energy_mev": 0.5,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 2.655503471,
+    "density_g_cm3": 19.3,
+    "radius_cm": 4.512058,
+    "points": [
+     {
+      "depth_cm": 0.376005,
+      "mfp_g4": 0.9984825828,
+      "total": 0.007370379123,
+      "total_sem": 5.415046156e-06,
+      "uncollided": 0.00546154791,
+      "uncollided_sem": 4.551576754e-06,
+      "uncollided_analytic": 0.005463936897,
+      "build_up": 1.349509247,
+      "build_up_sem": 0.0007122138945,
+      "build_up_analytic": 1.348913661,
+      "build_up_analytic_sem": 0.0009910521035
+     },
+     {
+      "depth_cm": 0.75201,
+      "mfp_g4": 1.996965166,
+      "total": 0.003317152126,
+      "total_sem": 5.486312617e-06,
+      "uncollided": 0.002015715845,
+      "uncollided_sem": 5.12518579e-06,
+      "uncollided_analytic": 0.002013122483,
+      "build_up": 1.645732416,
+      "build_up_sem": 0.002262586554,
+      "build_up_analytic": 1.647764681,
+      "build_up_analytic_sem": 0.002725275121
+     },
+     {
+      "depth_cm": 1.504019,
+      "mfp_g4": 3.993927676,
+      "total": 0.0006142379794,
+      "total_sem": 2.682767245e-06,
+      "uncollided": 0.000274273435,
+      "uncollided_sem": 1.74094995e-06,
+      "uncollided_analytic": 0.000273275313,
+      "build_up": 2.240305413,
+      "build_up_sem": 0.008967919333,
+      "build_up_analytic": 2.247689235,
+      "build_up_analytic_sem": 0.009817085984
+     },
+     {
+      "depth_cm": 2.632034,
+      "mfp_g4": 6.989375424,
+      "total": 4.410253105e-05,
+      "total_sem": 4.177595108e-07,
+      "uncollided": 1.3725165e-05,
+      "uncollided_sem": 3.70121143e-07,
+      "uncollided_analytic": 1.366765389e-05,
+      "build_up": 3.255640086,
+      "build_up_sem": 0.08899081827,
+      "build_up_analytic": 3.226781377,
+      "build_up_analytic_sem": 0.03056556115
+     }
+    ]
+   }
+  },
+  {
+   "material": "W",
+   "energy_mev": 1.0,
+   "mu_nist_per_cm": 1.277274,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 1.272195274,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 0.782917,
+     "points": [
+      {
+       "depth_cm": 0.782917,
+       "mfp_g4": 0.9960233071,
+       "total": 0.5428233333,
+       "total_sem": 0.0008908275278,
+       "uncollided": 0.3699833333,
+       "uncollided_sem": 0.001068254027,
+       "uncollided_analytic": 0.3693452974,
+       "build_up": 1.46730908,
+       "build_up_sem": 0.003388827278,
+       "build_up_analytic": 1.469690658,
+       "build_up_analytic_sem": 0.00241190976
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 1.272195274,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 1.565835,
+     "points": [
+      {
+       "depth_cm": 1.565835,
+       "mfp_g4": 1.992047886,
+       "total": 0.2574833333,
+       "total_sem": 0.0008867164608,
+       "uncollided": 0.1371066667,
+       "uncollided_sem": 0.00051217687,
+       "uncollided_analytic": 0.1364157752,
+       "build_up": 1.878212389,
+       "build_up_sem": 0.006259770387,
+       "build_up_analytic": 1.887489427,
+       "build_up_analytic_sem": 0.006500102057
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 1.272195274,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 3.131669,
+     "points": [
+      {
+       "depth_cm": 3.131669,
+       "mfp_g4": 3.984094501,
+       "total": 0.05074333333,
+       "total_sem": 0.000412899461,
+       "uncollided": 0.01866,
+       "uncollided_sem": 0.00021482483,
+       "uncollided_analytic": 0.01860928739,
+       "build_up": 2.723153599,
+       "build_up_sem": 0.02483928785,
+       "build_up_analytic": 2.726774662,
+       "build_up_analytic_sem": 0.02218781689
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 1.272195274,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 5.480422,
+     "points": [
+      {
+       "depth_cm": 5.480422,
+       "mfp_g4": 6.972166967,
+       "total": 0.003623333333,
+       "total_sem": 9.517911708e-05,
+       "uncollided": 0.0008733333333,
+       "uncollided_sem": 4.213595373e-05,
+       "uncollided_analytic": 0.000937618914,
+       "build_up": 4.266094808,
+       "build_up_sem": 0.1579278637,
+       "build_up_analytic": 3.864398722,
+       "build_up_analytic_sem": 0.1015115157
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_W",
+    "energy_mev": 1,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 1.272195274,
+    "density_g_cm3": 19.3,
+    "radius_cm": 9.395008,
+    "points": [
+     {
+      "depth_cm": 0.782917,
+      "mfp_g4": 0.9960233071,
+      "total": 0.01521821247,
+      "total_sem": 8.529952135e-06,
+      "uncollided": 0.01032964719,
+      "uncollided_sem": 8.080121347e-06,
+      "uncollided_analytic": 0.01030104034,
+      "build_up": 1.473264488,
+      "build_up_sem": 0.0008382645864,
+      "build_up_analytic": 1.477347138,
+      "build_up_analytic_sem": 0.0008280670543
+     },
+     {
+      "depth_cm": 1.565835,
+      "mfp_g4": 1.992047886,
+      "total": 0.007331057447,
+      "total_sem": 9.87564812e-06,
+      "uncollided": 0.00382129257,
+      "uncollided_sem": 6.742810704e-06,
+      "uncollided_analytic": 0.00380463597,
+      "build_up": 1.918531214,
+      "build_up_sem": 0.002531462482,
+      "build_up_analytic": 1.926874872,
+      "build_up_analytic_sem": 0.00259568805
+     },
+     {
+      "depth_cm": 3.131669,
+      "mfp_g4": 3.984094501,
+      "total": 0.001469465826,
+      "total_sem": 4.983993727e-06,
+      "uncollided": 0.00051730372,
+      "uncollided_sem": 2.418529312e-06,
+      "uncollided_analytic": 0.0005190130254,
+      "build_up": 2.84144145,
+      "build_up_sem": 0.01275318766,
+      "build_up_analytic": 2.831269649,
+      "build_up_analytic_sem": 0.009602829762
+     },
+     {
+      "depth_cm": 5.480422,
+      "mfp_g4": 6.972166967,
+      "total": 0.0001125589181,
+      "total_sem": 1.223140367e-06,
+      "uncollided": 2.6509445e-05,
+      "uncollided_sem": 5.431017118e-07,
+      "uncollided_analytic": 2.615019151e-05,
+      "build_up": 4.277019613,
+      "build_up_sem": 0.09139742281,
+      "build_up_analytic": 4.30432481,
+      "build_up_analytic_sem": 0.04677366768
+     }
+    ]
+   }
+  },
+  {
+   "material": "W",
+   "energy_mev": 2.0,
+   "mu_nist_per_cm": 0.855569,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.851849436,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 1.168813,
+     "points": [
+      {
+       "depth_cm": 1.168813,
+       "mfp_g4": 0.9956526948,
+       "total": 0.5810133333,
+       "total_sem": 0.001043079113,
+       "uncollided": 0.3731166667,
+       "uncollided_sem": 0.0008713621118,
+       "uncollided_analytic": 0.3694822067,
+       "build_up": 1.557250871,
+       "build_up_sem": 0.002177446419,
+       "build_up_analytic": 1.572506937,
+       "build_up_analytic_sem": 0.002823083476
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.851849436,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 2.337626,
+     "points": [
+      {
+       "depth_cm": 2.337626,
+       "mfp_g4": 1.99130539,
+       "total": 0.2859266667,
+       "total_sem": 0.0007303912274,
+       "uncollided": 0.1410166667,
+       "uncollided_sem": 0.0005111362186,
+       "uncollided_analytic": 0.1365171011,
+       "build_up": 2.027902181,
+       "build_up_sem": 0.005987704215,
+       "build_up_analytic": 2.094438458,
+       "build_up_analytic_sem": 0.005350181198
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.851849436,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 4.675251,
+     "points": [
+      {
+       "depth_cm": 4.675251,
+       "mfp_g4": 3.982609927,
+       "total": 0.05956,
+       "total_sem": 0.0003291811567,
+       "uncollided": 0.01964333333,
+       "uncollided_sem": 0.0002578487249,
+       "uncollided_analytic": 0.01863693476,
+       "build_up": 3.04193946,
+       "build_up_sem": 0.04341928622,
+       "build_up_analytic": 3.195804501,
+       "build_up_analytic_sem": 0.01766283785
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_W",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.851849436,
+     "density_g_cm3": 19.3,
+     "thickness_cm": 8.18169,
+     "points": [
+      {
+       "depth_cm": 8.18169,
+       "mfp_g4": 6.969568012,
+       "total": 0.004883333333,
+       "total_sem": 0.0001223431087,
+       "uncollided": 0.001116666667,
+       "uncollided_sem": 5.115622215e-05,
+       "uncollided_analytic": 0.0009400589126,
+       "build_up": 4.493872398,
+       "build_up_sem": 0.1694167926,
+       "build_up_analytic": 5.194709893,
+       "build_up_analytic_sem": 0.1301440868
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_W",
+    "energy_mev": 2,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 0.851849436,
+    "density_g_cm3": 19.3,
+    "radius_cm": 14.025754,
+    "points": [
+     {
+      "depth_cm": 1.168813,
+      "mfp_g4": 0.9956526948,
+      "total": 0.02631461691,
+      "total_sem": 1.895185799e-05,
+      "uncollided": 0.01755094145,
+      "uncollided_sem": 1.856267571e-05,
+      "uncollided_analytic": 0.01732871549,
+      "build_up": 1.499342735,
+      "build_up_sem": 0.0009908241903,
+      "build_up_analytic": 1.51855554,
+      "build_up_analytic_sem": 0.001093667791
+     },
+     {
+      "depth_cm": 2.337626,
+      "mfp_g4": 1.99130539,
+      "total": 0.01281139118,
+      "total_sem": 1.348680653e-05,
+      "uncollided": 0.0065672194,
+      "uncollided_sem": 1.04429866e-05,
+      "uncollided_analytic": 0.006402652041,
+      "build_up": 1.950853387,
+      "build_up_sem": 0.00192337341,
+      "build_up_analytic": 2.000950715,
+      "build_up_analytic_sem": 0.00210644065
+     },
+     {
+      "depth_cm": 4.675251,
+      "mfp_g4": 3.982609927,
+      "total": 0.002664428907,
+      "total_sem": 6.624445205e-06,
+      "uncollided": 0.000921585,
+      "uncollided_sem": 5.409734948e-06,
+      "uncollided_analytic": 0.0008740722404,
+      "build_up": 2.892522738,
+      "build_up_sem": 0.01365077382,
+      "build_up_analytic": 3.048293704,
+      "build_up_analytic_sem": 0.007578830328
+     },
+     {
+      "depth_cm": 8.18169,
+      "mfp_g4": 6.969568012,
+      "total": 0.0002144358675,
+      "total_sem": 2.012268333e-06,
+      "uncollided": 4.81663e-05,
+      "uncollided_sem": 1.08671939e-06,
+      "uncollided_analytic": 4.4088763e-05,
+      "build_up": 4.488652135,
+      "build_up_sem": 0.09409914915,
+      "build_up_analytic": 4.863730641,
+      "build_up_analytic_sem": 0.04564129715
+     }
+    ]
+   }
+  },
+  {
+   "material": "Fe",
+   "energy_mev": 0.5,
+   "mu_nist_per_cm": 0.66251836,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.661986251,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 1.509392,
+     "points": [
+      {
+       "depth_cm": 1.509392,
+       "mfp_g4": 0.9991967514,
+       "total": 0.6479633333,
+       "total_sem": 0.00108198945,
+       "uncollided": 0.3688266667,
+       "uncollided_sem": 0.000933363408,
+       "uncollided_analytic": 0.3681750585,
+       "build_up": 1.756937585,
+       "build_up_sem": 0.003147360536,
+       "build_up_analytic": 1.759932723,
+       "build_up_analytic_sem": 0.002938790732
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.661986251,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 3.018784,
+     "points": [
+      {
+       "depth_cm": 3.018784,
+       "mfp_g4": 1.998393503,
+       "total": 0.3549766667,
+       "total_sem": 0.0006929431257,
+       "uncollided": 0.1354266667,
+       "uncollided_sem": 0.0006234294888,
+       "uncollided_analytic": 0.1355528737,
+       "build_up": 2.621947806,
+       "build_up_sem": 0.009731292371,
+       "build_up_analytic": 2.618732137,
+       "build_up_analytic_sem": 0.005111976653
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.661986251,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 6.037569,
+     "points": [
+      {
+       "depth_cm": 6.037569,
+       "mfp_g4": 3.996787668,
+       "total": 0.08616333333,
+       "total_sem": 0.0004906726497,
+       "uncollided": 0.01816333333,
+       "uncollided_sem": 0.0002463048556,
+       "uncollided_analytic": 0.01837456941,
+       "build_up": 4.75597475,
+       "build_up_sem": 0.0511750975,
+       "build_up_analytic": 4.689270884,
+       "build_up_analytic_sem": 0.02670389922
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.661986251,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 10.565745,
+     "points": [
+      {
+       "depth_cm": 10.565745,
+       "mfp_g4": 6.994377922,
+       "total": 0.00836,
+       "total_sem": 0.0001670101723,
+       "uncollided": 0.00087,
+       "uncollided_sem": 4.750500128e-05,
+       "uncollided_analytic": 0.0009170230755,
+       "build_up": 10.06036886,
+       "build_up_sem": 0.5147782157,
+       "build_up_analytic": 9.116455434,
+       "build_up_analytic_sem": 0.1821221044
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_Fe",
+    "energy_mev": 0.5,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 0.661986251,
+    "density_g_cm3": 7.874,
+    "radius_cm": 18.112706,
+    "points": [
+     {
+      "depth_cm": 1.509392,
+      "mfp_g4": 0.9991967514,
+      "total": 0.01099860318,
+      "total_sem": 8.486003308e-06,
+      "uncollided": 0.00545873021,
+      "uncollided_sem": 6.433977844e-06,
+      "uncollided_analytic": 0.005460036118,
+      "build_up": 2.014894814,
+      "build_up_sem": 0.001773697174,
+      "build_up_analytic": 2.014382862,
+      "build_up_analytic_sem": 0.001554202779
+     },
+     {
+      "depth_cm": 3.018784,
+      "mfp_g4": 1.998393503,
+      "total": 0.006493236564,
+      "total_sem": 6.004034004e-06,
+      "uncollided": 0.00201140773,
+      "uncollided_sem": 2.911902048e-06,
+      "uncollided_analytic": 0.002010249117,
+      "build_up": 3.228295848,
+      "build_up_sem": 0.004236658315,
+      "build_up_analytic": 3.230065622,
+      "build_up_analytic_sem": 0.002986711424
+     },
+     {
+      "depth_cm": 6.037569,
+      "mfp_g4": 3.996787668,
+      "total": 0.001760400576,
+      "total_sem": 3.449806677e-06,
+      "uncollided": 0.00027374697,
+      "uncollided_sem": 1.408003491e-06,
+      "uncollided_analytic": 0.0002724948643,
+      "build_up": 6.433965324,
+      "build_up_sem": 0.03518181573,
+      "build_up_analytic": 6.460307354,
+      "build_up_analytic_sem": 0.01266007961
+     },
+     {
+      "depth_cm": 10.565745,
+      "mfp_g4": 6.994377922,
+      "total": 0.0001824059065,
+      "total_sem": 1.126761016e-06,
+      "uncollided": 1.365843e-05,
+      "uncollided_sem": 2.683024441e-07,
+      "uncollided_analytic": 1.359945221e-05,
+      "build_up": 13.45758989,
+      "build_up_sem": 0.2920396543,
+      "build_up_analytic": 13.41273926,
+      "build_up_analytic_sem": 0.08285341193
+     }
+    ]
+   }
+  },
+  {
+   "material": "Fe",
+   "energy_mev": 1.0,
+   "mu_nist_per_cm": 0.47204630000000003,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.4714267858,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 2.118436,
+     "points": [
+      {
+       "depth_cm": 2.118436,
+       "mfp_g4": 0.9986874744,
+       "total": 0.67186,
+       "total_sem": 0.0009388421387,
+       "uncollided": 0.3678433333,
+       "uncollided_sem": 0.000837474273,
+       "uncollided_analytic": 0.3683626094,
+       "build_up": 1.826635701,
+       "build_up_sem": 0.004275358968,
+       "build_up_analytic": 1.82390933,
+       "build_up_analytic_sem": 0.002548690108
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.4714267858,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 4.236873,
+     "points": [
+      {
+       "depth_cm": 4.236873,
+       "mfp_g4": 1.99737542,
+       "total": 0.3757433333,
+       "total_sem": 0.000997086692,
+       "uncollided": 0.13585,
+       "uncollided_sem": 0.0006285391026,
+       "uncollided_analytic": 0.135690948,
+       "build_up": 2.766680401,
+       "build_up_sem": 0.01121836461,
+       "build_up_analytic": 2.76911127,
+       "build_up_analytic_sem": 0.007348218187
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.4714267858,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 8.473745,
+     "points": [
+      {
+       "depth_cm": 8.473745,
+       "mfp_g4": 3.994750369,
+       "total": 0.09301333333,
+       "total_sem": 0.0004853792151,
+       "uncollided": 0.01854666667,
+       "uncollided_sem": 0.0001904503742,
+       "uncollided_analytic": 0.01841204205,
+       "build_up": 5.02312295,
+       "build_up_sem": 0.04778862519,
+       "build_up_analytic": 5.051766288,
+       "build_up_analytic_sem": 0.02636205228
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.4714267858,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 14.829054,
+     "points": [
+      {
+       "depth_cm": 14.829054,
+       "mfp_g4": 6.990813264,
+       "total": 0.008596666667,
+       "total_sem": 0.0002227145132,
+       "uncollided": 0.001016666667,
+       "uncollided_sem": 7.886252751e-05,
+       "uncollided_analytic": 0.0009202977825,
+       "build_up": 9.745464576,
+       "build_up_sem": 1.018693031,
+       "build_up_analytic": 9.341179378,
+       "build_up_analytic_sem": 0.242002662
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_Fe",
+    "energy_mev": 1,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 0.4714267858,
+    "density_g_cm3": 7.874,
+    "radius_cm": 25.421235,
+    "points": [
+     {
+      "depth_cm": 2.118436,
+      "mfp_g4": 0.9986874744,
+      "total": 0.01921955459,
+      "total_sem": 1.109221904e-05,
+      "uncollided": 0.0103089807,
+      "uncollided_sem": 8.02684921e-06,
+      "uncollided_analytic": 0.01027363318,
+      "build_up": 1.86436616,
+      "build_up_sem": 0.001448780467,
+      "build_up_analytic": 1.870765119,
+      "build_up_analytic_sem": 0.001079678323
+     },
+     {
+      "depth_cm": 4.236873,
+      "mfp_g4": 1.99737542,
+      "total": 0.01102953703,
+      "total_sem": 1.185827231e-05,
+      "uncollided": 0.003793834865,
+      "uncollided_sem": 8.733325104e-06,
+      "uncollided_analytic": 0.00378442054,
+      "build_up": 2.907443324,
+      "build_up_sem": 0.005593026361,
+      "build_up_analytic": 2.914458611,
+      "build_up_analytic_sem": 0.003133444653
+     },
+     {
+      "depth_cm": 8.473745,
+      "mfp_g4": 3.994750369,
+      "total": 0.002851911221,
+      "total_sem": 6.964168393e-06,
+      "uncollided": 0.00051772207,
+      "uncollided_sem": 2.367245493e-06,
+      "uncollided_analytic": 0.0005135118528,
+      "build_up": 5.510446692,
+      "build_up_sem": 0.02512704413,
+      "build_up_analytic": 5.553739812,
+      "build_up_analytic_sem": 0.01356184547
+     },
+     {
+      "depth_cm": 14.829054,
+      "mfp_g4": 6.990813264,
+      "total": 0.0002785653263,
+      "total_sem": 2.371231315e-06,
+      "uncollided": 2.6593115e-05,
+      "uncollided_sem": 6.560393387e-07,
+      "uncollided_analytic": 2.566710515e-05,
+      "build_up": 10.57382829,
+      "build_up_sem": 0.2249801442,
+      "build_up_analytic": 10.85300912,
+      "build_up_analytic_sem": 0.09238405738
+     }
+    ]
+   }
+  },
+  {
+   "material": "Fe",
+   "energy_mev": 2.0,
+   "mu_nist_per_cm": 0.3358261,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.3352482741,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 2.977732,
+     "points": [
+      {
+       "depth_cm": 2.977732,
+       "mfp_g4": 0.9982795138,
+       "total": 0.68375,
+       "total_sem": 0.0008684714676,
+       "uncollided": 0.3678666667,
+       "uncollided_sem": 0.0009976815229,
+       "uncollided_analytic": 0.3685129175,
+       "build_up": 1.858883476,
+       "build_up_sem": 0.004258718696,
+       "build_up_analytic": 1.85543021,
+       "build_up_analytic_sem": 0.002356692063
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.3352482741,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 5.955463,
+     "points": [
+      {
+       "depth_cm": 5.955463,
+       "mfp_g4": 1.996558692,
+       "total": 0.37454,
+       "total_sem": 0.0009271083133,
+       "uncollided": 0.1366566667,
+       "uncollided_sem": 0.000643169691,
+       "uncollided_analytic": 0.1358018159,
+       "build_up": 2.741478945,
+       "build_up_sem": 0.009665651929,
+       "build_up_analytic": 2.757989631,
+       "build_up_analytic_sem": 0.006826921329
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.3352482741,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 11.910927,
+     "points": [
+      {
+       "depth_cm": 11.910927,
+       "mfp_g4": 3.99311772,
+       "total": 0.08793666667,
+       "total_sem": 0.0005087876888,
+       "uncollided": 0.01867,
+       "uncollided_sem": 0.0002042515935,
+       "uncollided_analytic": 0.01844212701,
+       "build_up": 4.719844795,
+       "build_up_sem": 0.05451088299,
+       "build_up_analytic": 4.768249704,
+       "build_up_analytic_sem": 0.027588341
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Fe",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.3352482741,
+     "density_g_cm3": 7.874,
+     "thickness_cm": 20.844121,
+     "points": [
+      {
+       "depth_cm": 20.844121,
+       "mfp_g4": 6.987955591,
+       "total": 0.007903333333,
+       "total_sem": 0.0001618225871,
+       "uncollided": 0.001,
+       "uncollided_sem": 5.514467946e-05,
+       "uncollided_analytic": 0.000922931454,
+       "build_up": 8.323107592,
+       "build_up_sem": 0.4464711156,
+       "build_up_analytic": 8.563293947,
+       "build_up_analytic_sem": 0.1753354341
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_Fe",
+    "energy_mev": 2,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 0.3352482741,
+    "density_g_cm3": 7.874,
+    "radius_cm": 35.73278,
+    "points": [
+     {
+      "depth_cm": 2.977732,
+      "mfp_g4": 0.9982795138,
+      "total": 0.03003220813,
+      "total_sem": 1.40699484e-05,
+      "uncollided": 0.0173272988,
+      "uncollided_sem": 1.230342967e-05,
+      "uncollided_analytic": 0.01728325583,
+      "build_up": 1.733243668,
+      "build_up_sem": 0.001221993168,
+      "build_up_analytic": 1.737647607,
+      "build_up_analytic_sem": 0.0008140797393
+     },
+     {
+      "depth_cm": 5.955463,
+      "mfp_g4": 1.996558692,
+      "total": 0.01620065038,
+      "total_sem": 1.33336691e-05,
+      "uncollided": 0.00638597435,
+      "uncollided_sem": 8.929122842e-06,
+      "uncollided_analytic": 0.006369105164,
+      "build_up": 2.536982919,
+      "build_up_sem": 0.003303014717,
+      "build_up_analytic": 2.543630536,
+      "build_up_analytic_sem": 0.002093491748
+     },
+     {
+      "depth_cm": 11.910927,
+      "mfp_g4": 3.99311772,
+      "total": 0.003802949733,
+      "total_sem": 1.007834447e-05,
+      "uncollided": 0.0008773114,
+      "uncollided_sem": 4.046009421e-06,
+      "uncollided_analytic": 0.0008649357568,
+      "build_up": 4.336135626,
+      "build_up_sem": 0.01873791616,
+      "build_up_analytic": 4.396800228,
+      "build_up_analytic_sem": 0.01165213069
+     },
+     {
+      "depth_cm": 20.844121,
+      "mfp_g4": 6.987955591,
+      "total": 0.0003342880268,
+      "total_sem": 2.181196712e-06,
+      "uncollided": 4.415635e-05,
+      "uncollided_sem": 1.108434435e-06,
+      "uncollided_analytic": 4.328548519e-05,
+      "build_up": 7.647432142,
+      "build_up_sem": 0.1707802518,
+      "build_up_analytic": 7.722866576,
+      "build_up_analytic_sem": 0.05039094981
+     }
+    ]
+   }
+  },
+  {
+   "material": "Al",
+   "energy_mev": 0.5,
+   "mu_nist_per_cm": 0.22793054999999998,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.2277990778,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 4.387301,
+     "points": [
+      {
+       "depth_cm": 4.387301,
+       "mfp_g4": 0.9994231217,
+       "total": 0.7058733333,
+       "total_sem": 0.0008040962382,
+       "uncollided": 0.3657933333,
+       "uncollided_sem": 0.0008813187885,
+       "uncollided_analytic": 0.3680917241,
+       "build_up": 1.929880429,
+       "build_up_sem": 0.004333722931,
+       "build_up_analytic": 1.917656082,
+       "build_up_analytic_sem": 0.002184499639
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.2277990778,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 8.774603,
+     "points": [
+      {
+       "depth_cm": 8.774603,
+       "mfp_g4": 1.998846471,
+       "total": 0.4332866667,
+       "total_sem": 0.0008631927678,
+       "uncollided": 0.1358166667,
+       "uncollided_sem": 0.0007321980846,
+       "uncollided_analytic": 0.1354914865,
+       "build_up": 3.191698807,
+       "build_up_sem": 0.01538723659,
+       "build_up_analytic": 3.197888502,
+       "build_up_analytic_sem": 0.006370826613
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.2277990778,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 17.549205,
+     "points": [
+      {
+       "depth_cm": 17.549205,
+       "mfp_g4": 3.997692715,
+       "total": 0.1206133333,
+       "total_sem": 0.0004919135568,
+       "uncollided": 0.01816333333,
+       "uncollided_sem": 0.0002759131569,
+       "uncollided_analytic": 0.01835794709,
+       "build_up": 6.668784551,
+       "build_up_sem": 0.1031159199,
+       "build_up_analytic": 6.570088299,
+       "build_up_analytic_sem": 0.02679567353
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 0.5,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.2277990778,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 30.711109,
+     "points": [
+      {
+       "depth_cm": 30.711109,
+       "mfp_g4": 6.995962307,
+       "total": 0.01317,
+       "total_sem": 0.0002100111387,
+       "uncollided": 0.0008566666667,
+       "uncollided_sem": 5.541444066e-05,
+       "uncollided_analytic": 0.0009155713078,
+       "build_up": 16.77461124,
+       "build_up_sem": 1.245410311,
+       "build_up_analytic": 14.38446125,
+       "build_up_analytic_sem": 0.2293771516
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_Al",
+    "energy_mev": 0.5,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 0.2277990778,
+    "density_g_cm3": 2.699,
+    "radius_cm": 52.647616,
+    "points": [
+     {
+      "depth_cm": 4.387301,
+      "mfp_g4": 0.9994231217,
+      "total": 0.01247901329,
+      "total_sem": 7.321997647e-06,
+      "uncollided": 0.005450803575,
+      "uncollided_sem": 6.171535562e-06,
+      "uncollided_analytic": 0.005458800268,
+      "build_up": 2.289434709,
+      "build_up_sem": 0.002438094419,
+      "build_up_analytic": 2.286035882,
+      "build_up_analytic_sem": 0.00134131994
+     },
+     {
+      "depth_cm": 8.774603,
+      "mfp_g4": 1.998846471,
+      "total": 0.008253503399,
+      "total_sem": 5.69079853e-06,
+      "uncollided": 0.002005616615,
+      "uncollided_sem": 5.760291627e-06,
+      "uncollided_analytic": 0.002009338744,
+      "build_up": 4.115774107,
+      "build_up_sem": 0.01091588647,
+      "build_up_analytic": 4.107571918,
+      "build_up_analytic_sem": 0.002832174787
+     },
+     {
+      "depth_cm": 17.549205,
+      "mfp_g4": 3.997692715,
+      "total": 0.002528605072,
+      "total_sem": 6.786820342e-06,
+      "uncollided": 0.0002722788,
+      "uncollided_sem": 1.493654934e-06,
+      "uncollided_analytic": 0.0002722483553,
+      "build_up": 9.290998978,
+      "build_up_sem": 0.04576466046,
+      "build_up_analytic": 9.287861701,
+      "build_up_analytic_sem": 0.02492878363
+     },
+     {
+      "depth_cm": 30.711109,
+      "mfp_g4": 6.995962307,
+      "total": 0.0002892646164,
+      "total_sem": 1.578598549e-06,
+      "uncollided": 1.3591695e-05,
+      "uncollided_sem": 4.268788618e-07,
+      "uncollided_analytic": 1.357792249e-05,
+      "build_up": 21.67889098,
+      "build_up_sem": 0.6771402096,
+      "build_up_analytic": 21.30404091,
+      "build_up_analytic_sem": 0.1162621564
+     }
+    ]
+   }
+  },
+  {
+   "material": "Al",
+   "energy_mev": 1.0,
+   "mu_nist_per_cm": 0.16588054,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.1657177398,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 6.028435,
+     "points": [
+      {
+       "depth_cm": 6.028435,
+       "mfp_g4": 0.9990186226,
+       "total": 0.7224766667,
+       "total_sem": 0.0006045495157,
+       "uncollided": 0.36889,
+       "uncollided_sem": 0.0009059811005,
+       "uncollided_analytic": 0.368240647,
+       "build_up": 1.958705569,
+       "build_up_sem": 0.004341082038,
+       "build_up_analytic": 1.961968818,
+       "build_up_analytic_sem": 0.001641724021
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.1657177398,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 12.056869,
+     "points": [
+      {
+       "depth_cm": 12.056869,
+       "mfp_g4": 1.998037079,
+       "total": 0.4342233333,
+       "total_sem": 0.001048298817,
+       "uncollided": 0.13631,
+       "uncollided_sem": 0.0005623317162,
+       "uncollided_analytic": 0.1356011965,
+       "build_up": 3.186265547,
+       "build_up_sem": 0.01108985418,
+       "build_up_analytic": 3.202208715,
+       "build_up_analytic_sem": 0.007730749017
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.1657177398,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 24.113739,
+     "points": [
+      {
+       "depth_cm": 24.113739,
+       "mfp_g4": 3.996074325,
+       "total": 0.11495,
+       "total_sem": 0.0006801251175,
+       "uncollided": 0.01824666667,
+       "uncollided_sem": 0.0002405694998,
+       "uncollided_analytic": 0.01838768146,
+       "build_up": 6.314755166,
+       "build_up_sem": 0.06656085072,
+       "build_up_analytic": 6.251467879,
+       "build_up_analytic_sem": 0.03698808461
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 1,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.1657177398,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 42.199043,
+     "points": [
+      {
+       "depth_cm": 42.199043,
+       "mfp_g4": 6.993130027,
+       "total": 0.01141,
+       "total_sem": 0.0001940202558,
+       "uncollided": 0.00093,
+       "uncollided_sem": 4.284474897e-05,
+       "uncollided_analytic": 0.0009181681385,
+       "build_up": 12.69158348,
+       "build_up_sem": 0.5329713285,
+       "build_up_analytic": 12.42691782,
+       "build_up_analytic_sem": 0.2113123377
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_Al",
+    "energy_mev": 1,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 0.1657177398,
+    "density_g_cm3": 2.699,
+    "radius_cm": 72.341216,
+    "points": [
+     {
+      "depth_cm": 6.028435,
+      "mfp_g4": 0.9990186226,
+      "total": 0.0204936922,
+      "total_sem": 1.304339907e-05,
+      "uncollided": 0.01029322285,
+      "uncollided_sem": 1.00337617e-05,
+      "uncollided_analytic": 0.01027023164,
+      "build_up": 1.991010441,
+      "build_up_sem": 0.001533364786,
+      "build_up_analytic": 1.995445956,
+      "build_up_analytic_sem": 0.001270019949
+     },
+     {
+      "depth_cm": 12.056869,
+      "mfp_g4": 1.998037079,
+      "total": 0.01238907356,
+      "total_sem": 1.312746651e-05,
+      "uncollided": 0.003793500185,
+      "uncollided_sem": 7.458500453e-06,
+      "uncollided_analytic": 0.003781917372,
+      "build_up": 3.266024895,
+      "build_up_sem": 0.004938295295,
+      "build_up_analytic": 3.275871031,
+      "build_up_analytic_sem": 0.003471114047
+     },
+     {
+      "depth_cm": 24.113739,
+      "mfp_g4": 3.996074325,
+      "total": 0.003353415846,
+      "total_sem": 8.315627259e-06,
+      "uncollided": 0.00051169783,
+      "uncollided_sem": 2.953201748e-06,
+      "uncollided_analytic": 0.0005128324358,
+      "build_up": 6.557134169,
+      "build_up_sem": 0.0364617535,
+      "build_up_analytic": 6.539008868,
+      "build_up_analytic_sem": 0.01621509616
+     },
+     {
+      "depth_cm": 42.199043,
+      "mfp_g4": 6.993130027,
+      "total": 0.000336127361,
+      "total_sem": 2.579624094e-06,
+      "uncollided": 2.5059165e-05,
+      "uncollided_sem": 5.766645538e-07,
+      "uncollided_analytic": 2.560770938e-05,
+      "build_up": 13.53628066,
+      "build_up_sem": 0.2978342544,
+      "build_up_analytic": 13.12602217,
+      "build_up_analytic_sem": 0.1007362297
+     }
+    ]
+   }
+  },
+  {
+   "material": "Al",
+   "energy_mev": 2.0,
+   "mu_nist_per_cm": 0.11670475999999999,
+   "depths_mfp": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "slab": [
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.1164309018,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 8.568631,
+     "points": [
+      {
+       "depth_cm": 8.568631,
+       "mfp_g4": 0.9976534347,
+       "total": 0.72584,
+       "total_sem": 0.0008419192777,
+       "uncollided": 0.3699133333,
+       "uncollided_sem": 0.0008096508525,
+       "uncollided_analytic": 0.368743708,
+       "build_up": 1.962307893,
+       "build_up_sem": 0.003349948213,
+       "build_up_analytic": 1.968413248,
+       "build_up_analytic_sem": 0.002283209881
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.1164309018,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 17.137262,
+     "points": [
+      {
+       "depth_cm": 17.137262,
+       "mfp_g4": 1.995306869,
+       "total": 0.4165166667,
+       "total_sem": 0.0008573708622,
+       "uncollided": 0.1358666667,
+       "uncollided_sem": 0.0005811261501,
+       "uncollided_analytic": 0.1359719222,
+       "build_up": 3.066380707,
+       "build_up_sem": 0.01052801766,
+       "build_up_analytic": 3.063254973,
+       "build_up_analytic_sem": 0.006305499316
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.1164309018,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 34.274523,
+     "points": [
+      {
+       "depth_cm": 34.274523,
+       "mfp_g4": 3.990613622,
+       "total": 0.1015733333,
+       "total_sem": 0.0004631041968,
+       "uncollided": 0.01848666667,
+       "uncollided_sem": 0.0002813542854,
+       "uncollided_analytic": 0.01848836577,
+       "build_up": 5.515666246,
+       "build_up_sem": 0.076844662,
+       "build_up_analytic": 5.493905444,
+       "build_up_analytic_sem": 0.02504841167
+      }
+     ]
+    },
+    {
+     "mode": "slab",
+     "material": "G4_Al",
+     "energy_mev": 2,
+     "events": 300000,
+     "seed": 20261208,
+     "batches": 20,
+     "physics": "G4EmStandardPhysics_option4, fluo on",
+     "mu_g4_per_cm": 0.1164309018,
+     "density_g_cm3": 2.699,
+     "thickness_cm": 59.980416,
+     "points": [
+      {
+       "depth_cm": 59.980416,
+       "mfp_g4": 6.983573926,
+       "total": 0.009153333333,
+       "total_sem": 0.0001472635383,
+       "uncollided": 0.0008233333333,
+       "uncollided_sem": 4.645943965e-05,
+       "uncollided_analytic": 0.0009269843025,
+       "build_up": 11.62440847,
+       "build_up_sem": 0.5156539078,
+       "build_up_analytic": 9.874313198,
+       "build_up_analytic_sem": 0.1588630335
+      }
+     ]
+    }
+   ],
+   "sphere": {
+    "mode": "sphere",
+    "material": "G4_Al",
+    "energy_mev": 2,
+    "events": 2000000,
+    "seed": 20261208,
+    "batches": 20,
+    "physics": "G4EmStandardPhysics_option4, fluo on",
+    "mu_g4_per_cm": 0.1164309018,
+    "density_g_cm3": 2.699,
+    "radius_cm": 102.823569,
+    "points": [
+     {
+      "depth_cm": 8.568631,
+      "mfp_g4": 0.9976534347,
+      "total": 0.03099201204,
+      "total_sem": 1.733645683e-05,
+      "uncollided": 0.01731039135,
+      "uncollided_sem": 1.725382213e-05,
+      "uncollided_analytic": 0.0172940799,
+      "build_up": 1.790391394,
+      "build_up_sem": 0.001333761206,
+      "build_up_analytic": 1.792059029,
+      "build_up_analytic_sem": 0.001002450372
+     },
+     {
+      "depth_cm": 17.137262,
+      "mfp_g4": 1.995306869,
+      "total": 0.01711750538,
+      "total_sem": 1.368981735e-05,
+      "uncollided": 0.006385904,
+      "uncollided_sem": 1.287389376e-05,
+      "uncollided_analytic": 0.006377083149,
+      "build_up": 2.680673182,
+      "build_up_sem": 0.004497313347,
+      "build_up_analytic": 2.684221764,
+      "build_up_analytic_sem": 0.002146720849
+     },
+     {
+      "depth_cm": 34.274523,
+      "mfp_g4": 3.990613622,
+      "total": 0.004053001249,
+      "total_sem": 1.015512433e-05,
+      "uncollided": 0.0008682128,
+      "uncollided_sem": 3.145153967e-06,
+      "uncollided_analytic": 0.0008671043545,
+      "build_up": 4.669531447,
+      "build_up_sem": 0.02230092115,
+      "build_up_analytic": 4.674179328,
+      "build_up_analytic_sem": 0.01171153653
+     },
+     {
+      "depth_cm": 59.980416,
+      "mfp_g4": 6.983573926,
+      "total": 0.0003511177017,
+      "total_sem": 3.255869422e-06,
+      "uncollided": 4.41798e-05,
+      "uncollided_sem": 1.092297932e-06,
+      "uncollided_analytic": 4.347556379e-05,
+      "build_up": 8.036348878,
+      "build_up_sem": 0.2112924382,
+      "build_up_analytic": 8.07620813,
+      "build_up_analytic_sem": 0.07488964233
+     }
+    ]
+   }
+  }
+ ]
+}

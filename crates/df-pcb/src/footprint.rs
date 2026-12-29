@@ -312,7 +312,8 @@ pub struct FootprintLibrary {
 
 impl FootprintLibrary {
     /// Returns the built-in standard footprint library (`0402`, `0603`, `0805`, `SOT-23`,
-    /// `SOIC-8`, `SiPM_3x3mm`, `SiPM_Array_2x2`, `SiPM_Array_4x4`).
+    /// `SOIC-8`, `SiPM_3x3mm`, `SiPM_Array_2x2`, `SiPM_Array_4x4`, `PinHeader_1x02_P2.54mm`,
+    /// `Trimmer_3Pin_P2.54mm`, `SMA_EdgeLaunch_50Ohm`).
     pub fn builtin() -> Self {
         let mut footprints = BTreeMap::new();
         for fp in [
@@ -322,6 +323,9 @@ impl FootprintLibrary {
             lib_sot23_3(),
             lib_soic8(),
             lib_sipm_3mm(),
+            lib_hdr_2p(),
+            lib_trimmer_3p(),
+            lib_sma_edge(),
             sipm_array_footprint("SiPM_Array_2x2", 2, 2, 3.20, 0.90, 0.90)
                 .expect("valid built-in 2x2 SiPM array"),
             sipm_array_footprint("SiPM_Array_4x4", 4, 4, 3.20, 0.90, 0.90)
@@ -516,6 +520,158 @@ pub fn lib_sipm_3mm() -> Footprint {
             min_y_mm: -1.85,
             max_x_mm: 1.85,
             max_y_mm: 1.85,
+        }),
+    }
+}
+
+/// Standard 2.54 mm pitch 1×2 through-hole pin header (`PinHeader_1x02_P2.54mm`).
+/// Pin 1 uses a rounded-square THT pad and pin 2 uses a circular THT pad (`drill 0.90 mm`,
+/// `pad 1.60 mm`, annular ring `0.35 mm`).
+pub fn lib_hdr_2p() -> Footprint {
+    let tht_layers = vec!["*.Cu".to_string(), "*.Mask".to_string()];
+    Footprint {
+        name: "PinHeader_1x02_P2.54mm".to_string(),
+        description: "1x2 2.54 mm pitch through-hole pin header (bias / power)".to_string(),
+        tags: vec![
+            "header".to_string(),
+            "connector".to_string(),
+            "tht".to_string(),
+        ],
+        layer: "F.Cu".to_string(),
+        pads: vec![
+            FootprintPad {
+                number: "1".to_string(),
+                kind: PadKind::ThruHole,
+                shape: PadShape::RoundRect,
+                position_mm: [-1.27, 0.0],
+                rotation_deg: 0.0,
+                size_mm: [1.60, 1.60],
+                drill_mm: Some(0.90),
+                roundrect_ratio: Some(0.15),
+                layers: tht_layers.clone(),
+            },
+            FootprintPad {
+                number: "2".to_string(),
+                kind: PadKind::ThruHole,
+                shape: PadShape::Circle,
+                position_mm: [1.27, 0.0],
+                rotation_deg: 0.0,
+                size_mm: [1.60, 1.60],
+                drill_mm: Some(0.90),
+                roundrect_ratio: None,
+                layers: tht_layers,
+            },
+        ],
+        courtyard: Some(FootprintBounds {
+            min_x_mm: -2.75,
+            min_y_mm: -1.55,
+            max_x_mm: 2.75,
+            max_y_mm: 1.55,
+        }),
+    }
+}
+
+/// Standard 2.54 mm pitch inline 3-pin through-hole trimmer potentiometer (`Trimmer_3Pin_P2.54mm`).
+/// Pin 1 uses a rounded-square THT pad and pins 2 (wiper) and 3 use circular THT pads
+/// (`drill 0.90 mm`, `pad 1.60 mm`, annular ring `0.35 mm`).
+pub fn lib_trimmer_3p() -> Footprint {
+    let tht_layers = vec!["*.Cu".to_string(), "*.Mask".to_string()];
+    Footprint {
+        name: "Trimmer_3Pin_P2.54mm".to_string(),
+        description: "3-pin 2.54 mm pitch through-hole trimmer potentiometer".to_string(),
+        tags: vec![
+            "trimmer".to_string(),
+            "potentiometer".to_string(),
+            "tht".to_string(),
+        ],
+        layer: "F.Cu".to_string(),
+        pads: vec![
+            FootprintPad {
+                number: "1".to_string(),
+                kind: PadKind::ThruHole,
+                shape: PadShape::RoundRect,
+                position_mm: [-2.54, 0.0],
+                rotation_deg: 0.0,
+                size_mm: [1.60, 1.60],
+                drill_mm: Some(0.90),
+                roundrect_ratio: Some(0.15),
+                layers: tht_layers.clone(),
+            },
+            FootprintPad {
+                number: "2".to_string(),
+                kind: PadKind::ThruHole,
+                shape: PadShape::Circle,
+                position_mm: [0.0, 0.0],
+                rotation_deg: 0.0,
+                size_mm: [1.60, 1.60],
+                drill_mm: Some(0.90),
+                roundrect_ratio: None,
+                layers: tht_layers.clone(),
+            },
+            FootprintPad {
+                number: "3".to_string(),
+                kind: PadKind::ThruHole,
+                shape: PadShape::Circle,
+                position_mm: [2.54, 0.0],
+                rotation_deg: 0.0,
+                size_mm: [1.60, 1.60],
+                drill_mm: Some(0.90),
+                roundrect_ratio: None,
+                layers: tht_layers,
+            },
+        ],
+        courtyard: Some(FootprintBounds {
+            min_x_mm: -4.05,
+            min_y_mm: -1.55,
+            max_x_mm: 4.05,
+            max_y_mm: 1.55,
+        }),
+    }
+}
+
+/// 50 Ohm edge-launch SMA coaxial connector footprint (`SMA_EdgeLaunch_50Ohm`) with
+/// a center signal launch pad (`SIG`) and wide RF ground pad (`GND`).
+pub fn lib_sma_edge() -> Footprint {
+    Footprint {
+        name: "SMA_EdgeLaunch_50Ohm".to_string(),
+        description: "50 Ohm edge-launch SMA RF connector (signal + ground launch pads)"
+            .to_string(),
+        tags: vec![
+            "sma".to_string(),
+            "rf".to_string(),
+            "connector".to_string(),
+            "smd".to_string(),
+        ],
+        layer: "F.Cu".to_string(),
+        pads: vec![
+            FootprintPad {
+                number: "SIG".to_string(),
+                kind: PadKind::Smd,
+                shape: PadShape::RoundRect,
+                position_mm: [-2.00, 0.0],
+                rotation_deg: 0.0,
+                size_mm: [1.40, 1.00],
+                drill_mm: None,
+                roundrect_ratio: Some(0.15),
+                layers: smd_layers(),
+            },
+            FootprintPad {
+                number: "GND".to_string(),
+                kind: PadKind::Smd,
+                shape: PadShape::Rect,
+                position_mm: [2.00, 0.0],
+                rotation_deg: 0.0,
+                size_mm: [1.60, 2.80],
+                drill_mm: None,
+                roundrect_ratio: None,
+                layers: smd_layers(),
+            },
+        ],
+        courtyard: Some(FootprintBounds {
+            min_x_mm: -3.00,
+            min_y_mm: -2.30,
+            max_x_mm: 3.00,
+            max_y_mm: 2.30,
         }),
     }
 }

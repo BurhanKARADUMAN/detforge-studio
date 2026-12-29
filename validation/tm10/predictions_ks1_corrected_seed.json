@@ -1,0 +1,486 @@
+{
+  "K1": "MUHUR ACILMADI",
+  "K2": "MUHUR ACILMADI",
+  "K3": "MUHUR ACILMADI",
+  "K4": "MUHUR ACILMADI",
+  "comparison": "YAPILMADI",
+  "ctr_predictions": [
+    {
+      "best_threshold_spe_centre": 6.0,
+      "ctr_fwhm_ps_centre": 59.39646293739993,
+      "draws_failed": 0,
+      "id": "P1",
+      "median_of_draws": 72.02577863587312,
+      "n": 256,
+      "p68": [
+        62.745848893513454,
+        82.47720215685479
+      ],
+      "p95": [
+        54.21068370540122,
+        90.17612577294861
+      ],
+      "tau_eff_ns": 27.78730703259005,
+      "tau_mean_ns": 31.154999999999998
+    },
+    {
+      "best_threshold_spe_centre": 4.0,
+      "ctr_fwhm_ps_centre": 57.706978934103155,
+      "draws_failed": 0,
+      "id": "P2",
+      "median_of_draws": 68.90074709346132,
+      "n": 256,
+      "p68": [
+        60.415040455726675,
+        78.92001739650713
+      ],
+      "p95": [
+        53.020143140231355,
+        86.97658616545645
+      ],
+      "tau_eff_ns": 27.78730703259005,
+      "tau_mean_ns": 31.154999999999998
+    },
+    {
+      "best_threshold_spe_centre": 6.0,
+      "ctr_fwhm_ps_centre": 66.94411151407046,
+      "draws_failed": 0,
+      "id": "P3",
+      "median_of_draws": 81.33749949721391,
+      "n": 256,
+      "p68": [
+        71.25328935365592,
+        90.41124105339573
+      ],
+      "p95": [
+        62.98483521701961,
+        101.22317151976253
+      ],
+      "tau_eff_ns": 27.78730703259005,
+      "tau_mean_ns": 31.154999999999998
+    },
+    {
+      "best_threshold_spe_centre": 1.5,
+      "ctr_fwhm_ps_centre": 52.601424814372244,
+      "draws_failed": 0,
+      "id": "P4",
+      "median_of_draws": 62.114498371188034,
+      "n": 256,
+      "p68": [
+        53.94346456299802,
+        70.78366936140051
+      ],
+      "p95": [
+        47.71084506466346,
+        77.40167525241674
+      ],
+      "tau_eff_ns": 27.78730703259005,
+      "tau_mean_ns": 31.154999999999998
+    },
+    {
+      "best_threshold_spe_centre": 3.0,
+      "ctr_fwhm_ps_centre": 60.004538368502814,
+      "draws_failed": 0,
+      "id": "P5",
+      "median_of_draws": 69.94525078377869,
+      "n": 256,
+      "p68": [
+        61.781226710121075,
+        78.07122415844145
+      ],
+      "p95": [
+        52.886798958834596,
+        89.27158106225389
+      ],
+      "tau_eff_ns": 27.78730703259005,
+      "tau_mean_ns": 31.154999999999998
+    },
+    {
+      "best_threshold_spe_centre": 2.0,
+      "ctr_fwhm_ps_centre": 53.18049981527961,
+      "draws_failed": 0,
+      "id": "P6",
+      "median_of_draws": 64.75871574771642,
+      "n": 256,
+      "p68": [
+        54.59214462253062,
+        72.44456686967156
+      ],
+      "p95": [
+        49.85552252656052,
+        78.27220823659707
+      ],
+      "tau_eff_ns": 27.78730703259005,
+      "tau_mean_ns": 31.154999999999998
+    },
+    {
+      "best_threshold_spe_centre": 1.5,
+      "ctr_fwhm_ps_centre": 46.95748681048014,
+      "draws_failed": 0,
+      "id": "P7",
+      "median_of_draws": 57.36370413123455,
+      "n": 256,
+      "p68": [
+        47.87345763301837,
+        64.56429257750811
+      ],
+      "p95": [
+        42.049433068187014,
+        72.43367260616348
+      ],
+      "tau_eff_ns": 27.78730703259005,
+      "tau_mean_ns": 31.154999999999998
+    },
+    {
+      "best_threshold_spe_centre": 1.5,
+      "ctr_fwhm_ps_centre": 47.154205282154756,
+      "draws_failed": 0,
+      "id": "P8",
+      "median_of_draws": 57.25564210746909,
+      "n": 256,
+      "p68": [
+        48.4474313004405,
+        64.75326313158624
+      ],
+      "p95": [
+        44.286776507554194,
+        71.66470963674534
+      ],
+      "tau_eff_ns": 27.78730703259005,
+      "tau_mean_ns": 31.154999999999998
+    },
+    {
+      "best_threshold_spe_centre": 2.0,
+      "ctr_fwhm_ps_centre": 59.357239659178035,
+      "draws_failed": 0,
+      "id": "P9",
+      "median_of_draws": 70.51454171662914,
+      "n": 256,
+      "p68": [
+        60.97256115479698,
+        79.26393095794957
+      ],
+      "p95": [
+        54.017014176353264,
+        87.38548185318689
+      ],
+      "tau_eff_ns": 38.59584409197098,
+      "tau_mean_ns": 40.900999999999996
+    },
+    {
+      "best_threshold_spe_centre": 1.5,
+      "ctr_fwhm_ps_centre": 45.0825616128976,
+      "draws_failed": 0,
+      "id": "P10",
+      "median_of_draws": 53.2024314335211,
+      "n": 256,
+      "p68": [
+        45.79725345197245,
+        61.89146655244425
+      ],
+      "p95": [
+        40.30493905985571,
+        69.54975891259436
+      ],
+      "tau_eff_ns": 31.473771856786012,
+      "tau_mean_ns": 33.79
+    },
+    {
+      "best_threshold_spe_centre": 1.5,
+      "ctr_fwhm_ps_centre": 97.28179278334709,
+      "draws_failed": 0,
+      "id": "P11",
+      "median_of_draws": 469.2647429111814,
+      "n": 256,
+      "p68": [
+        88.67048001630371,
+        629.9492292492873
+      ],
+      "p95": [
+        79.5613870467837,
+        723.117391015459
+      ],
+      "tau_eff_ns": 31.473771856786012,
+      "tau_mean_ns": 33.79
+    }
+  ],
+  "events_centre": 6000,
+  "events_per_draw": 2000,
+  "lock": {
+    "blind": true,
+    "blind_note": "Kor sinama adim 1 (ongoru kilitle). Olculen CTR ve aktarim verimi degerleri verilmedi; muhurlu cevap dosyasinin SHA-256 ozeti c9fd3dbb3aeeabda21041febd8683bfce999462e67c94fce5659f752b2983fd7. Cevap aranmadi. HAFIZA SIZINTISI OLABILIR: Gundacker 2020 makalesinden 2x2x3 icin ~60 ps, 20 mm icin ~100 ps mertebesinde bulanik bir anim var; hicbir girdiye, araliga veya secime KULLANILMADI, dogrulugu bilinmiyor. Modelin onceki kor-olmayan sonuclari (TM.4-TM.8, Nadig 2023 A/B) Gundacker verisi degildir ama model gelistirilirken bilinen nokta olarak kullanildi.",
+    "criteria": {
+      "K1": "11 noktanin ortanca mutlak goreli sapmasi <= %15 VE en az 9 noktada mutlak sapma <= %25",
+      "K2": "P1-P8 siralamasinda Spearman >= 0,7 (tahmin merkezi vs olculen)",
+      "K3": "L1 icin |merkez-olculen|/olculen <= %15",
+      "K4": "yuzde 68 araliklari 11 CTR noktasinin 5 ile 10 arasini kapsar (5<=n<=10)",
+      "on_fail": "model, girdi, aralik ve olcut degistirilmez. Bu gorev karsilastirma yapmaz: sonuc MUHUR ACILMADI."
+    },
+    "crystals": {
+      "LSO02": {
+        "frac": [
+          0.05,
+          0.95
+        ],
+        "ly_ph_per_mev": 39200,
+        "tau_d_ns": [
+          10.8,
+          35.0
+        ],
+        "tau_r_ps": 9
+      },
+      "LSO04": {
+        "frac": [
+          0.05,
+          0.95
+        ],
+        "ly_ph_per_mev": 32000,
+        "tau_d_ns": [
+          7.5,
+          32.4
+        ],
+        "tau_r_ps": 10
+      },
+      "LYSO": {
+        "frac": [
+          0.13,
+          0.87
+        ],
+        "ly_ph_per_mev": 41100,
+        "tau_d_ns": [
+          21.5,
+          43.8
+        ],
+        "tau_r_ps": 68
+      }
+    },
+    "geometry": {
+      "G20": {
+        "depth_bins": 20,
+        "half_sizes_mm": [
+          1.0,
+          1.0,
+          10.0
+        ]
+      },
+      "G3": {
+        "depth_bins": 6,
+        "half_sizes_mm": [
+          1.0,
+          1.0,
+          1.5
+        ]
+      },
+      "sipm_area_note": "SiPM etkin alani (3x3 / 4x4) modelde yok: sensor kristal ucunu tam kaplar, yalniz PDE ve SPTR girer. Modelleme eksigi, ayarlanmadi."
+    },
+    "locked_before_run": "2026-12-24",
+    "model": {
+      "changed": false,
+      "decay_note": "Model tek ustel bozunma kabul eder; makalenin iki bilesenli bozunmasi tek bir etkin sabite indirgenir (modeli degistirmemek icin).",
+      "name": "TM.8 (lider kenar + en iyi esik, gama derinligi ACIK, giris -Z yuzu)",
+      "note": "Kutuphane kodu (df-engine-lod0/src, df-optics/src) degismedi; yalniz yeni girdi tasiyan iki ornek program eklendi (ks1_lce, ks1_ctr)."
+    },
+    "model_inputs_from_tm8_lock": "optik girdiler (n_kristal 1,82, L_abs 400 mm, sacilma yok, PTFE R merkez 0,935 aralik [0,926;0,944], sigma_alpha merkez 0,20 aralik [0;0,20], hava araligi merkez var aralik var/yok), TM.4 sabitleri (sensor_fall 2,0 ns, R_f 50, BW 3000 MHz, gurultu 0, dt 0,01 ns, enerji 0,511, cfd 0,02), esik taramasi, XCOM mu: hepsi validation/tm8 ve validation/tm4 kilitlerinden aynen okunur.",
+    "nominal": {
+      "decay_ns": "etkin sabit tau_eff = 1/sum(a_i/tau_i) (ilk foton hizini korur; zamanlama icin gerekce)",
+      "optics": "TM.8 merkez durumu (R 0,935; sigma 0,20; hava araligi var)",
+      "rise_ns": "kristal tau_r (makale)",
+      "sensor_rise_ns": 0.2,
+      "sptr_sigma_ps": "FWHM/2,3548"
+    },
+    "points": [
+      {
+        "crystal": "LSO04",
+        "geom": "G3",
+        "id": "P1",
+        "pde": 0.59,
+        "sipm": "HPK S13360 3x3",
+        "sptr_fwhm_ps": 135
+      },
+      {
+        "crystal": "LSO04",
+        "geom": "G3",
+        "id": "P2",
+        "pde": 0.565,
+        "sipm": "HPK S14160 3x3",
+        "sptr_fwhm_ps": 117
+      },
+      {
+        "crystal": "LSO04",
+        "geom": "G3",
+        "id": "P3",
+        "pde": 0.53,
+        "sipm": "Ketek PM3325 3x3",
+        "sptr_fwhm_ps": 161
+      },
+      {
+        "crystal": "LSO04",
+        "geom": "G3",
+        "id": "P4",
+        "pde": 0.51,
+        "sipm": "Ketek PM3350 3x3",
+        "sptr_fwhm_ps": 74
+      },
+      {
+        "crystal": "LSO04",
+        "geom": "G3",
+        "id": "P5",
+        "pde": 0.5,
+        "sipm": "SensL FJ30035 3x3",
+        "sptr_fwhm_ps": 108
+      },
+      {
+        "crystal": "LSO04",
+        "geom": "G3",
+        "id": "P6",
+        "pde": 0.55,
+        "sipm": "Broadcom AFBR-S4N44C013 4x4",
+        "sptr_fwhm_ps": 88
+      },
+      {
+        "crystal": "LSO04",
+        "geom": "G3",
+        "id": "P7",
+        "pde": 0.59,
+        "sipm": "FBK NUV-HD 4x4",
+        "sptr_fwhm_ps": 68
+      },
+      {
+        "crystal": "LSO04",
+        "geom": "G3",
+        "id": "P8",
+        "pde": 0.59,
+        "sipm": "FBK NUV-HD resinsiz 4x4",
+        "sptr_fwhm_ps": 69
+      },
+      {
+        "crystal": "LYSO",
+        "geom": "G3",
+        "id": "P9",
+        "pde": 0.59,
+        "sipm": "FBK NUV-HD",
+        "sptr_fwhm_ps": 68
+      },
+      {
+        "crystal": "LSO02",
+        "geom": "G3",
+        "id": "P10",
+        "pde": 0.59,
+        "sipm": "FBK NUV-HD",
+        "sptr_fwhm_ps": 68
+      },
+      {
+        "crystal": "LSO02",
+        "geom": "G20",
+        "id": "P11",
+        "pde": 0.59,
+        "sipm": "FBK NUV-HD",
+        "sptr_fwhm_ps": 68
+      }
+    ],
+    "reference": {
+      "citation": "Gundacker et al. 2020",
+      "doi": "10.1088/1361-6560/ab63b4"
+    },
+    "seed": 20230224,
+    "setup": "Teflon sarim >=3 kat, Meltmount n=1,582, uctan okuma, 511 keV, 3,5 GHz/40 GS/s, lider kenar esigi taranip en iyisi",
+    "task": "KS.1",
+    "transfer": [
+      {
+        "geom": "G3",
+        "id": "L1",
+        "n_coupling": 1.582
+      },
+      {
+        "geom": "G3",
+        "id": "L2",
+        "n_coupling": 1.42
+      },
+      {
+        "geom": "G3",
+        "id": "L3",
+        "n_coupling": 1.0
+      }
+    ],
+    "uncertainty": {
+      "centre": "nominal girdilerle tek kosu, 6000 olay",
+      "decay_ns": "Uniform [tau_eff, tau_ortalama]; tau_ortalama = isik agirlikli ortalama (iki bilesen -> tek ustel belirsizligi)",
+      "intervals": "yuzde 68 = [16; 84] yuzdelik, yuzde 95 = [2,5; 97,5] yuzdelik; her CTR ve verim icin ayri, model tutarsizligi dahil",
+      "ly": "Normal, goreli sigma 0,10 ('yaklasik %10 hata' 1 sigma okundu)",
+      "model_discrepancy": "carpimsal lognormal, sigma_ln = 0,08 (VARSAYIM: TM.8'in iki nokta kalinti RMS'i ~%5,7, yukari yuvarlandi); yalniz girdi belirsizligi yetersiz kalirdi",
+      "n_draws": 256,
+      "optical_state": "8 kose (R, sigma, hava araligi) esit olasilikli",
+      "pde": "Normal, goreli sigma 0,05 (VARSAYIM: kaynak belirsizlik vermedi)",
+      "per_draw_events": 2000,
+      "sensor_rise_ns": "Uniform [0,1; 0,5] (TM.4 araligi)",
+      "sptr": "Normal, goreli sigma 0,05 (VARSAYIM)",
+      "transfer_efficiency": "tekduze yayilimda LCE (kristal hacminde esit emisyon); belirsizlik: optik durum + MC hata + model tutarsizligi (sigma_ln 0,08); merkez TM.8 merkez optik durumu"
+    }
+  },
+  "memory_leak_note": "HAFIZA SIZINTISI OLABILIR: makaleden bulanik bir CTR anim var, hicbir girdiye kullanilmadi.",
+  "model": {
+    "commit": "2e27557804adf43b3b920a8b86ebdeaba104090c",
+    "name": "TM.8 (unchanged)",
+    "note": "kutuphane kodu degismedi; calisma agaci yalniz yeni ks1_* ornekleri ve validation/ks1 dosyalari ile farkli"
+  },
+  "n_draws": 256,
+  "sealed_answer_sha256": "c9fd3dbb3aeeabda21041febd8683bfce999462e67c94fce5659f752b2983fd7",
+  "seed": 20230224,
+  "sigma": {
+    "ly": 0.1,
+    "model_ln": 0.08,
+    "pde": 0.05,
+    "sptr": 0.05
+  },
+  "status": "POST-HOC (TM.10): corrected seeds, not the locked forecast",
+  "step": "1 (forecast lock)",
+  "task": "KS.1",
+  "task_summary": "Gundacker 2020 (DOI 10.1088/1361-6560/ab63b4): Teflon >=3 kat, Meltmount n=1,582, uctan okuma, 511 keV, 3,5 GHz/40 GS/s, lider kenar esigi taranip en iyisi. P1-P8 LSO:Ce:0.4%Ca 2x2x3 mm3 farkli SiPM; P9 LYSO:Ce, P10 LSO:Ce:0.2%Ca 2x2x3, P11 LSO:Ce:0.2%Ca 2x2x20 (FBK NUV-HD); L1 Meltmount 1,582, L2 n=1,42, L3 hava n=1,0. Kilitli olcutler K1-K4 criteria_ks1.json icinde.",
+  "transfer_predictions": [
+    {
+      "id": "L1",
+      "lte_centre": 0.782112,
+      "median_of_draws": 0.6176943058032578,
+      "n": 4000,
+      "n_coupling": 1.582,
+      "p68": [
+        0.5139952105013715,
+        0.7586745607895158
+      ],
+      "p95": [
+        0.4522549548282619,
+        0.8763395282597026
+      ]
+    },
+    {
+      "id": "L2",
+      "lte_centre": 0.726887,
+      "median_of_draws": 0.5659969402541378,
+      "n": 4000,
+      "n_coupling": 1.42,
+      "p68": [
+        0.37910892350297337,
+        0.7063040347315247
+      ],
+      "p95": [
+        0.3307230842267944,
+        0.8073968679667373
+      ]
+    },
+    {
+      "id": "L3",
+      "lte_centre": 0.573688,
+      "median_of_draws": 0.36298615481660024,
+      "n": 4000,
+      "n_coupling": 1.0,
+      "p68": [
+        0.16183593200760804,
+        0.5584706795116181
+      ],
+      "p95": [
+        0.14018130261793893,
+        0.6457459746530404
+      ]
+    }
+  ]
+}

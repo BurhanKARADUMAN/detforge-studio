@@ -1,0 +1,29 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "scint.csi_tl",
+  "vendor": "Luxium Solutions / Saint-Gobain Crystals",
+  "part_number": "CsI(Tl)",
+  "category": "scintillator",
+  "description": "Thallium-doped cesium iodide crystal (4.51 g/cm^3, 550 nm peak, 1000 ns decay, 54000 ph/MeV)",
+  "datasheet_ref": "Luxium Solutions / Saint-Gobain Crystals CsI(Tl) Scintillation Material Datasheet (rho=4.51 g/cm^3, n=1.79, 54000 ph/MeV, 1000 ns primary decay, 550 nm peak); photon attenuation tables from NIST XCOM (public domain) for CsI",
+  "parameters": {
+    "density_g_cm3": 4.51,
+    "refractive_index": 1.79,
+    "light_yield_ph_per_mev": 54000.0,
+    "decay_time_ns": 1000.0,
+    "mu_511kev_per_cm": 0.43355,
+    "photofraction_511kev": 0.2085,
+    "intrinsic_resolution_sigma": 0.019,
+    "escape_path_mm": 2.5,
+    "mass_fraction_z55": 0.5115,
+    "mass_fraction_z53": 0.4885
+  },
+  "tables": {
+    "emission_spectrum": "tables/emission_spectrum.csv",
+    "mu_pe_per_cm": "tables/mu_pe_per_cm.csv",
+    "mu_compton_per_cm": "tables/mu_compton_per_cm.csv",
+    "mu_rayleigh_per_cm": "tables/mu_rayleigh_per_cm.csv"
+  },
+  "spice_file": null,
+  "geometry_file": null
+}

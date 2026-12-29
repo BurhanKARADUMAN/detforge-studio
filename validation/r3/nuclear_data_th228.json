@@ -1,0 +1,38 @@
+{
+  "purpose": "CV.4 locked nuclear input for CV1-A (Th-228 chain, HPGe). Written before any count column was read.",
+  "source": "IAEA/BIPM-5 gamma tables (www-nds.iaea.org/sgnucdat/a3.htm), values as given in the CV.4 task text; NOT re-verified online in this session (no web permission).",
+  "emission_unit": "percent per decay of the named nuclide",
+  "equilibrium_assumption": "Secular equilibrium Th-228 chain; one Pb-212, one Ra-224 and one Bi-212 decay per Th-228 decay (alpha/beta branches into the chain are 100 %); Tl-208 decays per Th-228 decay = tl208_branch.",
+  "tl208_branch": {"centre": 0.3594, "scan": [0.3584, 0.3604], "note": "DDEP value, not verified in this session"},
+  "lines": [
+    {"nuclide": "Pb-212", "e_kev": 238.632, "i_pct": 43.6, "u_pct": 0.3},
+    {"nuclide": "Ra-224", "e_kev": 240.986, "i_pct": 4.12, "u_pct": 0.04},
+    {"nuclide": "Bi-212", "e_kev": 727.33, "i_pct": 6.74, "u_pct": 0.12},
+    {"nuclide": "Bi-212", "e_kev": 1620.74, "i_pct": 1.51, "u_pct": 0.03},
+    {"nuclide": "Tl-208", "e_kev": 583.187, "i_pct": 85.0, "u_pct": 0.3},
+    {"nuclide": "Tl-208", "e_kev": 860.56, "i_pct": 12.5, "u_pct": 0.1},
+    {"nuclide": "Tl-208", "e_kev": 2614.511, "i_pct": 99.79, "u_pct": 0.01},
+    {"nuclide": "Tl-208", "e_kev": 277.37, "i_pct": 6.6, "u_pct": 0.3},
+    {"nuclide": "Tl-208", "e_kev": 510.7, "i_pct": 22.6, "u_pct": 0.2}
+  ],
+  "cascade_model": {
+    "scope": "Only the Tl-208 lines above are placed in a level scheme; Pb-212, Ra-224 and Bi-212 lines are treated as independent single-gamma events (no listed coincident partner). Unlisted weaker lines, X-rays, conversion electrons, beta particles and gamma-gamma angular correlation are NOT modelled (limitation, not tuned).",
+    "levels_pb208_kev": {"3708": "feeds 3197 by 510.7", "3475": "feeds 3197 by 277.37 and 2614 by 860.56", "3197": "feeds 2614 by 583.187", "2614": "ground state by 2614.511"},
+    "beta_feeding_percent_derived_from_listed_intensities": {
+      "to_3708": 22.6,
+      "to_3475": 19.1,
+      "to_3197": 55.8,
+      "to_2614": 2.29,
+      "no_listed_gamma": 0.21
+    },
+    "derivation": "to_3708 = I(510.7); to_3475 = I(277.37)+I(860.56); to_3197 = I(583.187)-I(277.37)-I(510.7); to_2614 = I(2614.511)-I(583.187)-I(860.56); remainder to 100 % emits no listed gamma. These reproduce all five listed Tl-208 intensities exactly.",
+    "tl208_event_outcomes_per_tl208_decay": [
+      {"gammas_kev": [510.7, 583.187, 2614.511], "p": 0.226},
+      {"gammas_kev": [277.37, 583.187, 2614.511], "p": 0.066},
+      {"gammas_kev": [860.56, 2614.511], "p": 0.125},
+      {"gammas_kev": [583.187, 2614.511], "p": 0.558},
+      {"gammas_kev": [2614.511], "p": 0.0229},
+      {"gammas_kev": [], "p": 0.0021}
+    ]
+  }
+}

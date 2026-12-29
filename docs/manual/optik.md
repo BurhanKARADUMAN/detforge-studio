@@ -1,6 +1,6 @@
 # Optik foton izleme — `df-optics` (LOD-1.5, 0.12.0)
 
-> Fizik modelleri, Davis LUT biçimi ve tam sınır listesi için: `docs/manual/optik-lod15.md`.
+> Fizik modelleri, Analitik LUT / Geant4 RealSurface 2.2 DAVIS LUT biçimi ve tam sınır listesi için: `docs/manual/optik-lod15.md`.
 > Çalışan LCE/zamanlama örneği: `cargo run -p df-optics --example lyso_lce_timing`.
 
 `df-optics`, Geant4 gerektirmeden hızlı 3B optik foton izleme motorudur (ray-tracing).
@@ -21,7 +21,8 @@
 | Ground (UNIFIED) | `SurfaceFinish::Ground { sigma_alpha_rad }` | Mikro-faset Gauss σ_α açı dağılımı, difüz yansıma | Yalnız birim test; Geant4 UNIFIED ile karşılaştırma ÖLÇÜLMEDİ |
 | Lambertian | `SurfaceFinish::Lambertian` | Kosinus (cos θ) difüz yansıma | Yalnız birim test |
 | ESR (Vikuiti) | `SurfaceFinish::ESR { reflectivity }` | Sabit yansıma olasılığı; dışı absorbsiyon | Yalnız birim test |
-| LUT-Davis | `SurfaceFinish::LutDavis { lut_path }` | Tablo yol alan model; **koşulda tablo okunmaz** (yer tutucu) | Uygulanmadı — ÖLÇÜLMEDİ |
+| Analytic Angular LUT | `SurfaceFinish::AnalyticLut { profile }` | Analitik Fresnel/PTFE açısal CSV (`analytic_polished_esr`, `analytic_rough_teflon` Lambertian bileşenli) | Birim test (gerçek DAVIS ölçümü değildir) |
+| RealSurface 2.2 DAVIS LUT | `SurfaceFinish::RealSurfaceDavis { surface, data_dir }` | Gerçek Geant4 RealSurface 2.2 `*_LUTR.z` + `*_LUT.z` (`PolishedESR`, `RoughTeflon`, …; LSO/LYSO) | Geant4 11.2.2 `LUTDAVIS` kod karşılaştırması |
 
 ## Ortamlar (`common_media`)
 
@@ -45,8 +46,7 @@ Değerler kütüphane nominal değerleridir; dedektör doğrulaması karşılaş
   (mesh STL dönüşümü `df-cad` içindedir, optik ray-tracing ile bağlı değildir).
 - ESR'nin "absorb" dalı yansımayan ışığı tamamen yutar; gerçek Vikuiti'nin açıya bağlı
   yansıma eğrisi modellenmez.
-- LutDavis yalnız serializasyon düzeyinde vardır; `calculate_interaction` tabloyu okumaz.
-  Beklenen LUT dosya biçimi ve sözleşme: `docs/manual/optik-lod15.md` §2.
+- Eski `SurfaceFinish::LutDavis` adı geriye dönük uyumluluk için uyarı vererek analitik tabloya yönlenir; gerçek Geant4 RealSurface 2.2 DAVIS verisi için `SurfaceFinish::RealSurfaceDavis` ve `python scripts/fetch_realsurface.py` kullanılır (veri yoksa sessiz yedekleme yapılmaz).
 - Rayleigh saçılması yalnız kesit fonksiyonu (`rayleigh_cross_section`, ~1/λ⁴) olarak vardır;
   foton izinde saçılma olayı uygulanmaz.
 - Spektral emission (`scintillation_spectrum`) sabit bant örneklemesidir; wavelength-dependent

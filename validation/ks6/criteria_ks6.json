@@ -1,0 +1,130 @@
+{
+  "task": "KS.6",
+  "step": "1 (öngörü kilidi)",
+  "locked_before_run": "2026-12-27",
+  "blind": true,
+  "sealed_answer_sha256": "1b68166c574d24c19db39aca3667e858f6e25c936f3230616a0eaa0851480588",
+  "blind_note": "Ölçülen değerler verilmedi, aranmadı; web ve makale açılmadı. HAFIZA NOTU: makalenin konusu tanınıyor; özetinde kısa ve uzun LYSO için CTR verildiği biliniyor ve bu düzenek ailesi için bulanık bir CTR mertebesi hatırlanıyor olabilir. Emin olunan bir değer yok, hiçbir sayı yazılmadı; hiçbir girdide, aralıkta ya da seçimde kullanılmadı. Körlük kesin kanıtlanamaz. AÇIK VERİ: KS.1 noktası P9 (standart NUV-HD, 2x2x3 mm LYSO) ve P10/P11 bu düzeneğe yakındır, ölçümleri TM.12'den beri biliniyor; merkeze uygulanmadı.",
+  "reference": {"doi": "10.1088/1361-6560/ace8ee", "kinetics_doi": "10.1088/1361-6560/acbde4"},
+  "model": {
+    "name": "TM.12 yayımlanmış optikli ana koşul (tm12_ctr.rs, 'published'), değişmeden",
+    "tm12_commit": "c1b7271af1452a2202d19c21737e745bb91ce991",
+    "frozen_commit": "a1075aa6900645bcca7c6c073843c813f6881136",
+    "src_trees": {
+      "crates/df-engine-lod0/src": "7bf54ee9f22517b5bbaf54161da73eb6faac7274",
+      "crates/df-optics/src": "4ddab17c3bd41fd6e302e119551cd3537b7394df",
+      "crates/df-core/src": "4cf0e330413d311accbec9918f19124d5820d8a6"
+    },
+    "blobs": {
+      "crates/df-engine-lod0/examples/tm12_ctr.rs": "02ef1e88e99992cc9b6f33df8e173ec257ef064e",
+      "crates/df-optics/examples/tm12_lce.rs": "5e5c742088fc5044a5f2c21b25ba8db586af94d7",
+      "validation/tm12/inputs_tm12.json": "6e79934c0de0111e4ba8c0e7a32620240fd14aa2",
+      "validation/tm4/criteria_tm4.json": "0d0ceb742552afa11c6ad3f7b7a32e7451a3b2f5",
+      "validation/tm8/criteria_tm8.json": "467324243f61d1ab11c5ea30709280afc6e53ae7",
+      "validation/tm8/xcom_lyso.json": "6026c023a02f4ce3b73cab173710125ad8388ce4"
+    },
+    "note": "Kaynak ağaçları TM.12 commit'inden sonra değişti (TM.13 karşı yüz seçeneği ve küçük düzeltmeler); model sonucunun aynı kaldığı, TM.12 noktaları donmuş kaynakla yeniden koşularak denetlenir. Örnek programlar aynıdır.",
+    "not_added": "TM.13 adayları (az foton, ortak saat kayması, sabit eşik, büyük gürültü, çapraz konuşma, ışık verimi yayılımı) ne merkeze ne çekilişlere girdi. KS.1 ya da KS.4'e göre düzeltme çarpanı yok.",
+    "known_bias": "Aynı model açık veride 2x2x3 noktalarını %5-26 düşük, 20 mm noktalarını %5-7 yüksek verdi (TM12.md). Merkeze uygulanmadı; yalnız model_discrepancy genişliğine girdi."
+  },
+  "setup": {
+    "readout": "4 GHz 40 GS/s osiloskop, yüksek frekanslı düşük güçlü okuma; elektronik taban 4 mV rms, tek hücre genliği yaklaşık 130 mV, tek hücre eğimi yaklaşık 0,3 mV/ps; lider kenar",
+    "assembly": "511 keV fototepe ±2 sigma, iki aynı dedektör, uçtan okuma, Meltmount n=1,582",
+    "assumptions": {
+      "threshold": "VARSAYIM: LYSO için eşik verilmemiş, en iyi eşik alınmış kabul edildi",
+      "wrap": "VARSAYIM: Teflon sarım bu kristaller için açıkça yazılmamış",
+      "surface": "VARSAYIM: parlatılmış yüzey bu kristaller için açıkça yazılmamış",
+      "window": "Pencere ve reçine bilgisi yok: merkezde pencere yok, sensör kristal ucunu tam örter",
+      "slope": "Verilen tek hücre eğimi modele ayrıca girmedi: algılayıcı yükselmesi (0,2 ns) ve bant genişliği (3 GHz) donmuş modelin sabitleridir. Verilen eğimle uyumu ÖLÇÜLMEDİ; 0,1-0,5 ns aralığı belirsizliktedir"
+    }
+  },
+  "devices": {
+    "A": {"name": "FBK NUV-HD-CHK LF2 maskesiz, 38 V", "active_mm": [3.0, 3.0], "sptr_fwhm_ps": 65.1, "pde": 0.60, "lf2": true, "pde_factor": [0.939, 1.0]},
+    "B": {"name": "FBK NUV-HD-CHK LF2 M0, 38 V", "active_mm": [3.0, 3.0], "sptr_fwhm_ps": 49.9, "pde": 0.60, "lf2": true, "pde_factor": [0.939, 1.0]},
+    "C": {"name": "FBK NUV-HD-CHK LF2 M1, 38 V", "active_mm": [3.0, 3.0], "sptr_fwhm_ps": 46.7, "pde": 0.5364, "lf2": true, "pde_factor": [0.939, 1.0]},
+    "D": {"name": "FBK NUV-HD-CHK LF2 M3, 38 V", "active_mm": [3.0, 3.0], "sptr_fwhm_ps": 41.9, "pde": 0.4218, "lf2": true, "pde_factor": [0.939, 1.0]},
+    "E": {"name": "FBK NUV-HD standart, 37 V", "active_mm": [4.0, 4.0], "sptr_fwhm_ps": 68.5, "pde": 0.59, "lf2": false, "pde_factor": [1.0, 1.0]},
+    "F": {"name": "Broadcom AFBR-S4N33C013, 37 V", "active_mm": [3.0, 3.0], "sptr_fwhm_ps": 65.3, "pde": 0.54, "lf2": false, "pde_factor": [1.0, 1.2]}
+  },
+  "devices_note": "A-D: 0,60 (LF türü, 420 nm, 38 V) x bağıl PDE. E: 0,59 yayım ağırlıklı (KS.1). F: GİRDİ EKSİK, 0,54 yaklaşık 5 V içindir, 10,5 V değeri verilmemiş; 1,0-1,2 çarpanı VARSAYIM.",
+  "crystals": {
+    "G2x2x3": {"half_sizes_mm": [1.0, 1.0, 1.5], "depth_bins": 6, "ly_ph_per_mev": 40000, "tau_r_ps": 27, "tau_d_ns": [31, 55], "frac": [0.524, 0.476]},
+    "G3x3x20": {"half_sizes_mm": [1.5, 1.5, 10.0], "depth_bins": 20, "ly_ph_per_mev": 40000, "tau_r_ps": 35, "tau_d_ns": [24, 47], "frac": [0.224, 0.776]}
+  },
+  "crystals_note": "TAC LYSO:Ce,Mg; kinetik aynı üreticinin aynı tür, sarımsız örneklerinden",
+  "points": [
+    {"id": "A3", "device": "A", "geom": "G2x2x3"},
+    {"id": "B3", "device": "B", "geom": "G2x2x3"},
+    {"id": "C3", "device": "C", "geom": "G2x2x3"},
+    {"id": "D3", "device": "D", "geom": "G2x2x3"},
+    {"id": "E3", "device": "E", "geom": "G2x2x3"},
+    {"id": "A20", "device": "A", "geom": "G3x3x20"},
+    {"id": "B20", "device": "B", "geom": "G3x3x20"},
+    {"id": "C20", "device": "C", "geom": "G3x3x20"},
+    {"id": "D20", "device": "D", "geom": "G3x3x20"},
+    {"id": "E20", "device": "E", "geom": "G3x3x20"}
+  ],
+  "secondary_not_a_criterion": [
+    {"id": "F3", "device": "F", "geom": "G2x2x3", "status": "GİRDİ EKSİK"},
+    {"id": "F20", "device": "F", "geom": "G3x3x20", "status": "GİRDİ EKSİK"}
+  ],
+  "optics": {
+    "centre": "TM.12 yayımlanmış optik (validation/tm12/inputs_tm12.json), n_coupling 1,582, tam örtme, pencere yok",
+    "n_coupling": 1.582,
+    "photons_per_slice": 200000,
+    "window_thickness_mm": [0.0, 0.05, 0.1, 0.15, 0.2],
+    "window_index": [1.41, 1.52, 1.57],
+    "window_note": "Çekilişte kalınlık beş değerden, indis üç değerden eşit olasılıkla. İndis VARSAYIM (TM.12 değerleri). Kalınlık 0 = tam örtme."
+  },
+  "nominal": {"sensor_rise_ns": 0.2, "noise_over_spe": 0.03076923076923077},
+  "uncertainty": {
+    "n_draws": 512,
+    "n_draws_split": 256,
+    "events_per_draw": 2000,
+    "events_centre": 24000,
+    "common": {
+      "all_points": {
+        "ly_factor": [0.8625, 1.0],
+        "ly_rel_sigma": 0.10,
+        "pde_lf2_rel_sigma": 0.10,
+        "sensor_rise_ns": [0.1, 0.5]
+      },
+      "same_crystal": {
+        "rise_ps_triangular": [4, 85],
+        "decay_sigma_ns": [3, 8],
+        "frac_sigma": 0.14,
+        "light_transfer_rel_sigma": 0.08,
+        "model_discrepancy_ln_sigma": 0.13
+      }
+    },
+    "specific": {
+      "same_device": {
+        "sptr_sigma_ps": 2.0,
+        "pde_rel_sigma": 0.03,
+        "noise_rel_sigma": 0.20
+      },
+      "point": {"model_discrepancy_ln_sigma": 0.06}
+    },
+    "notes": {
+      "split": "ortak = on noktanın hepsinde (all_points) ya da aynı kristaldeki beş noktada (same_crystal) aynı çekiliş; özgü = SiPM (3 ve 20 mm noktasında aynı çekiliş; pde_factor ve pencere dahil) ve tek nokta. Üç ayrı çekiliş kümesi: hepsi, yalnız ortak, yalnız özgü.",
+      "ly": "40000 bağıl ölçüm: %10 VARSAYIM; üretici beklentisi 34500, tekdüze 0,8625-1,0 çarpanı. Merkezde yok",
+      "pde": "LF2 mutlak PDE verilmemiş: ortak %10 VARSAYIM; 420 nm tepe değerinden yayım ağırlığına 0,939-1,0 (TM.11/KS.4 oranı). Merkezde yok. SiPM başına %3 VARSAYIM; E ve F ortak LF2 çarpanını almaz",
+      "rise": "üçgen dağılım [4; merkez; 85] ps: örnekler arası saçılma aralığı, tepe değeri verilen kristal değeri (biçim VARSAYIM)",
+      "light_transfer": "TM.12 ışık aktarımı kabul sınırı %8; Teflon ve parlatma varsayımını tam kapsamayabilir",
+      "noise": "'yaklaşık 130 mV': %20 VARSAYIM",
+      "model_discrepancy": "Çarpımsal lognormal, ortancası 1. Açık veriden (TM.12 'published', 14 nokta) ln sapma RMS'i ~0,165; ~0,08 girdi payı karesel düşülünce ~0,144 = sqrt(0,13^2 + 0,06^2). Aynı boydaki noktalar birlikte kaydığı için büyük bölüm kristal katmanında. Koşudan önce sabitlendi, K4 genişliğine göre seçilmedi"
+    },
+    "intervals": "yüzde 68 = [16; 84], yüzde 95 = [2,5; 97,5] yüzdelik, 'hepsi' kümesinden; merkez = nominal girdilerle tek koşu (çekilişlerin ortancası değil)"
+  },
+  "seed": 20261227,
+  "criteria": {
+    "K1": "on noktada ortanca |merkez-ölçülen|/ölçülen <= yüzde 15 VE hiçbiri yüzde 25'i aşmaz",
+    "K2": "on nokta üzerinde merkez ile ölçülenin Spearman sıra korelasyonu >= 0,80",
+    "K3": "her SiPM (A-E) için 20 mm / 3 mm CTR merkez oranı ölçülen orandan en çok yüzde 15 sapar",
+    "K4": "yüzde 95 aralıkları on noktanın en az sekizini kapsar VE yüzde 68 aralığın yarı genişliği hiçbir noktada merkezin yüzde 20'sini aşmaz",
+    "overall": "K1, K2, K3 ve K4 birlikte PASS ise PASS",
+    "on_fail": "model, girdi, aralık ve ölçüt değiştirilmez",
+    "secondary": "F3 ve F20 hiçbir ölçüte girmez",
+    "this_step": "karşılaştırma yapılmaz: MÜHÜR AÇILMADI"
+  }
+}

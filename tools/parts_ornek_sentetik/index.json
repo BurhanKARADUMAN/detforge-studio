@@ -1,0 +1,65 @@
+{
+ "schema": "detforge.parts/ornek/v1",
+ "aciklama": "Elle yazilmis sentetik parcalar; hicbir gercek urunun verisi degildir.",
+ "faults": {
+  "test-cevrimdisi": "offline",
+  "test-hiz-siniri": "rate_limited"
+ },
+ "parts": [
+  {
+   "id": "syn-opamp5",
+   "name": "SYN-OPAMP5",
+   "description": "synthetic five-pin amplifier",
+   "category": "Amplifier",
+   "package": "SYN-5PAD",
+   "symbol": "syn_opamp5.kicad_sym",
+   "symbol_name": "SYN_OPAMP5",
+   "footprint": "syn_5pad.kicad_mod",
+   "model": "syn_cube.obj",
+   "datasheet_url": "https://example.org/sentetik.pdf",
+   "meta": {
+    "mpn": "SYN-OPAMP5-T",
+    "manufacturer": "Sentetik Ornek",
+    "package": "SYN-5PAD",
+    "category": "Amplifier"
+   },
+   "expect_ok": true
+  },
+  {
+   "id": "syn-mismatch",
+   "name": "SYN-MISMATCH",
+   "description": "synthetic three-pin symbol on five pads",
+   "category": "Amplifier",
+   "package": "SYN-5PAD",
+   "symbol": "syn_opamp3.kicad_sym",
+   "symbol_name": "SYN_OPAMP3",
+   "footprint": "syn_5pad.kicad_mod",
+   "meta": {
+    "mpn": "SYN-MISMATCH-T",
+    "manufacturer": "Sentetik Ornek",
+    "package": "SYN-5PAD",
+    "category": "Amplifier"
+   },
+   "expect_ok": false
+  },
+  {
+   "id": "syn-r",
+   "name": "SYN-R-1K",
+   "category": "Resistor",
+   "package": "SYN-2PAD",
+   "symbol": "syn_r.kicad_sym",
+   "symbol_name": "SYN_R",
+   "footprint": "syn_2pad.kicad_mod",
+   "expect_ok": true
+  },
+  {
+   "id": "syn-fp",
+   "name": "SYN-FOOTPRINT-ONLY",
+   "description": "synthetic footprint without a symbol",
+   "category": "Resistor",
+   "package": "SYN-2PAD",
+   "footprint": "syn_2pad.kicad_mod",
+   "expect_ok": true
+  }
+ ]
+}

@@ -1,0 +1,1667 @@
+{
+  "apis_used": [
+    "df_optics::SimRequest::with_davis_surface",
+    "df_optics::SimExtras::with_sensor_window",
+    "df_optics::SensorWindow::new",
+    "df_optics::simulate_extended",
+    "df_engine_lod0::timing::AvalancheNoise::from_prompt_crosstalk_prob",
+    "df_engine_lod0::timing::run_timing_sensor_scan",
+    "df_engine_lod0::timing::ArrivalMix",
+    "df_engine_lod0::timing::OpticalTransit::from_hist_with_width",
+    "df_engine_lod0::timing::spread",
+    "df_engine_lod0::doi::{sample_depth_mm, depth_slice, flight_ns}"
+  ],
+  "checks": {
+    "all_ok": true,
+    "missing_realsurface_explicit_err": true,
+    "non_lyso_scope_warning_emitted": true,
+    "zero_crosstalk_bit_identical": true,
+    "zero_window_bit_identical": true
+  },
+  "conditions_meta": {
+    "baseline_published": {
+      "description": "TM.12 published ContactWrap (R=0.98, n=1.37, sigma=0.5 deg) + P_CT=0 via core APIs",
+      "sourced": true
+    },
+    "core_davis_polished_sourced": {
+      "description": "Geant4 RealSurface 2.2 PolishedTeflon (with_davis_surface) + primary-sourced P_CT (KS.4=0.337625, KS.1/KS.6=0) + P7 resin n=1.42; no window thickness assumption",
+      "sourced": true
+    },
+    "core_davis_polished_window_diag": {
+      "description": "TANI/VARSAYIM: Geant4 RealSurface 2.2 PolishedTeflon + manufacturer-index SensorWindow (t=0.20 mm VARSAYIM) + primary-sourced P_CT",
+      "diagnostic_only": true,
+      "sourced": false,
+      "window_thickness_mm": 0.2
+    }
+  },
+  "core_apis_only": true,
+  "events_per_set": 6000,
+  "free_tuned_parameters": false,
+  "photons_per_slice": 54000,
+  "points": [
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 64.56718975900183,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7890154320987653,
+          "mean_pe": 7603.529333333333,
+          "optics_key": "KS1_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.13910413654664222,
+          "thr_spe": 4.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 71.80487096267217,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 4422.5665,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.04260172049770439,
+          "thr_spe": 3.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 86.03606311894535,
+          "mean_edge_lost": 0.007175925925925926,
+          "mean_lce": 0.31808950617283954,
+          "mean_pe": 3068.3275,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_win_3.00x3.00_t0.20_n1.41",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.1471475082526046,
+          "thr_spe": 2.0,
+          "window_n": 1.41,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LSO:Ce",
+      "dataset": "KS.1",
+      "id": "P1",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 60.461630642037264,
+      "locked_blind_rel_dev": -0.1938449247728365,
+      "measured_ps": 75.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 62.79858143907412,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7890154320987653,
+          "mean_pe": 7281.4975,
+          "optics_key": "KS1_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.15137052109359295,
+          "thr_spe": 3.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 69.15128770239289,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 4236.092333333333,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.06552313915685282,
+          "thr_spe": 2.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 71.08921552536655,
+          "mean_edge_lost": 0.019796296296296298,
+          "mean_lce": 0.4274228395061728,
+          "mean_pe": 3947.6606666666667,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_win_3.00x3.00_t0.20_n1.57",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.03933492533288441,
+          "thr_spe": 2.0,
+          "window_n": 1.57,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LSO:Ce",
+      "dataset": "KS.1",
+      "id": "P2",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 58.36910105080246,
+      "locked_blind_rel_dev": -0.2112283641783451,
+      "measured_ps": 74.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 72.65944185586399,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7890154320987653,
+          "mean_pe": 6832.4231666666665,
+          "optics_key": "KS1_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.1551227691178606,
+          "thr_spe": 6.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 82.5222087902282,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 3974.3883333333333,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.040439432671765085,
+          "thr_spe": 3.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 86.9265409323082,
+          "mean_edge_lost": 0.013635802469135802,
+          "mean_lce": 0.40062654320987656,
+          "mean_pe": 3471.9721666666665,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_win_3.00x3.00_t0.20_n1.54",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.010773731771025474,
+          "thr_spe": 3.0,
+          "window_n": 1.54,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LSO:Ce",
+      "dataset": "KS.1",
+      "id": "P3",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 68.12832122940685,
+      "locked_blind_rel_dev": -0.20781021826271104,
+      "measured_ps": 86.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 57.06070892591189,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7890154320987653,
+          "mean_pe": 6572.5265,
+          "optics_key": "KS1_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.18484701534411585,
+          "thr_spe": 1.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 61.13269617661682,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 3823.4178333333334,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.12667576890547405,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 64.78750716851543,
+          "mean_edge_lost": 0.013635802469135802,
+          "mean_lce": 0.40062654320987656,
+          "mean_pe": 3340.819,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_win_3.00x3.00_t0.20_n1.54",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.0744641833069224,
+          "thr_spe": 1.0,
+          "window_n": 1.54,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LSO:Ce",
+      "dataset": "KS.1",
+      "id": "P4",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 52.890736150086184,
+      "locked_blind_rel_dev": -0.2444180549987688,
+      "measured_ps": 70.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 64.87443551511775,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7890154320987653,
+          "mean_pe": 6441.181,
+          "optics_key": "KS1_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.1463890063800296,
+          "thr_spe": 3.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 71.97540624304044,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 3747.295166666667,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.05295518101262575,
+          "thr_spe": 1.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 75.25325007359193,
+          "mean_edge_lost": 0.011746913580246912,
+          "mean_lce": 0.3934104938271605,
+          "mean_pe": 3215.2173333333335,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_win_3.00x3.00_t0.20_n1.53",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.00982565692642201,
+          "thr_spe": 1.5,
+          "window_n": 1.53,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LSO:Ce",
+      "dataset": "KS.1",
+      "id": "P5",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 60.5232886898065,
+      "locked_blind_rel_dev": -0.20364093829201976,
+      "measured_ps": 76.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 58.591243500760676,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7890154320987653,
+          "mean_pe": 7082.144333333334,
+          "optics_key": "KS1_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.15085154346723662,
+          "thr_spe": 1.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 61.688408276547634,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 4119.657666666667,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.10596509744133864,
+          "thr_spe": 1.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 65.20127793923314,
+          "mean_edge_lost": 0.003765432098765432,
+          "mean_lce": 0.39399691358024685,
+          "mean_pe": 3539.3055,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_win_4.00x4.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.0550539429096647,
+          "thr_spe": 1.0,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LSO:Ce",
+      "dataset": "KS.1",
+      "id": "P6",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 53.77340987591672,
+      "locked_blind_rel_dev": -0.22067521918961275,
+      "measured_ps": 69.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 51.656726116546494,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7890154320987653,
+          "mean_pe": 7601.0481666666665,
+          "optics_key": "KS1_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.18005196640402388,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 63.99036069025964,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.32761111111111113,
+          "mean_pe": 3160.6875,
+          "optics_key": "KS1_2x2x3_davis_nc1.420_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.01572001095650233,
+          "thr_spe": 0.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 63.64788668068508,
+          "mean_edge_lost": 0.002530864197530864,
+          "mean_lce": 0.3282808641975309,
+          "mean_pe": 3167.4901666666665,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_win_4.00x4.00_t0.20_n1.42",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.010283915566429824,
+          "thr_spe": 0.5,
+          "window_n": 1.42,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LSO:Ce",
+      "dataset": "KS.1",
+      "id": "P7",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 47.891659156138495,
+      "locked_blind_rel_dev": -0.2398149340295477,
+      "measured_ps": 63.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 51.8554410867052,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7890154320987653,
+          "mean_pe": 7598.22,
+          "optics_key": "KS1_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.10594067091887593,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 54.95824544876645,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 4420.8375,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.05244404398678537,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 54.95824544876645,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 4420.8375,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.05244404398678537,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        }
+      },
+      "crystal": "LSO:Ce",
+      "dataset": "KS.1",
+      "id": "P8",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 48.097549753658164,
+      "locked_blind_rel_dev": -0.17073190079899717,
+      "measured_ps": 58.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 65.17941714550065,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7890154320987653,
+          "mean_pe": 9764.699333333334,
+          "optics_key": "KS1_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.05537076600723689,
+          "thr_spe": 2.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 69.5223631486775,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 5680.2463333333335,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.007570480415616032,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 69.5223631486775,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 5680.2463333333335,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.007570480415616032,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        }
+      },
+      "crystal": "LYSO:Ce",
+      "dataset": "KS.1",
+      "id": "P9",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 60.725248494852835,
+      "locked_blind_rel_dev": -0.11992393485720529,
+      "measured_ps": 69.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 49.16967897094211,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7890154320987653,
+          "mean_pe": 9308.262,
+          "optics_key": "KS1_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.18050535048429817,
+          "thr_spe": 1.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 51.77259135860196,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 5415.975333333334,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.137123477356634,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 51.77259135860196,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4587283950617283,
+          "mean_pe": 5415.975333333334,
+          "optics_key": "KS1_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.137123477356634,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        }
+      },
+      "crystal": "LSO:Ce",
+      "dataset": "KS.1",
+      "id": "P10",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 46.1885559906787,
+      "locked_blind_rel_dev": -0.23019073348868832,
+      "measured_ps": 60.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 104.5659749418493,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4468962962962963,
+          "mean_pe": 5021.4765,
+          "optics_key": "KS1_2x2x20_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.06699974430458466,
+          "thr_spe": 0.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 122.67807940451937,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.22357314814814816,
+          "mean_pe": 2495.400833333333,
+          "optics_key": "KS1_2x2x20_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.25181713678080975,
+          "thr_spe": 0.3,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 122.67807940451937,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.22357314814814816,
+          "mean_pe": 2495.400833333333,
+          "optics_key": "KS1_2x2x20_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.25181713678080975,
+          "thr_spe": 0.3,
+          "window_n": null,
+          "window_thickness_mm": null
+        }
+      },
+      "crystal": "LSO:Ce",
+      "dataset": "KS.1",
+      "id": "P11",
+      "length_mm": 20.0,
+      "locked_blind_centre_ps": 96.56207082724873,
+      "locked_blind_rel_dev": -0.014672746660727223,
+      "measured_ps": 98.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 58.74008661665225,
+          "mean_edge_lost": 0.11754012345679012,
+          "mean_lce": 0.5844938271604939,
+          "mean_pe": 5266.078833333333,
+          "optics_key": "KS4_2x2x3_pub_nc1.465_win_2.00x2.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.19534127922394184,
+          "thr_spe": 0.4,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.4119234181692109,
+          "ctr_ps": 65.08997236443241,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.3566450617283951,
+          "mean_pe": 3214.599333333333,
+          "optics_key": "KS4_2x2x3_davis_nc1.465_full",
+          "optics_warnings": [
+            "Geant4 RealSurface 2.2 DAVIS LUTs are calibrated for LSO/LYSO (n=1.82); applying 'PolishedTeflon' to crystal 'LGSO:Ce' (n=1.82) is outside their validated scope."
+          ],
+          "p_ct": 0.337625,
+          "rel_dev": -0.1083565429529807,
+          "thr_spe": 0.15,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.4119234181692109,
+          "ctr_ps": 70.84396528810063,
+          "mean_edge_lost": 0.05228086419753086,
+          "mean_lce": 0.30241358024691356,
+          "mean_pe": 2727.3701666666666,
+          "optics_key": "KS4_2x2x3_davis_nc1.465_win_2.00x2.00_t0.20_n1.52",
+          "optics_warnings": [
+            "Geant4 RealSurface 2.2 DAVIS LUTs are calibrated for LSO/LYSO (n=1.82); applying 'PolishedTeflon' to crystal 'LGSO:Ce' (n=1.82) is outside their validated scope."
+          ],
+          "p_ct": 0.337625,
+          "rel_dev": -0.029534722080813203,
+          "thr_spe": 0.15,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LGSO:Ce",
+      "dataset": "KS.4",
+      "id": "S1",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 51.00827687778851,
+      "locked_blind_rel_dev": -0.3012564811261848,
+      "measured_ps": 73.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 57.70259620736577,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7017438271604939,
+          "mean_pe": 6322.713833333333,
+          "optics_key": "KS4_2x2x3_pub_nc1.465_win_3.72x3.62_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.13876722078558545,
+          "thr_spe": 0.5,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.4119234181692109,
+          "ctr_ps": 70.17636525462123,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.3566450617283951,
+          "mean_pe": 3214.599333333333,
+          "optics_key": "KS4_2x2x3_davis_nc1.465_full",
+          "optics_warnings": [
+            "Geant4 RealSurface 2.2 DAVIS LUTs are calibrated for LSO/LYSO (n=1.82); applying 'PolishedTeflon' to crystal 'LGSO:Ce' (n=1.82) is outside their validated scope."
+          ],
+          "p_ct": 0.337625,
+          "rel_dev": 0.04740843663613781,
+          "thr_spe": 0.2,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.4119234181692109,
+          "ctr_ps": 70.17594733573485,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.3536265432098766,
+          "mean_pe": 3188.1763333333333,
+          "optics_key": "KS4_2x2x3_davis_nc1.465_win_3.72x3.62_t0.20_n1.52",
+          "optics_warnings": [
+            "Geant4 RealSurface 2.2 DAVIS LUTs are calibrated for LSO/LYSO (n=1.82); applying 'PolishedTeflon' to crystal 'LGSO:Ce' (n=1.82) is outside their validated scope."
+          ],
+          "p_ct": 0.337625,
+          "rel_dev": 0.04740219904081866,
+          "thr_spe": 0.2,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LGSO:Ce",
+      "dataset": "KS.4",
+      "id": "S2",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 53.5912765264845,
+      "locked_blind_rel_dev": -0.20013020109724627,
+      "measured_ps": 67.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 107.61643810694706,
+          "mean_edge_lost": 0.002997222222222222,
+          "mean_lce": 0.433461111111111,
+          "mean_pe": 3814.6673333333333,
+          "optics_key": "KS4_3x3x20_pub_nc1.465_win_3.72x3.62_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.055063118695559465,
+          "thr_spe": 0.4,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.4119234181692109,
+          "ctr_ps": 127.56705601903921,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.225162962962963,
+          "mean_pe": 1978.7593333333334,
+          "optics_key": "KS4_3x3x20_davis_nc1.465_full",
+          "optics_warnings": [
+            "Geant4 RealSurface 2.2 DAVIS LUTs are calibrated for LSO/LYSO (n=1.82); applying 'PolishedTeflon' to crystal 'LGSO:Ce' (n=1.82) is outside their validated scope."
+          ],
+          "p_ct": 0.337625,
+          "rel_dev": 0.25065741195136493,
+          "thr_spe": 0.15,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.4119234181692109,
+          "ctr_ps": 128.30381399600384,
+          "mean_edge_lost": 0.001328703703703704,
+          "mean_lce": 0.22242222222222224,
+          "mean_pe": 1957.8423333333333,
+          "optics_key": "KS4_3x3x20_davis_nc1.465_win_3.72x3.62_t0.20_n1.52",
+          "optics_warnings": [
+            "Geant4 RealSurface 2.2 DAVIS LUTs are calibrated for LSO/LYSO (n=1.82); applying 'PolishedTeflon' to crystal 'LGSO:Ce' (n=1.82) is outside their validated scope."
+          ],
+          "p_ct": 0.337625,
+          "rel_dev": 0.25788052937258676,
+          "thr_spe": 0.15,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LGSO:Ce",
+      "dataset": "KS.4",
+      "id": "S3",
+      "length_mm": 20.0,
+      "locked_blind_centre_ps": 98.17319337617707,
+      "locked_blind_rel_dev": -0.03751771199826404,
+      "measured_ps": 102.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 57.263696869767074,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7892222222222222,
+          "mean_pe": 9663.299333333332,
+          "optics_key": "KS6_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.13236822924595337,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 61.396206011356924,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.45799691358024686,
+          "mean_pe": 5612.150833333333,
+          "optics_key": "KS6_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.0697544543733799,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 65.41275611267974,
+          "mean_edge_lost": 0.010555555555555554,
+          "mean_lce": 0.38792592592592595,
+          "mean_pe": 4757.1925,
+          "optics_key": "KS6_2x2x3_davis_nc1.582_win_3.00x3.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.008897634656367504,
+          "thr_spe": 0.5,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LYSO:Ce,Mg",
+      "dataset": "KS.6",
+      "id": "A3",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 56.98220688398522,
+      "locked_blind_rel_dev": -0.13663322903052696,
+      "measured_ps": 66.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 54.24513429620618,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7892222222222222,
+          "mean_pe": 9663.299333333332,
+          "optics_key": "KS6_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.13896612228244154,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 57.250362214519896,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.45799691358024686,
+          "mean_pe": 5612.150833333333,
+          "optics_key": "KS6_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.09126409183301754,
+          "thr_spe": 0.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 60.68154521213837,
+          "mean_edge_lost": 0.010555555555555554,
+          "mean_lce": 0.38792592592592595,
+          "mean_pe": 4757.1925,
+          "optics_key": "KS6_2x2x3_davis_nc1.582_win_3.00x3.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.0368008696485973,
+          "thr_spe": 0.5,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LYSO:Ce,Mg",
+      "dataset": "KS.6",
+      "id": "B3",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 53.84296701975061,
+      "locked_blind_rel_dev": -0.14534972984522843,
+      "measured_ps": 63.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 56.256977825303814,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7892222222222222,
+          "mean_pe": 8638.989833333333,
+          "optics_key": "KS6_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.12098472147962791,
+          "thr_spe": 0.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 60.027951455986134,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.45799691358024686,
+          "mean_pe": 5017.2595,
+          "optics_key": "KS6_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.062063258500216656,
+          "thr_spe": 0.4,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 64.10560171598695,
+          "mean_edge_lost": 0.010555555555555554,
+          "mean_lce": 0.38792592592592595,
+          "mean_pe": 4252.93,
+          "optics_key": "KS6_2x2x3_davis_nc1.582_win_3.00x3.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.0016500268122960904,
+          "thr_spe": 0.4,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LYSO:Ce,Mg",
+      "dataset": "KS.6",
+      "id": "C3",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 56.156931106091704,
+      "locked_blind_rel_dev": -0.12254795146731712,
+      "measured_ps": 64.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 62.613123312895134,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7892222222222222,
+          "mean_pe": 6793.299,
+          "optics_key": "KS6_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.021669948236013536,
+          "thr_spe": 0.4,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 67.02514950707037,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.45799691358024686,
+          "mean_pe": 3945.3458333333333,
+          "optics_key": "KS6_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.04726796104797448,
+          "thr_spe": 0.3,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 71.0400907762944,
+          "mean_edge_lost": 0.010555555555555554,
+          "mean_lce": 0.38792592592592595,
+          "mean_pe": 3344.3061666666667,
+          "optics_key": "KS6_2x2x3_davis_nc1.582_win_3.00x3.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.11000141837960009,
+          "thr_spe": 0.3,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LYSO:Ce,Mg",
+      "dataset": "KS.6",
+      "id": "D3",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 62.95299638296135,
+      "locked_blind_rel_dev": -0.016359431516228873,
+      "measured_ps": 64.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 58.42925199606485,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.7892222222222222,
+          "mean_pe": 9502.242666666667,
+          "optics_key": "KS6_2x2x3_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.15319924643384275,
+          "thr_spe": 1.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 62.871930487848644,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.45799691358024686,
+          "mean_pe": 5518.614833333333,
+          "optics_key": "KS6_2x2x3_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.08881260162538196,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 66.25596647111668,
+          "mean_edge_lost": 0.0035401234567901236,
+          "mean_lce": 0.3947654320987654,
+          "mean_pe": 4760.7555,
+          "optics_key": "KS6_2x2x3_davis_nc1.582_win_4.00x4.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": -0.03976860186787423,
+          "thr_spe": 1.0,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LYSO:Ce,Mg",
+      "dataset": "KS.6",
+      "id": "E3",
+      "length_mm": 3.0,
+      "locked_blind_centre_ps": 58.040401692464414,
+      "locked_blind_rel_dev": -0.15883475808022587,
+      "measured_ps": 69.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 112.90034639972501,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4900749999999999,
+          "mean_pe": 5713.1845,
+          "optics_key": "KS6_3x3x20_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.055143424296495436,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 122.48678580474918,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.28015833333333334,
+          "mean_pe": 3322.2205,
+          "optics_key": "KS6_3x3x20_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.14473631593223524,
+          "thr_spe": 0.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 128.57979481718107,
+          "mean_edge_lost": 0.03263240740740741,
+          "mean_lce": 0.21959166666666668,
+          "mean_pe": 2625.2636666666667,
+          "optics_key": "KS6_3x3x20_davis_nc1.582_win_3.00x3.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.20168032539421565,
+          "thr_spe": 0.4,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LYSO:Ce,Mg",
+      "dataset": "KS.6",
+      "id": "A20",
+      "length_mm": 20.0,
+      "locked_blind_centre_ps": 113.17315717411915,
+      "locked_blind_rel_dev": 0.057693057702048176,
+      "measured_ps": 107.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 109.93316440298757,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4900749999999999,
+          "mean_pe": 5713.1845,
+          "optics_key": "KS6_3x3x20_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.03710532455648652,
+          "thr_spe": 0.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 119.22584909297521,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.28015833333333334,
+          "mean_pe": 3322.2205,
+          "optics_key": "KS6_3x3x20_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.1247721612544832,
+          "thr_spe": 0.4,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 125.05913293961315,
+          "mean_edge_lost": 0.03263240740740741,
+          "mean_lce": 0.21959166666666668,
+          "mean_pe": 2625.2636666666667,
+          "optics_key": "KS6_3x3x20_davis_nc1.582_win_3.00x3.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.1798031409397467,
+          "thr_spe": 0.3,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LYSO:Ce,Mg",
+      "dataset": "KS.6",
+      "id": "B20",
+      "length_mm": 20.0,
+      "locked_blind_centre_ps": 110.01351597599532,
+      "locked_blind_rel_dev": 0.03786335826410678,
+      "measured_ps": 106.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 113.58153490521728,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4900749999999999,
+          "mean_pe": 5107.592333333333,
+          "optics_key": "KS6_3x3x20_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.05168087875201177,
+          "thr_spe": 0.4,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 122.83548366838782,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.28015833333333334,
+          "mean_pe": 2970.0641666666666,
+          "optics_key": "KS6_3x3x20_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.13736558952210953,
+          "thr_spe": 0.3,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 129.79987017905884,
+          "mean_edge_lost": 0.03263240740740741,
+          "mean_lce": 0.21959166666666668,
+          "mean_pe": 2346.987,
+          "optics_key": "KS6_3x3x20_davis_nc1.582_win_3.00x3.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.20185064980610035,
+          "thr_spe": 0.3,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LYSO:Ce,Mg",
+      "dataset": "KS.6",
+      "id": "C20",
+      "length_mm": 20.0,
+      "locked_blind_centre_ps": 113.96729434470801,
+      "locked_blind_rel_dev": 0.05525272541396304,
+      "measured_ps": 108.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 123.68913964037094,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4900749999999999,
+          "mean_pe": 4016.3895,
+          "optics_key": "KS6_3x3x20_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.07555773600322557,
+          "thr_spe": 0.4,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 133.46916065674716,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.28015833333333334,
+          "mean_pe": 2335.537333333333,
+          "optics_key": "KS6_3x3x20_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.16060139701519272,
+          "thr_spe": 0.3,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 142.12863959563217,
+          "mean_edge_lost": 0.03263240740740741,
+          "mean_lce": 0.21959166666666668,
+          "mean_pe": 1845.575,
+          "optics_key": "KS6_3x3x20_davis_nc1.582_win_3.00x3.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.23590121387506224,
+          "thr_spe": 0.3,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LYSO:Ce,Mg",
+      "dataset": "KS.6",
+      "id": "D20",
+      "length_mm": 20.0,
+      "locked_blind_centre_ps": 124.81493270272365,
+      "locked_blind_rel_dev": 0.08534724089324915,
+      "measured_ps": 115.0
+    },
+    {
+      "conditions": {
+        "baseline_published": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 113.7922082717392,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.4900749999999999,
+          "mean_pe": 5617.968666666667,
+          "optics_key": "KS6_3x3x20_pub_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.007010692670258445,
+          "thr_spe": 1.0,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_sourced": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 123.78425665679863,
+          "mean_edge_lost": 0.0,
+          "mean_lce": 0.28015833333333334,
+          "mean_pe": 3266.853833333333,
+          "optics_key": "KS6_3x3x20_davis_nc1.582_full",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.09543589961768695,
+          "thr_spe": 0.5,
+          "window_n": null,
+          "window_thickness_mm": null
+        },
+        "core_davis_polished_window_diag": {
+          "crosstalk_lambda": 0.0,
+          "ctr_ps": 125.36011718087585,
+          "mean_edge_lost": 0.004587037037037036,
+          "mean_lce": 0.24792037037037046,
+          "mean_pe": 2915.246166666667,
+          "optics_key": "KS6_3x3x20_davis_nc1.582_win_4.00x4.00_t0.20_n1.52",
+          "optics_warnings": [],
+          "p_ct": 0.0,
+          "rel_dev": 0.10938156797235266,
+          "thr_spe": 0.5,
+          "window_n": 1.52,
+          "window_thickness_mm": 0.2
+        }
+      },
+      "crystal": "LYSO:Ce,Mg",
+      "dataset": "KS.6",
+      "id": "E20",
+      "length_mm": 20.0,
+      "locked_blind_centre_ps": 114.42564197642203,
+      "locked_blind_rel_dev": 0.012616300676301135,
+      "measured_ps": 113.0
+    }
+  ],
+  "post_hoc": true,
+  "scope_warnings": [
+    "Geant4 RealSurface 2.2 DAVIS LUTs are calibrated for LSO/LYSO (n=1.82); applying 'PolishedTeflon' to crystal 'LGSO:Ce' (n=1.82) is outside their validated scope."
+  ],
+  "status": "POST-HOC kiyaslama (dogrulama degildir; KS.1, KS.4 ve KS.6 FAIL kalir)",
+  "summary": {
+    "baseline_published": {
+      "KS.1": {
+        "length_ratio_dev": {
+          "P11/P10": 0.30202161165439123
+        },
+        "length_ratio_max_abs": 0.30202161165439123,
+        "length_ratio_median_abs": 0.30202161165439123,
+        "length_ratio_within_15pct": 0,
+        "long_max_abs": 0.06699974430458466,
+        "long_median": 0.06699974430458466,
+        "max_abs": 0.18484701534411585,
+        "median_abs": 0.15085154346723662,
+        "n_points": 11,
+        "short_max_abs": 0.18484701534411585,
+        "short_median": -0.15111103228041478,
+        "short_median_abs": 0.15111103228041478
+      },
+      "KS.4": {
+        "length_ratio_dev": {
+          "S3/S2": 0.22506149807482934
+        },
+        "length_ratio_max_abs": 0.22506149807482934,
+        "length_ratio_median_abs": 0.22506149807482934,
+        "length_ratio_within_15pct": 0,
+        "long_max_abs": 0.055063118695559465,
+        "long_median": 0.055063118695559465,
+        "max_abs": 0.19534127922394184,
+        "median_abs": 0.13876722078558545,
+        "n_points": 3,
+        "short_max_abs": 0.19534127922394184,
+        "short_median": -0.16705425000476365,
+        "short_median_abs": 0.16705425000476365
+      },
+      "KS.6": {
+        "length_ratio_dev": {
+          "A20/A3": 0.21611893416429995,
+          "B20/B3": 0.20448840794239231,
+          "C20/C3": 0.19643071565523185,
+          "D20/D3": 0.09938127124269758,
+          "E20/E3": 0.1891943747444771
+        },
+        "length_ratio_max_abs": 0.21611893416429995,
+        "length_ratio_median_abs": 0.19643071565523185,
+        "length_ratio_within_15pct": 1,
+        "long_max_abs": 0.07555773600322557,
+        "long_median": 0.05168087875201177,
+        "max_abs": 0.15319924643384275,
+        "median_abs": 0.0653505801498605,
+        "n_points": 10,
+        "short_max_abs": 0.15319924643384275,
+        "short_median": -0.13236822924595337,
+        "short_median_abs": 0.13236822924595337
+      },
+      "all_24_points": {
+        "length_ratio_dev": {
+          "A20/A3": 0.21611893416429995,
+          "B20/B3": 0.20448840794239231,
+          "C20/C3": 0.19643071565523185,
+          "D20/D3": 0.09938127124269758,
+          "E20/E3": 0.1891943747444771,
+          "P11/P10": 0.30202161165439123,
+          "S3/S2": 0.22506149807482934
+        },
+        "length_ratio_max_abs": 0.30202161165439123,
+        "length_ratio_median_abs": 0.20448840794239231,
+        "length_ratio_within_15pct": 1,
+        "long_max_abs": 0.07555773600322557,
+        "long_median": 0.055063118695559465,
+        "max_abs": 0.19534127922394184,
+        "median_abs": 0.1355677250157694,
+        "n_points": 24,
+        "short_max_abs": 0.19534127922394184,
+        "short_median": -0.1463890063800296,
+        "short_median_abs": 0.1463890063800296
+      },
+      "audit_rules_vs_baseline": {
+        "A1": false,
+        "A2": true,
+        "A3": false
+      },
+      "selection_ks1_ks4": {
+        "length_ratio_dev": {
+          "P11/P10": 0.30202161165439123,
+          "S3/S2": 0.22506149807482934
+        },
+        "length_ratio_max_abs": 0.30202161165439123,
+        "length_ratio_median_abs": 0.2635415548646103,
+        "length_ratio_within_15pct": 0,
+        "long_max_abs": 0.06699974430458466,
+        "long_median": 0.061031431500072064,
+        "max_abs": 0.19534127922394184,
+        "median_abs": 0.1486202749236331,
+        "n_points": 14,
+        "short_max_abs": 0.19534127922394184,
+        "short_median": -0.15111103228041478,
+        "short_median_abs": 0.15111103228041478
+      },
+      "selection_rules_vs_baseline": {
+        "S1": false,
+        "S2": true,
+        "S3": false,
+        "S4": false
+      },
+      "sourced": true
+    },
+    "core_davis_polished_sourced": {
+      "KS.1": {
+        "length_ratio_dev": {
+          "P11/P10": 0.45074886606712794
+        },
+        "length_ratio_max_abs": 0.45074886606712794,
+        "length_ratio_median_abs": 0.45074886606712794,
+        "length_ratio_within_15pct": 0,
+        "long_max_abs": 0.25181713678080975,
+        "long_median": 0.25181713678080975,
+        "max_abs": 0.25181713678080975,
+        "median_abs": 0.05295518101262575,
+        "n_points": 11,
+        "short_max_abs": 0.137123477356634,
+        "short_median": -0.05269961249970556,
+        "short_median_abs": 0.05269961249970556
+      },
+      "KS.4": {
+        "length_ratio_dev": {
+          "S3/S2": 0.19404939678353417
+        },
+        "length_ratio_max_abs": 0.19404939678353417,
+        "length_ratio_median_abs": 0.19404939678353417,
+        "length_ratio_within_15pct": 0,
+        "long_max_abs": 0.25065741195136493,
+        "long_median": 0.25065741195136493,
+        "max_abs": 0.25065741195136493,
+        "median_abs": 0.1083565429529807,
+        "n_points": 3,
+        "short_max_abs": 0.1083565429529807,
+        "short_median": -0.030474053158421444,
+        "short_median_abs": 0.07788248979455925
+      },
+      "KS.6": {
+        "length_ratio_dev": {
+          "A20/A3": 0.2305743589034146,
+          "B20/B3": 0.2377327132623921,
+          "C20/C3": 0.2126250515609771,
+          "D20/D3": 0.10821818310359488,
+          "E20/E3": 0.20220703399951812
+        },
+        "length_ratio_max_abs": 0.2377327132623921,
+        "length_ratio_median_abs": 0.2126250515609771,
+        "length_ratio_within_15pct": 1,
+        "long_max_abs": 0.16060139701519272,
+        "long_median": 0.13736558952210953,
+        "max_abs": 0.16060139701519272,
+        "median_abs": 0.09334999572535224,
+        "n_points": 10,
+        "short_max_abs": 0.09126409183301754,
+        "short_median": -0.0697544543733799,
+        "short_median_abs": 0.0697544543733799
+      },
+      "all_24_points": {
+        "length_ratio_dev": {
+          "A20/A3": 0.2305743589034146,
+          "B20/B3": 0.2377327132623921,
+          "C20/C3": 0.2126250515609771,
+          "D20/D3": 0.10821818310359488,
+          "E20/E3": 0.20220703399951812,
+          "P11/P10": 0.45074886606712794,
+          "S3/S2": 0.19404939678353417
+        },
+        "length_ratio_max_abs": 0.45074886606712794,
+        "length_ratio_median_abs": 0.2126250515609771,
+        "length_ratio_within_15pct": 1,
+        "long_max_abs": 0.25181713678080975,
+        "long_median": 0.14473631593223524,
+        "max_abs": 0.25181713678080975,
+        "median_abs": 0.09003834672919975,
+        "n_points": 24,
+        "short_max_abs": 0.137123477356634,
+        "short_median": -0.062063258500216656,
+        "short_median_abs": 0.062063258500216656
+      },
+      "audit_rules_vs_baseline": {
+        "A1": false,
+        "A2": false,
+        "A3": false
+      },
+      "selection_ks1_ks4": {
+        "length_ratio_dev": {
+          "P11/P10": 0.45074886606712794,
+          "S3/S2": 0.19404939678353417
+        },
+        "length_ratio_max_abs": 0.45074886606712794,
+        "length_ratio_median_abs": 0.32239913142533105,
+        "length_ratio_within_15pct": 0,
+        "long_max_abs": 0.25181713678080975,
+        "long_median": 0.25123727436608734,
+        "max_abs": 0.25181713678080975,
+        "median_abs": 0.059239160084739284,
+        "n_points": 14,
+        "short_max_abs": 0.137123477356634,
+        "short_median": -0.05269961249970556,
+        "short_median_abs": 0.05269961249970556
+      },
+      "selection_rules_vs_baseline": {
+        "S1": true,
+        "S2": false,
+        "S3": false,
+        "S4": true
+      },
+      "sourced": true
+    },
+    "core_davis_polished_window_diag": {
+      "KS.1": {
+        "length_ratio_dev": {
+          "P11/P10": 0.45074886606712794
+        },
+        "length_ratio_max_abs": 0.45074886606712794,
+        "length_ratio_median_abs": 0.45074886606712794,
+        "length_ratio_within_15pct": 0,
+        "long_max_abs": 0.25181713678080975,
+        "long_median": 0.25181713678080975,
+        "max_abs": 0.25181713678080975,
+        "median_abs": 0.05244404398678537,
+        "n_points": 11,
+        "short_max_abs": 0.1471475082526046,
+        "short_median": -0.02458029112965321,
+        "short_median_abs": 0.04588948465983489
+      },
+      "KS.4": {
+        "length_ratio_dev": {
+          "S3/S2": 0.20095272907056927
+        },
+        "length_ratio_max_abs": 0.20095272907056927,
+        "length_ratio_median_abs": 0.20095272907056927,
+        "length_ratio_within_15pct": 0,
+        "long_max_abs": 0.25788052937258676,
+        "long_median": 0.25788052937258676,
+        "max_abs": 0.25788052937258676,
+        "median_abs": 0.04740219904081866,
+        "n_points": 3,
+        "short_max_abs": 0.04740219904081866,
+        "short_median": 0.008933738480002729,
+        "short_median_abs": 0.03846846056081593
+      },
+      "KS.6": {
+        "length_ratio_dev": {
+          "A20/A3": 0.21246842648546416,
+          "B20/B3": 0.2248797821373869,
+          "C20/C3": 0.19987083076404777,
+          "D20/D3": 0.11342309425086405,
+          "E20/E3": 0.15532732019631812
+        },
+        "length_ratio_max_abs": 0.2248797821373869,
+        "length_ratio_median_abs": 0.19987083076404777,
+        "length_ratio_within_15pct": 1,
+        "long_max_abs": 0.23590121387506224,
+        "long_median": 0.20168032539421565,
+        "max_abs": 0.23590121387506224,
+        "median_abs": 0.10969149317597637,
+        "n_points": 10,
+        "short_max_abs": 0.11000141837960009,
+        "short_median": -0.008897634656367504,
+        "short_median_abs": 0.0368008696485973
+      },
+      "all_24_points": {
+        "length_ratio_dev": {
+          "A20/A3": 0.21246842648546416,
+          "B20/B3": 0.2248797821373869,
+          "C20/C3": 0.19987083076404777,
+          "D20/D3": 0.11342309425086405,
+          "E20/E3": 0.15532732019631812,
+          "P11/P10": 0.45074886606712794,
+          "S3/S2": 0.20095272907056927
+        },
+        "length_ratio_max_abs": 0.45074886606712794,
+        "length_ratio_median_abs": 0.20095272907056927,
+        "length_ratio_within_15pct": 1,
+        "long_max_abs": 0.25788052937258676,
+        "long_median": 0.20185064980610035,
+        "max_abs": 0.25788052937258676,
+        "median_abs": 0.053748993448225035,
+        "n_points": 24,
+        "short_max_abs": 0.1471475082526046,
+        "short_median": -0.00982565692642201,
+        "short_median_abs": 0.03933492533288441
+      },
+      "audit_rules_vs_baseline": {
+        "A1": false,
+        "A2": false,
+        "A3": false
+      },
+      "selection_ks1_ks4": {
+        "length_ratio_dev": {
+          "P11/P10": 0.45074886606712794,
+          "S3/S2": 0.20095272907056927
+        },
+        "length_ratio_max_abs": 0.45074886606712794,
+        "length_ratio_median_abs": 0.3258507975688486,
+        "length_ratio_within_15pct": 0,
+        "long_max_abs": 0.25788052937258676,
+        "long_median": 0.25484883307669826,
+        "max_abs": 0.25788052937258676,
+        "median_abs": 0.049923121513802016,
+        "n_points": 14,
+        "short_max_abs": 0.1471475082526046,
+        "short_median": -0.019680189503617607,
+        "short_median_abs": 0.043368562186851534
+      },
+      "selection_rules_vs_baseline": {
+        "S1": true,
+        "S2": false,
+        "S3": false,
+        "S4": true
+      },
+      "sourced": false
+    }
+  },
+  "task": "TM.18",
+  "thresholds_spe": [
+    0.15,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    4.0,
+    6.0,
+    8.0,
+    12.0,
+    16.0,
+    24.0
+  ]
+}

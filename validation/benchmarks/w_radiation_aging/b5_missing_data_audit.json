@@ -1,0 +1,42 @@
+{
+  "id": "b5_missing_data_audit",
+  "audit_date": "2026-12-22",
+  "jrc_pu_czt_spectra": {
+    "doi": "10.2905/JRC.VB9VP18",
+    "url": "https://data.jrc.ec.europa.eu/dataset/jrc-vb9vp18",
+    "status": "ERISILEMEDI",
+    "reason": "JRC Data Catalogue redirects to temporary-unavailability-services_en ('This service is temporarily unavailable until 4 January').",
+    "fetch_script": "scripts/fetch_jrc_czt.py"
+  },
+  "w2_post_irradiation_scintillator": {
+    "status": "ACIK VERI BULUNAMADI",
+    "classification": "no_open_data",
+    "records_checked": [
+      {
+        "record": "Zenodo 6566804 (PKR-CAL PbWO4 characterization)",
+        "license": "CC-BY-4.0",
+        "finding": "Pre-irradiation baseline only (LightYield.tar, LongitudinalTransmission.tar, TransverseTransmission.tar); no post-irradiation dose series."
+      },
+      {
+        "record": "Zenodo 7554961 (POKER PbWO4 radiation hardness, Giessen Co-60)",
+        "license": "CC-BY-4.0",
+        "finding": "Description references before/after transmittance CSVs and Cristalli.csv, but only dk_analysis.py (25,451 bytes) was ever uploaded to Zenodo (v1 and latest)."
+      },
+      {
+        "record": "Zenodo 7079065 (brachytherapy scintillator transmittance)",
+        "license": "CC-BY-4.0",
+        "finding": "Unirradiated optical transmittance/attenuation characterization only."
+      },
+      {
+        "record": "Zenodo API searches (scintillator radiation hardness / LYSO / PbWO4 / BGO / CsI irradiation csv/txt/xlsx)",
+        "finding": "No open-licensed numerical dose-vs-light-yield or dose-vs-transmittance dataset for inorganic scintillators found."
+      },
+      {
+        "record": "HEPData API",
+        "finding": "HTTP 403 Forbidden on automated search endpoint."
+      }
+    ],
+    "digitized_plot_used": false,
+    "note": "w2 scintillator post-irradiation radiation-damage curve remains unvalidated against real measurements; synthetic default coefficients only."
+  }
+}

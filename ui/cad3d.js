@@ -629,12 +629,14 @@ function buildSceneBatch(ctx) {
   const scintNode = project.geometry?.find((g) => g.role === "scintillator") || project.geometry?.[0];
   let zLen = 20;
   if (scintNode?.shape?.kind === "cylinder" || scintNode?.shape?.kind === "hex-prism") {
-    zLen = evalParam(scintNode.shape.length_mm);
+    const v = evalParam(scintNode.shape.length_mm);
+    if (v != null) zLen = v;
   } else if (scintNode?.shape?.kind === "external-cad") {
     const cached = cadMeshCache?.get(`${scintNode.shape.path}|${scintNode.shape.unit || "mm"}`);
     zLen = cached ? Math.max(...cached.summary.size_mm) : 20;
   } else if (scintNode?.shape) {
-    zLen = evalParam(scintNode.shape.z_mm || 20);
+    const v = evalParam(scintNode.shape.z_mm);
+    if (v != null) zLen = v;
   }
   const maxDim = Math.max(zLen, 12);
 
@@ -692,39 +694,51 @@ function buildSceneBatch(ctx) {
         : [0.96, 0.62, 0.04, 0.30];
 
     if (g.shape.kind === "cylinder") {
-      batch.pushCylinder(
-        pos,
-        rot,
-        evalParam(g.shape.radius_mm),
-        evalParam(g.shape.length_mm),
-        strokeCol,
-        fillCol,
-        solid3dMode,
-        28
-      );
+      const r = evalParam(g.shape.radius_mm);
+      const len = evalParam(g.shape.length_mm);
+      if (r != null && len != null) {
+        batch.pushCylinder(
+          pos,
+          rot,
+          r,
+          len,
+          strokeCol,
+          fillCol,
+          solid3dMode,
+          28
+        );
+      }
     } else if (g.shape.kind === "hex-prism") {
-      const r = evalParam(g.shape.across_flats_mm) / Math.sqrt(3);
-      batch.pushCylinder(
-        pos,
-        rot,
-        r,
-        evalParam(g.shape.length_mm),
-        strokeCol,
-        fillCol,
-        solid3dMode,
-        6
-      );
+      const af = evalParam(g.shape.across_flats_mm);
+      const len = evalParam(g.shape.length_mm);
+      if (af != null && len != null) {
+        batch.pushCylinder(
+          pos,
+          rot,
+          af / Math.sqrt(3),
+          len,
+          strokeCol,
+          fillCol,
+          solid3dMode,
+          6
+        );
+      }
     } else if (g.shape.kind === "box") {
-      batch.pushBox(
-        pos,
-        rot,
-        evalParam(g.shape.x_mm),
-        evalParam(g.shape.y_mm),
-        evalParam(g.shape.z_mm),
-        strokeCol,
-        fillCol,
-        solid3dMode
-      );
+      const dx = evalParam(g.shape.x_mm);
+      const dy = evalParam(g.shape.y_mm);
+      const dz = evalParam(g.shape.z_mm);
+      if (dx != null && dy != null && dz != null) {
+        batch.pushBox(
+          pos,
+          rot,
+          dx,
+          dy,
+          dz,
+          strokeCol,
+          fillCol,
+          solid3dMode
+        );
+      }
     } else if (g.shape.kind === "external-cad") {
       const cached = cadMeshCache?.get(`${g.shape.path}|${g.shape.unit || "mm"}`);
       if (cached && cached.triangles?.length) {
@@ -1103,6 +1117,9 @@ function initCad3d() {
     if (!activeTreeData) renderFeatureTreePanel();
   });
 }
+
+// Shared with the PCB 3D preview (ui/pcb/view3d.js)
+export { MESH_FRAG_SRC, MESH_VERT_SRC, compileProgram, mat4LookAt, mat4Multiply, mat4Perspective };
 
 window.dfCad3d = {
   isWebGL: () => Boolean(viewer?.isReady()),

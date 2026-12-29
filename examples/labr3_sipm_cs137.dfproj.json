@@ -1,0 +1,105 @@
+{
+  "schema_version": "detforge.studio.project/v1",
+  "name": "LaBr3:Ce 10x10x10mm + Hamamatsu S14160-3015PS + CSA/CR-RC (Cs-137)",
+  "description": "High-resolution BrilLanCe 380 LaBr3:Ce scintillator (NIST XCOM tables) coupled to wide-dynamic-range 15 um SiPM and CSA + CR-RC shaper",
+  "parameters": {
+    "E_gamma": {
+      "expr": "661.657",
+      "unit": "keV",
+      "description": "Cs-137 gamma line (ENSDF)"
+    },
+    "L_scint": {
+      "expr": "10.0",
+      "unit": "mm",
+      "description": "LaBr3:Ce cube thickness"
+    },
+    "V_bias": {
+      "expr": "42.0",
+      "unit": "V",
+      "description": "SiPM bias voltage (V_br(25 C) + 4.0 V recommended overvoltage)"
+    },
+    "R_f": {
+      "expr": "220.0",
+      "unit": "Ohm",
+      "description": "Front-end feedback resistance"
+    },
+    "BW_tia": {
+      "expr": "120.0",
+      "unit": "MHz",
+      "description": "Front-end shaping bandwidth"
+    },
+    "T_op": {
+      "expr": "298.15",
+      "unit": "K",
+      "description": "Room-temperature operating point (25 C)"
+    }
+  },
+  "geometry": [
+    {
+      "id": "labr3_crystal",
+      "role": "scintillator",
+      "component_ref": "scint.labr3_ce",
+      "shape": {
+        "kind": "box",
+        "x_mm": "10.0",
+        "y_mm": "10.0",
+        "z_mm": "L_scint"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "sipm_sensor",
+      "role": "sensor",
+      "component_ref": "hamamatsu.s14160_3015ps",
+      "shape": {
+        "kind": "box",
+        "x_mm": "3.0",
+        "y_mm": "3.0",
+        "z_mm": "1.35"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        5.675
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "source": {
+    "particle": "gamma",
+    "energy_kev": "E_gamma",
+    "events": 20000,
+    "seed": 2026
+  },
+  "scintillator_component_id": "scint.labr3_ce",
+  "sensor": {
+    "component_id": "hamamatsu.s14160_3015ps",
+    "bias_v": "V_bias",
+    "optical_collection_eff": 0.35
+  },
+  "electronics": {
+    "circuit_component_id": "circuit.csa_cr_rc",
+    "feedback_r_ohm": "R_f",
+    "bandwidth_mhz": "BW_tia",
+    "temperature_k": "T_op",
+    "spice_event_subset": 30,
+    "rail_v": 3.3
+  },
+  "study": {
+    "fidelity": "auto",
+    "mca_bins": 96
+  }
+}

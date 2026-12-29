@@ -16,20 +16,12 @@ def simulate_optics(
     max_tracks: int = 100,
     seed: int = 2026,
 ) -> dict[str, Any]: ...
-def simulate_mesh_optics(
+def export_stl(
     shape: str = "hex",
-    r_bottom_mm: float = 3.0,
-    r_top_mm: float = 3.0,
-    length_mm: float = 20.0,
-    crystal: str = "lyso",
-    finish: str = "lut_davis",
-    lut_profile: str = "polished_esr_air",
-    photons: int = 50_000,
-    grease: bool = True,
-    pde: float = 0.35,
-    enable_rayleigh: bool = True,
-    seed: int = 2026,
-) -> dict[str, Any]: ...
+    x_mm: float = 6.0,
+    y_mm: float = 6.0,
+    z_mm: float = 20.0,
+) -> bytes: ...
 def reconstruct_fbp2d(
     n: int = 64,
     n_angles: int = 90,
@@ -100,18 +92,3 @@ def run_project(
     spice: str = "behavioral",
     events: Optional[int] = None,
 ) -> dict[str, Any]: ...
-def inverse_design(
-    energy_kev: float = 511.0,
-    max_ctr_ps: float = 150.0,
-    max_fwhm_pct: float = 12.0,
-    min_efficiency_pct: float = 35.0,
-    max_budget_usd: float = 400.0,
-    max_length_mm: float = 30.0,
-) -> dict[str, Any]: ...
-def export_step(
-    shape: str = "hex",
-    x_mm: float = 6.0,
-    y_mm: float = 6.0,
-    z_mm: float = 20.0,
-    name: str = "DetForge_Crystal",
-) -> str: ...

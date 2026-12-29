@@ -705,7 +705,6 @@ mod tests {
     /// (Georgieva et al., Appl. Phys. Lett. 118, 174002, 2021; Zenodo doi:10.5281/zenodo.4483256,
     /// CC-BY-4.0; hardware dead time tau = 20.31 us).
     #[test]
-    #[ignore = "requires local validation/calibration datasets excluded from public release"]
     fn i4_ptb_zenodo_4483256_real_dead_time_validation() {
         let csv_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../validation/benchmarks/i_dead_time_pileup/ptb_spad_deadtime_4483256.csv");

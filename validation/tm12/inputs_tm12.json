@@ -1,0 +1,45 @@
+{
+  "task": "TM.12",
+  "post_hoc": true,
+  "note": "KS.1 ve KS.4 olcumleri acik. Kilit dosyalari yalniz okunur. Bu girdiler ilk kosudan once yazildi; hicbiri olculen CTR'ye uydurulmadi.",
+  "published_optics": {
+    "source": "Gundacker ve ark. 2013, JINST 8 P07014, DOI 10.1088/1748-0221/8/07/P07014, Tablo 2-4; IKINCI ELDEN aktarildi, asil metin bu oturumda okunamadi (DOGRULANMADI)",
+    "n_crystal": 1.82,
+    "l_abs_mm": 300.0,
+    "scatter_length_mm": 700.0,
+    "sigma_alpha_deg": 0.5,
+    "wrap_reflectivity": 0.98,
+    "wrap_index": 1.37,
+    "n_grease": 1.41,
+    "cross_section_mm": [2.0, 2.0],
+    "lte_by_length_mm": {"3": 0.682, "5": 0.617, "10": 0.497, "20": 0.386},
+    "accept_abs_rel_dev": 0.08,
+    "not_modelled": ["kenar 5 derece", "yapistirici kalinligi 10-20 um", "karsi yuzun parlatilmamis olmasi", "grup hizi"]
+  },
+  "window_ks4": {
+    "thickness_mm": 0.2,
+    "thickness_source": "DOI 10.1109/trpms.2024.3518479, yaklasik 200 um; IKINCI ELDEN aktarildi, asil metin bu oturumda okunamadi (DOGRULANMADI)",
+    "refractive_index": 1.52,
+    "refractive_index_source": "VARSAYIM: kaynakta deger yok",
+    "refractive_index_variants": [1.41, 1.57]
+  },
+  "gap_sigmas_rad": [0.0, 0.05, 0.10, 0.15],
+  "photons_per_slice": 200000,
+  "photons_uniform": 1000000,
+  "time_bins_new_optics": 20000,
+  "published_simulation": {
+    "source": "Gundacker ve ark. 2014, NIM A 737, Sekil 14; girdiler JINST 8 P07014; IKINCI ELDEN aktarildi, asil metin bu oturumda okunamadi (DOGRULANMADI)",
+    "sptr_sigma_ps": 66,
+    "pde": 0.33,
+    "ly_ph_per_mev": 39920,
+    "rise_ps": 70,
+    "decay_ns": 30.3,
+    "accept_abs_rel_dev": 0.10,
+    "spread_off_definition": "birincil: isik fotonlarinin gecis suresi sifir, gama ucus suresi acik; bilgi: gama ucus suresi de kapali",
+    "authors_mc_ps": {
+      "3mm_standard": 110, "3mm_spread_off": 90, "3mm_lte1": 93,
+      "20mm_standard": 166, "20mm_spread_off": 125, "20mm_lte1": 107
+    }
+  },
+  "sensitivity_P7": {"rise_ps": [0, 20], "lte": 0.73}
+}

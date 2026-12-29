@@ -1,0 +1,1169 @@
+{
+  "schema": "detforge.benchmark.h_nyo_definition/v1",
+  "note": "Matched NYO-3075 definition (rayleigh=0, fluo=0, NIST XCOM mu_without_coherent); labeled sonu\u00e7 biliniyordu for NYO-3075.",
+  "geant4_version": "11.2.2",
+  "physics": "G4EmLivermorePhysics (rayleigh=0, fluo=0)",
+  "slab_events": 300000,
+  "sphere_events": 1000000,
+  "seed": 20261223,
+  "elapsed_s": 408.3,
+  "n_cases": 15,
+  "n_points": 60,
+  "h1_max_log_rel_dev": 0.01694,
+  "h1_exceeding_count": 0,
+  "h1_verdict": "PASS",
+  "h2_nyo_max_abs_pct": 14.57,
+  "h2_nyo_exceeding_count": 0,
+  "h2_nyo_exceeding": [],
+  "h2_nyo_verdict": "PASS",
+  "h2_ans643_max_abs_pct": 8.1,
+  "h2_ans643_exceeding_count": 0,
+  "h2_ans643_exceeding": [],
+  "h2_ans643_verdict": "PASS",
+  "h3_failures": [],
+  "h3_verdict": "PASS",
+  "nyo_verdict": "PASS",
+  "ans643_verdict": "PASS",
+  "cases": [
+    {
+      "material": "Water",
+      "energy_mev": 0.5,
+      "mu_nist_no_coh_per_cm": 0.09665,
+      "mu_g4_no_coh_per_cm": 0.096573,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00794,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.368123,
+          "log_rel_dev": 0.00066,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.136437,
+          "log_rel_dev": 0.00405,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.017743,
+          "log_rel_dev": 0.00794,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.000877,
+          "log_rel_dev": 0.00563,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 14.57,
+      "h2_ans_max_abs_pct": 1.37,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 2.4558,
+          "sem": 0.0024,
+          "B_nyo3075": 2.52,
+          "rel_nyo_pct": -2.55,
+          "B_ans643": 2.44,
+          "rel_ans_pct": 0.65
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 4.9106,
+          "sem": 0.0059,
+          "B_nyo3075": 5.14,
+          "rel_nyo_pct": -4.46,
+          "B_ans643": 4.88,
+          "rel_ans_pct": 0.63
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 12.8911,
+          "sem": 0.0301,
+          "B_nyo3075": 14.3,
+          "rel_nyo_pct": -9.85,
+          "B_ans643": 12.8,
+          "rel_ans_pct": 0.71
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 33.1471,
+          "sem": 0.2166,
+          "B_nyo3075": 38.8,
+          "rel_nyo_pct": -14.57,
+          "B_ans643": 32.7,
+          "rel_ans_pct": 1.37
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Water",
+      "energy_mev": 1.0,
+      "mu_nist_no_coh_per_cm": 0.07066,
+      "mu_g4_no_coh_per_cm": 0.07058,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00281,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.36794,
+          "log_rel_dev": 0.00016,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.13462,
+          "log_rel_dev": 0.00265,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.01833,
+          "log_rel_dev": 0.0002,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.00093,
+          "log_rel_dev": 0.00281,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 2.15,
+      "h2_ans_max_abs_pct": 2.01,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 2.0841,
+          "sem": 0.0015,
+          "B_nyo3075": 2.13,
+          "rel_nyo_pct": -2.15,
+          "B_ans643": 2.08,
+          "rel_ans_pct": 0.2
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 3.6477,
+          "sem": 0.0025,
+          "B_nyo3075": 3.71,
+          "rel_nyo_pct": -1.68,
+          "B_ans643": 3.62,
+          "rel_ans_pct": 0.77
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 7.7745,
+          "sem": 0.0229,
+          "B_nyo3075": 7.68,
+          "rel_nyo_pct": 1.23,
+          "B_ans643": 7.68,
+          "rel_ans_pct": 1.23
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 16.1179,
+          "sem": 0.1653,
+          "B_nyo3075": 16.2,
+          "rel_nyo_pct": -0.51,
+          "B_ans643": 15.8,
+          "rel_ans_pct": 2.01
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Water",
+      "energy_mev": 2.0,
+      "mu_nist_no_coh_per_cm": 0.0494,
+      "mu_g4_no_coh_per_cm": 0.049308,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.0146,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.368267,
+          "log_rel_dev": 0.00105,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.13484,
+          "log_rel_dev": 0.00183,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.018883,
+          "log_rel_dev": 0.00763,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.00101,
+          "log_rel_dev": 0.0146,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 2.62,
+      "h2_ans_max_abs_pct": 1.01,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.8405,
+          "sem": 0.0014,
+          "B_nyo3075": 1.83,
+          "rel_nyo_pct": 0.57,
+          "B_ans643": 1.83,
+          "rel_ans_pct": 0.57
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 2.8385,
+          "sem": 0.0031,
+          "B_nyo3075": 2.77,
+          "rel_nyo_pct": 2.47,
+          "B_ans643": 2.81,
+          "rel_ans_pct": 1.01
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 5.0078,
+          "sem": 0.0167,
+          "B_nyo3075": 4.88,
+          "rel_nyo_pct": 2.62,
+          "B_ans643": 4.98,
+          "rel_ans_pct": 0.56
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 8.6504,
+          "sem": 0.1,
+          "B_nyo3075": 8.46,
+          "rel_nyo_pct": 2.25,
+          "B_ans643": 8.65,
+          "rel_ans_pct": 0.0
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Al",
+      "energy_mev": 0.5,
+      "mu_nist_no_coh_per_cm": 0.226392,
+      "mu_g4_no_coh_per_cm": 0.226256,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00493,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.369697,
+          "log_rel_dev": 0.00493,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.135647,
+          "log_rel_dev": 0.00115,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.018583,
+          "log_rel_dev": 0.00363,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.000937,
+          "log_rel_dev": 0.00383,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 4.78,
+      "h2_ans_max_abs_pct": 1.1,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 2.28,
+          "sem": 0.0022,
+          "B_nyo3075": 2.37,
+          "rel_nyo_pct": -3.8,
+          "B_ans643": 2.28,
+          "rel_ans_pct": 0.0
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 4.0794,
+          "sem": 0.0055,
+          "B_nyo3075": 4.24,
+          "rel_nyo_pct": -3.79,
+          "B_ans643": 4.07,
+          "rel_ans_pct": 0.23
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 9.1383,
+          "sem": 0.0238,
+          "B_nyo3075": 9.47,
+          "rel_nyo_pct": -3.5,
+          "B_ans643": 9.14,
+          "rel_ans_pct": -0.02
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 20.4732,
+          "sem": 0.175,
+          "B_nyo3075": 21.5,
+          "rel_nyo_pct": -4.78,
+          "B_ans643": 20.7,
+          "rel_ans_pct": -1.1
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Al",
+      "energy_mev": 1.0,
+      "mu_nist_no_coh_per_cm": 0.165503,
+      "mu_g4_no_coh_per_cm": 0.165329,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00453,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.36834,
+          "log_rel_dev": 0.00125,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.135843,
+          "log_rel_dev": 0.00187,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.017987,
+          "log_rel_dev": 0.00453,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.000933,
+          "log_rel_dev": 0.00332,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 2.15,
+      "h2_ans_max_abs_pct": 0.63,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.9921,
+          "sem": 0.0015,
+          "B_nyo3075": 2.02,
+          "rel_nyo_pct": -1.38,
+          "B_ans643": 1.99,
+          "rel_ans_pct": 0.11
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 3.2637,
+          "sem": 0.0041,
+          "B_nyo3075": 3.31,
+          "rel_nyo_pct": -1.4,
+          "B_ans643": 3.26,
+          "rel_ans_pct": 0.11
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 6.5157,
+          "sem": 0.0181,
+          "B_nyo3075": 6.57,
+          "rel_nyo_pct": -0.83,
+          "B_ans643": 6.48,
+          "rel_ans_pct": 0.55
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 12.8188,
+          "sem": 0.1345,
+          "B_nyo3075": 13.1,
+          "rel_nyo_pct": -2.15,
+          "B_ans643": 12.9,
+          "rel_ans_pct": -0.63
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Al",
+      "energy_mev": 2.0,
+      "mu_nist_no_coh_per_cm": 0.116597,
+      "mu_g4_no_coh_per_cm": 0.116411,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00321,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.367373,
+          "log_rel_dev": 0.00138,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.136207,
+          "log_rel_dev": 0.00321,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.01854,
+          "log_rel_dev": 0.00304,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.000913,
+          "log_rel_dev": 0.00023,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 2.74,
+      "h2_ans_max_abs_pct": 0.81,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.7933,
+          "sem": 0.0017,
+          "B_nyo3075": 1.75,
+          "rel_nyo_pct": 2.48,
+          "B_ans643": 1.78,
+          "rel_ans_pct": 0.75
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 2.6815,
+          "sem": 0.004,
+          "B_nyo3075": 2.61,
+          "rel_nyo_pct": 2.74,
+          "B_ans643": 2.66,
+          "rel_ans_pct": 0.81
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 4.6595,
+          "sem": 0.0151,
+          "B_nyo3075": 4.62,
+          "rel_nyo_pct": 0.85,
+          "B_ans643": 4.64,
+          "rel_ans_pct": 0.42
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 8.0326,
+          "sem": 0.1069,
+          "B_nyo3075": 8.05,
+          "rel_nyo_pct": -0.22,
+          "B_ans643": 8.05,
+          "rel_ans_pct": -0.22
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Fe",
+      "energy_mev": 0.5,
+      "mu_nist_no_coh_per_cm": 0.648896,
+      "mu_g4_no_coh_per_cm": 0.648412,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00672,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.370263,
+          "log_rel_dev": 0.00646,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.134903,
+          "log_rel_dev": 0.0016,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.018287,
+          "log_rel_dev": 0.0004,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.00087,
+          "log_rel_dev": 0.00672,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 1.51,
+      "h2_ans_max_abs_pct": 0.54,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.9904,
+          "sem": 0.0013,
+          "B_nyo3075": 1.98,
+          "rel_nyo_pct": 0.53,
+          "B_ans643": 1.99,
+          "rel_ans_pct": 0.02
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 3.1367,
+          "sem": 0.0028,
+          "B_nyo3075": 3.09,
+          "rel_nyo_pct": 1.51,
+          "B_ans643": 3.12,
+          "rel_ans_pct": 0.53
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 5.9903,
+          "sem": 0.0188,
+          "B_nyo3075": 5.98,
+          "rel_nyo_pct": 0.17,
+          "B_ans643": 5.96,
+          "rel_ans_pct": 0.51
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 11.7629,
+          "sem": 0.129,
+          "B_nyo3075": 11.7,
+          "rel_nyo_pct": 0.54,
+          "B_ans643": 11.7,
+          "rel_ans_pct": 0.54
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Fe",
+      "energy_mev": 1.0,
+      "mu_nist_no_coh_per_cm": 0.468582,
+      "mu_g4_no_coh_per_cm": 0.468003,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.0098,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.370453,
+          "log_rel_dev": 0.00697,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.135997,
+          "log_rel_dev": 0.00244,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.018463,
+          "log_rel_dev": 0.00201,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.000977,
+          "log_rel_dev": 0.0098,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 3.58,
+      "h2_ans_max_abs_pct": 1.65,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.8555,
+          "sem": 0.0013,
+          "B_nyo3075": 1.87,
+          "rel_nyo_pct": -0.77,
+          "B_ans643": 1.85,
+          "rel_ans_pct": 0.3
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 2.8635,
+          "sem": 0.005,
+          "B_nyo3075": 2.89,
+          "rel_nyo_pct": -0.92,
+          "B_ans643": 2.85,
+          "rel_ans_pct": 0.47
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 5.3149,
+          "sem": 0.0198,
+          "B_nyo3075": 5.39,
+          "rel_nyo_pct": -1.39,
+          "B_ans643": 5.3,
+          "rel_ans_pct": 0.28
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 9.8348,
+          "sem": 0.1096,
+          "B_nyo3075": 10.2,
+          "rel_nyo_pct": -3.58,
+          "B_ans643": 10.0,
+          "rel_ans_pct": -1.65
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Fe",
+      "energy_mev": 2.0,
+      "mu_nist_no_coh_per_cm": 0.33496,
+      "mu_g4_no_coh_per_cm": 0.334356,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00311,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.369027,
+          "log_rel_dev": 0.00311,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.135663,
+          "log_rel_dev": 0.00121,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.01847,
+          "log_rel_dev": 0.0021,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.000897,
+          "log_rel_dev": 0.0024,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 3.87,
+      "h2_ans_max_abs_pct": 1.37,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.7304,
+          "sem": 0.0014,
+          "B_nyo3075": 1.76,
+          "rel_nyo_pct": -1.68,
+          "B_ans643": 1.71,
+          "rel_ans_pct": 1.19
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 2.5241,
+          "sem": 0.0031,
+          "B_nyo3075": 2.43,
+          "rel_nyo_pct": 3.87,
+          "B_ans643": 2.49,
+          "rel_ans_pct": 1.37
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 4.2809,
+          "sem": 0.0134,
+          "B_nyo3075": 4.13,
+          "rel_nyo_pct": 3.65,
+          "B_ans643": 4.25,
+          "rel_ans_pct": 0.73
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 7.3802,
+          "sem": 0.1078,
+          "B_nyo3075": 7.25,
+          "rel_nyo_pct": 1.8,
+          "B_ans643": 7.33,
+          "rel_ans_pct": 0.69
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "W",
+      "energy_mev": 0.5,
+      "mu_nist_no_coh_per_cm": 2.47619,
+      "mu_g4_no_coh_per_cm": 2.47835,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00484,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.36854,
+          "log_rel_dev": 0.00179,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.135483,
+          "log_rel_dev": 0.00055,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.018383,
+          "log_rel_dev": 0.00092,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.000943,
+          "log_rel_dev": 0.00484,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 3.56,
+      "h2_ans_max_abs_pct": 3.04,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.2764,
+          "sem": 0.0015,
+          "B_nyo3075": 1.28,
+          "rel_nyo_pct": -0.28,
+          "B_ans643": 1.3,
+          "rel_ans_pct": -1.82
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 1.466,
+          "sem": 0.003,
+          "B_nyo3075": 1.5,
+          "rel_nyo_pct": -2.26,
+          "B_ans643": 1.51,
+          "rel_ans_pct": -2.91
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 1.7745,
+          "sem": 0.0108,
+          "B_nyo3075": 1.84,
+          "rel_nyo_pct": -3.56,
+          "B_ans643": 1.83,
+          "rel_ans_pct": -3.04
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 2.1832,
+          "sem": 0.0452,
+          "B_nyo3075": 2.24,
+          "rel_nyo_pct": -2.54,
+          "B_ans643": 2.21,
+          "rel_ans_pct": -1.21
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "W",
+      "energy_mev": 1.0,
+      "mu_nist_no_coh_per_cm": 1.22941,
+      "mu_g4_no_coh_per_cm": 1.227249,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.01694,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.368203,
+          "log_rel_dev": 0.00088,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.13573,
+          "log_rel_dev": 0.00146,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.0182,
+          "log_rel_dev": 0.00158,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.001027,
+          "log_rel_dev": 0.01694,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 6.81,
+      "h2_ans_max_abs_pct": 2.78,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.4289,
+          "sem": 0.0014,
+          "B_nyo3075": 1.44,
+          "rel_nyo_pct": -0.77,
+          "B_ans643": 1.45,
+          "rel_ans_pct": -1.45
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 1.7951,
+          "sem": 0.0033,
+          "B_nyo3075": 1.83,
+          "rel_nyo_pct": -1.91,
+          "B_ans643": 1.83,
+          "rel_ans_pct": -1.91
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 2.4635,
+          "sem": 0.0097,
+          "B_nyo3075": 2.57,
+          "rel_nyo_pct": -4.14,
+          "B_ans643": 2.51,
+          "rel_ans_pct": -1.85
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 3.3737,
+          "sem": 0.0545,
+          "B_nyo3075": 3.62,
+          "rel_nyo_pct": -6.81,
+          "B_ans643": 3.47,
+          "rel_ans_pct": -2.78
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "W",
+      "energy_mev": 2.0,
+      "mu_nist_no_coh_per_cm": 0.84341,
+      "mu_g4_no_coh_per_cm": 0.842259,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00672,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.367937,
+          "log_rel_dev": 0.00016,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.136463,
+          "log_rel_dev": 0.00415,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.018107,
+          "log_rel_dev": 0.00287,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.00087,
+          "log_rel_dev": 0.00672,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 8.26,
+      "h2_ans_max_abs_pct": 6.95,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.4985,
+          "sem": 0.0017,
+          "B_nyo3075": 1.42,
+          "rel_nyo_pct": 5.53,
+          "B_ans643": 1.44,
+          "rel_ans_pct": 4.06
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 1.9394,
+          "sem": 0.0035,
+          "B_nyo3075": 1.85,
+          "rel_nyo_pct": 4.83,
+          "B_ans643": 1.88,
+          "rel_ans_pct": 3.16
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 2.8804,
+          "sem": 0.0114,
+          "B_nyo3075": 2.72,
+          "rel_nyo_pct": 5.9,
+          "B_ans643": 2.73,
+          "rel_ans_pct": 5.51
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 4.4279,
+          "sem": 0.0562,
+          "B_nyo3075": 4.09,
+          "rel_nyo_pct": 8.26,
+          "B_ans643": 4.14,
+          "rel_ans_pct": 6.95
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Pb",
+      "energy_mev": 0.5,
+      "mu_nist_no_coh_per_cm": 1.701365,
+      "mu_g4_no_coh_per_cm": 1.701587,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00883,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.366687,
+          "log_rel_dev": 0.00325,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.135767,
+          "log_rel_dev": 0.00159,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.018157,
+          "log_rel_dev": 0.00218,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.00097,
+          "log_rel_dev": 0.00883,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 7.32,
+      "h2_ans_max_abs_pct": 7.12,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.2193,
+          "sem": 0.0009,
+          "B_nyo3075": 1.24,
+          "rel_nyo_pct": -1.67,
+          "B_ans643": 1.18,
+          "rel_ans_pct": 3.33
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 1.3594,
+          "sem": 0.0032,
+          "B_nyo3075": 1.42,
+          "rel_nyo_pct": -4.27,
+          "B_ans643": 1.32,
+          "rel_ans_pct": 2.98
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 1.5663,
+          "sem": 0.0083,
+          "B_nyo3075": 1.69,
+          "rel_nyo_pct": -7.32,
+          "B_ans643": 1.53,
+          "rel_ans_pct": 2.37
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 1.8959,
+          "sem": 0.0543,
+          "B_nyo3075": 2.0,
+          "rel_nyo_pct": -5.2,
+          "B_ans643": 1.77,
+          "rel_ans_pct": 7.12
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Pb",
+      "energy_mev": 1.0,
+      "mu_nist_no_coh_per_cm": 0.77214,
+      "mu_g4_no_coh_per_cm": 0.771435,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00484,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.367137,
+          "log_rel_dev": 0.00202,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.136213,
+          "log_rel_dev": 0.00323,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.01854,
+          "log_rel_dev": 0.00304,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.000943,
+          "log_rel_dev": 0.00484,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 2.5,
+      "h2_ans_max_abs_pct": 8.1,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.3717,
+          "sem": 0.0014,
+          "B_nyo3075": 1.37,
+          "rel_nyo_pct": 0.12,
+          "B_ans643": 1.31,
+          "rel_ans_pct": 4.71
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 1.6727,
+          "sem": 0.0032,
+          "B_nyo3075": 1.69,
+          "rel_nyo_pct": -1.02,
+          "B_ans643": 1.61,
+          "rel_ans_pct": 3.9
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 2.2035,
+          "sem": 0.0111,
+          "B_nyo3075": 2.26,
+          "rel_nyo_pct": -2.5,
+          "B_ans643": 2.1,
+          "rel_ans_pct": 4.93
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 2.9729,
+          "sem": 0.0814,
+          "B_nyo3075": 3.02,
+          "rel_nyo_pct": -1.56,
+          "B_ans643": 2.75,
+          "rel_ans_pct": 8.1
+        }
+      ],
+      "h3_failures": []
+    },
+    {
+      "material": "Pb",
+      "energy_mev": 2.0,
+      "mu_nist_no_coh_per_cm": 0.514155,
+      "mu_g4_no_coh_per_cm": 0.513264,
+      "rayl_steps": 0,
+      "fluo_gammas": 0,
+      "h1_max_log_rel_dev": 0.00201,
+      "h1_slab": [
+        {
+          "depth_mfp": 1,
+          "uncollided": 0.367673,
+          "log_rel_dev": 0.00056,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 2,
+          "uncollided": 0.13588,
+          "log_rel_dev": 0.00201,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 4,
+          "uncollided": 0.01817,
+          "log_rel_dev": 0.002,
+          "rayl_steps": 0
+        },
+        {
+          "depth_mfp": 7,
+          "uncollided": 0.0009,
+          "log_rel_dev": 0.00187,
+          "rayl_steps": 0
+        }
+      ],
+      "h2_nyo_max_abs_pct": 4.64,
+      "h2_ans_max_abs_pct": 6.36,
+      "h2_sphere": [
+        {
+          "depth_mfp": 1,
+          "B_g4": 1.4545,
+          "sem": 0.0014,
+          "B_nyo3075": 1.39,
+          "rel_nyo_pct": 4.64,
+          "B_ans643": 1.39,
+          "rel_ans_pct": 4.64
+        },
+        {
+          "depth_mfp": 2,
+          "B_g4": 1.8378,
+          "sem": 0.0036,
+          "B_nyo3075": 1.76,
+          "rel_nyo_pct": 4.42,
+          "B_ans643": 1.76,
+          "rel_ans_pct": 4.42
+        },
+        {
+          "depth_mfp": 4,
+          "B_g4": 2.6059,
+          "sem": 0.0145,
+          "B_nyo3075": 2.51,
+          "rel_nyo_pct": 3.82,
+          "B_ans643": 2.47,
+          "rel_ans_pct": 5.5
+        },
+        {
+          "depth_mfp": 7,
+          "B_g4": 3.8077,
+          "sem": 0.0424,
+          "B_nyo3075": 3.66,
+          "rel_nyo_pct": 4.04,
+          "B_ans643": 3.58,
+          "rel_ans_pct": 6.36
+        }
+      ],
+      "h3_failures": []
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "scint.nai_tl",
+  "vendor": "Luxium Solutions / Saint-Gobain Crystals",
+  "part_number": "NaI(Tl)",
+  "category": "scintillator",
+  "description": "Thallium-doped sodium iodide crystal (3.67 g/cm^3, 415 nm peak, 250 ns decay, 38000 ph/MeV)",
+  "datasheet_ref": "Luxium Solutions / Saint-Gobain Crystals NaI(Tl) Scintillation Material Datasheet (rho=3.67 g/cm^3, n=1.85, 38000 ph/MeV, 250 ns decay, 415 nm peak); intrinsic resolution per Moszynski et al. NIM A 484 (2002); photon attenuation tables from NIST XCOM (public domain) for NaI",
+  "parameters": {
+    "density_g_cm3": 3.67,
+    "refractive_index": 1.85,
+    "light_yield_ph_per_mev": 38000.0,
+    "decay_time_ns": 250.0,
+    "mu_511kev_per_cm": 0.34226,
+    "photofraction_511kev": 0.171,
+    "intrinsic_resolution_sigma": 0.024,
+    "escape_path_mm": 3.0,
+    "mass_fraction_z11": 0.1534,
+    "mass_fraction_z53": 0.8466
+  },
+  "tables": {
+    "emission_spectrum": "tables/emission_spectrum.csv",
+    "mu_pe_per_cm": "tables/mu_pe_per_cm.csv",
+    "mu_compton_per_cm": "tables/mu_compton_per_cm.csv",
+    "mu_rayleigh_per_cm": "tables/mu_rayleigh_per_cm.csv"
+  },
+  "spice_file": null,
+  "geometry_file": null
+}

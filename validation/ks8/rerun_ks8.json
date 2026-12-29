@@ -1,0 +1,843 @@
+{
+  "task": "KS.8",
+  "status": "TEKRARLANABİLİRLİK denetimi; yeni doğrulama değildir, hiçbir sonucu değiştirmez",
+  "note": "Deviations are (centre - measured) / measured. Intervals are the locked ones. Same machine as the locked runs; other machines and compilers: ÖLÇÜLMEDİ.",
+  "sha256_locked_files": {
+    "validation/ks1/predictions_ks1.json": "b96642371a40b1b38a9a86ece493b33f5502a996b3bb29beb2ec4fc37e9b15fc",
+    "validation/ks1/criteria_ks1.json": "f1ba5803d65dcc6cff8e129a11d8c21d39298f1de14b555841f674cdaa4936dd",
+    "validation/ks1/KOR_SINAMA_MUHUR.json": "c9fd3dbb3aeeabda21041febd8683bfce999462e67c94fce5659f752b2983fd7",
+    "validation/ks4/predictions_ks4.json": "d15798c6e97942bbd58902dbbd37cf14222f6c6b9c7b85016f4114bdac30e4ad",
+    "validation/ks4/criteria_ks4.json": "ef01c0213879180481f01f6267320e7a51f210aa3d4ad2045b4541c38a104156",
+    "validation/ks4/KOR_SINAMA_2_MUHUR.json": "a6a2a47980ba8aa7cf8fd233c196896eef2c05c0a45b178baa752cb7177904e0",
+    "validation/ks6/predictions_ks6.json": "fba8b276d050df870dda220f4668ca478a9514dacb503efbc80b2fcb80e73dcd",
+    "validation/ks6/criteria_ks6.json": "78a72ee02df60b6f00f6f558273eb763e1b5b144291e3c4a82ced0d6f7ed6547",
+    "validation/ks6/KOR_SINAMA_3_MUHUR.json": "1b68166c574d24c19db39aca3667e858f6e25c936f3230616a0eaa0851480588"
+  },
+  "tests": {
+    "ks1": {
+      "lock_commit": "31c11395e30ff678006a2cfb1328084ebe7345ce",
+      "model_commit_in_locked_file": "27e33b0debbfe8efc940f73130371d7cf08e5f8f",
+      "head_commit": "a26db6fb783a65bdd61d78eec0c16f2788291fba",
+      "model_sources_changed_after_lock": true,
+      "changed_after_lock": [
+        "crates/df-core/src",
+        "crates/df-engine-lod0/src",
+        "crates/df-optics/src",
+        "crates/df-engine-lod0/examples/ks1_ctr.rs",
+        "Cargo.lock"
+      ],
+      "git_objects_at_lock": {
+        "crates/df-core/src": "246328f157978b9d9214ff210dd08026f79f3863",
+        "crates/df-engine-lod0/src": "824b97b165a489d00b504017970593b2cd474105",
+        "crates/df-optics/src": "2a8a38aba95f9b400e7492a3fa162e411248ee92",
+        "crates/df-optics/examples/ks1_lce.rs": "85a09d35ccb001b608840ca4659791a457221004",
+        "crates/df-engine-lod0/examples/ks1_ctr.rs": "ef22ec727cd30038e25a9afd911efbb052b0b440",
+        "Cargo.lock": "6930af86065860db3581861ec6c00b07a8f8f11c",
+        "validation/tm4/criteria_tm4.json": "0d0ceb742552afa11c6ad3f7b7a32e7451a3b2f5",
+        "validation/tm8/criteria_tm8.json": "467324243f61d1ab11c5ea30709280afc6e53ae7",
+        "validation/tm8/xcom_lyso.json": "6026c023a02f4ce3b73cab173710125ad8388ce4",
+        "validation/ks1/criteria_ks1.json": "30f69c0e28db450ad3e8da67a4a8104f138f10ac"
+      },
+      "harness_change": {
+        "from": "let n_draws = k1[\"uncertainty\"][\"n_draws\"].as_u64().unwrap() as usize;",
+        "to": "let n_draws = (k1[\"uncertainty\"][\"n_draws\"].as_u64().unwrap() as usize).min(1);"
+      },
+      "seed": 20230224,
+      "recorded_result": {
+        "K1": "FAIL",
+        "K2": "PASS",
+        "K3": "PASS",
+        "K4": "FAIL",
+        "overall": "FAIL"
+      },
+      "compare_script_rerun": {
+        "identical_to_recorded_file": true,
+        "result": {
+          "K1": "FAIL",
+          "K2": "PASS",
+          "K3": "PASS",
+          "K4": "FAIL",
+          "overall": "FAIL"
+        }
+      },
+      "lock_sources": {
+        "commit_run": "31c11395e30ff678006a2cfb1328084ebe7345ce",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "optics_summary_identical": true,
+        "points": [
+          {
+            "id": "P1",
+            "unit": "ps",
+            "recorded_centre": 60.461630642037264,
+            "rerun_centre": 60.461630642037264,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 75,
+            "recorded_rel_dev": -0.1938449247728365,
+            "rerun_rel_dev": -0.1938449247728365,
+            "recorded_threshold_spe": 4.0,
+            "rerun_threshold_spe": 4.0
+          },
+          {
+            "id": "P2",
+            "unit": "ps",
+            "recorded_centre": 58.36910105080246,
+            "rerun_centre": 58.36910105080246,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 74,
+            "recorded_rel_dev": -0.2112283641783451,
+            "rerun_rel_dev": -0.2112283641783451,
+            "recorded_threshold_spe": 4.0,
+            "rerun_threshold_spe": 4.0
+          },
+          {
+            "id": "P3",
+            "unit": "ps",
+            "recorded_centre": 68.12832122940685,
+            "rerun_centre": 68.12832122940685,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 86,
+            "recorded_rel_dev": -0.20781021826271104,
+            "rerun_rel_dev": -0.20781021826271104,
+            "recorded_threshold_spe": 6.0,
+            "rerun_threshold_spe": 6.0
+          },
+          {
+            "id": "P4",
+            "unit": "ps",
+            "recorded_centre": 52.890736150086184,
+            "rerun_centre": 52.890736150086184,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 70,
+            "recorded_rel_dev": -0.2444180549987688,
+            "rerun_rel_dev": -0.2444180549987688,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          },
+          {
+            "id": "P5",
+            "unit": "ps",
+            "recorded_centre": 60.5232886898065,
+            "rerun_centre": 60.5232886898065,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 76,
+            "recorded_rel_dev": -0.20364093829201976,
+            "rerun_rel_dev": -0.20364093829201976,
+            "recorded_threshold_spe": 3.0,
+            "rerun_threshold_spe": 3.0
+          },
+          {
+            "id": "P6",
+            "unit": "ps",
+            "recorded_centre": 53.77340987591672,
+            "rerun_centre": 53.77340987591672,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 69,
+            "recorded_rel_dev": -0.22067521918961275,
+            "rerun_rel_dev": -0.22067521918961275,
+            "recorded_threshold_spe": 2.0,
+            "rerun_threshold_spe": 2.0
+          },
+          {
+            "id": "P7",
+            "unit": "ps",
+            "recorded_centre": 47.891659156138495,
+            "rerun_centre": 47.891659156138495,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 63,
+            "recorded_rel_dev": -0.2398149340295477,
+            "rerun_rel_dev": -0.2398149340295477,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          },
+          {
+            "id": "P8",
+            "unit": "ps",
+            "recorded_centre": 48.097549753658164,
+            "rerun_centre": 48.097549753658164,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 58,
+            "recorded_rel_dev": -0.17073190079899717,
+            "rerun_rel_dev": -0.17073190079899717,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          },
+          {
+            "id": "P9",
+            "unit": "ps",
+            "recorded_centre": 60.725248494852835,
+            "rerun_centre": 60.725248494852835,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 69,
+            "recorded_rel_dev": -0.11992393485720529,
+            "rerun_rel_dev": -0.11992393485720529,
+            "recorded_threshold_spe": 2.0,
+            "rerun_threshold_spe": 2.0
+          },
+          {
+            "id": "P10",
+            "unit": "ps",
+            "recorded_centre": 46.1885559906787,
+            "rerun_centre": 46.1885559906787,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 60,
+            "recorded_rel_dev": -0.23019073348868832,
+            "rerun_rel_dev": -0.23019073348868832,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          },
+          {
+            "id": "P11",
+            "unit": "ps",
+            "recorded_centre": 96.56207082724873,
+            "rerun_centre": 96.56207082724873,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 98,
+            "recorded_rel_dev": -0.014672746660727223,
+            "rerun_rel_dev": -0.014672746660727223,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          }
+        ],
+        "transfer": [
+          {
+            "id": "L1",
+            "unit": "1",
+            "recorded_centre": 0.782112,
+            "rerun_centre": 0.782112,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 0.73,
+            "recorded_rel_dev": 0.07138630136986308,
+            "rerun_rel_dev": 0.07138630136986308
+          },
+          {
+            "id": "L2",
+            "unit": "1",
+            "recorded_centre": 0.726887,
+            "rerun_centre": 0.726887,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 0.66,
+            "recorded_rel_dev": 0.10134393939393926,
+            "rerun_rel_dev": 0.10134393939393926
+          },
+          {
+            "id": "L3",
+            "unit": "1",
+            "recorded_centre": 0.573688,
+            "rerun_centre": 0.573688,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 0.46,
+            "recorded_rel_dev": 0.2471478260869564,
+            "rerun_rel_dev": 0.2471478260869564
+          }
+        ],
+        "transfer_note": "TM.12: 'measured' values of L1-L3 are not known to be measurements (L2 is a Geant4 result, the origin of L1 and L3 is unclear).",
+        "n_identical": 14,
+        "n_centres": 14,
+        "max_abs_diff_ps": 0.0,
+        "result_with_rerun_centres": {
+          "K1": "FAIL",
+          "K2": "PASS",
+          "K3": "PASS",
+          "K4": "FAIL",
+          "overall": "FAIL"
+        }
+      },
+      "head_sources": {
+        "commit_run": "a26db6fb783a65bdd61d78eec0c16f2788291fba",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "optics_summary_identical": true,
+        "points": [
+          {
+            "id": "P1",
+            "unit": "ps",
+            "recorded_centre": 60.461630642037264,
+            "rerun_centre": 60.461630642037264,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 75,
+            "recorded_rel_dev": -0.1938449247728365,
+            "rerun_rel_dev": -0.1938449247728365,
+            "recorded_threshold_spe": 4.0,
+            "rerun_threshold_spe": 4.0
+          },
+          {
+            "id": "P2",
+            "unit": "ps",
+            "recorded_centre": 58.36910105080246,
+            "rerun_centre": 58.36910105080246,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 74,
+            "recorded_rel_dev": -0.2112283641783451,
+            "rerun_rel_dev": -0.2112283641783451,
+            "recorded_threshold_spe": 4.0,
+            "rerun_threshold_spe": 4.0
+          },
+          {
+            "id": "P3",
+            "unit": "ps",
+            "recorded_centre": 68.12832122940685,
+            "rerun_centre": 68.12832122940685,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 86,
+            "recorded_rel_dev": -0.20781021826271104,
+            "rerun_rel_dev": -0.20781021826271104,
+            "recorded_threshold_spe": 6.0,
+            "rerun_threshold_spe": 6.0
+          },
+          {
+            "id": "P4",
+            "unit": "ps",
+            "recorded_centre": 52.890736150086184,
+            "rerun_centre": 52.890736150086184,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 70,
+            "recorded_rel_dev": -0.2444180549987688,
+            "rerun_rel_dev": -0.2444180549987688,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          },
+          {
+            "id": "P5",
+            "unit": "ps",
+            "recorded_centre": 60.5232886898065,
+            "rerun_centre": 60.5232886898065,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 76,
+            "recorded_rel_dev": -0.20364093829201976,
+            "rerun_rel_dev": -0.20364093829201976,
+            "recorded_threshold_spe": 3.0,
+            "rerun_threshold_spe": 3.0
+          },
+          {
+            "id": "P6",
+            "unit": "ps",
+            "recorded_centre": 53.77340987591672,
+            "rerun_centre": 53.77340987591672,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 69,
+            "recorded_rel_dev": -0.22067521918961275,
+            "rerun_rel_dev": -0.22067521918961275,
+            "recorded_threshold_spe": 2.0,
+            "rerun_threshold_spe": 2.0
+          },
+          {
+            "id": "P7",
+            "unit": "ps",
+            "recorded_centre": 47.891659156138495,
+            "rerun_centre": 47.891659156138495,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 63,
+            "recorded_rel_dev": -0.2398149340295477,
+            "rerun_rel_dev": -0.2398149340295477,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          },
+          {
+            "id": "P8",
+            "unit": "ps",
+            "recorded_centre": 48.097549753658164,
+            "rerun_centre": 48.097549753658164,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 58,
+            "recorded_rel_dev": -0.17073190079899717,
+            "rerun_rel_dev": -0.17073190079899717,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          },
+          {
+            "id": "P9",
+            "unit": "ps",
+            "recorded_centre": 60.725248494852835,
+            "rerun_centre": 60.725248494852835,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 69,
+            "recorded_rel_dev": -0.11992393485720529,
+            "rerun_rel_dev": -0.11992393485720529,
+            "recorded_threshold_spe": 2.0,
+            "rerun_threshold_spe": 2.0
+          },
+          {
+            "id": "P10",
+            "unit": "ps",
+            "recorded_centre": 46.1885559906787,
+            "rerun_centre": 46.1885559906787,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 60,
+            "recorded_rel_dev": -0.23019073348868832,
+            "rerun_rel_dev": -0.23019073348868832,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          },
+          {
+            "id": "P11",
+            "unit": "ps",
+            "recorded_centre": 96.56207082724873,
+            "rerun_centre": 96.56207082724873,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 98,
+            "recorded_rel_dev": -0.014672746660727223,
+            "rerun_rel_dev": -0.014672746660727223,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          }
+        ],
+        "transfer": [
+          {
+            "id": "L1",
+            "unit": "1",
+            "recorded_centre": 0.782112,
+            "rerun_centre": 0.782112,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 0.73,
+            "recorded_rel_dev": 0.07138630136986308,
+            "rerun_rel_dev": 0.07138630136986308
+          },
+          {
+            "id": "L2",
+            "unit": "1",
+            "recorded_centre": 0.726887,
+            "rerun_centre": 0.726887,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 0.66,
+            "recorded_rel_dev": 0.10134393939393926,
+            "rerun_rel_dev": 0.10134393939393926
+          },
+          {
+            "id": "L3",
+            "unit": "1",
+            "recorded_centre": 0.573688,
+            "rerun_centre": 0.573688,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 0.46,
+            "recorded_rel_dev": 0.2471478260869564,
+            "rerun_rel_dev": 0.2471478260869564
+          }
+        ],
+        "transfer_note": "TM.12: 'measured' values of L1-L3 are not known to be measurements (L2 is a Geant4 result, the origin of L1 and L3 is unclear).",
+        "n_identical": 14,
+        "n_centres": 14,
+        "max_abs_diff_ps": 0.0,
+        "result_with_rerun_centres": {
+          "K1": "FAIL",
+          "K2": "PASS",
+          "K3": "PASS",
+          "K4": "FAIL",
+          "overall": "FAIL"
+        }
+      }
+    },
+    "ks4": {
+      "lock_commit": "0e7035dc44a57e5cc7508e862b80ec32c5a4be9a",
+      "model_commit_in_locked_file": "d886ca756997858115f28b992958b59e75ac9b9d",
+      "head_commit": "a26db6fb783a65bdd61d78eec0c16f2788291fba",
+      "model_sources_changed_after_lock": true,
+      "changed_after_lock": [
+        "crates/df-core/src",
+        "crates/df-engine-lod0/src",
+        "crates/df-optics/src",
+        "crates/df-engine-lod0/examples/ks4_ctr.rs",
+        "Cargo.lock"
+      ],
+      "git_objects_at_lock": {
+        "crates/df-core/src": "246328f157978b9d9214ff210dd08026f79f3863",
+        "crates/df-engine-lod0/src": "f65a4777dc4f69ae82e970e3308e8419f1d647f1",
+        "crates/df-optics/src": "e00be722f085872469721d4bc6499e3c3b70b7d3",
+        "crates/df-optics/examples/ks4_lce.rs": "aa9c36e1bbae355ed68de4cbc954d81e09cf5daf",
+        "crates/df-engine-lod0/examples/ks4_ctr.rs": "9d6c864dcbd9daa84e1009ed9307d4b951e7151f",
+        "Cargo.lock": "6930af86065860db3581861ec6c00b07a8f8f11c",
+        "validation/tm4/criteria_tm4.json": "0d0ceb742552afa11c6ad3f7b7a32e7451a3b2f5",
+        "validation/tm8/criteria_tm8.json": "467324243f61d1ab11c5ea30709280afc6e53ae7",
+        "validation/tm8/xcom_lyso.json": "6026c023a02f4ce3b73cab173710125ad8388ce4",
+        "validation/ks4/criteria_ks4.json": "4433e723910e3e9e318456c52878a11b71727eb1"
+      },
+      "harness_change": {
+        "from": "const BUDGET_S: u64 = 300;",
+        "to": "const BUDGET_S: u64 = 0;"
+      },
+      "seed": 20241204,
+      "recorded_result": {
+        "K1": "FAIL",
+        "K2": "FAIL",
+        "K3": "FAIL",
+        "overall": "FAIL"
+      },
+      "compare_script_rerun": {
+        "identical_to_recorded_file": true,
+        "result": {
+          "K1": "FAIL",
+          "K2": "FAIL",
+          "K3": "FAIL",
+          "overall": "FAIL"
+        }
+      },
+      "lock_sources": {
+        "commit_run": "0e7035dc44a57e5cc7508e862b80ec32c5a4be9a",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "optics_summary_identical": true,
+        "points": [
+          {
+            "id": "S1",
+            "unit": "ps",
+            "recorded_centre": 51.00827687778851,
+            "rerun_centre": 51.00827687778851,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 73,
+            "recorded_rel_dev": -0.3012564811261848,
+            "rerun_rel_dev": -0.3012564811261848,
+            "recorded_threshold_spe": 0.5,
+            "rerun_threshold_spe": 0.5
+          },
+          {
+            "id": "S2",
+            "unit": "ps",
+            "recorded_centre": 53.5912765264845,
+            "rerun_centre": 53.5912765264845,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 67,
+            "recorded_rel_dev": -0.20013020109724627,
+            "rerun_rel_dev": -0.20013020109724627,
+            "recorded_threshold_spe": 1.0,
+            "rerun_threshold_spe": 1.0
+          },
+          {
+            "id": "S3",
+            "unit": "ps",
+            "recorded_centre": 98.17319337617707,
+            "rerun_centre": 98.17319337617707,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 102,
+            "recorded_rel_dev": -0.03751771199826404,
+            "rerun_rel_dev": -0.03751771199826404,
+            "recorded_threshold_spe": 3.0,
+            "rerun_threshold_spe": 3.0
+          }
+        ],
+        "n_identical": 3,
+        "n_centres": 3,
+        "max_abs_diff_ps": 0.0,
+        "result_with_rerun_centres": {
+          "K1": "FAIL",
+          "K2": "FAIL",
+          "K3": "FAIL",
+          "overall": "FAIL"
+        }
+      },
+      "head_sources": {
+        "commit_run": "a26db6fb783a65bdd61d78eec0c16f2788291fba",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "optics_summary_identical": true,
+        "points": [
+          {
+            "id": "S1",
+            "unit": "ps",
+            "recorded_centre": 51.00827687778851,
+            "rerun_centre": 51.00827687778851,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 73,
+            "recorded_rel_dev": -0.3012564811261848,
+            "rerun_rel_dev": -0.3012564811261848,
+            "recorded_threshold_spe": 0.5,
+            "rerun_threshold_spe": 0.5
+          },
+          {
+            "id": "S2",
+            "unit": "ps",
+            "recorded_centre": 53.5912765264845,
+            "rerun_centre": 53.5912765264845,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 67,
+            "recorded_rel_dev": -0.20013020109724627,
+            "rerun_rel_dev": -0.20013020109724627,
+            "recorded_threshold_spe": 1.0,
+            "rerun_threshold_spe": 1.0
+          },
+          {
+            "id": "S3",
+            "unit": "ps",
+            "recorded_centre": 98.17319337617707,
+            "rerun_centre": 98.17319337617707,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 102,
+            "recorded_rel_dev": -0.03751771199826404,
+            "rerun_rel_dev": -0.03751771199826404,
+            "recorded_threshold_spe": 3.0,
+            "rerun_threshold_spe": 3.0
+          }
+        ],
+        "n_identical": 3,
+        "n_centres": 3,
+        "max_abs_diff_ps": 0.0,
+        "result_with_rerun_centres": {
+          "K1": "FAIL",
+          "K2": "FAIL",
+          "K3": "FAIL",
+          "overall": "FAIL"
+        }
+      }
+    },
+    "ks6": {
+      "lock_commit": "6c587d9bb1f3b76e510ff9f529f4f442f8440929",
+      "model_commit_in_locked_file": "a1075aa6900645bcca7c6c073843c813f6881136",
+      "head_commit": "a26db6fb783a65bdd61d78eec0c16f2788291fba",
+      "model_sources_changed_after_lock": false,
+      "changed_after_lock": [
+        "crates/df-engine-lod0/examples/ks6_ctr.rs"
+      ],
+      "git_objects_at_lock": {
+        "crates/df-core/src": "4cf0e330413d311accbec9918f19124d5820d8a6",
+        "crates/df-engine-lod0/src": "7bf54ee9f22517b5bbaf54161da73eb6faac7274",
+        "crates/df-optics/src": "4ddab17c3bd41fd6e302e119551cd3537b7394df",
+        "crates/df-optics/examples/ks6_lce.rs": "db312516e63be2022fd12645cb1416daf6f2ba2e",
+        "crates/df-engine-lod0/examples/ks6_ctr.rs": "97aef1d251b5635b838e0548f0dbf0259d488481",
+        "Cargo.lock": "58cc860dc5eb79f67a5403212b66f6245ad31d68",
+        "validation/tm4/criteria_tm4.json": "0d0ceb742552afa11c6ad3f7b7a32e7451a3b2f5",
+        "validation/tm8/criteria_tm8.json": "467324243f61d1ab11c5ea30709280afc6e53ae7",
+        "validation/tm8/xcom_lyso.json": "6026c023a02f4ce3b73cab173710125ad8388ce4",
+        "validation/ks6/criteria_ks6.json": "4df07e96331ff08f916796517ae88f03129699f6"
+      },
+      "harness_change": {
+        "from": "c[\"uncertainty\"][k].as_u64().expect(\"draws\") as usize",
+        "to": "(c[\"uncertainty\"][k].as_u64().expect(\"draws\") as usize).min(16)"
+      },
+      "seed": 20261227,
+      "recorded_result": {
+        "K1": "PASS",
+        "K2": "PASS",
+        "K3": "FAIL",
+        "K4": "FAIL",
+        "overall": "FAIL"
+      },
+      "compare_script_rerun": {
+        "identical_to_recorded_file": true,
+        "result": {
+          "K1": "PASS",
+          "K2": "PASS",
+          "K3": "FAIL",
+          "K4": "FAIL",
+          "overall": "FAIL"
+        }
+      },
+      "lock_sources": {
+        "commit_run": "6c587d9bb1f3b76e510ff9f529f4f442f8440929",
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "optics_summary_identical": true,
+        "points": [
+          {
+            "id": "A3",
+            "unit": "ps",
+            "recorded_centre": 56.98220688398522,
+            "rerun_centre": 56.98220688398522,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 66,
+            "recorded_rel_dev": -0.13663322903052696,
+            "rerun_rel_dev": -0.13663322903052696,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          },
+          {
+            "id": "B3",
+            "unit": "ps",
+            "recorded_centre": 53.84296701975061,
+            "rerun_centre": 53.84296701975061,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 63,
+            "recorded_rel_dev": -0.14534972984522843,
+            "rerun_rel_dev": -0.14534972984522843,
+            "recorded_threshold_spe": 1.0,
+            "rerun_threshold_spe": 1.0
+          },
+          {
+            "id": "C3",
+            "unit": "ps",
+            "recorded_centre": 56.156931106091704,
+            "rerun_centre": 56.156931106091704,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 64,
+            "recorded_rel_dev": -0.12254795146731712,
+            "rerun_rel_dev": -0.12254795146731712,
+            "recorded_threshold_spe": 0.5,
+            "rerun_threshold_spe": 0.5
+          },
+          {
+            "id": "D3",
+            "unit": "ps",
+            "recorded_centre": 62.95299638296135,
+            "rerun_centre": 62.95299638296135,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 64,
+            "recorded_rel_dev": -0.016359431516228873,
+            "rerun_rel_dev": -0.016359431516228873,
+            "recorded_threshold_spe": 0.5,
+            "rerun_threshold_spe": 0.5
+          },
+          {
+            "id": "E3",
+            "unit": "ps",
+            "recorded_centre": 58.040401692464414,
+            "rerun_centre": 58.040401692464414,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 69,
+            "recorded_rel_dev": -0.15883475808022587,
+            "rerun_rel_dev": -0.15883475808022587,
+            "recorded_threshold_spe": 1.5,
+            "rerun_threshold_spe": 1.5
+          },
+          {
+            "id": "A20",
+            "unit": "ps",
+            "recorded_centre": 113.17315717411915,
+            "rerun_centre": 113.17315717411915,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 107,
+            "recorded_rel_dev": 0.057693057702048176,
+            "rerun_rel_dev": 0.057693057702048176,
+            "recorded_threshold_spe": 1.0,
+            "rerun_threshold_spe": 1.0
+          },
+          {
+            "id": "B20",
+            "unit": "ps",
+            "recorded_centre": 110.01351597599532,
+            "rerun_centre": 110.01351597599532,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 106,
+            "recorded_rel_dev": 0.03786335826410678,
+            "rerun_rel_dev": 0.03786335826410678,
+            "recorded_threshold_spe": 0.5,
+            "rerun_threshold_spe": 0.5
+          },
+          {
+            "id": "C20",
+            "unit": "ps",
+            "recorded_centre": 113.96729434470801,
+            "rerun_centre": 113.96729434470801,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 108,
+            "recorded_rel_dev": 0.05525272541396304,
+            "rerun_rel_dev": 0.05525272541396304,
+            "recorded_threshold_spe": 0.5,
+            "rerun_threshold_spe": 0.5
+          },
+          {
+            "id": "D20",
+            "unit": "ps",
+            "recorded_centre": 124.81493270272365,
+            "rerun_centre": 124.81493270272365,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 115,
+            "recorded_rel_dev": 0.08534724089324915,
+            "rerun_rel_dev": 0.08534724089324915,
+            "recorded_threshold_spe": 0.5,
+            "rerun_threshold_spe": 0.5
+          },
+          {
+            "id": "E20",
+            "unit": "ps",
+            "recorded_centre": 114.42564197642203,
+            "rerun_centre": 114.42564197642203,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 113,
+            "recorded_rel_dev": 0.012616300676301135,
+            "rerun_rel_dev": 0.012616300676301135,
+            "recorded_threshold_spe": 1.0,
+            "rerun_threshold_spe": 1.0
+          }
+        ],
+        "secondary_not_a_criterion": [
+          {
+            "id": "F3",
+            "unit": "ps",
+            "recorded_centre": 59.87501850379182,
+            "rerun_centre": 59.87501850379182,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 75,
+            "recorded_rel_dev": -0.20166641994944237,
+            "rerun_rel_dev": -0.20166641994944237,
+            "recorded_threshold_spe": 1.0,
+            "rerun_threshold_spe": 1.0
+          },
+          {
+            "id": "F20",
+            "unit": "ps",
+            "recorded_centre": 117.34814019405871,
+            "rerun_centre": 117.34814019405871,
+            "diff": 0.0,
+            "identical": true,
+            "measured": 119,
+            "recorded_rel_dev": -0.013881174839842733,
+            "rerun_rel_dev": -0.013881174839842733,
+            "recorded_threshold_spe": 0.5,
+            "rerun_threshold_spe": 0.5
+          }
+        ],
+        "n_identical": 12,
+        "n_centres": 12,
+        "max_abs_diff_ps": 0.0,
+        "result_with_rerun_centres": {
+          "K1": "PASS",
+          "K2": "PASS",
+          "K3": "FAIL",
+          "K4": "FAIL",
+          "overall": "FAIL"
+        },
+        "draw_sample": {
+          "draws_per_point_and_ensemble": 16,
+          "ensembles": [
+            "all",
+            "common",
+            "specific"
+          ],
+          "n_points": 10,
+          "n_draws": 480,
+          "n_identical": 480,
+          "max_abs_diff_ps": 0.0,
+          "note": "Compared with the draws the locked run left in target/ks6, which are not in the repository. The locked file holds only quantiles; the intervals were not computed again."
+        }
+      }
+    }
+  }
+}

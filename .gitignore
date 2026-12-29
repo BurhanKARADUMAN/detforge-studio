@@ -52,12 +52,24 @@ calibration/results/
 calibration/reports/
 calibration/calibration_report.json
 
-# Local validation outputs (keep empty dir stub)
-validation/benchmarks/*
-!validation/benchmarks/.gitkeep
+# Optional external datasets fetched locally (never committed to git)
+/data/RealSurface2.2/
+/data/*.tar.gz
+/validation/data/
+
+# Large raw benchmark event dumps (keep scripts, criteria, small reference CSVs & compact results)
+validation/benchmarks/b_speed_accuracy/results/events_lod*.csv
+validation/benchmarks/*/results_live/
 
 # Optional compiled Geant4 runner build directory
 runners/g4-runner/build/
 
 # Internal release preparation reports (excluded from public repo)
 _release/
+
+# Local agent/editor session state (machine-specific, never committed)
+/.claude/
+/.agent/
+library/user_parts/
+# Crash-recovery autosave written by the running app
+library/user_projects/.autosave.json

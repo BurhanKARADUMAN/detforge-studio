@@ -1,0 +1,31 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "scint.gagg_ce",
+  "vendor": "Furukawa / C&A",
+  "part_number": "GAGG:Ce (Gd3Al2Ga3O12:Ce)",
+  "category": "scintillator",
+  "description": "Cerium-doped gadolinium aluminum gallium garnet crystal (6.63 g/cm^3, 520 nm peak, 90 ns decay, 46000 ph/MeV)",
+  "datasheet_ref": "Furukawa / C&A GAGG:Ce (Gd3Al2Ga3O12:Ce) Datasheet (rho=6.63 g/cm^3, n=1.91, 46000 ph/MeV, 90 ns primary decay, 520 nm peak); photon attenuation tables from NIST XCOM (public domain) for Gd3Al2Ga3O12",
+  "parameters": {
+    "density_g_cm3": 6.63,
+    "refractive_index": 1.91,
+    "light_yield_ph_per_mev": 46000.0,
+    "decay_time_ns": 90.0,
+    "mu_511kev_per_cm": 0.64782,
+    "photofraction_511kev": 0.1895,
+    "intrinsic_resolution_sigma": 0.016,
+    "escape_path_mm": 2.1,
+    "mass_fraction_z64": 0.509,
+    "mass_fraction_z13": 0.0582,
+    "mass_fraction_z31": 0.2257,
+    "mass_fraction_z8": 0.2071
+  },
+  "tables": {
+    "emission_spectrum": "tables/emission_spectrum.csv",
+    "mu_pe_per_cm": "tables/mu_pe_per_cm.csv",
+    "mu_compton_per_cm": "tables/mu_compton_per_cm.csv",
+    "mu_rayleigh_per_cm": "tables/mu_rayleigh_per_cm.csv"
+  },
+  "spice_file": null,
+  "geometry_file": null
+}

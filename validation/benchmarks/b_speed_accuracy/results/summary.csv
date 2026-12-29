@@ -1,0 +1,3 @@
+lod,backend,events,wall_s,transport_s,us_per_event,transport_us_per_event,interaction_pct,full_energy_pct,mean_edep_kev,photopeak_mv,fwhm_mv,resolution_pct
+0,lod0-rust-analytic-mc,100000,0.027,0.006,0.273,0.063,77.3560,39.0200,341.730,851.4737239448045,76.78107818008297,9.017433658946377
+1,geant4-11.2-wsl2,100000,3.199,3.149,31.988,31.491,78.4760,38.8820,339.564,851.6521015100028,77.82216709149323,9.137788417772041

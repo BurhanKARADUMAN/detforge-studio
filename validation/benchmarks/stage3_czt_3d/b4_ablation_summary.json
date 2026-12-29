@@ -1,0 +1,115 @@
+{
+  "id": "b4_czt_physics_and_mesh",
+  "classification": "model_bound_quantified",
+  "label_li2008": "alt sinir (ideal kristal)",
+  "pre_registration": "validation/PRE_REGISTERED_CRITERIA_R2.md#B4",
+  "b4a_phi_w_graded_mesh": {
+    "geometry": "10x10x5 mm^3 CZT, 2x2 mm^2 central pixel on z=0, midpoint (5,5,2.5) mm",
+    "fourier_exact": 0.080373,
+    "legacy_n12_phi_w": 0.0762,
+    "legacy_n12_rel_err_pct": -5.19,
+    "self_similar_graded_sequence": [
+      {"n": 12, "phi_w": 0.081063, "signed_err_pct": 0.858, "abs_err_pct": 0.858},
+      {"n": 18, "phi_w": 0.080830, "signed_err_pct": 0.568, "abs_err_pct": 0.568},
+      {"n": 24, "phi_w": 0.080682, "signed_err_pct": 0.385, "abs_err_pct": 0.385},
+      {"n": 30, "phi_w": 0.080588, "signed_err_pct": 0.267, "abs_err_pct": 0.267}
+    ],
+    "richardson_24_30": {"phi_w": 0.080421, "rel_err_pct": 0.059},
+    "monotonic": true,
+    "default_n12_under_2pct": true,
+    "verdict": "PASS"
+  },
+  "b4b_li2008_stepwise_ablation_5000ev": {
+    "source": "Li et al. 2008 (arXiv:0811.3201), SHA-256 dacd2a6c21cba5a83c7afcfab0974814be51c2b1aba0aa11d017d2c6de2e354f",
+    "not_quantified_olasi_nicelenmedi": [
+      "Intra-pixel Te-inclusion / dislocation trapping inhomogeneity (not measured in Li 2008 or Lucchetta 2022; pixel-to-pixel mu_e*tau_e RMS in Li 2008 Fig. 6 is 14.4-31.8%)",
+      "3D edge/side electric-field distortion and polarization (Li 2008 Fig. 4d: center 0.71% vs edge 0.87%)",
+      "Unmeasured planar cathode capacitive/preamp series noise beyond leakage shot noise"
+    ],
+    "detectors": [
+      {
+        "name": "0.5cm_2.5mm_Orbotech",
+        "bias_v": -1100.0,
+        "i_leak_na": 0.257,
+        "enc_cath_e": 339,
+        "base_kev": 3.93,
+        "plus_leak_kev": 3.95,
+        "delta_leak_kev": 0.02,
+        "plus_cath_kev": 4.02,
+        "delta_cath_kev": 0.07,
+        "plus_shaping_1us_kev": 4.56,
+        "delta_shaping_kev": 0.55,
+        "plus_gap_200um_kev": 4.67,
+        "delta_gap_kev": 0.11,
+        "final_doi_fwhm_pct": 0.71,
+        "measured_best_pixel_pct": 1.28,
+        "measured_array_avg_pct": 1.53
+      },
+      {
+        "name": "0.5cm_1.8mm_eVProd",
+        "bias_v": -2000.0,
+        "i_leak_na": 0.467,
+        "enc_cath_e": 588,
+        "base_kev": 3.18,
+        "plus_leak_kev": 3.25,
+        "delta_leak_kev": 0.07,
+        "plus_cath_kev": 3.23,
+        "delta_cath_kev": -0.02,
+        "plus_shaping_1us_kev": 3.51,
+        "delta_shaping_kev": 0.27,
+        "plus_gap_200um_kev": 3.54,
+        "delta_gap_kev": 0.03,
+        "final_doi_fwhm_pct": 0.53,
+        "measured_best_pixel_pct": 1.08,
+        "measured_array_avg_pct": 1.08
+      },
+      {
+        "name": "0.75cm_2.5mm_Orbotech",
+        "bias_v": -2000.0,
+        "i_leak_na": 0.467,
+        "enc_cath_e": 439,
+        "base_kev": 3.46,
+        "plus_leak_kev": 3.53,
+        "delta_leak_kev": 0.06,
+        "plus_cath_kev": 3.52,
+        "delta_cath_kev": -0.01,
+        "plus_shaping_1us_kev": 3.54,
+        "delta_shaping_kev": 0.02,
+        "plus_gap_200um_kev": 3.63,
+        "delta_gap_kev": 0.09,
+        "final_doi_fwhm_pct": 0.55,
+        "measured_best_pixel_pct": 0.73,
+        "measured_array_avg_pct": 0.92
+      },
+      {
+        "name": "1.0cm_2.5mm_eVProd",
+        "bias_v": -1800.0,
+        "i_leak_na": 0.420,
+        "enc_cath_e": 419,
+        "base_kev": 2.85,
+        "plus_leak_kev": 2.92,
+        "delta_leak_kev": 0.07,
+        "plus_cath_kev": 2.92,
+        "delta_cath_kev": 0.00,
+        "plus_shaping_1us_kev": 2.85,
+        "delta_shaping_kev": -0.07,
+        "plus_gap_200um_kev": 2.94,
+        "delta_gap_kev": 0.09,
+        "final_doi_fwhm_pct": 0.44,
+        "measured_best_pixel_pct": 0.61,
+        "measured_array_avg_pct": 0.79
+      }
+    ]
+  },
+  "b4b_lucchetta2022_unified_model_5000ev": {
+    "source": "Lucchetta et al. 2022 (arXiv:2204.00475), SHA-256 f135ef76331a324485898dbb348606066626e0e2ecfeca415e27375c4e0e7cc",
+    "criterion_doi_fwhm_max_pct": 3.0,
+    "cases": [
+      {"label": "pre-reg(ENC=200, planar-cath-shot, tau_s=4us, gap=0.2mm)", "raw_pct": 4.18, "doi_pct": 0.58, "doi_kev": 3.82, "retained_pct": 95.0, "pass": true},
+      {"label": "pre-reg(ENC=350, planar-cath-shot, tau_s=4us, gap=0.2mm)", "raw_pct": 4.33, "doi_pct": 0.81, "doi_kev": 5.38, "retained_pct": 95.0, "pass": true},
+      {"label": "paper-pedestal(15.4keV, planar-cath-shot, tau_s=4us, gap=0.2mm)", "raw_pct": 4.96, "doi_pct": 2.82, "doi_kev": 18.67, "retained_pct": 93.8, "pass": true},
+      {"label": "paper-pedestal(15.4keV, FWHM_z=1.8mm cath, tau_s=4us, gap=0.2mm)", "raw_pct": 4.96, "doi_pct": 2.83, "doi_kev": 18.75, "retained_pct": 92.8, "pass": true}
+    ],
+    "verdict": "PASS"
+  }
+}

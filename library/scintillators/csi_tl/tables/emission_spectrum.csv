@@ -1,0 +1,14 @@
+# CsI(Tl) normalized optical emission spectrum (Saint-Gobain datasheet: peak 550 nm, broad band 400-700 nm)
+wavelength_nm,rel_intensity
+380,0.01
+410,0.06
+440,0.18
+480,0.48
+510,0.78
+535,0.96
+550,1.0
+575,0.92
+600,0.72
+630,0.44
+660,0.2
+700,0.06

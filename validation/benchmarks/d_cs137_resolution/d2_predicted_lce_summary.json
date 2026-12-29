@@ -1,0 +1,75 @@
+{
+  "id": "d2_predicted_lce",
+  "status_label": "sonuc biliniyordu",
+  "verdict": "FAIL",
+  "classification": "model_bound_quantified",
+  "pre_registration": "validation/PRE_REGISTERED_CRITERIA_R2.md#B2",
+  "measurement_reference": {
+    "dataset": "N2014 PMT Dataset (Zenodo 23512976, N2014_PMT_Dataset/README.md sec. 1 & 3.7)",
+    "url": "https://zenodo.org/records/23512976",
+    "license": "CC-BY-4.0",
+    "measured_fwhm_pct": 15.3,
+    "measured_fwhm_err_pct": 0.1
+  },
+  "documented_setup": {
+    "crystal": "BGO 5x5x5 mm^3 (n=2.15, LY=9000 ph/MeV nominal [Luxium datasheet 8000-10000], tau=300 ns, lambda=480 nm, sigma_int=0.017)",
+    "wrap": "Teflon",
+    "coupling": "silicone optical grease",
+    "sensor": "NNVT N2014 PMT (21 mm bialkali photocathode, HV=950 V, QE table, gain_spread_sigma=0.341)",
+    "digitizer": "CAEN DT5751 (50 Ohm, 300 MHz)",
+    "temperature_c": "20 +/- 5",
+    "lso_davis_used_for_bgo": false
+  },
+  "undocumented_variables_bilinmiyor": [
+    "crystal surface finish (polished vs ground sigma_alpha)",
+    "Teflon reflectivity (R=0.92..0.98) and crystal-wrap air gap vs optical contact",
+    "silicone grease refractive index (n=1.465..1.50) and air-gap sensitivity",
+    "BGO bulk absorption length (L_abs=150..400 mm)",
+    "sample-specific BGO light yield within Luxium 8000-10000 ph/MeV band",
+    "PMT photoelectron collection efficiency (CE), optical coupling losses/bubbles, crystal non-proportionality beyond sigma_int=1.7%"
+  ],
+  "computed_lce_teflon_grease": {
+    "df_optics_lod15": {
+      "photons_per_case": 50000,
+      "seed": 20261223,
+      "min": 0.6862,
+      "max": 0.9070,
+      "cases": [
+        {"case": "analytic_rough_teflon", "l_abs_mm": 150, "grease": true, "lce": 0.6862, "stat_1sigma": 0.0021},
+        {"case": "analytic_rough_teflon", "l_abs_mm": 300, "grease": true, "lce": 0.7560, "stat_1sigma": 0.0019},
+        {"case": "analytic_rough_teflon", "l_abs_mm": 400, "grease": true, "lce": 0.7750, "stat_1sigma": 0.0019},
+        {"case": "lambertian_teflon", "l_abs_mm": 150, "grease": true, "lce": 0.7868, "stat_1sigma": 0.0018},
+        {"case": "lambertian_teflon", "l_abs_mm": 300, "grease": true, "lce": 0.8820, "stat_1sigma": 0.0014},
+        {"case": "lambertian_teflon", "l_abs_mm": 400, "grease": true, "lce": 0.9070, "stat_1sigma": 0.0013}
+      ],
+      "sensitivity_no_grease_air_gap": {"case": "lambertian_teflon", "l_abs_mm": 300, "grease": false, "lce": 0.7294},
+      "sensitivity_bare_unwrapped_not_documented": {"ground_min": 0.3477, "ground_max": 0.3821, "polished_min": 0.2214, "polished_max": 0.2314}
+    },
+    "geant4_11_2_2_unified_optical": {
+      "photons_per_case": 20000,
+      "min": 0.7110,
+      "max": 0.9166,
+      "cases": [
+        {"wrap": "groundfrontpainted", "refl": 0.92, "sigma_alpha": 0.1, "n_grease": 1.465, "l_abs_mm": 300, "lce": 0.7110},
+        {"wrap": "groundfrontpainted", "refl": 0.95, "sigma_alpha": 0.1, "n_grease": 1.465, "l_abs_mm": 150, "lce": 0.7475},
+        {"wrap": "groundfrontpainted", "refl": 0.95, "sigma_alpha": 0.1, "n_grease": 1.500, "l_abs_mm": 300, "lce": 0.7760},
+        {"wrap": "groundfrontpainted", "refl": 0.95, "sigma_alpha": 0.1, "n_grease": 1.465, "l_abs_mm": 300, "lce": 0.7781},
+        {"wrap": "groundfrontpainted", "refl": 0.95, "sigma_alpha": 0.1, "n_grease": 1.000, "l_abs_mm": 300, "lce": 0.7824},
+        {"wrap": "groundfrontpainted", "refl": 0.95, "sigma_alpha": 0.1, "n_grease": 1.465, "l_abs_mm": 400, "lce": 0.7873},
+        {"wrap": "groundfrontpainted", "refl": 0.98, "sigma_alpha": 0.1, "n_grease": 1.465, "l_abs_mm": 300, "lce": 0.8741},
+        {"wrap": "polishedbackpainted", "refl": 0.92, "sigma_alpha": 0.1, "n_grease": 1.465, "l_abs_mm": 300, "lce": 0.8539},
+        {"wrap": "groundbackpainted", "refl": 0.95, "sigma_alpha": 0.1, "n_grease": 1.465, "l_abs_mm": 300, "lce": 0.8783},
+        {"wrap": "polishedbackpainted", "refl": 0.95, "sigma_alpha": 0.1, "n_grease": 1.465, "l_abs_mm": 300, "lce": 0.8853},
+        {"wrap": "groundbackpainted", "refl": 0.95, "sigma_alpha": 0.2, "n_grease": 1.465, "l_abs_mm": 300, "lce": 0.8940},
+        {"wrap": "polishedbackpainted", "refl": 0.98, "sigma_alpha": 0.1, "n_grease": 1.465, "l_abs_mm": 300, "lce": 0.9166}
+      ]
+    }
+  },
+  "fwhm_prediction_interval_pct": {
+    "nominal_ly_9000": {"min": 9.49, "max": 11.14, "mean_pe_range": [656, 876]},
+    "full_luxium_ly_8000_to_10000": {"min": 9.18, "max": 11.35, "mean_pe_range": [583, 956]},
+    "measured_inside_interval": false,
+    "residual_gap_above_upper_bound_pp": 3.95
+  },
+  "conclusion": "Both df-optics LOD-1.5 (0.686-0.907) and Geant4 11.2.2 UNIFIED optical (0.711-0.917) agree closely that geometric optical LCE of a 5x5x5 mm^3 Teflon-wrapped, grease-coupled BGO cube is ~0.69-0.92, yielding FWHM 9.18-11.35% across the Luxium 8000-10000 ph/MeV band. The measured 15.3 +/- 0.1% lies +3.95 pp above the upper edge of the physical prediction interval. This proves the earlier post-hoc LCE=0.30 absorbed ~2.4x of unmodeled losses (PMT photoelectron collection efficiency, sample-specific BGO light yield/non-proportionality, coupling imperfections, or baseline noise), not optical geometry alone."
+}

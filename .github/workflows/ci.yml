@@ -36,3 +36,15 @@ jobs:
 
       - name: Run workspace tests (skips Geant4/ROOT & local-dataset tests)
         run: cargo test --workspace
+
+      - name: Check Python PyO3 SDK compiles
+        run: cargo check --manifest-path python/detforge-py/Cargo.toml
+
+      - name: Check UI JavaScript ES module syntax
+        run: python3 tools/check_ui_syntax.py
+
+      - name: Run Playwright UI smoke test (22 tabs TR/EN + core workflows)
+        run: |
+          python3 -m pip install --upgrade pip playwright
+          python3 -m playwright install chromium --with-deps
+          python3 tools/playwright_smoke.py --server target/debug/df-server --port 8793

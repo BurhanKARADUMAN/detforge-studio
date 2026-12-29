@@ -372,6 +372,105 @@ impl FemField {
     pub fn locate(&self, r: [f64; 3]) -> Option<(usize, [f64; 4])> {
         self.locator.locate(&self.mesh, r)
     }
+
+    /// P1-interpolated nodal drift potential V [V] at `r_m`.
+    pub fn sample_potential(&self, r_m: [f64; 3]) -> f64 {
+        match self.locator.best(&self.mesh, r_m) {
+            Some((t, l, _)) => {
+                let tet = self.mesh.tets[t];
+                (0..4).map(|i| l[i] * self.potential[tet[i]]).sum()
+            }
+            None => 0.0,
+        }
+    }
+
+    /// Exports the `y = mid` 2D X-Z slice of this 3D FEM solution (drift potential, electric field,
+    /// weighting potential, weighting field) in DetForge's 8-column COMSOL-compatible text format
+    /// so it can be imported directly by `ComsolFieldGrid`, Shockley–Ramo (`tab-field`), and 3D
+    /// semiconductor MCA (`tab-suite`).
+    ///
+    /// Electric and weighting fields `(Ex, Ez)` and `(Ewx, Ewz)` are derived by conservative
+    /// finite differences of the exact P1-interpolated nodal potentials `V` and `Φw` on the
+    /// exported grid so that `∫ E_w · dl = -(Φw(end) - Φw(start))` holds accurately even across
+    /// steep small-pixel weighting potential gradients near the collecting anode.
+    pub fn export_xz_slice_comsol_text(&self, title: &str, nx: usize, nz: usize) -> String {
+        let nx = nx.clamp(5, 81);
+        let nz = nz.clamp(9, 121);
+        let lo = self.locator.lo;
+        let hi = self.locator.hi;
+        let mid_y = 0.5 * (lo[1] + hi[1]);
+        let eps_x = (hi[0] - lo[0]).abs() * 1e-6;
+        let eps_z = (hi[2] - lo[2]).abs() * 1e-6;
+
+        let xs: Vec<f64> = (0..nx)
+            .map(|ix| lo[0] + (ix as f64 / (nx - 1) as f64) * (hi[0] - lo[0]))
+            .collect();
+        let zs: Vec<f64> = (0..nz)
+            .map(|iz| lo[2] + (iz as f64 / (nz - 1) as f64) * (hi[2] - lo[2]))
+            .collect();
+
+        let mut v_grid = vec![0.0; nx * nz];
+        let mut vw_grid = vec![0.0; nx * nz];
+        for (ix, &x_nom) in xs.iter().enumerate() {
+            let x_q = x_nom.clamp(lo[0] + eps_x, hi[0] - eps_x);
+            for (iz, &z_nom) in zs.iter().enumerate() {
+                let z_q = z_nom.clamp(lo[2] + eps_z, hi[2] - eps_z);
+                let idx = ix * nz + iz;
+                v_grid[idx] = self.sample_potential([x_q, mid_y, z_q]);
+                vw_grid[idx] = self.sample([x_q, mid_y, z_q]).phi_w.clamp(0.0, 1.0);
+            }
+        }
+
+        let deriv_x = |grid: &[f64], ix: usize, iz: usize| -> f64 {
+            if ix == 0 {
+                (grid[nz + iz] - grid[iz]) / (xs[1] - xs[0]).max(1e-12)
+            } else if ix + 1 == nx {
+                (grid[ix * nz + iz] - grid[(ix - 1) * nz + iz]) / (xs[ix] - xs[ix - 1]).max(1e-12)
+            } else {
+                (grid[(ix + 1) * nz + iz] - grid[(ix - 1) * nz + iz])
+                    / (xs[ix + 1] - xs[ix - 1]).max(1e-12)
+            }
+        };
+        let deriv_z = |grid: &[f64], ix: usize, iz: usize| -> f64 {
+            let base = ix * nz;
+            if iz == 0 {
+                (grid[base + 1] - grid[base]) / (zs[1] - zs[0]).max(1e-12)
+            } else if iz + 1 == nz {
+                (grid[base + iz] - grid[base + iz - 1]) / (zs[iz] - zs[iz - 1]).max(1e-12)
+            } else {
+                (grid[base + iz + 1] - grid[base + iz - 1]) / (zs[iz + 1] - zs[iz - 1]).max(1e-12)
+            }
+        };
+
+        let mut out = String::with_capacity(nx * nz * 96 + 512);
+        out.push_str(&format!("% Model:              {title}\n"));
+        out.push_str("% Version:            DetForge 3D FEM P1 tetrahedral electrostatic + weighting potential export\n");
+        out.push_str("% Dimension:          2\n");
+        out.push_str("% Description:        Mid-plane (y = centre) X-Z slice exported from df-fem (conservative potential gradients)\n");
+        out.push_str("% X (um)              Z (um)              V (V)               es.Ex (V/m)         es.Ez (V/m)         Vw (1)              Ewx (1/m)           Ewz (1/m)\n");
+
+        for (ix, &x_nom) in xs.iter().enumerate() {
+            for (iz, &z_nom) in zs.iter().enumerate() {
+                let idx = ix * nz + iz;
+                let ex = -deriv_x(&v_grid, ix, iz);
+                let ez = -deriv_z(&v_grid, ix, iz);
+                let ewx = -deriv_x(&vw_grid, ix, iz);
+                let ewz = -deriv_z(&vw_grid, ix, iz);
+                out.push_str(&format!(
+                    "{:10.3} {:10.3} {:14.6} {:14.6e} {:14.6e} {:10.6} {:14.6e} {:14.6e}\n",
+                    x_nom * 1e6,
+                    z_nom * 1e6,
+                    v_grid[idx],
+                    ex,
+                    ez,
+                    vw_grid[idx],
+                    ewx,
+                    ewz,
+                ));
+            }
+        }
+        out
+    }
 }
 
 impl FieldSource for FemField {
@@ -529,5 +628,82 @@ mod tests {
             p.integrated_charge_fc
         );
         assert!(FemField::solve(fem.mesh.clone(), &es, 9, &Pcg::default()).is_err());
+    }
+
+    /// Verifies the Barrett/He Small-Pixel Effect on a 10 x 10 x 5 mm CZT detector with a
+    /// 2 x 2 mm central anode pixel:
+    /// 1) Weighting potential Φw at mid-depth is strongly suppressed vs planar (Φw < 0.25 vs ~0.50).
+    /// 2) Exported X-Z slice round-trips cleanly through `ComsolFieldGrid::from_text`.
+    /// 3) Shockley-Ramo simulation on the exported grid yields full Ramo charge conservation and
+    ///    shows electron-dominated induced signal for deep cathode-side interactions.
+    #[test]
+    fn pixelated_czt_small_pixel_effect_and_comsol_export_roundtrip() {
+        use df_fem::mesh::box_mesh_with_pixel;
+
+        let size_m = [10e-3, 10e-3, 5e-3];
+        let cells = [10, 10, 10];
+
+        // 1. Planar 5 mm CZT reference (readout = entire z=0 anode tag 5)
+        let mesh_planar = box_mesh_with_pixel(size_m, cells, None);
+        let es_planar = Electrostatics {
+            eps_r: [(1, 10.9)].into(),
+            potentials: [(5, 0.0), (6, -500.0)].into(),
+            ..Default::default()
+        };
+        let fem_planar = FemField::solve(mesh_planar, &es_planar, 5, &Pcg::default()).unwrap();
+
+        // 2. Pixelated 5 mm CZT with 2 x 2 mm central pixel (tag 7) + surrounding guard anode (tag 5)
+        let mesh_pix = box_mesh_with_pixel(size_m, cells, Some([2e-3, 2e-3]));
+        let es_pix = Electrostatics {
+            eps_r: [(1, 10.9)].into(),
+            potentials: [(5, 0.0), (6, -500.0), (7, 0.0)].into(),
+            ..Default::default()
+        };
+        let fem_pix = FemField::solve(mesh_pix, &es_pix, 7, &Pcg::default()).unwrap();
+
+        let mid = [5e-3, 5e-3, 2.5e-3];
+        let phi_w_planar = fem_planar.sample(mid).phi_w;
+        let phi_w_pix = fem_pix.sample(mid).phi_w;
+        assert!(
+            (phi_w_planar - 0.5).abs() < 0.02,
+            "planar mid-depth Φw should be ~0.50, got {phi_w_planar}"
+        );
+        assert!(
+            phi_w_pix < 0.25,
+            "2x2mm pixel on 5mm CZT must show Small-Pixel Effect (Φw(L/2) < 0.25), got {phi_w_pix}"
+        );
+        // Near the anode pixel (z = 0.5 mm), Φw rises steeply (>0.50 and >2x mid-depth)
+        let phi_w_near_anode = fem_pix.sample([5e-3, 5e-3, 0.5e-3]).phi_w;
+        assert!(
+            phi_w_near_anode > 0.50 && phi_w_near_anode > 2.0 * phi_w_pix,
+            "Φw near collecting pixel should rise sharply: near={phi_w_near_anode}, mid={phi_w_pix}"
+        );
+
+        // 3. Export X-Z slice to COMSOL-format text and round-trip into ComsolFieldGrid
+        let exported = fem_pix.export_xz_slice_comsol_text("CZT_pixelated_2x2mm_fem", 21, 41);
+        let grid = ComsolFieldGrid::from_text(&exported).expect("exported FEM grid must parse");
+        assert_eq!(grid.dims(), (21, 1, 41));
+        let grid_mid_phi_w = grid.sample([5e-3, 0.0, 2.5e-3]).phi_w;
+        assert!(
+            (grid_mid_phi_w - phi_w_pix).abs() < 0.03,
+            "exported grid Φw(mid)={grid_mid_phi_w} vs 3D FEM {phi_w_pix}"
+        );
+
+        // 4. Deep cathode-side deposit (z = 3.5 mm): verify Shockley-Ramo pulse runs cleanly
+        let cfg = RamoSimConfig {
+            deposit_pos_m: [5e-3, 0.0, 3.5e-3],
+            edep_kev: 661.657,
+            material: SemiconductorMaterial::czt_300k(),
+            dt_s: 2e-9,
+            max_time_s: 15e-6,
+        };
+        let pulse = simulate_ramo_pulse(&grid, &cfg).expect("CZT pixelated Ramo pulse");
+        let q_expected = (661_657.0 / 4.64) * E_CHARGE * 1e15;
+        assert!(
+            (pulse.integrated_charge_fc.abs() - q_expected).abs() / q_expected < 0.05,
+            "pixelated CZT integrated charge {} fC vs expected {} fC",
+            pulse.integrated_charge_fc,
+            q_expected
+        );
     }
 }

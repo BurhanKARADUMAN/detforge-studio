@@ -1,0 +1,540 @@
+{
+  "K1": {
+    "failing_points_25pct": [
+      "M6",
+      "M8"
+    ],
+    "limit_max": 0.25,
+    "limit_median": 0.15,
+    "max_abs_rel_dev": 0.2831404435134807,
+    "median_abs_rel_dev": 0.13960667790258505,
+    "status": "FAIL",
+    "worst_point_id": "M8"
+  },
+  "K2": {
+    "limit": 0.8,
+    "measured_order_fast_to_slow": [
+      "M1",
+      "M3",
+      "M2",
+      "M4",
+      "M6",
+      "M8",
+      "M9",
+      "M7"
+    ],
+    "note": "Weak test: 3 mm (M1-M4) and 20 mm (M6-M9) are two separate clusters. Ties share their mean rank. within_cluster enters no criterion.",
+    "predicted_order_fast_to_slow": [
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M9",
+      "M6",
+      "M7",
+      "M8"
+    ],
+    "spearman": 0.8571428571428571,
+    "status": "PASS",
+    "within_cluster": {
+      "20mm": {
+        "measured_order_fast_to_slow": [
+          "M6",
+          "M8",
+          "M9",
+          "M7"
+        ],
+        "measured_ps": {
+          "M6": 130.0,
+          "M7": 137.0,
+          "M8": 134.0,
+          "M9": 135.0
+        },
+        "predicted_order_fast_to_slow": [
+          "M9",
+          "M6",
+          "M7",
+          "M8"
+        ],
+        "spearman": 0.0
+      },
+      "3mm": {
+        "measured_order_fast_to_slow": [
+          "M1",
+          "M3",
+          "M2",
+          "M4"
+        ],
+        "measured_ps": {
+          "M1": 85.0,
+          "M2": 92.0,
+          "M3": 91.0,
+          "M4": 99.0
+        },
+        "predicted_order_fast_to_slow": [
+          "M1",
+          "M2",
+          "M3",
+          "M4"
+        ],
+        "spearman": 0.8
+      }
+    }
+  },
+  "K3": {
+    "failing": [
+      "M4/M3"
+    ],
+    "limit_abs_rel_dev": 0.15,
+    "scaling_ratios": {
+      "M4/M3": {
+        "abs_rel_dev": 0.15016216740605945,
+        "denominator": "M3",
+        "description": "FBK 4x4 (40 um) / FBK 3x3 (50 um), LYSO TAC 2x2x3",
+        "in_p68_info": false,
+        "in_p95_info": false,
+        "measured": 1.0879120879120878,
+        "numerator": "M4",
+        "pred_p68": [
+          1.1835872842553787,
+          1.3457792537369342
+        ],
+        "pred_p95": [
+          1.0929871254341719,
+          1.4069455974462193
+        ],
+        "predicted": 1.2512753249802184,
+        "rel_dev": 0.15016216740605945,
+        "within_limit": false
+      },
+      "M6/M4": {
+        "abs_rel_dev": 0.07636991708542128,
+        "denominator": "M4",
+        "description": "20 mm (2,8x2,8) / 3 mm (2x2) LYSO TAC + FBK 4x4",
+        "in_p68_info": true,
+        "in_p95_info": true,
+        "measured": 1.3131313131313131,
+        "numerator": "M6",
+        "pred_p68": [
+          1.2317613924902013,
+          1.6335314937438092
+        ],
+        "pred_p95": [
+          1.0832740571931676,
+          1.85491632244061
+        ],
+        "predicted": 1.413415042637422,
+        "rel_dev": 0.07636991708542128,
+        "within_limit": true
+      },
+      "M7/M4": {
+        "abs_rel_dev": 0.02679228117362573,
+        "denominator": "M4",
+        "description": "20 mm (3x3) / 3 mm (2x2) LYSO TAC + FBK 4x4",
+        "in_p68_info": true,
+        "in_p95_info": true,
+        "measured": 1.3838383838383839,
+        "numerator": "M7",
+        "pred_p68": [
+          1.2358595878894587,
+          1.6136537664161434
+        ],
+        "pred_p95": [
+          1.080894526440764,
+          1.8209881076846723
+        ],
+        "predicted": 1.4209145709170377,
+        "rel_dev": 0.02679228117362573,
+        "within_limit": true
+      }
+    },
+    "status": "FAIL"
+  },
+  "K4": {
+    "limit_half_width": 0.2,
+    "max_p68_half_width_over_centre": 0.1093453831220931,
+    "min_covered_p95": 6,
+    "n_covered_p68_info": 3,
+    "n_covered_p95": 6,
+    "n_primary_points": 8,
+    "p68_half_width_over_centre": {
+      "M1": 0.10227993221441405,
+      "M2": 0.1093453831220931,
+      "M3": 0.10240207171144952,
+      "M4": 0.10067722892830284,
+      "M6": 0.10487762067508628,
+      "M7": 0.10303132434260871,
+      "M8": 0.10214712378889677,
+      "M9": 0.1030914397862869
+    },
+    "status": "PASS",
+    "too_wide": [],
+    "uncovered_p95": [
+      "M6",
+      "M8"
+    ]
+  },
+  "blind_note": "Ölçülen CTR değerleri verilmedi; diskte veya web'de aranmadı, hafızadan hiçbir sayı yazılmadı, karşılaştırma yapılmadı ve PASS/FAIL üretilmedi (sonuç MÜHÜR AÇILMADI). Önceki açık kör sınamalar (KS.1, KS.4, KS.6) FAIL durumunu korur; model çekirdek kaynakları (crates/df-optics/src, crates/df-engine-lod0/src) TM.18/TM.19 sonunda donduruldu ve değiştirilmedi.",
+  "criteria": {
+    "K1": "8 ana noktada (M1-M4, M6-M9) ortanca |merkez - ölçülen| / ölçülen <= yüzde 15 VE hiçbiri yüzde 25'i aşmaz",
+    "K2": "8 ana nokta üzerinde merkez ile ölçülenin Spearman sıra korelasyonu >= 0,80 (küme içi 3 mm ve 20 mm Spearman ayrıca raporlanır, ölçüte girmez)",
+    "K3": "Boy ve alan ölçekleme oranları (M6/M4, M7/M4, M4/M3) ölçülen orandan en çok yüzde 15 sapar",
+    "K4": "yüzde 95 aralıkları 8 ana noktanın en az 6'sını kapsar VE yüzde 68 aralığın yarı genişliği hiçbir ana noktada merkezin yüzde 20'sini aşmaz",
+    "on_fail": "model, girdi, aralık ve ölçüt değiştirilmez",
+    "overall": "K1, K2, K3 ve K4 birlikte PASS ise PASS, aksi hâlde FAIL",
+    "secondary": "M5 ikincildir (girdi eksik), hiçbir ölçüte girmez",
+    "this_step": "karşılaştırma yapılmaz: MÜHÜR AÇILMADI"
+  },
+  "limits": {
+    "k1_max_abs_rel_dev_max": 0.25,
+    "k1_median_abs_rel_dev_max": 0.15,
+    "k2_spearman_min": 0.8,
+    "k3_ratio_abs_rel_dev_max": 0.15,
+    "k4_min_covered_p95": 6,
+    "k4_p68_half_width_over_centre_max": 0.2,
+    "n_primary_points": 8
+  },
+  "measured_stat_err_ps": null,
+  "model": {
+    "apis_used": [
+      "df_optics::sim::simulate_extended",
+      "df_optics::sim::SensorWindow::new",
+      "df_optics::surface::ContactWrap",
+      "df_optics::cherenkov::CherenkovRadiator::lyso",
+      "df_engine_lod0::timing::AvalancheNoise::from_prompt_crosstalk_prob",
+      "df_engine_lod0::timing::run_timing_sensor_scan",
+      "df_engine_lod0::timing::ArrivalMix",
+      "df_engine_lod0::timing::OpticalTransit::from_hist_with_width",
+      "df_engine_lod0::timing::spread",
+      "df_engine_lod0::doi::{sample_depth_mm, depth_slice, flight_ns}"
+    ],
+    "core_src_clean": true,
+    "free_tuned_parameters": false,
+    "frozen_base_commit": "1718ab04f5c2",
+    "name": "TM.18/TM.19 dondurulmuş çekirdek modeli (TM.12 ContactWrap + Merzi 2023 200 um cam pencere + Merzi 2023 Borel P_CT + TM.19 Frank-Tamm LYSO Cherenkov + FastIC+ FWHM_PJ ve FWHM_syst_gamma çift saymadan)",
+    "run_head": "1718ab04f5c254c6abc1189d4434e680abee4710",
+    "src_trees": {
+      "crates/df-core/src": "4cf0e330413d311accbec9918f19124d5820d8a6",
+      "crates/df-engine-lod0/src": "c7446c6aaaae1c62061bc458d0bb273540b4e1ee",
+      "crates/df-optics/src": "72a06e88ea9e233e2ce4a546899cf2c62f1f87a7"
+    }
+  },
+  "model_commit": "1718ab04f5c254c6abc1189d4434e680abee4710",
+  "note": "Predictions, intervals, model and criteria unchanged. Deviations use the forecast centre. M5 is secondary (missing FastIC+ inputs) and enters no criterion.",
+  "overall": "FAIL",
+  "points": [
+    {
+      "abs_rel_dev": 0.029854821105832777,
+      "crystal": "Fast-LGSO:Ce (Oxide)",
+      "crystal_key": "fast_lgso_oxide",
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        3.0
+      ],
+      "geom_key": "G2x2x3_a3_t0.20_n1.52",
+      "id": "M1",
+      "in_criteria": true,
+      "in_p68": true,
+      "in_p95": true,
+      "length_group": "3mm",
+      "measured_err_ps": 1.0,
+      "measured_ps": 85.0,
+      "p68": [
+        75.089165930862,
+        91.95765106388612
+      ],
+      "p68_half_width_over_centre": 0.10227993221441405,
+      "p95": [
+        66.94526943127522,
+        106.24019988220228
+      ],
+      "pred_centre_ps": 82.46234020600421,
+      "pred_cherenkov_off_info_ps": 81.44622599925317,
+      "rel_dev": -0.029854821105832777,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+      "sipm_key": "fbk_3x3_50um"
+    },
+    {
+      "abs_rel_dev": 0.0834687209076275,
+      "crystal": "LYSO:Ce,Ca (CPI)",
+      "crystal_key": "lyso_cpi",
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        3.0
+      ],
+      "geom_key": "G2x2x3_a3_t0.20_n1.52",
+      "id": "M2",
+      "in_criteria": true,
+      "in_p68": true,
+      "in_p95": true,
+      "length_group": "3mm",
+      "measured_err_ps": 1.0,
+      "measured_ps": 92.0,
+      "p68": [
+        76.60055474341299,
+        95.04075209286869
+      ],
+      "p68_half_width_over_centre": 0.1093453831220931,
+      "p95": [
+        69.86071945721565,
+        105.51942235393462
+      ],
+      "pred_centre_ps": 84.32087767649827,
+      "pred_cherenkov_off_info_ps": 82.87340354083163,
+      "rel_dev": -0.0834687209076275,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+      "sipm_key": "fbk_3x3_50um"
+    },
+    {
+      "abs_rel_dev": 0.018131901966496246,
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "crystal_key": "lyso_tac",
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        3.0
+      ],
+      "geom_key": "G2x2x3_a3_t0.20_n1.52",
+      "id": "M3",
+      "in_criteria": true,
+      "in_p68": true,
+      "in_p95": true,
+      "length_group": "3mm",
+      "measured_err_ps": 1.0,
+      "measured_ps": 91.0,
+      "p68": [
+        82.70140729773473,
+        101.67651181644828
+      ],
+      "p68_half_width_over_centre": 0.10240207171144952,
+      "p95": [
+        75.48917681849437,
+        113.92303451132108
+      ],
+      "pred_centre_ps": 92.65000307895116,
+      "pred_cherenkov_off_info_ps": 91.61329335238248,
+      "rel_dev": 0.018131901966496246,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+      "sipm_key": "fbk_3x3_50um"
+    },
+    {
+      "abs_rel_dev": 0.1710167950710388,
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "crystal_key": "lyso_tac",
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        3.0
+      ],
+      "geom_key": "G2x2x3_a4_t0.20_n1.52",
+      "id": "M4",
+      "in_criteria": true,
+      "in_p68": false,
+      "in_p95": true,
+      "length_group": "3mm",
+      "measured_err_ps": 1.0,
+      "measured_ps": 99.0,
+      "p68": [
+        104.72711889649062,
+        128.070274635829
+      ],
+      "p68_half_width_over_centre": 0.10067722892830284,
+      "p95": [
+        96.53072987977214,
+        142.94329531476922
+      ],
+      "pred_centre_ps": 115.93066271203284,
+      "pred_cherenkov_off_info_ps": 116.61878218651903,
+      "rel_dev": 0.1710167950710388,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "sipm_key": "fbk_4x4_40um"
+    },
+    {
+      "abs_rel_dev": 0.2604472506162499,
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "crystal_key": "lyso_tac",
+      "dimensions_mm": [
+        2.8,
+        2.8,
+        20.0
+      ],
+      "geom_key": "G2p8x2p8x20_a4_t0.20_n1.52",
+      "id": "M6",
+      "in_criteria": true,
+      "in_p68": false,
+      "in_p95": false,
+      "length_group": "20mm",
+      "measured_err_ps": 1.0,
+      "measured_ps": 130.0,
+      "p68": [
+        147.85030214665346,
+        182.22040639073595
+      ],
+      "p68_half_width_over_centre": 0.10487762067508628,
+      "p95": [
+        132.9017093445512,
+        197.34220647074355
+      ],
+      "pred_centre_ps": 163.85814258011249,
+      "pred_cherenkov_off_info_ps": 160.6288263444959,
+      "rel_dev": 0.2604472506162499,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "sipm_key": "fbk_4x4_40um"
+    },
+    {
+      "abs_rel_dev": 0.20239100630362017,
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "crystal_key": "lyso_tac",
+      "dimensions_mm": [
+        3.0,
+        3.0,
+        20.0
+      ],
+      "geom_key": "G3x3x20_a4_t0.20_n1.52",
+      "id": "M7",
+      "in_criteria": true,
+      "in_p68": false,
+      "in_p95": true,
+      "length_group": "20mm",
+      "measured_err_ps": 1.0,
+      "measured_ps": 137.0,
+      "p68": [
+        146.44195274322368,
+        180.38615168867017
+      ],
+      "p68_half_width_over_centre": 0.10303132434260871,
+      "p95": [
+        132.54725716426483,
+        195.44266193403195
+      ],
+      "pred_centre_ps": 164.72756786359597,
+      "pred_cherenkov_off_info_ps": 161.0447041472509,
+      "rel_dev": 0.20239100630362017,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "sipm_key": "fbk_4x4_40um"
+    },
+    {
+      "abs_rel_dev": 0.2831404435134807,
+      "crystal": "LYSO:Ce (Saint-Gobain)",
+      "crystal_key": "lyso_sg",
+      "dimensions_mm": [
+        3.0,
+        3.0,
+        20.0
+      ],
+      "geom_key": "G3x3x20_a4_t0.20_n1.52",
+      "id": "M8",
+      "in_criteria": true,
+      "in_p68": false,
+      "in_p95": false,
+      "length_group": "20mm",
+      "measured_err_ps": 1.0,
+      "measured_ps": 134.0,
+      "p68": [
+        155.79392211165901,
+        190.92044244518488
+      ],
+      "p68_half_width_over_centre": 0.10214712378889677,
+      "p95": [
+        138.79406578572488,
+        206.07971269960498
+      ],
+      "pred_centre_ps": 171.9408194308064,
+      "pred_cherenkov_off_info_ps": 167.76498055406853,
+      "rel_dev": 0.2831404435134807,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "sipm_key": "fbk_4x4_40um"
+    },
+    {
+      "abs_rel_dev": 0.10819656073413128,
+      "crystal": "LYSO:Ce,Ca (CPI)",
+      "crystal_key": "lyso_cpi",
+      "dimensions_mm": [
+        3.12,
+        3.12,
+        20.0
+      ],
+      "geom_key": "G3p12x3p12x20_a4_t0.20_n1.52",
+      "id": "M9",
+      "in_criteria": true,
+      "in_p68": false,
+      "in_p95": true,
+      "length_group": "20mm",
+      "measured_err_ps": 1.0,
+      "measured_ps": 135.0,
+      "p68": [
+        137.3152946334833,
+        168.16160096680238
+      ],
+      "p68_half_width_over_centre": 0.1030914397862869,
+      "p95": [
+        124.41609441624611,
+        185.64613509015803
+      ],
+      "pred_centre_ps": 149.60653569910772,
+      "pred_cherenkov_off_info_ps": 146.70350876949826,
+      "rel_dev": 0.10819656073413128,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "sipm_key": "fbk_4x4_40um"
+    }
+  ],
+  "secondary_not_a_criterion": [
+    {
+      "abs_rel_dev": 0.09734091459913595,
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "crystal_key": "lyso_tac",
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        3.0
+      ],
+      "geom_key": "G2x2x3_a3_t0.20_n1.52",
+      "id": "M5",
+      "in_criteria": false,
+      "in_p68": true,
+      "in_p95": true,
+      "length_group": "3mm",
+      "measured_err_ps": 1.0,
+      "measured_ps": 110.0,
+      "p68": [
+        93.1007966883004,
+        118.79150709672211
+      ],
+      "p68_half_width_over_centre": 0.12936883735021348,
+      "p95": [
+        81.78194467356329,
+        135.65792904505443
+      ],
+      "pred_centre_ps": 99.29249939409505,
+      "pred_cherenkov_off_info_ps": 99.25981487095949,
+      "rel_dev": -0.09734091459913595,
+      "role": "secondary",
+      "sipm": "HPK S13360-3050VE 3x3 (50 um)",
+      "sipm_key": "hpk_3x3_50um",
+      "status": "GİRDİ EKSİK"
+    }
+  ],
+  "seed": 20261229,
+  "sha256": {
+    "KOR_SINAMA_4_MUHUR.json": "712142cf53132f1f05bf13da02160454376c6ef30944f164bf54a0d24c912798",
+    "criteria_ks9.json": "7cc034009dc2731267dfe100386417e59c9ea08f1f065ffe96f27c9e6fea2398",
+    "predictions_ks9.json": "28923a6a6506f5932d4fd45eab3cc2f3f3fcea51d948f1fdfcf803f7b292e8c5"
+  },
+  "sha256_lock_files": {
+    "criteria_ks9.sha256": "7cc034009dc2731267dfe100386417e59c9ea08f1f065ffe96f27c9e6fea2398",
+    "predictions_ks9.sha256": "28923a6a6506f5932d4fd45eab3cc2f3f3fcea51d948f1fdfcf803f7b292e8c5"
+  },
+  "source": "D. Mazzanti, S. Gomez, J. Mauricio et al., 'Below 100 ps CTR using FastIC+, an ASIC including on-chip digitization for ToF-PET and beyond', arXiv:2506.11655v1 [physics.ins-det] (13 Jun 2025), Table III",
+  "step": "2 (seal opened)",
+  "task": "KS.10"
+}

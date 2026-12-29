@@ -53,18 +53,18 @@ impl Canvas {
             px: vec![BG; WIDTH * HEIGHT],
         }
     }
-    fn set(&mut self, x: i64, y: i64, c: u8) {
-        if x >= 0 && y >= 0 && (x as usize) < WIDTH && (y as usize) < HEIGHT {
-            self.px[y as usize * WIDTH + x as usize] = c;
-        }
-    }
     fn rect(&mut self, x0: i64, y0: i64, x1: i64, y1: i64, c: u8) {
-        let (xa, xb) = (x0.min(x1), x0.max(x1));
-        let (ya, yb) = (y0.min(y1), y0.max(y1));
-        for y in ya.max(0)..=yb.min(HEIGHT as i64 - 1) {
-            for x in xa.max(0)..=xb.min(WIDTH as i64 - 1) {
-                self.set(x, y, c);
-            }
+        let xa = x0.min(x1).max(0);
+        let xb = x0.max(x1).min(WIDTH as i64 - 1);
+        let ya = y0.min(y1).max(0);
+        let yb = y0.max(y1).min(HEIGHT as i64 - 1);
+        if xa > xb || ya > yb {
+            return;
+        }
+        let (xa, xb) = (xa as usize, xb as usize);
+        for y in ya as usize..=yb as usize {
+            let start = y * WIDTH;
+            self.px[start + xa..=start + xb].fill(c);
         }
     }
     fn line(&mut self, x0: i64, y0: i64, x1: i64, y1: i64, c: u8) {
@@ -162,6 +162,11 @@ fn label(v: f64, decimals: usize) -> String {
     } else {
         s
     }
+}
+
+/// Returns `true` iff [`render`] would produce a PNG (i.e. at least one finite `(x, y)` pair).
+pub fn has_plottable_points(x: &[f64], y: &[f64]) -> bool {
+    x.iter().zip(y).any(|(a, b)| a.is_finite() && b.is_finite())
 }
 
 /// Renders the series; `None` if there are no finite points to draw.
@@ -273,39 +278,62 @@ pub fn render(s: &Series) -> Option<Vec<u8>> {
 
 // ------------------------------------------------------------------ PNG
 
-fn crc32(chunks: &[&[u8]]) -> u32 {
+const fn make_crc32_table() -> [u32; 256] {
     let mut table = [0u32; 256];
-    for (n, t) in table.iter_mut().enumerate() {
+    let mut n = 0usize;
+    while n < 256 {
         let mut c = n as u32;
-        for _ in 0..8 {
+        let mut k = 0;
+        while k < 8 {
             c = if c & 1 != 0 {
                 0xEDB8_8320 ^ (c >> 1)
             } else {
                 c >> 1
             };
+            k += 1;
         }
-        *t = c;
+        table[n] = c;
+        n += 1;
     }
+    table
+}
+
+const CRC32_TABLE: [u32; 256] = make_crc32_table();
+
+fn crc32(chunks: &[&[u8]]) -> u32 {
     let mut c = 0xFFFF_FFFFu32;
     for d in chunks {
         for b in d.iter() {
-            c = table[((c ^ *b as u32) & 0xFF) as usize] ^ (c >> 8);
+            c = CRC32_TABLE[((c ^ *b as u32) & 0xFF) as usize] ^ (c >> 8);
         }
     }
     c ^ 0xFFFF_FFFF
 }
 
-fn adler32(d: &[u8]) -> u32 {
-    let (mut a, mut b) = (1u32, 0u32);
-    for chunk in d.chunks(5552) {
-        for x in chunk {
-            a += *x as u32;
-            b += a;
-        }
-        a %= 65521;
-        b %= 65521;
+struct Adler32 {
+    a: u32,
+    b: u32,
+}
+
+impl Adler32 {
+    fn new() -> Self {
+        Self { a: 1, b: 0 }
     }
-    (b << 16) | a
+
+    fn update(&mut self, data: &[u8]) {
+        for chunk in data.chunks(5552) {
+            for &x in chunk {
+                self.a += x as u32;
+                self.b += self.a;
+            }
+            self.a %= 65521;
+            self.b %= 65521;
+        }
+    }
+
+    fn finish(self) -> u32 {
+        (self.b << 16) | self.a
+    }
 }
 
 fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
@@ -316,35 +344,85 @@ fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
 }
 
 /// 8-bit indexed PNG of `px` (row-major palette indices).
+///
+/// Streams scanlines directly into the final PNG buffer as stored zlib blocks with an
+/// incremental Adler-32 checksum, avoiding intermediate `raw` and `z` allocations while
+/// producing byte-identical output.
 pub fn encode_png(px: &[u8], w: usize, h: usize) -> Vec<u8> {
-    let mut raw = Vec::with_capacity((w + 1) * h);
+    const MAX_BLOCK: usize = 65_535;
+    let raw_len = (w + 1) * h;
+    let n_blocks = if raw_len == 0 {
+        0
+    } else {
+        raw_len.div_ceil(MAX_BLOCK)
+    };
+    let z_len = 2 + raw_len + n_blocks * 5 + 4;
+    let plte_len = PALETTE.len() * 3;
+    let out_cap = 8 + (12 + 13) + (12 + plte_len) + (12 + z_len) + 12;
+    let mut out = Vec::with_capacity(out_cap);
+
+    out.extend_from_slice(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]);
+    let mut ihdr = [0u8; 13];
+    ihdr[0..4].copy_from_slice(&(w as u32).to_be_bytes());
+    ihdr[4..8].copy_from_slice(&(h as u32).to_be_bytes());
+    ihdr[8..13].copy_from_slice(&[8, 3, 0, 0, 0]);
+    chunk(&mut out, b"IHDR", &ihdr);
+    let mut plte = [0u8; PALETTE.len() * 3];
+    for (i, rgb) in PALETTE.iter().enumerate() {
+        plte[i * 3..i * 3 + 3].copy_from_slice(rgb);
+    }
+    chunk(&mut out, b"PLTE", &plte);
+
+    out.extend_from_slice(&(z_len as u32).to_be_bytes());
+    let idat_kind_pos = out.len();
+    out.extend_from_slice(b"IDAT");
+    let idat_data_pos = out.len();
+    out.extend_from_slice(&[0x78, 0x01]);
+
+    let mut adler = Adler32::new();
+    let mut remaining = raw_len;
+    let mut block_rem = 0usize;
+    let mut write_raw = |out: &mut Vec<u8>, bytes: &[u8]| {
+        adler.update(bytes);
+        let mut off = 0;
+        while off < bytes.len() {
+            if block_rem == 0 {
+                let take = remaining.min(MAX_BLOCK);
+                let is_last = remaining <= MAX_BLOCK;
+                out.push(u8::from(is_last));
+                let len = take as u16;
+                out.extend_from_slice(&len.to_le_bytes());
+                out.extend_from_slice(&(!len).to_le_bytes());
+                block_rem = take;
+            }
+            let n = (bytes.len() - off).min(block_rem);
+            out.extend_from_slice(&bytes[off..off + n]);
+            off += n;
+            block_rem -= n;
+            remaining -= n;
+        }
+    };
+
+    let pad_buf = [BG; 256];
     for row in 0..h {
-        raw.push(0); // filter: none
+        write_raw(&mut out, &[0u8]); // filter: none
         let start = (row * w).min(px.len());
         let end = (start + w).min(px.len());
-        raw.extend_from_slice(&px[start..end]);
-        raw.resize(raw.len() + (w - (end - start)), BG);
+        if end > start {
+            write_raw(&mut out, &px[start..end]);
+        }
+        let mut pad = w - (end - start);
+        while pad > 0 {
+            let n = pad.min(pad_buf.len());
+            write_raw(&mut out, &pad_buf[..n]);
+            pad -= n;
+        }
     }
-    let mut z = vec![0x78, 0x01];
-    let blocks: Vec<&[u8]> = raw.chunks(65_535).collect();
-    for (i, b) in blocks.iter().enumerate() {
-        z.push(u8::from(i + 1 == blocks.len()));
-        let len = b.len() as u16;
-        z.extend_from_slice(&len.to_le_bytes());
-        z.extend_from_slice(&(!len).to_le_bytes());
-        z.extend_from_slice(b);
-    }
-    z.extend_from_slice(&adler32(&raw).to_be_bytes());
+    out.extend_from_slice(&adler.finish().to_be_bytes());
+    debug_assert_eq!(out.len() - idat_data_pos, z_len);
+    let crc = crc32(&[&out[idat_kind_pos..idat_data_pos], &out[idat_data_pos..]]);
+    out.extend_from_slice(&crc.to_be_bytes());
 
-    let mut out = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
-    let mut ihdr = Vec::with_capacity(13);
-    ihdr.extend_from_slice(&(w as u32).to_be_bytes());
-    ihdr.extend_from_slice(&(h as u32).to_be_bytes());
-    ihdr.extend_from_slice(&[8, 3, 0, 0, 0]);
-    chunk(&mut out, b"IHDR", &ihdr);
-    let plte: Vec<u8> = PALETTE.iter().flatten().copied().collect();
-    chunk(&mut out, b"PLTE", &plte);
-    chunk(&mut out, b"IDAT", &z);
     chunk(&mut out, b"IEND", &[]);
     out
 }
@@ -352,6 +430,68 @@ pub fn encode_png(px: &[u8], w: usize, h: usize) -> Vec<u8> {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    fn adler32(d: &[u8]) -> u32 {
+        let mut a = Adler32::new();
+        a.update(d);
+        a.finish()
+    }
+
+    fn encode_png_reference(px: &[u8], w: usize, h: usize) -> Vec<u8> {
+        let raw_len = (w + 1) * h;
+        let mut raw = Vec::with_capacity(raw_len);
+        for row in 0..h {
+            raw.push(0);
+            let start = (row * w).min(px.len());
+            let end = (start + w).min(px.len());
+            raw.extend_from_slice(&px[start..end]);
+            raw.resize(raw.len() + (w - (end - start)), BG);
+        }
+        let n_blocks = raw.len().div_ceil(65_535);
+        let mut z = Vec::with_capacity(2 + raw.len() + n_blocks * 5 + 4);
+        z.extend_from_slice(&[0x78, 0x01]);
+        let mut chunks = raw.chunks(65_535).peekable();
+        while let Some(b) = chunks.next() {
+            z.push(u8::from(chunks.peek().is_none()));
+            let len = b.len() as u16;
+            z.extend_from_slice(&len.to_le_bytes());
+            z.extend_from_slice(&(!len).to_le_bytes());
+            z.extend_from_slice(b);
+        }
+        z.extend_from_slice(&adler32(&raw).to_be_bytes());
+        let mut out = Vec::new();
+        out.extend_from_slice(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]);
+        let mut ihdr = [0u8; 13];
+        ihdr[0..4].copy_from_slice(&(w as u32).to_be_bytes());
+        ihdr[4..8].copy_from_slice(&(h as u32).to_be_bytes());
+        ihdr[8..13].copy_from_slice(&[8, 3, 0, 0, 0]);
+        chunk(&mut out, b"IHDR", &ihdr);
+        let mut plte = [0u8; PALETTE.len() * 3];
+        for (i, rgb) in PALETTE.iter().enumerate() {
+            plte[i * 3..i * 3 + 3].copy_from_slice(rgb);
+        }
+        chunk(&mut out, b"PLTE", &plte);
+        chunk(&mut out, b"IDAT", &z);
+        chunk(&mut out, b"IEND", &[]);
+        out
+    }
+
+    #[test]
+    fn streaming_encode_png_is_byte_identical_to_reference() {
+        let mut px = vec![BG; WIDTH * HEIGHT];
+        for (i, slot) in px.iter_mut().enumerate() {
+            *slot = (i % PALETTE.len()) as u8;
+        }
+        assert_eq!(
+            encode_png(&px, WIDTH, HEIGHT),
+            encode_png_reference(&px, WIDTH, HEIGHT)
+        );
+        // Also test truncated pixel input requiring padding
+        assert_eq!(
+            encode_png(&px[..1000], WIDTH, HEIGHT),
+            encode_png_reference(&px[..1000], WIDTH, HEIGHT)
+        );
+    }
 
     /// Decodes our own stored-block PNG back to palette indices (validates CRCs/Adler).
     pub(crate) fn decode(png: &[u8]) -> (usize, usize, Vec<u8>) {

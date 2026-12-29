@@ -1,0 +1,186 @@
+{
+  "C2_overall": "PASS",
+  "blind": false,
+  "blind_note": "Olculen CTR degerleri ve TM.4-TM.6 sonuclari kilitten once biliniyordu; KOR DEGIL. LCE yalniz optik girdilerden hesaplandi, CTR'ye gore secilmedi.",
+  "deviation": "Gorev TM.6 cift ustel (cipak kristal) yukselme istedi; cipak kristal degerleri depoda yok, makale okunamadi -> OLCULMEDI. Tek ustel 0,070 ns (kutuphane kaydi) [0, 0,176] kullanildi.",
+  "events_centre": 6000,
+  "events_per_corner": 2000,
+  "points": [
+    {
+      "C2": "PASS",
+      "centre_within_25pct": true,
+      "crlb_centre": {
+        "ctr_fwhm_ps": 57.061740268433056,
+        "method": "adaptive_fisher"
+      },
+      "crlb_note": "yalniz bilgi, tek ustel yukselme; olcut degil",
+      "crlb_status": "EVALUATED",
+      "crosscheck_analytic_lut": {
+        "note": "kutuphane LUT kaydi, yalniz capraz kontrol, olcut disi",
+        "profile": "analytic_rough_teflon",
+        "summary": {
+          "absorbed": 25512,
+          "detected": 170854,
+          "emitted": 200000,
+          "escaped": 3634,
+          "lce": 0.85427,
+          "lce_stat_err": 0.0007889637732494439,
+          "step_limit_lost": 0,
+          "transit_max_bin_ns": 0.8225514340220565,
+          "transit_mean_ns": 0.0626600053358749,
+          "transit_q50_ns": 0.051409464626378534,
+          "transit_q90_ns": 0.1336646080285842,
+          "transit_q99_ns": 0.2776111089824441
+        }
+      },
+      "ctr_centre_ps": 68.37171438212383,
+      "deviation_centre": 0.020473348986922785,
+      "id": "A_2x2x3_teflon",
+      "lce_centre": 0.817566,
+      "lce_max_corner": 0.946175,
+      "lce_min_corner": 0.478135,
+      "mean_pe_centre": 8403.56878599,
+      "measured_ctr_fwhm_ps": 67.0,
+      "measured_err_ps": 2.0,
+      "measured_in_range": true,
+      "optics_centre_summary": {
+        "absorbed": 364868,
+        "detected": 1635132,
+        "emitted": 2000000,
+        "escaped": 0,
+        "lce": 0.817566,
+        "lce_stat_err": 0.0002730859165574087,
+        "step_limit_lost": 0,
+        "transit_max_bin_ns": 1.3696749587418067,
+        "transit_mean_ns": 0.07289958706717291,
+        "transit_q50_ns": 0.0397205738035124,
+        "transit_q90_ns": 0.1821667695126603,
+        "transit_q99_ns": 0.39035736324141496
+      },
+      "optics_lce_max_summary": {
+        "absorbed": 10765,
+        "detected": 189235,
+        "emitted": 200000,
+        "escaped": 0,
+        "lce": 0.946175,
+        "lce_stat_err": 0.000504618020759267,
+        "step_limit_lost": 0,
+        "transit_max_bin_ns": 1.4855851305082266,
+        "transit_mean_ns": 0.09464070273165533,
+        "transit_q50_ns": 0.04902430930677148,
+        "transit_q90_ns": 0.23620803575080804,
+        "transit_q99_ns": 0.5095556997643217
+      },
+      "optics_lce_min_summary": {
+        "absorbed": 104373,
+        "detected": 95627,
+        "emitted": 200000,
+        "escaped": 0,
+        "lce": 0.478135,
+        "lce_stat_err": 0.0011169644617779922,
+        "step_limit_lost": 0,
+        "transit_max_bin_ns": 4.150494412496044,
+        "transit_mean_ns": 0.030957635345157147,
+        "transit_q50_ns": 0.020752472062480216,
+        "transit_q90_ns": 0.053956427362448565,
+        "transit_q99_ns": 0.17847125973732988
+      },
+      "range_complete": true,
+      "range_corners_ok": 128,
+      "range_ps": [
+        50.34704555623774,
+        122.03206096955186
+      ]
+    },
+    {
+      "C2": "PASS",
+      "centre_within_25pct": true,
+      "crlb_centre": {
+        "ctr_fwhm_ps": 86.59912247190466,
+        "method": "adaptive_fisher"
+      },
+      "crlb_note": "yalniz bilgi, tek ustel yukselme; olcut degil",
+      "crlb_status": "EVALUATED",
+      "crosscheck_analytic_lut": {
+        "note": "kutuphane LUT kaydi, yalniz capraz kontrol, olcut disi",
+        "profile": "analytic_rough_teflon",
+        "summary": {
+          "absorbed": 76521,
+          "detected": 114610,
+          "emitted": 200000,
+          "escaped": 8869,
+          "lce": 0.57305,
+          "lce_stat_err": 0.0011060372902845545,
+          "step_limit_lost": 0,
+          "transit_max_bin_ns": 3.7773993727274924,
+          "transit_mean_ns": 0.30269209845689704,
+          "transit_q50_ns": 0.23608746079546827,
+          "transit_q90_ns": 0.7082623823864048,
+          "transit_q99_ns": 1.369307272613716
+        }
+      },
+      "ctr_centre_ps": 99.90072773546342,
+      "deviation_centre": -0.07499326170867204,
+      "id": "B_3x3x19_teflon",
+      "lce_centre": 0.6583905,
+      "lce_max_corner": 0.87275,
+      "lce_min_corner": 0.147655,
+      "mean_pe_centre": 6767.4412277325,
+      "measured_ctr_fwhm_ps": 108.0,
+      "measured_err_ps": 2.0,
+      "measured_in_range": true,
+      "optics_centre_summary": {
+        "absorbed": 683219,
+        "detected": 1316781,
+        "emitted": 2000000,
+        "escaped": 0,
+        "lce": 0.6583905,
+        "lce_stat_err": 0.00033534493399315724,
+        "step_limit_lost": 0,
+        "transit_max_bin_ns": 3.3980626637149753,
+        "transit_mean_ns": 0.25704979529033656,
+        "transit_q50_ns": 0.20048569715918355,
+        "transit_q90_ns": 0.553884214185541,
+        "transit_q99_ns": 1.083981989725077
+      },
+      "optics_lce_max_summary": {
+        "absorbed": 25450,
+        "detected": 174550,
+        "emitted": 200000,
+        "escaped": 0,
+        "lce": 0.87275,
+        "lce_stat_err": 0.0007451759439890689,
+        "step_limit_lost": 0,
+        "transit_max_bin_ns": 4.856141557944582,
+        "transit_mean_ns": 0.3449115229625408,
+        "transit_q50_ns": 0.2476632194551737,
+        "transit_q90_ns": 0.7721265077131886,
+        "transit_q99_ns": 1.5199723076366543
+      },
+      "optics_lce_min_summary": {
+        "absorbed": 170469,
+        "detected": 29531,
+        "emitted": 200000,
+        "escaped": 0,
+        "lce": 0.147655,
+        "lce_stat_err": 0.0007932622547903058,
+        "step_limit_lost": 0,
+        "transit_max_bin_ns": 1.2177427483326855,
+        "transit_mean_ns": 0.10053591926354477,
+        "transit_q50_ns": 0.0669758511582977,
+        "transit_q90_ns": 0.23745983592487366,
+        "transit_q99_ns": 0.4883148420814069
+      },
+      "range_complete": true,
+      "range_corners_ok": 128,
+      "range_ps": [
+        77.55893555956347,
+        256.12316493038657
+      ]
+    }
+  ],
+  "seed": 20230224,
+  "task": "TM.7",
+  "tm4_lock_bytes": 2396,
+  "tm7_lock_bytes": 5504
+}

@@ -1,0 +1,371 @@
+{
+  "generated_by": "crates/df-daq/tests/u_daq_dsp_tdc_benchmark.rs",
+  "id": "u_daq_dsp_tdc",
+  "schema": "detforge.benchmark.result/v1",
+  "u1_adc_snr_enob": {
+    "ideal_enob_max_abs_err_bits": 0.030443694025118262,
+    "ideal_max_clipped_fraction": 0.0,
+    "ideal_sinad_max_abs_err_db": 0.18327103803120792,
+    "ideal_sweep": [
+      {
+        "clipped_fraction": 0.0,
+        "enob_abs_err_bits": 0.0015846530879723986,
+        "ideal_snr_db": 49.919999999999995,
+        "measured_enob": 7.998415346912028,
+        "measured_sinad_db": 49.9104603884104,
+        "n_bits": 8,
+        "sinad_abs_err_db": 0.009539611589595154
+      },
+      {
+        "clipped_fraction": 0.0,
+        "enob_abs_err_bits": 0.014191656964875676,
+        "ideal_snr_db": 61.959999999999994,
+        "measured_enob": 9.985808343035124,
+        "measured_sinad_db": 61.87456622507145,
+        "n_bits": 10,
+        "sinad_abs_err_db": 0.08543377492854631
+      },
+      {
+        "clipped_fraction": 0.0,
+        "enob_abs_err_bits": 0.02454983078723849,
+        "ideal_snr_db": 74.0,
+        "measured_enob": 11.975450169212762,
+        "measured_sinad_db": 73.85221001866083,
+        "n_bits": 12,
+        "sinad_abs_err_db": 0.14778998133917298
+      },
+      {
+        "clipped_fraction": 0.0,
+        "enob_abs_err_bits": 0.030443694025118262,
+        "ideal_snr_db": 86.04,
+        "measured_enob": 14.030443694025118,
+        "measured_sinad_db": 86.22327103803121,
+        "n_bits": 14,
+        "sinad_abs_err_db": 0.18327103803120792
+      },
+      {
+        "clipped_fraction": 0.0,
+        "enob_abs_err_bits": 0.025556111665876458,
+        "ideal_snr_db": 98.08,
+        "measured_enob": 15.974443888334124,
+        "measured_sinad_db": 97.92615220777142,
+        "n_bits": 16,
+        "sinad_abs_err_db": 0.15384779222857503
+      }
+    ],
+    "jitter_sinad_max_abs_err_db": 0.057280938002286064,
+    "jitter_sweep": [
+      {
+        "analytic_full_scale_snr_db": 62.097109678087755,
+        "aperture_jitter_s": 1e-12,
+        "enob_abs_err_bits": 0.006344723385982576,
+        "f_in_hz": 125000000.0,
+        "f_s_hz": 1000000000.0,
+        "jitter_only_snr_db": 62.09820237267657,
+        "measured_enob": 10.029100810961243,
+        "measured_sinad_db": 62.13518688198668,
+        "sinad_abs_err_db": 0.03819523478361475,
+        "theory_enob": 10.02275608757526,
+        "theory_snr_db": 62.09699164720306
+      },
+      {
+        "analytic_full_scale_snr_db": 62.097109678087755,
+        "aperture_jitter_s": 2e-13,
+        "enob_abs_err_bits": 0.009515105980446137,
+        "f_in_hz": 625000000.0,
+        "f_s_hz": 5000000000.0,
+        "jitter_only_snr_db": 62.09820237267657,
+        "measured_enob": 10.013240981594814,
+        "measured_sinad_db": 62.039710709200776,
+        "sinad_abs_err_db": 0.057280938002286064,
+        "theory_enob": 10.02275608757526,
+        "theory_snr_db": 62.09699164720306
+      },
+      {
+        "analytic_full_scale_snr_db": 76.0503672346126,
+        "aperture_jitter_s": 2e-12,
+        "enob_abs_err_bits": 0.007310733198488961,
+        "f_in_hz": 12500000.0,
+        "f_s_hz": 100000000.0,
+        "jitter_only_snr_db": 76.07760245939696,
+        "measured_enob": 12.347416235125005,
+        "measured_sinad_db": 76.09144573545252,
+        "sinad_abs_err_db": 0.04401061385489413,
+        "theory_enob": 12.340105501926516,
+        "theory_snr_db": 76.04743512159763
+      }
+    ],
+    "nonideal_enob_max_abs_err_bits": 0.00963068051113325,
+    "thermal_sinad_max_abs_err_db": 0.057976696677023654,
+    "thermal_sweep": [
+      {
+        "clipped_fraction": 0.0,
+        "enob_abs_err_bits": 0.008478508765838555,
+        "measured_enob": 9.09098703685876,
+        "measured_sinad_db": 56.48774196188973,
+        "sinad_abs_err_db": 0.05104062277034416,
+        "theory_enob": 9.099465545624598,
+        "theory_snr_db": 56.538782584660076,
+        "thermal_noise_rms_v": 0.001
+      },
+      {
+        "clipped_fraction": 0.0,
+        "enob_abs_err_bits": 0.00963068051113325,
+        "measured_enob": 6.76853482636118,
+        "measured_sinad_db": 42.5065796546943,
+        "sinad_abs_err_db": 0.057976696677023654,
+        "theory_enob": 6.7781655068723135,
+        "theory_snr_db": 42.56455635137132,
+        "thermal_noise_rms_v": 0.005
+      },
+      {
+        "clipped_fraction": 0.0,
+        "enob_abs_err_bits": 0.006838772725081377,
+        "measured_enob": 5.771253954911355,
+        "measured_sinad_db": 36.50294880856635,
+        "sinad_abs_err_db": 0.04116941180499367,
+        "theory_enob": 5.778092727636436,
+        "theory_snr_db": 36.544118220371345,
+        "thermal_noise_rms_v": 0.01
+      }
+    ],
+    "verdict": "PASS"
+  },
+  "u2_trapezoid_bd_resolution": {
+    "e54_real_waveforms": {
+      "conca_sheets_verified": 12,
+      "derived_csv": "calibration/derived/e5_daq_waveforms/bgo_cs137_real_waveforms.csv",
+      "n_photopeak_waveforms": 488,
+      "n_real_waveforms": 600,
+      "provenance_verified": true,
+      "readme_reference_fwhm_pct": 15.3,
+      "real_bd_reduction_factor": 9.166999458187192,
+      "real_ref_integral_fwhm_pct": 13.15821473253775,
+      "real_ref_integral_mu": 8744.39798488665,
+      "real_trapezoid_ballistic_deficit": 0.10119695098671265,
+      "real_trapezoid_mu": 7900.343234731883,
+      "real_triangle_ballistic_deficit": 0.9276723948653907,
+      "real_triangle_energy_resolution_fwhm_pct": 26.69410692788066,
+      "real_waveform_energy_resolution_fwhm_pct": 13.154612892392691,
+      "source_dataset": "dinot_pmt_n2014 (#5, CC-BY-4.0, doi:10.5281/zenodo.23512976, Raw/BGO energy resolution, CAEN DT5751 1 GSa/s Cs-137 661.657 keV)",
+      "verdict": "PASS",
+      "xie_channels_verified": 4
+    },
+    "synthetic": {
+      "ballistic_deficit_sweep": [
+        {
+          "t_collect_samples": 0.0,
+          "trapezoid_bd": 0.0,
+          "trapezoid_bd_analytic": 0.0,
+          "triangle_bd": 0.0,
+          "triangle_bd_analytic": 0.0
+        },
+        {
+          "t_collect_samples": 4.0,
+          "trapezoid_bd": 0.0,
+          "trapezoid_bd_analytic": 0.0,
+          "triangle_bd": 0.018382352941176627,
+          "triangle_bd_analytic": 0.018382352941176627
+        },
+        {
+          "t_collect_samples": 8.0,
+          "trapezoid_bd": 0.0,
+          "trapezoid_bd_analytic": 0.0,
+          "triangle_bd": 0.05514705882352944,
+          "triangle_bd_analytic": 0.05514705882352944
+        },
+        {
+          "t_collect_samples": 12.0,
+          "trapezoid_bd": 0.0,
+          "trapezoid_bd_analytic": 0.0,
+          "triangle_bd": 0.1115196078431373,
+          "triangle_bd_analytic": 0.1115196078431373
+        },
+        {
+          "t_collect_samples": 16.0,
+          "trapezoid_bd": 0.0,
+          "trapezoid_bd_analytic": 0.0,
+          "triangle_bd": 0.1875000000000001,
+          "triangle_bd_analytic": 0.1875000000000001
+        },
+        {
+          "t_collect_samples": 24.0,
+          "trapezoid_bd": 0.0027515723270440384,
+          "trapezoid_bd_analytic": 0.0027515723270440384,
+          "triangle_bd": 0.3670343137254902,
+          "triangle_bd_analytic": 0.3670343137254902
+        }
+      ],
+      "bd_vs_analytic_max_abs_err": 0.0,
+      "exp_bd_reduction_factor": 276.63899355945705,
+      "exp_tau_samples": 4.0,
+      "exp_trapezoid_bd": 0.0002628348304771766,
+      "exp_triangle_bd": 0.07271036297557665,
+      "fixed_q24_bit_exact": true,
+      "fixed_vs_float_rel_err": 6.285993157058487e-9,
+      "n_noisy_events": 4000,
+      "sample_noise_rms": 0.05,
+      "trap_centroid_bias_rel": 0.00014194233134023904,
+      "trap_fwhm_measured_pct": 1.5298338947765948,
+      "trap_fwhm_theory_pct": 1.5341016477543945,
+      "trap_fwhm_vs_theory_rel_err": 0.002781923208313246,
+      "trap_zero_bd_max_abs": 0.0,
+      "trapezoid_config": {
+        "fall_samples": 16,
+        "flat_top_samples": 36,
+        "rise_samples": 16
+      },
+      "tri_centroid_bias_rel": 0.08903018231795856,
+      "tri_fwhm_measured_pct": 13.055967295611703,
+      "tri_to_trap_fwhm_ratio": 8.53423848183093,
+      "triangle_config": {
+        "fall_samples": 16,
+        "flat_top_samples": 0,
+        "rise_samples": 16
+      }
+    },
+    "verdict_e54_real_waveforms": "PASS",
+    "verdict_synthetic": "PASS"
+  },
+  "u3_dcfd_tdc_crlb": {
+    "dcfd_noiseless_walk_ps": 0.0,
+    "dcfd_tdc_quadrature": [
+      {
+        "rel_err": 0.012702838331985466,
+        "sigma_combined_measured_ps": 24.51302390838224,
+        "sigma_combined_theory_ps": 24.828415253385398,
+        "sigma_dcfd_ps": 20.201902649532972,
+        "tdc_bin_width_ps": 50.0
+      },
+      {
+        "rel_err": 0.0021318078003879754,
+        "sigma_combined_measured_ps": 35.30933180268439,
+        "sigma_combined_theory_ps": 35.23421921931208,
+        "sigma_dcfd_ps": 20.201902649532972,
+        "tdc_bin_width_ps": 100.0
+      }
+    ],
+    "dcfd_tdc_quadrature_max_rel_err": 0.012702838331985466,
+    "dcfd_to_crlb_ratio_max": 3.1328634217407396,
+    "dcfd_to_crlb_ratio_min": 3.0129844768503364,
+    "dcfd_vs_slope_model_max_rel_err": 0.023130447760724697,
+    "led_noiseless_walk_ps": 1500.0,
+    "pulse_model": {
+      "dt_ps": 250.0,
+      "f_s_gsps": 4.0,
+      "gaussian_tau_ps": 1000.0,
+      "n_trials_per_snr": 2000
+    },
+    "snr_sweep": [
+      {
+        "dcfd_to_crlb_ratio": 3.0428793080722008,
+        "sigma_crlb_ps": 6.639074575169981,
+        "sigma_dcfd_ps": 20.201902649532972,
+        "sigma_slope_model_ps": 20.32909287010411,
+        "slope_model_rel_err": 0.006256561538866425,
+        "snr": 80.0
+      },
+      {
+        "dcfd_to_crlb_ratio": 3.0129844768503364,
+        "sigma_crlb_ps": 4.426049716779987,
+        "sigma_dcfd_ps": 13.33561909042593,
+        "sigma_slope_model_ps": 13.552728580069404,
+        "slope_model_rel_err": 0.01601961467469771,
+        "snr": 120.0
+      },
+      {
+        "dcfd_to_crlb_ratio": 3.1328634217407396,
+        "sigma_crlb_ps": 2.6556298300679924,
+        "sigma_dcfd_ps": 8.31972555630359,
+        "sigma_slope_model_ps": 8.131637148041644,
+        "slope_model_rel_err": 0.023130447760724697,
+        "snr": 200.0
+      }
+    ],
+    "tdc_inl_closure_abs": 1.787459069646502e-14,
+    "tdc_quant_rms_max_rel_err": 0.01690886774146283,
+    "tdc_quant_sweep": [
+      {
+        "bin_width_ps": 5.0,
+        "quant_rms_measured_ps": 1.4481168748375655,
+        "quant_rms_theory_ps": 1.4433756729740645,
+        "rel_err": 0.0032848010066095267
+      },
+      {
+        "bin_width_ps": 25.0,
+        "quant_rms_measured_ps": 7.229263025766367,
+        "quant_rms_theory_ps": 7.216878364870323,
+        "rel_err": 0.0017160689525168467
+      },
+      {
+        "bin_width_ps": 100.0,
+        "quant_rms_measured_ps": 29.235360009697835,
+        "quant_rms_theory_ps": 28.86751345948129,
+        "rel_err": 0.012742578287279826
+      },
+      {
+        "bin_width_ps": 1000.0,
+        "quant_rms_measured_ps": 293.5563042659256,
+        "quant_rms_theory_ps": 288.6751345948129,
+        "rel_err": 0.01690886774146283
+      }
+    ],
+    "verdict": "PASS"
+  },
+  "u4_muon_coinc_trigger": {
+    "deadtime": {
+      "rate_analytic_hz": 166666.6666666667,
+      "rate_measured_hz": 166675.5,
+      "rel_err": 0.00005299999999988358,
+      "tau_s": 1e-6,
+      "true_rate_hz": 200000.0
+    },
+    "false_trigger_rate": {
+      "three_of_four": {
+        "accepted_false_triggers": 892,
+        "duration_s": 0.1,
+        "rate_2of4_measured_hz": 432670.0,
+        "rate_exact_greedy_hz": 8598.14601131701,
+        "rate_measured_hz": 8920.0,
+        "rate_sparse_12w2r3_hz": 9600.000000000002,
+        "rel_err": 0.0374329522038077,
+        "singles_rate_hz": 2000000.0,
+        "suppression_2of4_to_3of4": 48.50560538116592,
+        "window_ns": 10.0
+      },
+      "two_of_two": {
+        "accepted_false_triggers": 1032,
+        "duration_s": 2.5,
+        "rate_exact_greedy_hz": 398.0082335989882,
+        "rate_measured_hz": 412.8,
+        "rate_sparse_2wr1r2_hz": 400.0,
+        "rel_err": 0.037164473375983414,
+        "singles_rate_hz": 100000.0,
+        "window_ns": 20.0
+      }
+    },
+    "muon_efficiency": {
+      "eff_3of4_abs_diff": 0.00032688000000002937,
+      "eff_3of4_exact": 0.96557312,
+      "eff_3of4_measured": 0.9659,
+      "eff_4of4_abs_diff": 0.0023929600000001106,
+      "eff_4of4_exact": 0.7163929600000001,
+      "eff_4of4_measured": 0.714,
+      "max_abs_diff": 0.0023929600000001106,
+      "n_muons": 10000,
+      "per_plane_eff": 0.92,
+      "window_ns": 20.0
+    },
+    "verdict": "PASS",
+    "veto": {
+      "accidental_loss_abs_diff": 0.0007374180359595028,
+      "accidental_loss_exact": 0.09516258196404048,
+      "accidental_loss_measured": 0.09589999999999999,
+      "accidental_veto_rate_hz": 100000.0,
+      "accidental_veto_window_ns": 500.0,
+      "correlated_rejection_frac": 1.0,
+      "correlated_showers": 2000
+    }
+  },
+  "verdict": "PASS"
+}

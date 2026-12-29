@@ -1,0 +1,98 @@
+{
+  "schema": "detforge.blind_seal/v1",
+  "id": "KS.9",
+  "source": "D. Mazzanti, S. Gomez, J. Mauricio et al., 'Below 100 ps CTR using FastIC+, an ASIC including on-chip digitization for ToF-PET and beyond', arXiv:2506.11655v1 [physics.ins-det] (13 Jun 2025), Table III",
+  "table": "Table III: Best CTR results performed with FastIC+ TDC (511 keV, 22Na, Gaussian FWHM, +/- 1 ps)",
+  "measured_err_ps": 1.0,
+  "points": [
+    {
+      "id": "M1",
+      "role": "primary",
+      "crystal": "Fast-LGSO (Oxide)",
+      "size_mm": [2.0, 2.0, 3.0],
+      "sipm": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+      "measured_ps": 85.0,
+      "measured_err_ps": 1.0
+    },
+    {
+      "id": "M2",
+      "role": "primary",
+      "crystal": "LYSO:Ce,Ca (CPI)",
+      "size_mm": [2.0, 2.0, 3.0],
+      "sipm": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+      "measured_ps": 92.0,
+      "measured_err_ps": 1.0
+    },
+    {
+      "id": "M3",
+      "role": "primary",
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "size_mm": [2.0, 2.0, 3.0],
+      "sipm": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+      "measured_ps": 91.0,
+      "measured_err_ps": 1.0
+    },
+    {
+      "id": "M4",
+      "role": "primary",
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "size_mm": [2.0, 2.0, 3.0],
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "measured_ps": 99.0,
+      "measured_err_ps": 1.0
+    },
+    {
+      "id": "M5",
+      "role": "secondary",
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "size_mm": [2.0, 2.0, 3.0],
+      "sipm": "HPK S13360-3050VE 3x3 (50 um)",
+      "measured_ps": 110.0,
+      "measured_err_ps": 1.0
+    },
+    {
+      "id": "M6",
+      "role": "primary",
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "size_mm": [2.8, 2.8, 20.0],
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "measured_ps": 130.0,
+      "measured_err_ps": 1.0
+    },
+    {
+      "id": "M7",
+      "role": "primary",
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "size_mm": [3.0, 3.0, 20.0],
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "measured_ps": 137.0,
+      "measured_err_ps": 1.0
+    },
+    {
+      "id": "M8",
+      "role": "primary",
+      "crystal": "LYSO:Ce (Saint-Gobain)",
+      "size_mm": [3.0, 3.0, 20.0],
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "measured_ps": 134.0,
+      "measured_err_ps": 1.0
+    },
+    {
+      "id": "M9",
+      "role": "primary",
+      "crystal": "LYSO:Ce,Ca (CPI)",
+      "size_mm": [3.12, 3.12, 20.0],
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "measured_ps": 135.0,
+      "measured_err_ps": 1.0
+    }
+  ],
+  "analog_reference_not_in_criteria": {
+    "id": "M3_analog",
+    "crystal": "LYSO:Ce,Ca (TAC) 2x2x3",
+    "sipm": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+    "measured_ps": 87.0,
+    "measured_err_ps": 1.0,
+    "note": "Fig. 12 analog mode comparison vs digital mode M3 (91 +/- 1 ps)"
+  }
+}

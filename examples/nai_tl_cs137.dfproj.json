@@ -1,0 +1,103 @@
+{
+  "schema_version": "detforge.studio.project/v1",
+  "name": "NaI(Tl) 25x25x25mm + NNVT N2014 PMT (Cs-137 661.657 keV)",
+  "description": "Classic 1-inch NaI(Tl) gamma spectrometer with NIST XCOM attenuation tables, NNVT N2014 PMT readout at 850 V, and 50 Ohm digitizer input",
+  "parameters": {
+    "E_gamma": {
+      "expr": "661.657",
+      "unit": "keV",
+      "description": "Cs-137 full-energy gamma line (ENSDF)"
+    },
+    "L_scint": {
+      "expr": "25.4",
+      "unit": "mm",
+      "description": "1-inch NaI(Tl) crystal thickness"
+    },
+    "V_bias": {
+      "expr": "850.0",
+      "unit": "V",
+      "description": "N2014 PMT operating HV (linear regime for high-light-yield NaI(Tl))"
+    },
+    "R_f": {
+      "expr": "50.0",
+      "unit": "Ohm",
+      "description": "50 Ohm digitizer input impedance"
+    },
+    "BW_tia": {
+      "expr": "100.0",
+      "unit": "MHz",
+      "description": "Front-end analog bandwidth"
+    },
+    "T_op": {
+      "expr": "298.15",
+      "unit": "K",
+      "description": "Room-temperature operating point (25 C)"
+    }
+  },
+  "geometry": [
+    {
+      "id": "nai_crystal",
+      "role": "scintillator",
+      "component_ref": "scint.nai_tl",
+      "shape": {
+        "kind": "cylinder",
+        "radius_mm": "12.7",
+        "length_mm": "L_scint"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "n2014_pmt",
+      "role": "sensor",
+      "component_ref": "nnvt.n2014",
+      "shape": {
+        "kind": "cylinder",
+        "radius_mm": "10.5",
+        "length_mm": "2.0"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        13.7
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "source": {
+    "particle": "gamma",
+    "energy_kev": "E_gamma",
+    "events": 20000,
+    "seed": 2026
+  },
+  "scintillator_component_id": "scint.nai_tl",
+  "sensor": {
+    "component_id": "nnvt.n2014",
+    "bias_v": "V_bias",
+    "optical_collection_eff": 0.35
+  },
+  "electronics": {
+    "circuit_component_id": "circuit.tia_fast_ideal",
+    "feedback_r_ohm": "R_f",
+    "bandwidth_mhz": "BW_tia",
+    "temperature_k": "T_op",
+    "spice_event_subset": 30,
+    "rail_v": 5.0
+  },
+  "study": {
+    "fidelity": "auto",
+    "mca_bins": 96
+  }
+}

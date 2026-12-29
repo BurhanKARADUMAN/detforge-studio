@@ -1,0 +1,5 @@
+source_id,n_primaries,g4_interaction_pct,g4_full_pct
+point_d10_cs137_box,60000,18.605,5.943
+disk_r5_d20_na22_box,60000,2.683,0.967
+beam_r1_co60_box,60000,53.648,9.275
+point_d50_511_hex,60000,28.693,12.293

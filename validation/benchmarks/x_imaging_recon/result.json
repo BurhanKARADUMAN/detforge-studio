@@ -1,0 +1,33 @@
+{
+  "schema": "detforge.benchmark.result/v1",
+  "id": "x_imaging_recon",
+  "generated_by": "crates/df-imaging/examples/pet_osem_phantom.rs",
+  "benchmark": "validation/benchmarks/x_imaging_recon/benchmark.json",
+  "x1": {
+    "fwhm_bins": [{"engine": "fbp_ramlak", "fwhm_bins": 1.388691684174674},
+    {"engine": "fbp_shepp_logan", "fwhm_bins": 1.484766251739881},
+    {"engine": "fbp_hann", "fwhm_bins": 2.3731588322907164},
+    {"engine": "osem", "fwhm_bins": 1}],
+    "activity_rel_err": [{"engine": "fbp_ramlak", "rel_err": 0.01854585159576272},
+    {"engine": "fbp_shepp_logan", "rel_err": 0.018323008408295705},
+    {"engine": "fbp_hann", "rel_err": 0.017334741056045933},
+    {"engine": "osem", "rel_err": 0.000013193297943026039}],
+    "fwhm_criterion": "<= 3.0 bins",
+    "activity_criterion": "<= 0.03",
+    "verdict": "PASS"
+  },
+  "x2": {
+    "arm_fwhm_rad_measured": 0.237107124,
+    "arm_fwhm_rad_analytic": 0.238389423,
+    "arm_fwhm_rel_diff": 0.005379010,
+    "mean_bias_rad": 0.001010128,
+    "criterion": "|measured/analytic - 1| <= 0.05",
+    "verdict": "PASS"
+  },
+  "x3": {
+    "poca_contrast_ratio": 34.153970961,
+    "criterion": ">= 2.0",
+    "verdict": "PASS"
+  },
+  "verdict": "PASS"
+}

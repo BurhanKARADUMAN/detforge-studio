@@ -1,0 +1,30 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "b_speed_accuracy",
+  "title": "Speed vs accuracy: LOD-0 / LOD-1 / LOD-2 at 100k primaries on the same machine",
+  "reference": {
+    "kind": "geant4",
+    "description": "LOD-1 = Geant4 11.2.2 transport (WSL2) with identical light/sensor/electronics models; LOD-2 adds optical photon transport in the crystal"
+  },
+  "input": {
+    "project": "examples/lyso_sipm_tia.dfproj.json",
+    "events": 100000,
+    "timing_stage": "off",
+    "electronics": "behavioral"
+  },
+  "metrics": [
+    "us_per_event",
+    "speedup_vs_lod1",
+    "d_interaction_pp",
+    "d_full_energy_pp",
+    "d_photopeak_pct",
+    "d_resolution_pp",
+    "ks_edep_vs_lod1"
+  ],
+  "acceptance": {
+    "lod0_max_abs_transport_diff_pp": 1.5,
+    "lod0_min_speedup_vs_lod1": 100,
+    "origin": "1.5 pp = project LOD-0 tolerance; 100x = the order of magnitude that justifies a fast mode; both fixed before the 100k run"
+  },
+  "status": "run"
+}

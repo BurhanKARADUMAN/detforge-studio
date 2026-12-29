@@ -1,8 +1,13 @@
+pub mod czt_3d;
+pub use czt_3d::{run_czt_3d_simulation, Czt3dReport, Czt3dRequest, IrradiationSide};
+
+use df_core::TabulatedCurve;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 use std::time::Instant;
 
 // ============================================================================
@@ -443,7 +448,133 @@ pub struct SemiMcaReport {
     pub summary: String,
 }
 
+/// Linear photon attenuation coefficients `[1/cm]` interpolated from NIST XCOM (SRD 8)
+/// via `df_core::TabulatedCurve::eval_loglog_clamped` (K-edge preserving).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+pub struct SemiconductorAttenuation {
+    pub material_id: &'static str,
+    pub density_g_cm3: f64,
+    pub mu_total_per_cm: f64,
+    pub mu_pe_per_cm: f64,
+    pub mu_compton_per_cm: f64,
+    pub mu_rayleigh_per_cm: f64,
+}
+
+struct XcomSemiconductorCurves {
+    material_id: &'static str,
+    density_g_cm3: f64,
+    total: TabulatedCurve,
+    pe: TabulatedCurve,
+    compton: TabulatedCurve,
+    rayleigh: TabulatedCurve,
+}
+
+struct XcomSemiconductorCatalog {
+    si: XcomSemiconductorCurves,
+    hpge: XcomSemiconductorCurves,
+    gaas: XcomSemiconductorCurves,
+    cdte: XcomSemiconductorCurves,
+    czt: XcomSemiconductorCurves,
+}
+
+fn load_embedded_xcom(
+    material_id: &'static str,
+    density_g_cm3: f64,
+    tot_csv: &str,
+    pe_csv: &str,
+    compton_csv: &str,
+    rayleigh_csv: &str,
+) -> XcomSemiconductorCurves {
+    XcomSemiconductorCurves {
+        material_id,
+        density_g_cm3,
+        total: TabulatedCurve::from_csv(tot_csv).expect("valid embedded XCOM mu_total CSV"),
+        pe: TabulatedCurve::from_csv(pe_csv).expect("valid embedded XCOM mu_pe CSV"),
+        compton: TabulatedCurve::from_csv(compton_csv).expect("valid embedded XCOM mu_compton CSV"),
+        rayleigh: TabulatedCurve::from_csv(rayleigh_csv)
+            .expect("valid embedded XCOM mu_rayleigh CSV"),
+    }
+}
+
+fn xcom_semiconductor_catalog() -> &'static XcomSemiconductorCatalog {
+    static CAT: OnceLock<XcomSemiconductorCatalog> = OnceLock::new();
+    CAT.get_or_init(|| XcomSemiconductorCatalog {
+        // PDG 2024 density: Si = 2.329 g/cm^3
+        si: load_embedded_xcom(
+            "si",
+            2.3290,
+            include_str!("../../../library/semiconductors/si/tables/mu_total_per_cm.csv"),
+            include_str!("../../../library/semiconductors/si/tables/mu_pe_per_cm.csv"),
+            include_str!("../../../library/semiconductors/si/tables/mu_compton_per_cm.csv"),
+            include_str!("../../../library/semiconductors/si/tables/mu_rayleigh_per_cm.csv"),
+        ),
+        // PDG 2024 density: Ge = 5.323 g/cm^3
+        hpge: load_embedded_xcom(
+            "hpge",
+            5.3230,
+            include_str!("../../../library/semiconductors/hpge/tables/mu_total_per_cm.csv"),
+            include_str!("../../../library/semiconductors/hpge/tables/mu_pe_per_cm.csv"),
+            include_str!("../../../library/semiconductors/hpge/tables/mu_compton_per_cm.csv"),
+            include_str!("../../../library/semiconductors/hpge/tables/mu_rayleigh_per_cm.csv"),
+        ),
+        // CRC/NIST zinc-blende GaAs density: 5.3176 g/cm^3
+        gaas: load_embedded_xcom(
+            "gaas",
+            5.3176,
+            include_str!("../../../library/semiconductors/gaas/tables/mu_total_per_cm.csv"),
+            include_str!("../../../library/semiconductors/gaas/tables/mu_pe_per_cm.csv"),
+            include_str!("../../../library/semiconductors/gaas/tables/mu_compton_per_cm.csv"),
+            include_str!("../../../library/semiconductors/gaas/tables/mu_rayleigh_per_cm.csv"),
+        ),
+        // NISTIR 5632 / PDG 2024 CdTe density: 5.850 g/cm^3
+        cdte: load_embedded_xcom(
+            "cdte",
+            5.850,
+            include_str!("../../../library/semiconductors/cdte/tables/mu_total_per_cm.csv"),
+            include_str!("../../../library/semiconductors/cdte/tables/mu_pe_per_cm.csv"),
+            include_str!("../../../library/semiconductors/cdte/tables/mu_compton_per_cm.csv"),
+            include_str!("../../../library/semiconductors/cdte/tables/mu_rayleigh_per_cm.csv"),
+        ),
+        // PDG 2024 Cd0.9Zn0.1Te (Zn 0.033879, Cd 0.421528, Te 0.544593): 5.760 g/cm^3
+        czt: load_embedded_xcom(
+            "czt",
+            5.760,
+            include_str!("../../../library/semiconductors/czt/tables/mu_total_per_cm.csv"),
+            include_str!("../../../library/semiconductors/czt/tables/mu_pe_per_cm.csv"),
+            include_str!("../../../library/semiconductors/czt/tables/mu_compton_per_cm.csv"),
+            include_str!("../../../library/semiconductors/czt/tables/mu_rayleigh_per_cm.csv"),
+        ),
+    })
+}
+
+/// Evaluates NIST XCOM photon linear attenuation coefficients `[1/cm]` at `energy_kev`
+/// for `si`, `hpge`/`ge`, `gaas`, `cdte`, or `czt`/`cdznte` using edge-preserving log-log
+/// interpolation (`df_core::TabulatedCurve::eval_loglog_clamped`).
+pub fn semiconductor_attenuation_per_cm(
+    material: &str,
+    energy_kev: f64,
+) -> SemiconductorAttenuation {
+    let cat = xcom_semiconductor_catalog();
+    let curves = match material.trim().to_ascii_lowercase().as_str() {
+        "si" | "silicon" => &cat.si,
+        "hpge" | "ge" | "germanium" => &cat.hpge,
+        "gaas" => &cat.gaas,
+        "cdte" => &cat.cdte,
+        _ => &cat.czt,
+    };
+    let e = energy_kev.clamp(1.0, 20_000.0);
+    SemiconductorAttenuation {
+        material_id: curves.material_id,
+        density_g_cm3: curves.density_g_cm3,
+        mu_total_per_cm: curves.total.eval_pchip_loglog_clamped(e),
+        mu_pe_per_cm: curves.pe.eval_pchip_loglog_clamped(e),
+        mu_compton_per_cm: curves.compton.eval_pchip_loglog_clamped(e),
+        mu_rayleigh_per_cm: curves.rayleigh.eval_pchip_loglog_clamped(e),
+    }
+}
+
 struct SemiMat {
+    id: &'static str,
     name: &'static str,
     w_ev: f64,
     fano: f64,
@@ -453,12 +584,12 @@ struct SemiMat {
     vsat_h: f64, // cm / s
     tau_e_us: f64,
     tau_h_us: f64,
-    mu_att_cm: f64, // effective linear attenuation at ~60 keV [1/cm]
 }
 
 fn semi_material(key: &str) -> SemiMat {
-    match key.to_ascii_lowercase().as_str() {
-        "si" => SemiMat {
+    match key.trim().to_ascii_lowercase().as_str() {
+        "si" | "silicon" => SemiMat {
+            id: "si",
             name: "Silicon PIN (300 K)",
             w_ev: 3.62,
             fano: 0.115,
@@ -468,9 +599,21 @@ fn semi_material(key: &str) -> SemiMat {
             vsat_h: 8.34e6,
             tau_e_us: 1000.0,
             tau_h_us: 1000.0,
-            mu_att_cm: 0.74,
+        },
+        "gaas" => SemiMat {
+            id: "gaas",
+            name: "GaAs (300 K)",
+            w_ev: 4.20,
+            fano: 0.14,
+            mu_e: 8500.0,
+            mu_h: 400.0,
+            vsat_e: 1.0e7,
+            vsat_h: 8.0e6,
+            tau_e_us: 0.05,
+            tau_h_us: 0.02,
         },
         "cdte" => SemiMat {
+            id: "cdte",
             name: "CdTe (300 K · low μτ_h)",
             w_ev: 4.43,
             fano: 0.14,
@@ -480,9 +623,9 @@ fn semi_material(key: &str) -> SemiMat {
             vsat_h: 5.0e6,
             tau_e_us: 3.0,
             tau_h_us: 1.2,
-            mu_att_cm: 36.0,
         },
-        "hpge" => SemiMat {
+        "hpge" | "ge" | "germanium" => SemiMat {
+            id: "hpge",
             name: "HPGe (77 K)",
             w_ev: 2.96,
             fano: 0.10,
@@ -492,9 +635,9 @@ fn semi_material(key: &str) -> SemiMat {
             vsat_h: 1.0e7,
             tau_e_us: 500.0,
             tau_h_us: 500.0,
-            mu_att_cm: 10.5,
         },
         _ => SemiMat {
+            id: "czt",
             name: "CZT (300 K · low μτ_h)",
             w_ev: 4.64,
             fano: 0.14,
@@ -504,7 +647,6 @@ fn semi_material(key: &str) -> SemiMat {
             vsat_h: 4.0e6,
             tau_e_us: 4.0,
             tau_h_us: 0.45,
-            mu_att_cm: 34.0,
         },
     }
 }
@@ -522,6 +664,8 @@ fn detect_material_token(text: &str) -> Option<String> {
         Some("czt".to_string())
     } else if low.contains("cdte") {
         Some("cdte".to_string())
+    } else if low.contains("gaas") || low.contains("gallium") {
+        Some("gaas".to_string())
     } else if low.contains("hpge") || low.contains("germanium") {
         Some("hpge".to_string())
     } else if low.contains("si_pin")
@@ -690,7 +834,7 @@ pub fn parse_comsol_profile(txt: &str) -> Result<ParsedComsolProfile, String> {
     let ez_col = idx_ez.unwrap_or(if dim == 2 { 4 } else { 6 });
     let vw_col = idx_vw.unwrap_or(if dim == 2 { 5 } else { 7 });
 
-    let mut z_groups: BTreeMap<i64, (f64, f64, f64, usize)> = BTreeMap::new();
+    let mut raw_rows: Vec<(Option<i64>, f64, f64, f64)> = Vec::new();
     let mut x_min = f64::INFINITY;
     let mut x_max = f64::NEG_INFINITY;
     let mut has_vw = false;
@@ -709,20 +853,61 @@ pub fn parse_comsol_profile(txt: &str) -> Result<ParsedComsolProfile, String> {
         if vals.len() <= z_col {
             continue;
         }
-        if let Some(&xv) = idx_x.and_then(|xi| vals.get(xi)) {
+        let x_key = if let Some(&xv) = idx_x.and_then(|xi| vals.get(xi)) {
             x_min = x_min.min(xv);
             x_max = x_max.max(xv);
-        }
+            Some((xv * 1e6).round() as i64)
+        } else {
+            None
+        };
         let z_raw = vals[z_col];
         let ez_raw = vals.get(ez_col).map(|v| v.abs()).unwrap_or(0.0);
         let vw_raw = vals.get(vw_col).copied().unwrap_or(f64::NAN);
+        if vw_raw.is_finite() {
+            has_vw = true;
+        }
+        raw_rows.push((x_key, z_raw, ez_raw, vw_raw));
+    }
+
+    // For pixelated 2D/3D fields, Phi_w only reaches 1.0 along the active readout pixel column(s).
+    // Filtering to columns that achieve peak Phi_w keeps ALL columns on planar detectors (where
+    // every column reaches 1.0) while avoiding lateral guard-ring dilution on pixelated detectors.
+    let mut col_max_vw: BTreeMap<i64, f64> = BTreeMap::new();
+    let mut global_vw_max = f64::NEG_INFINITY;
+    let mut global_vw_min = f64::INFINITY;
+    if has_vw {
+        for &(xk, _, _, vw) in &raw_rows {
+            if vw.is_finite() {
+                global_vw_max = global_vw_max.max(vw);
+                global_vw_min = global_vw_min.min(vw);
+                if let Some(k) = xk {
+                    col_max_vw
+                        .entry(k)
+                        .and_modify(|m| *m = m.max(vw))
+                        .or_insert(vw);
+                }
+            }
+        }
+    }
+    let filter_by_pixel_col =
+        has_vw && col_max_vw.len() > 1 && (global_vw_max - global_vw_min) > 1e-4;
+    let vw_col_thresh = global_vw_max - 0.02 * (global_vw_max - global_vw_min);
+
+    let mut z_groups: BTreeMap<i64, (f64, f64, f64, usize)> = BTreeMap::new();
+    for &(xk, z_raw, ez_raw, vw_raw) in &raw_rows {
+        if filter_by_pixel_col {
+            if let Some(k) = xk {
+                if col_max_vw.get(&k).copied().unwrap_or(f64::NEG_INFINITY) < vw_col_thresh {
+                    continue;
+                }
+            }
+        }
         let key = (z_raw * 1e6).round() as i64;
         let entry = z_groups.entry(key).or_insert((0.0, 0.0, 0.0, 0));
         entry.0 += z_raw;
         entry.1 += ez_raw;
         if vw_raw.is_finite() {
             entry.2 += vw_raw;
-            has_vw = true;
         }
         entry.3 += 1;
     }
@@ -788,7 +973,9 @@ pub fn parse_comsol_profile(txt: &str) -> Result<ParsedComsolProfile, String> {
 
     let vw_lo = vws_raw.iter().copied().fold(f64::INFINITY, f64::min);
     let vw_hi = vws_raw.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-    let phi_w: Vec<f64> = if has_vw && (vw_hi - vw_lo).abs() > 1e-4 {
+    let phi_w: Vec<f64> = if has_vw && vw_lo >= -1e-3 && vw_hi <= 1.001 && (vw_hi - vw_lo) > 0.5 {
+        vws_raw.iter().map(|&v| v.clamp(0.0, 1.0)).collect()
+    } else if has_vw && (vw_hi - vw_lo).abs() > 1e-4 {
         vws_raw
             .iter()
             .map(|&v| ((v - vw_lo) / (vw_hi - vw_lo)).clamp(0.0, 1.0))
@@ -1096,7 +1283,8 @@ pub fn run_semiconductor_3d_mca_from_text(
     let sigma_fano_e = (mat.fano * n_eh_full).sqrt();
     let sigma_tot_kev =
         ((sigma_fano_e.powi(2) + req.enc_electrons.max(0.0).powi(2)).sqrt() * mat.w_ev) * 1e-3;
-    let mu_per_um = mat.mu_att_cm * 1e-4 * (59.5 / energy_kev).powf(1.8).clamp(0.05, 8.0);
+    let atten = semiconductor_attenuation_per_cm(mat.id, energy_kev);
+    let mu_per_um = atten.mu_total_per_cm * 1e-4;
     let exp_max = 1.0 - (-mu_per_um * thick_um).exp();
 
     let mut rng = XorShift64(2026_1206_9876);
@@ -1677,9 +1865,9 @@ mod tests {
             thick.tail_fraction_pct
         );
 
-        // Analytical attenuation-weighted Hecht expectation check
-        let mat = semi_material("czt");
-        let mu_per_um = mat.mu_att_cm * 1e-4 * (59.5_f64 / 662.0).powf(1.8).clamp(0.05, 8.0);
+        // Analytical attenuation-weighted Hecht expectation check using NIST XCOM mu_total(662 keV)
+        let atten = semiconductor_attenuation_per_cm("czt", 662.0);
+        let mu_per_um = atten.mu_total_per_cm * 1e-4;
         let exp_thin =
             attenuated_hecht_mean_cce(100.0, thin.lambda_e_um, thin.lambda_h_um, mu_per_um) * 100.0;
         let exp_thick =
@@ -1893,5 +2081,168 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn pixelated_czt_small_pixel_effect_suppresses_hole_tailing_vs_planar() {
+        // Construct a 2D X-Z slice for a 10x5 mm CZT crystal:
+        // Planar: Vw(x, z) = 1 - z/L across all x.
+        // Pixelated (2 mm pixel centered at x=5000 um): Vw peaks at 1.0 only on the pixel column
+        // and decays steeply with z (approx solid-angle Small-Pixel profile).
+        let build_slice = |pixelated: bool| -> String {
+            let mut s = String::from(
+                "% Model: CZT 5mm test\n% Dimension: 2\n% Material: czt\n% Thickness: 5000 um\n\
+                 % X (um) Z (um) V (V) es.Ex (V/m) es.Ez (V/m) Vw (1) Ewx (1/m) Ewz (1/m)\n",
+            );
+            for ix in 0..=10 {
+                let x_um = ix as f64 * 1000.0;
+                let on_pixel = (x_um - 5000.0).abs() <= 500.0;
+                for iz in 0..=20 {
+                    let z_um = iz as f64 * 250.0;
+                    let frac = z_um / 5000.0;
+                    let vw = if !pixelated {
+                        1.0 - frac
+                    } else if on_pixel {
+                        (1.0 - frac).powf(4.0)
+                    } else {
+                        0.05 * (1.0 - frac).powf(2.0)
+                    };
+                    s.push_str(&format!(
+                        "{x_um:.1} {z_um:.1} {:.3} 0.0 1.0e5 {vw:.6} 0.0 0.0\n",
+                        -500.0 * frac
+                    ));
+                }
+            }
+            s
+        };
+        let req = SemiMcaRequest {
+            field_path: "test_czt".into(),
+            material: "czt".into(),
+            energy_kev: 661.657,
+            events: 5000,
+            tau_e_us: None,
+            tau_h_us: None,
+            enc_electrons: 120.0,
+            bins: 96,
+            expected_thickness_um: Some(5000.0),
+            allow_mismatch: false,
+        };
+        let rep_planar = run_semiconductor_3d_mca_from_text(&build_slice(false), &req).unwrap();
+        let rep_pixel = run_semiconductor_3d_mca_from_text(&build_slice(true), &req).unwrap();
+        assert!(
+            rep_pixel.mean_cce_pct > rep_planar.mean_cce_pct + 15.0,
+            "pixelated CZT CCE ({:.1}%) should strongly exceed planar ({:.1}%)",
+            rep_pixel.mean_cce_pct,
+            rep_planar.mean_cce_pct
+        );
+        assert!(
+            rep_pixel.tail_fraction_pct < rep_planar.tail_fraction_pct,
+            "pixelated CZT tail ({:.1}%) should be lower than planar ({:.1}%)",
+            rep_pixel.tail_fraction_pct,
+            rep_planar.tail_fraction_pct
+        );
+    }
+
+    #[test]
+    fn nist_xcom_semiconductor_attenuation_matches_independent_6pt_within_2pct() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let materials = ["si", "hpge", "gaas", "cdte", "czt"];
+        let expected_energies = [59.5_f64, 122.0, 356.0, 511.0, 661.7, 1332.0];
+
+        for mat in materials {
+            let ref_path = root
+                .join("library/semiconductors")
+                .join(mat)
+                .join("tables/xcom_reference_6pt.csv");
+            let txt = fs::read_to_string(&ref_path)
+                .unwrap_or_else(|e| panic!("missing {}: {e}", ref_path.display()));
+            let mut checked = 0usize;
+            for line in txt.lines() {
+                let l = line.trim();
+                if l.is_empty() || l.starts_with('#') || l.starts_with("energy_kev") {
+                    continue;
+                }
+                let cols: Vec<f64> = l.split(',').map(|s| s.parse::<f64>().unwrap()).collect();
+                let (e_kev, _coh_g, compt_g, pe_g, tot_g) =
+                    (cols[0], cols[1], cols[2], cols[3], cols[4]);
+                assert!(
+                    expected_energies.iter().any(|&ex| (ex - e_kev).abs() < 0.2),
+                    "unexpected test energy {e_kev} in {}",
+                    ref_path.display()
+                );
+
+                let got = semiconductor_attenuation_per_cm(mat, e_kev);
+                let rho = got.density_g_cm3;
+                let ref_tot = tot_g * rho;
+                let ref_pe = pe_g * rho;
+                let ref_compt = compt_g * rho;
+
+                let rel_tot = (got.mu_total_per_cm - ref_tot).abs() / ref_tot;
+                let rel_pe = (got.mu_pe_per_cm - ref_pe).abs() / ref_pe;
+                let rel_compt = (got.mu_compton_per_cm - ref_compt).abs() / ref_compt;
+
+                assert!(
+                    rel_tot < 0.02,
+                    "{mat} @ {e_kev} keV mu_total mismatch: got {:.5} vs XCOM {:.5} ({:.2}%)",
+                    got.mu_total_per_cm,
+                    ref_tot,
+                    rel_tot * 100.0
+                );
+                assert!(
+                    rel_pe < 0.02,
+                    "{mat} @ {e_kev} keV mu_pe mismatch: got {:.5} vs XCOM {:.5} ({:.2}%)",
+                    got.mu_pe_per_cm,
+                    ref_pe,
+                    rel_pe * 100.0
+                );
+                assert!(
+                    rel_compt < 0.02,
+                    "{mat} @ {e_kev} keV mu_compton mismatch: got {:.5} vs XCOM {:.5} ({:.2}%)",
+                    got.mu_compton_per_cm,
+                    ref_compt,
+                    rel_compt * 100.0
+                );
+                checked += 1;
+            }
+            assert_eq!(checked, 6, "{mat}: expected all 6 reference energies");
+        }
+
+        // Verify CZT @ 661.7 keV is ~0.431 /cm (NOT the old ~1.70 /cm power-law error!)
+        let czt662 = semiconductor_attenuation_per_cm("czt", 661.657);
+        assert!(
+            (czt662.mu_total_per_cm - 0.4312).abs() < 0.008,
+            "CZT 662 keV mu_total expected ~0.431 /cm, got {:.4} /cm",
+            czt662.mu_total_per_cm
+        );
+    }
+
+    #[test]
+    fn nist_xcom_k_edges_do_not_interpolate_across_jump() {
+        // CZT Cd K-edge (26.71 keV) and Te K-edge (31.81 keV)
+        let below_cd = semiconductor_attenuation_per_cm("czt", 26.69);
+        let above_cd = semiconductor_attenuation_per_cm("czt", 26.73);
+        assert!(
+            above_cd.mu_pe_per_cm > 2.5 * below_cd.mu_pe_per_cm,
+            "Cd K-edge jump in CZT must remain sharp: below={:.2}, above={:.2}",
+            below_cd.mu_pe_per_cm,
+            above_cd.mu_pe_per_cm
+        );
+        let below_te = semiconductor_attenuation_per_cm("czt", 31.79);
+        let above_te = semiconductor_attenuation_per_cm("czt", 31.83);
+        assert!(
+            above_te.mu_pe_per_cm > 1.8 * below_te.mu_pe_per_cm,
+            "Te K-edge jump in CZT must remain sharp: below={:.2}, above={:.2}",
+            below_te.mu_pe_per_cm,
+            above_te.mu_pe_per_cm
+        );
+        // HPGe Ge K-edge (11.103 keV)
+        let below_ge = semiconductor_attenuation_per_cm("hpge", 11.08);
+        let above_ge = semiconductor_attenuation_per_cm("hpge", 11.12);
+        assert!(
+            above_ge.mu_pe_per_cm > 5.0 * below_ge.mu_pe_per_cm,
+            "Ge K-edge jump in HPGe must remain sharp: below={:.2}, above={:.2}",
+            below_ge.mu_pe_per_cm,
+            above_ge.mu_pe_per_cm
+        );
     }
 }

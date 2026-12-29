@@ -1,0 +1,64 @@
+{
+  "task": "TM.13",
+  "status": "POST-HOC tani: KS.1 ve KS.4 muhurleri acik, TM.12 sonuclari biliniyordu. Dogrulama degildir; KS.1 ve KS.4 FAIL kalir.",
+  "written_before_first_run": "2026-12-25",
+  "model_change": "yok: hicbir serbest parametre modele girmez",
+  "threshold_scan_extra_spe": [0.05, 0.1, 0.15, 0.2, 0.3, 0.4],
+  "false_trigger": {
+    "window_ns": 1.0,
+    "max_fraction": 0.01,
+    "events": 4000,
+    "rule": "yalniz gurultu iceren izde 1 ns icinde esigi asma olasiligi yuzde 1'i gecen esik secilemez. Pencere ve sinir VARSAYIM; amac, 5 sigma kirpmanin ya da izin basindaki sahte tetigin dusuk esigi iyi gostermesini onlemek"
+  },
+  "optics": {
+    "primary": "published (TM.12 LTE sinamasini gecen tek optik)",
+    "secondary": ["old", "gap0.00"],
+    "note": "ikincil optikler 20 mm isik tasinmasinin belirsizligini temsil eder; secim icin kullanilmaz"
+  },
+  "grids": {
+    "light_factor": [0.8, 0.65, 0.5, 0.35, 0.25, 0.15],
+    "noise_over_spe": [0.1, 0.2, 0.4, 0.8],
+    "crosstalk_lambda": [0.1, 0.2, 0.3, 0.4],
+    "yield_sigma": [0.05, 0.1, 0.2, 0.3]
+  },
+  "photopeak_window_sigma": [-1.5, 2.0],
+  "far_face_states": {
+    "far_rough": {"refl": 0.98, "n": 1.37, "sigma_rad": 0.2, "note": "puruz VARSAYIM"},
+    "far_diffuse": {"refl": 0.98, "n": 1.82, "sigma_rad": 0.0, "note": "tam daginik yuz: parlatilmamis yuzun uc hali"},
+    "far_black": {"refl": 0.0, "n": 1.82, "sigma_rad": 0.0, "note": "karsi yuzden hic isik donmez: fiziksel alt sinir"}
+  },
+  "predictions_in_words": {
+    "a_all": "etkin foton her kristalde ayni kat dusuk: CTR ~ k^-0,5; 8 SiPM'de sabit oran; P9 ve P10'da ayni oran; P11 ve S3 de ayni oranda buyur",
+    "a_short": "yalniz 3 mm kristalde foton eksik: 8 SiPM'de sabit oran; P9 ve P10'da ayni oran; P11 degismez",
+    "a_lso04": "yalniz karsi yuzu parlatilmamis kristalde (LSO04, P1-P8) foton eksik: P9, P10 ve P11 degismez",
+    "b": "karesel sabit terim x: oran sqrt(1 + (x/CTR)^2); hizli noktalarda (P7, P8, P10) buyuk, yavaslarda (P3, P9) kucuk, P11'de en kucuk ama 1'den buyuk",
+    "c_threshold": "esik en iyinin ustunde sabit kalmis: kucuk SPTR'li noktalar daha cok bozulur; P11 az degisir",
+    "c_noise": "gurultu / tek hucre genligi buyuk: dusuk esik kullanilamaz; en iyi esigi dusuk olan noktalar (kucuk SPTR, P11) bozulur",
+    "c_crosstalk": "cig sayisi dalgalanmasi: butun noktalarda benzer oran, P11 dahil",
+    "d": "isik verimi yayilimi + fotopik penceresi: zaman yurumesi esige cikis suresiyle buyur; yuksek esikli noktalar (P3) ve P11 daha cok"
+  },
+  "calibration": "her adayin tek parametresi P1-P8 ortanca model/olcum = 1 olacak bicimde ayarlanir (TANI). P9, P10, P11, S1-S3 ayara girmez",
+  "tests": {
+    "T1_eight_sipm": "ayardan sonra P1-P8 en buyuk |sapma| <= yuzde 10",
+    "T2_crystals": "P9 ve P10 |sapma| <= yuzde 10",
+    "T3_length": "(P11/P10 model) / (P11/P10 olcum) - 1 mutlak <= yuzde 10; isik verimi, PDE ve SPTR bu oranda sadelesir",
+    "T4_size": "gereken parametre bagimsiz bilginin izin verdigi aralikta mi",
+    "limit": 0.10,
+    "limit_source": "VARSAYIM: isik verimi yuzde 10 (CTR'de ~5), PDE ve SPTR yuzde 5 (CTR'de ~3) icin yaklasik 2 sigma. Olculen CTR'lerin belirsizligi depoda yok: OLCULMEDI",
+    "reported_only": "S1-S3 (baska aygit ve kristal, cok daha genis girdi belirsizligi)"
+  },
+  "size_limits": {
+    "a": {"min": 0.83, "source": "makalede verilen LTE 0,73 / modelin 0,789 = 0,925, isik verimi -yuzde 10 ile 0,83; 0,73 olcum olmayabilir"},
+    "b": {"max": null, "source": "ortak saat kaymasi olcumu yok: OLCULMEDI"},
+    "c_threshold": {"max": null, "source": "makale esigi tarayip en iyisini aliyor; en iyi olmayan sabit esik bu tanimla celisir"},
+    "c_noise": {"max": 0.0308, "source": "KS.1 makalesi 1,07 mV / ~40 mV = 0,027 (ikinci el); modelde 0,031 zaten var"},
+    "c_crosstalk": {"max": null, "source": "KS.1 aygitlarinda olcum depoda yok: OLCULMEDI"},
+    "d": {"max": 0.10, "source": "VARSAYIM: 511 keV'de sigma yuzde 10 (FWHM yuzde 24) genis bir ust sinirdir"}
+  },
+  "verdict": {
+    "CURUDU": "T1, T2 ya da T3 uc optikte de kaliyor, veya T4 kaliyor, ya da gereken buyukluge izgarada ulasilamiyor",
+    "OPTIGE_BAGLI": "yayimlanmis optikte kaliyor, ikincil optiklerden en az birinde T1-T3 geciyor",
+    "AYIRT_EDILEMEDI": "yayimlanmis optikte T1-T3 geciyor ve T4 kalmiyor",
+    "overall": "tam bir aday yayimlanmis optikte T1-T4'u gecerse o; aksi halde BULUNAMADI"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "h_shielding_build_up",
+  "title": "Broad-beam photon build-up: Geant4 runner vs NIST narrow beam and vs public-domain point-isotropic build-up tables",
+  "reference": {
+    "kind": "simulation + table",
+    "sources": [
+      "NIST SRD 126 mu/rho (benchmark g, nist_mu_rho.csv) for the uncollided component",
+      "H. Goldstein and J. E. Wilkins Jr., Calculations of the Penetration of Gamma Rays, NYO-3075 (US AEC, 1954), point-isotropic infinite-medium exposure build-up factors (US Government work, public domain); used only if a readable copy with a stable OSTI/DOI URL is obtained, SHA-256 recorded",
+      "Geant4 11.2.2 (runners/g4-runner, G4EmStandardPhysics_option4 or the runner default, recorded in results.json)"
+    ],
+    "materials": [
+      "Pb",
+      "W",
+      "Fe",
+      "Al",
+      "Water"
+    ],
+    "energies_mev": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "depths_mfp": [
+      1,
+      2,
+      4,
+      7
+    ],
+    "role": "reference only; nothing is fitted to Geant4 or to the tables (EH role rule)"
+  },
+  "input": {
+    "program": "df-g4-runner benchmark modes (slab_uncollided, point_isotropic_sphere) driven by tools/bench_h_build_up.py; results written to results.json",
+    "engine": "df_engine_lod0::shielding (narrow beam) and the LOD-1/2 build_up_factor = G4 / narrow-beam path in df-orchestrator"
+  },
+  "metrics": [
+    "h1 runner narrow beam: uncollided fraction behind an infinite slab (normal pencil beam) vs exp(-mu x) from NIST: |ln T_g4 - ln T_nist| / |ln T_nist|",
+    "h2 runner broad beam: point-isotropic source in an infinite medium, energy-fluence-weighted exposure (air kerma) build-up B(mu r) at the listed depths vs NYO-3075: |B_g4 / B_table - 1|",
+    "h3 consistency: B_g4 >= 1 at every depth and increases monotonically with depth for every material/energy",
+    "h4 product path: LOD-1/2 build_up_factor for the shipped collimated example is >= 1 within 3 sigma (counting statistics) and is labelled geometry-specific in the report"
+  ],
+  "acceptance": {
+    "h1_log_transmission_rel_max": 0.02,
+    "h2_build_up_rel_max": 0.15,
+    "h3_rule": "B >= 1 - 3 sigma and B(d_{i+1}) >= B(d_i) - 3 sigma",
+    "h4_rule": "build_up_factor >= 1 - 3 sigma",
+    "statistics": "each point run until the relative 1-sigma statistical error is <= 0.01 (h1) or <= 0.02 (h2); statistical error is reported, not added to the tolerance",
+    "origin": "2% h1 = Geant4 photon cross sections (Livermore/Penelope/standard) vs XCOM differ by ~1-2% in 0.5-2 MeV; 15% h2 = published Monte Carlo vs moments-method build-up comparisons typically agree within 5-15% up to ~10 mfp, the 1954 moments method has its own stated uncertainty",
+    "written": "2026-12-08, before the first run"
+  },
+  "not_evaluated": [
+    "ANSI/ANS-6.4.3 GP coefficients (copyrighted standard; see docs/eh/SORULAR.md S1)",
+    "concrete build-up (no public-domain point-isotropic table in hand)",
+    "depths > 7 mfp (Geant4 variance without biasing)",
+    "energies < 0.5 MeV in Pb/W (fluorescence dominates; covered qualitatively by the runner's fluorescence counter)"
+  ],
+  "status": "run 2026-12-08 for Pb, W, Fe, Al (see results.json); Water runs not done (stopped for low system memory)"
+}

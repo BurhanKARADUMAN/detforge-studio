@@ -6,12 +6,12 @@ authors:
   - family-names: "Karaduman"
     given-names: "Burhan"
     affiliation: "Middle East Technical University (METU)"
-version: "1.0.3"
-date-released: "2026-12-21"
+version: "1.1.0"
+date-released: "2026-12-29"
 license: "AGPL-3.0-or-later"
 repository-code: "https://github.com/BurhanKARADUMAN/detforge-studio"
 url: "https://github.com/BurhanKARADUMAN/detforge-studio"
-doi: "10.5281/zenodo.25500920"
+doi: "10.5281/zenodo.25344484"
 abstract: "An open-source workbench for simulating particle detectors together with their readout electronics."
 keywords:
   - detector-physics

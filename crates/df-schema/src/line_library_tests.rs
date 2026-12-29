@@ -55,7 +55,6 @@ const GROUPS: &[(&str, &[&str])] = &[
 ];
 
 #[test]
-#[ignore = "requires local validation/calibration datasets excluded from public release"]
 fn line_library_matches_ensdf() {
     let refs = load_reference();
     assert!(refs.len() > 100);
