@@ -2,6 +2,7 @@ name: Python Wheels (PyPI)
 
 on:
   push:
+    branches: ['deneme/**']
     tags:
       - 'v*'
   pull_request:

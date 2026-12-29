@@ -2,6 +2,7 @@ name: Release Binaries
 
 on:
   push:
+    branches: ['deneme/**']
     tags:
       - 'v*'
   workflow_dispatch:
