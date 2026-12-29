@@ -169,7 +169,7 @@ pub fn export_run_zip_with_manifest(
         .file_name()
         .and_then(|n| n.to_str())
         .ok_or_else(|| format!("bad output path '{}'", dest.display()))?;
-    let tmp = dest.with_file_name(format!(".{file_name}.{}.tmp", std::process::id()));
+    let tmp = dest.with_file_name(format!(".{file_name}.{}.tmp", tmp_tag()));
     let out =
         File::create(&tmp).map_err(|e| format!("Failed creating '{}': {e}", tmp.display()))?;
     let res = write_run_zip_with_manifest(runs_dir, m, io::BufWriter::new(out)).and_then(|()| {
@@ -364,6 +364,13 @@ pub fn write_analysis_zip<W: Write + Seek>(
     Ok(rec)
 }
 
+/// Names a temp file once per write, so that two exports to one target do not share it.
+fn tmp_tag() -> String {
+    static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    format!("{}-{seq}", std::process::id())
+}
+
 /// Writes the analysis zip to `dest` (via a temp file and rename).
 pub fn export_analysis_zip(
     runs_dir: &Path,
@@ -371,7 +378,7 @@ pub fn export_analysis_zip(
     analysis_id: &str,
     dest: &Path,
 ) -> Result<crate::script::AnalysisRecord, AnalysisZipError> {
-    let tmp = dest.with_extension(format!("{}.tmp", std::process::id()));
+    let tmp = dest.with_extension(format!("{}.tmp", tmp_tag()));
     let out = File::create(&tmp)
         .map_err(|e| AnalysisZipError::Io(format!("Failed creating '{}': {e}", tmp.display())))?;
     let res = write_analysis_zip(runs_dir, run_id, analysis_id, io::BufWriter::new(out)).and_then(
