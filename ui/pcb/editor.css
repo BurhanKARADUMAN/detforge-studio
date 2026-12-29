@@ -1644,26 +1644,20 @@ a.pcb-ed-insp-v {
   }
 }
 
-/* System fonts differ in width (Linux, macOS): the example list gives way so that the top bar stays on one line */
+/* System fonts differ in width (Linux, macOS): a tighter top bar stays on one line, and wraps only when it cannot fit */
 @container pcb-editor (min-width: 740px) and (max-width: 920px) {
-  .pcb-ed-shell:not(.sch-split) > .pcb-ed-topbar {
-    flex-wrap: nowrap;
+  .pcb-ed-shell > .pcb-ed-topbar {
     gap: 3px;
   }
-  .pcb-ed-topbar > * {
-    flex-shrink: 0;
+  .pcb-ed-shell > .pcb-ed-topbar > .pcb-ed-ctrl {
+    gap: 3px;
   }
-  .pcb-ed-topbar > .pcb-ed-ctrl {
-    flex: 0 1 auto;
-    min-width: 0;
+  .pcb-ed-shell > .pcb-ed-topbar > .pcb-ed-ctrl select {
+    width: 72px;
   }
-  .pcb-ed-topbar > .pcb-ed-ctrl select {
-    flex: 0 1 auto;
-    min-width: 48px;
-  }
-  .pcb-ed-topbar .pcb-ed-btn {
-    padding: 3px 5px;
-    font-size: 11px;
+  .pcb-ed-shell > .pcb-ed-topbar .pcb-ed-btn {
+    padding: 3px 4px;
+    font-size: 10.5px;
   }
 }
 

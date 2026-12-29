@@ -1433,6 +1433,34 @@ def run_smoke(server_bin: str, repo_root: str, port: int, run_workflows: bool) -
                         "() => (document.getElementById('neutMetrics')?.children.length || 0) > 0 && (document.getElementById('neutStatus')?.textContent || '').includes('smoke_waveforms.csv')",
                         timeout=20000,
                     )
+                    # A slow example reply that arrives after the upload must not replace the uploaded result
+                    held = []
+
+                    def hold_example(route):
+                        if "waveform_csv" in (route.request.post_data or ""):
+                            route.continue_()
+                        else:
+                            held.append(route)
+
+                    page.route("**/api/neutron", hold_example)
+                    page.locator("#btnRunNeutron").click()
+                    for _ in range(100):
+                        if held:
+                            break
+                        page.wait_for_timeout(50)
+                    page.locator("#inpNeutCsvFile").set_input_files([])
+                    page.locator("#inpNeutCsvFile").set_input_files(neut_path)
+                    page.wait_for_function(
+                        "() => (document.getElementById('neutStatus')?.textContent || '').includes('smoke_waveforms.csv')",
+                        timeout=60000,
+                    )
+                    with page.expect_response("**/api/neutron", timeout=60000):
+                        held[0].continue_()
+                    page.wait_for_timeout(300)
+                    late = page.locator("#neutStatus").inner_text()
+                    if "smoke_waveforms.csv" not in late:
+                        assertions.append(f"late example reply replaced the uploaded neutron result: {late}")
+                    page.unroute("**/api/neutron")
                     print("[FLOW] Neutron waveform CSV OK")
 
                 # 2f. PCB run + drag-and-drop X_TIA + KiCad (.kicad_pcb) export

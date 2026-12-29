@@ -6148,10 +6148,19 @@ function renderFieldResults() {
   drawFieldPlots();
 }
 
+// Opening a tab starts an example run. If the user uploads a file or starts another run meanwhile,
+// a late reply must not replace the newer result: only the last claimed run of a tab may draw.
+const latestRun = {};
+function claimRun(tab) {
+  const n = (latestRun[tab] = (latestRun[tab] || 0) + 1);
+  return () => latestRun[tab] === n;
+}
+
 async function runFieldSim(ramoOnlyPreview = false, uploadedPayload = null) {
   const btn = $("btnRunField");
   btn.disabled = true;
   btn.textContent = t("btnSolving");
+  const isLatest = claimRun("field");
   try {
     const payload = uploadedPayload || {
       path: $("selFieldFile").value,
@@ -6167,6 +6176,7 @@ async function runFieldSim(ramoOnlyPreview = false, uploadedPayload = null) {
       body: JSON.stringify(payload),
     });
     const data = await res.json();
+    if (!isLatest()) return;
     if (!res.ok) throw new Error(data.error || "Field simulation failed");
     lastField = data;
     if (data.sample_field_files) {
@@ -6176,6 +6186,7 @@ async function runFieldSim(ramoOnlyPreview = false, uploadedPayload = null) {
     renderFieldResults();
     setAdvisory(`✓ Shockley–Ramo '${data.field_source}' (err ${data.ramo.ramo_relative_error_pct.toFixed(4)}%${data.spice ? ` → ${data.spice.engine_used} V_peak=${data.spice.peak_voltage_mv.toFixed(2)} mV` : ""}).`);
   } catch (err) {
+    if (!isLatest()) return;
     setAdvisory(`${tf("errOf", { what: t("lblField") })}: ${err.message}`, "err-text");
   } finally {
     btn.disabled = false;
@@ -7471,11 +7482,13 @@ function initOpticsTracksView() {
 async function runOpticsStudy() {
   const req = opticsRequestFromUi();
   $("opticsStatus").textContent = t("opticsMsgRunning");
+  const isLatest = claimRun("optics");
   try {
     const [single, compare] = await Promise.all([
       postOptics("/api/optics", req),
       postOptics("/api/optics/compare", req),
     ]);
+    if (!isLatest()) return;
     lastOptics = single;
     lastOpticsCompare = compare;
     renderOpticsSummary();
@@ -7485,6 +7498,7 @@ async function runOpticsStudy() {
     const warnStr = Array.isArray(single.warnings) && single.warnings.length ? ` · ⚠ ${single.warnings[0]}` : "";
     $("opticsStatus").textContent = `${t("opticsMsgDone")} · LCE ${(single.lce * 100).toFixed(2)}%${warnStr}`;
   } catch (err) {
+    if (!isLatest()) return;
     $("opticsStatus").textContent = `${tf("errOf", { what: t("lblOptics") })}: ${err.message}`;
   }
 }
@@ -7814,6 +7828,7 @@ async function runImagingStudyFromCsv(csvText, filename) {
   else if (mode === "muon3d") req.muon_csv = csvText;
   else req.sinogram_csv = csvText;
   $("imgStatus").textContent = t("imgMsgRunning");
+  const isLatest = claimRun("imaging");
   try {
     const res = await fetch("/api/imaging", {
       method: "POST",
@@ -7821,6 +7836,7 @@ async function runImagingStudyFromCsv(csvText, filename) {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastImaging = data;
     const dims = data.dims || [];
@@ -7836,6 +7852,7 @@ async function runImagingStudyFromCsv(csvText, filename) {
     drawImagingProfiles();
     $("imgStatus").textContent = `${t("imgMsgUploadedDone")} (${filename})`;
   } catch (err) {
+    if (!isLatest()) return;
     $("imgStatus").textContent = `${tf("errOf", { what: t("tabImaging") })}: ${err.message}`;
   }
 }
@@ -7849,6 +7866,7 @@ async function runImagingImportRoot() {
   const req = imagingRequestFromUi();
   req.root_path = rootPath;
   $("imgStatus").textContent = t("imgMsgRunning");
+  const isLatest = claimRun("imaging");
   try {
     const res = await fetch("/api/imaging/import-root", {
       method: "POST",
@@ -7856,6 +7874,7 @@ async function runImagingImportRoot() {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastImaging = data;
     const dims = data.dims || [];
@@ -7871,6 +7890,7 @@ async function runImagingImportRoot() {
     drawImagingProfiles();
     $("imgStatus").textContent = `${t("imgMsgRootDone")} (${data.root_object || rootPath})`;
   } catch (err) {
+    if (!isLatest()) return;
     $("imgStatus").textContent = `${tf("errOf", { what: t("tabImaging") })}: ${err.message}`;
   }
 }
@@ -7878,6 +7898,7 @@ async function runImagingImportRoot() {
 async function runImagingStudy() {
   const req = imagingRequestFromUi();
   $("imgStatus").textContent = t("imgMsgRunning");
+  const isLatest = claimRun("imaging");
   try {
     const res = await fetch("/api/imaging", {
       method: "POST",
@@ -7885,6 +7906,7 @@ async function runImagingStudy() {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastImaging = data;
     const dims = data.dims || [];
@@ -7905,6 +7927,7 @@ async function runImagingStudy() {
         : `PSNR ${Number(data.metrics?.psnr_db ?? NaN).toFixed(2)} dB`;
     $("imgStatus").textContent = `${t("imgMsgDone")} · ${extra}`;
   } catch (err) {
+    if (!isLatest()) return;
     $("imgStatus").textContent = `${tf("errOf", { what: t("tabImaging") })}: ${err.message}`;
   }
 }
@@ -8176,6 +8199,7 @@ function exportRadiationCsv() {
 async function runRadiationStudy() {
   const statusEl = $("radStatus");
   if (statusEl) statusEl.textContent = t("radMsgRunning");
+  const isLatest = claimRun("radiation");
   try {
     const req = radiationRequestFromUi();
     const res = await fetch("/api/radiation", {
@@ -8184,6 +8208,7 @@ async function runRadiationStudy() {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastRadiation = data;
     renderRadiationSummary();
@@ -8193,6 +8218,7 @@ async function runRadiationStudy() {
       statusEl.textContent = `${t("radMsgDone")} · ${data.scintillator} · ${s.total_years.toFixed(1)} ${t("radAxisYears")}`;
     }
   } catch (err) {
+    if (!isLatest()) return;
     if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("tabRadiation") })}: ${err.message}`;
   }
 }
@@ -8596,6 +8622,7 @@ async function runNeutronWaveformCsv(csvText, filename) {
   if (statusEl) statusEl.textContent = t("neutMsgRunning");
   lastNeutronWaveformCsv = csvText;
   lastNeutronWaveformName = filename || "waveforms.csv";
+  const isLatest = claimRun("neutron");
   try {
     const num = (id, fb) => {
       const v = Number($(id)?.value);
@@ -8619,6 +8646,7 @@ async function runNeutronWaveformCsv(csvText, filename) {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastNeutron = data;
     if ($("selNeutMode")) $("selNeutMode").value = "psd_density";
@@ -8630,6 +8658,7 @@ async function runNeutronWaveformCsv(csvText, filename) {
       statusEl.textContent = `${t("neutMsgCsvDone")} (${filename}) · ${data.uploaded_pulses ?? 0} pulses · FoM = ${fomStr}`;
     }
   } catch (err) {
+    if (!isLatest()) return;
     if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("tabNeutron") })}: ${err.message}`;
   }
 }
@@ -8637,6 +8666,7 @@ async function runNeutronWaveformCsv(csvText, filename) {
 async function runNeutronStudy() {
   const statusEl = $("neutStatus");
   if (statusEl) statusEl.textContent = t("neutMsgRunning");
+  const isLatest = claimRun("neutron");
   try {
     const req = neutronRequestFromUi();
     const res = await fetch("/api/neutron", {
@@ -8645,6 +8675,7 @@ async function runNeutronStudy() {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastNeutron = data;
     syncNeutronMode();
@@ -8657,6 +8688,7 @@ async function runNeutronStudy() {
       statusEl.textContent = `${t("neutMsgDone")} · ${detail}`;
     }
   } catch (err) {
+    if (!isLatest()) return;
     if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("tabNeutron") })}: ${err.message}`;
   }
 }
@@ -9324,6 +9356,7 @@ async function runSpectroStudyFromFile(payload, filename, isBinaryChn = false) {
   const statusEl = $("spectroStatus");
   const n42El = $("spectroN42Status");
   if (statusEl) statusEl.textContent = t("specAdvMsgRunning");
+  const isLatest = claimRun("spectro");
   try {
     const req = spectroRequestFromUi();
     delete req.isotopes;
@@ -9336,6 +9369,7 @@ async function runSpectroStudyFromFile(payload, filename, isBinaryChn = false) {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastSpectro = data;
     if ($("numSpectroKevCh") && Number.isFinite(Number(data.kev_per_channel))) {
@@ -9358,6 +9392,7 @@ async function runSpectroStudyFromFile(payload, filename, isBinaryChn = false) {
       statusEl.textContent = `${t("specAdvMsgDone")} (${filename}) · ${topStr} · ${(data.peaks || []).length} pk${calStr}`;
     }
   } catch (err) {
+    if (!isLatest()) return;
     if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("tabSpectro") })}: ${err.message}`;
   }
 }
@@ -9366,6 +9401,7 @@ async function runSpectroStudy() {
   const statusEl = $("spectroStatus");
   const n42El = $("spectroN42Status");
   if (statusEl) statusEl.textContent = t("specAdvMsgRunning");
+  const isLatest = claimRun("spectro");
   try {
     const req = spectroRequestFromUi();
     const res = await fetch("/api/spectro", {
@@ -9374,6 +9410,7 @@ async function runSpectroStudy() {
       body: JSON.stringify(req),
     });
     const data = await readJson(res);
+    if (!isLatest()) return;
     if (!res.ok) throw apiError(data, `HTTP ${res.status}`);
     lastSpectro = data;
     spectroCustomLabels.clear();
@@ -9391,6 +9428,7 @@ async function runSpectroStudy() {
       statusEl.textContent = `${t("specAdvMsgDone")} · ${topStr} · ${(data.peaks || []).length} pk`;
     }
   } catch (err) {
+    if (!isLatest()) return;
     if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("tabSpectro") })}: ${err.message}`;
   }
 }
@@ -9772,6 +9810,7 @@ async function runDaqStudy() {
   const fallbackNote = req.source_mode === "analog_trace" && !req.analog_t_ns
     ? ` · ${t("daqMsgNoStudyWave")}`
     : "";
+  const isLatest = claimRun("daq");
   try {
     const res = await fetch("/api/daq", {
       method: "POST",
@@ -9779,6 +9818,7 @@ async function runDaqStudy() {
       body: JSON.stringify(req),
     });
     const data = await res.json();
+    if (!isLatest()) return;
     if (!res.ok) throw new Error(data.error || data.message || `HTTP ${res.status}`);
     lastDaq = data;
     renderDaqSummary();
@@ -9787,6 +9827,7 @@ async function runDaqStudy() {
       statusEl.textContent = `${t("daqMsgDone")} · ${data.source_used} · ${data.dsp.n_triggers_accepted} trig${fallbackNote}`;
     }
   } catch (err) {
+    if (!isLatest()) return;
     if (statusEl) statusEl.textContent = `${tf("errOf", { what: t("lblDaq") })}: ${err.message}`;
   }
 }
@@ -9987,6 +10028,7 @@ async function runCoincStudy() {
   const btn = $("btnRunCoinc");
   btn.disabled = true;
   btn.textContent = t("btnRunning");
+  const isLatest = claimRun("coinc");
   try {
     const res = await fetch("/api/coinc", {
       method: "POST",
@@ -10025,6 +10067,7 @@ async function runCoincStudy() {
       }),
     });
     const data = await res.json();
+    if (!isLatest()) return;
     if (!res.ok) throw new Error(data.error || "Coincidence run failed");
     lastCoinc = data;
     renderCoincMetrics();
@@ -10033,6 +10076,7 @@ async function runCoincStudy() {
     drawTomographyPlots();
     setAdvisory(`✓ ${t("lblCoincidence")} (${data.mode}) · ${data.advisories.join(" · ")}`);
   } catch (err) {
+    if (!isLatest()) return;
     setAdvisory(`${tf("errOf", { what: t("lblCoincidence") })}: ${err.message}`, "err-text");
   } finally {
     btn.disabled = false;
@@ -11242,6 +11286,7 @@ async function runSpiceChainStudy() {
   const btn = $("btnRunChain");
   btn.disabled = true;
   btn.textContent = t("btnSolving");
+  const isLatest = claimRun("chain");
   try {
     const res = await fetch("/api/spice-chain", {
       method: "POST",
@@ -11258,6 +11303,7 @@ async function runSpiceChainStudy() {
       }),
     });
     const data = await res.json();
+    if (!isLatest()) return;
     if (!res.ok) throw new Error(data.error || "SPICE chain run failed");
     lastChain = data;
     $("chainMetrics").innerHTML = `
@@ -11269,6 +11315,7 @@ async function runSpiceChainStudy() {
     drawChainPlots();
     setAdvisory(`✓ ${data.notes.join(" · ")}`);
   } catch (err) {
+    if (!isLatest()) return;
     setAdvisory(`${tf("errOf", { what: t("lblSPICEChain") })}: ${err.message}`, "err-text");
   } finally {
     btn.disabled = false;

@@ -440,6 +440,16 @@ pub fn read_validation_status(root: &Path) -> ValidationStatusReport {
         }
     }
 
+    // 6b. Read standalone blind and post-hoc studies under validation/{ks9,tm17,tm19} strictly
+    //     read-only whenever their folder exists. Missing or corrupt JSON is reported as
+    //     UNREADABLE and NEVER counted as PASS.
+    for spec in STANDALONE_STUDIES {
+        if let Some((file_status, entry)) = read_standalone_study(root, spec) {
+            source_files.push(file_status);
+            entries.push(entry);
+        }
+    }
+
     // 7. Sort deterministically: FAIL -> NOT_EVALUATED -> UNREADABLE -> PASS, then by id
     entries.sort_by(|a, b| {
         a.verdict
@@ -529,6 +539,7 @@ fn classify_verdict_str(raw: &str) -> ValidationVerdict {
         || up.contains("SKIP")
         || up.contains("ÖLÇÜLMEDİ")
         || up.contains("OLCULMEDI")
+        || up == "BULUNAMADI"
     {
         ValidationVerdict::NotEvaluated
     } else if up.starts_with("PASS") {
@@ -1083,6 +1094,506 @@ fn extract_blocked_subchecks(
     out
 }
 
+struct StandaloneStudy {
+    subdir: &'static str,
+    filename: &'static str,
+    id: &'static str,
+    fallback_name: &'static str,
+    build: fn(&Value, &str) -> ValidationEntry,
+}
+
+const STANDALONE_STUDIES: &[StandaloneStudy] = &[
+    StandaloneStudy {
+        subdir: "ks9",
+        filename: "comparison_ks9.json",
+        id: "ks9_fastic_ctr",
+        fallback_name: "KS.9 / KS.10: 4th blind CTR timing test (FastIC+, 8 primary points)",
+        build: build_ks9_entry,
+    },
+    StandaloneStudy {
+        subdir: "tm17",
+        filename: "results_tm17.json",
+        id: "tm17_davis_realsurface",
+        fallback_name: "TM.17: Geant4 RealSurface 2.2 DAVIS LUT screening (POST-HOC)",
+        build: build_tm17_entry,
+    },
+    StandaloneStudy {
+        subdir: "tm19",
+        filename: "results_tm19.json",
+        id: "tm19_cherenkov_bgo",
+        fallback_name: "TM.19: Frank-Tamm Cherenkov BGO B1-B3 timing check (POST-HOC)",
+        build: build_tm19_entry,
+    },
+];
+
+fn read_standalone_study(
+    root: &Path,
+    spec: &StandaloneStudy,
+) -> Option<(SourceFileStatus, ValidationEntry)> {
+    let dir = root.join("validation").join(spec.subdir);
+    if !dir.exists() {
+        return None;
+    }
+    let rel = format!("validation/{}/{}", spec.subdir, spec.filename);
+    let path = dir.join(spec.filename);
+    match read_json_file(&path) {
+        Ok(v) if v.is_object() => {
+            let entry = (spec.build)(&v, &rel);
+            let status = SourceFileStatus {
+                path: rel,
+                readable: entry.readable,
+                error: entry.error.clone(),
+            };
+            Some((status, entry))
+        }
+        Ok(_) => {
+            let err = "expected JSON object".to_string();
+            let status = SourceFileStatus {
+                path: rel.clone(),
+                readable: false,
+                error: Some(err.clone()),
+            };
+            Some((
+                status,
+                unreadable_entry(spec.id, spec.fallback_name, &rel, &err),
+            ))
+        }
+        Err(err) => {
+            let status = SourceFileStatus {
+                path: rel.clone(),
+                readable: false,
+                error: Some(err.clone()),
+            };
+            Some((
+                status,
+                unreadable_entry(spec.id, spec.fallback_name, &rel, &err),
+            ))
+        }
+    }
+}
+
+fn build_ks9_entry(v: &Value, rel: &str) -> ValidationEntry {
+    const ID: &str = "ks9_fastic_ctr";
+    const NAME: &str = "KS.9 / KS.10: 4th blind CTR timing test (FastIC+, 8 primary points)";
+
+    let Some(raw_overall) = v.get("overall").and_then(Value::as_str) else {
+        return unreadable_entry(
+            ID,
+            NAME,
+            rel,
+            "missing overall verdict in comparison_ks9.json",
+        );
+    };
+    let mut verdict = classify_verdict_str(raw_overall);
+    if verdict == ValidationVerdict::Unreadable {
+        return unreadable_entry(
+            ID,
+            NAME,
+            rel,
+            &format!("unrecognized overall verdict '{raw_overall}'"),
+        );
+    }
+
+    // Never allow overall PASS to hide an individual failing criterion (K1..K4).
+    let sub_fail = ["K1", "K2", "K3", "K4"].iter().any(|k| {
+        v.get(*k)
+            .and_then(|node| node.get("status"))
+            .and_then(Value::as_str)
+            .is_some_and(|st| classify_verdict_str(st) == ValidationVerdict::Fail)
+    });
+    if sub_fail && verdict == ValidationVerdict::Pass {
+        verdict = ValidationVerdict::Fail;
+    }
+
+    let mut dois = Vec::new();
+    let source_ref = v
+        .get("source")
+        .and_then(Value::as_str)
+        .map(|s| {
+            extract_dois(s, &mut dois);
+            truncate_str(s, 220)
+        })
+        .unwrap_or_else(|| "Mazzanti et al. (2025), arXiv:2506.11655v1, Table III".to_string());
+
+    let criterion = if let Some(lim) = v.get("limits").and_then(Value::as_object) {
+        let med = lim
+            .get("k1_median_abs_rel_dev_max")
+            .and_then(Value::as_f64)
+            .map(|x| format!("{:.0}%", x * 100.0))
+            .unwrap_or_else(|| "15%".to_string());
+        let max = lim
+            .get("k1_max_abs_rel_dev_max")
+            .and_then(Value::as_f64)
+            .map(|x| format!("{:.0}%", x * 100.0))
+            .unwrap_or_else(|| "25%".to_string());
+        let n_pts = lim
+            .get("n_primary_points")
+            .and_then(Value::as_u64)
+            .unwrap_or(8);
+        let rho = lim
+            .get("k2_spearman_min")
+            .and_then(Value::as_f64)
+            .map(|x| format!("{x:.2}"))
+            .unwrap_or_else(|| "0.80".to_string());
+        let k3 = lim
+            .get("k3_ratio_abs_rel_dev_max")
+            .and_then(Value::as_f64)
+            .map(|x| format!("{:.0}%", x * 100.0))
+            .unwrap_or_else(|| "15%".to_string());
+        let p95 = lim
+            .get("k4_min_covered_p95")
+            .and_then(Value::as_u64)
+            .unwrap_or(6);
+        let hw = lim
+            .get("k4_p68_half_width_over_centre_max")
+            .and_then(Value::as_f64)
+            .map(|x| format!("{:.0}%", x * 100.0))
+            .unwrap_or_else(|| "20%".to_string());
+        format!(
+            "K1 median <= {med} & max <= {max} ({n_pts} pts); K2 Spearman >= {rho}; \
+             K3 ratios <= {k3}; K4 p95 >= {p95}/{n_pts} & p68 hw <= {hw}"
+        )
+    } else {
+        "kriter kaydı yok (limits bulunamadı)".to_string()
+    };
+
+    let mut parts: Vec<String> = Vec::new();
+    if let Some(k1) = v.get("K1") {
+        let st = k1.get("status").and_then(Value::as_str).unwrap_or("—");
+        let med = k1
+            .get("median_abs_rel_dev")
+            .and_then(Value::as_f64)
+            .map(|x| format!("{:.2}%", x * 100.0))
+            .unwrap_or_else(|| "—".to_string());
+        let max = k1
+            .get("max_abs_rel_dev")
+            .and_then(Value::as_f64)
+            .map(|x| format!("{:.2}%", x * 100.0))
+            .unwrap_or_else(|| "—".to_string());
+        let worst = k1
+            .get("worst_point_id")
+            .and_then(Value::as_str)
+            .unwrap_or("—");
+        parts.push(format!("K1 {st} (median {med}, max {max} at {worst})"));
+    }
+    if let Some(k2) = v.get("K2") {
+        let st = k2.get("status").and_then(Value::as_str).unwrap_or("—");
+        let rho = k2
+            .get("spearman")
+            .and_then(Value::as_f64)
+            .map(|x| format!("{x:.3}"))
+            .unwrap_or_else(|| "—".to_string());
+        parts.push(format!("K2 {st} (Spearman {rho})"));
+    }
+    if let Some(k3) = v.get("K3") {
+        let st = k3.get("status").and_then(Value::as_str).unwrap_or("—");
+        let failing_detail = k3
+            .get("failing")
+            .and_then(Value::as_array)
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(Value::as_str)
+                    .map(|ratio_id| {
+                        let rd = k3
+                            .get("scaling_ratios")
+                            .and_then(|sr| sr.get(ratio_id))
+                            .and_then(|r| r.get("rel_dev"))
+                            .and_then(Value::as_f64);
+                        match rd {
+                            Some(x) => format!("{ratio_id} {:+.2}%", x * 100.0),
+                            None => ratio_id.to_string(),
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            })
+            .unwrap_or_default();
+        if failing_detail.is_empty() {
+            parts.push(format!("K3 {st}"));
+        } else {
+            parts.push(format!("K3 {st} ({failing_detail})"));
+        }
+    }
+    if let Some(k4) = v.get("K4") {
+        let st = k4.get("status").and_then(Value::as_str).unwrap_or("—");
+        let cov = k4
+            .get("n_covered_p95")
+            .and_then(Value::as_u64)
+            .map(|n| n.to_string())
+            .unwrap_or_else(|| "—".to_string());
+        let tot = k4
+            .get("n_primary_points")
+            .and_then(Value::as_u64)
+            .map(|n| n.to_string())
+            .unwrap_or_else(|| "—".to_string());
+        parts.push(format!("K4 {st} (p95 {cov}/{tot})"));
+    }
+    let result = if parts.is_empty() {
+        raw_overall.to_string()
+    } else {
+        parts.join("; ")
+    };
+
+    let is_post_hoc = v.get("post_hoc").and_then(Value::as_bool) == Some(true);
+    let (blind_status, data_split) = if is_post_hoc {
+        (BlindStatus::NotBlindPostHoc, DataSplitRole::CalibrationData)
+    } else {
+        (BlindStatus::Blind, DataSplitRole::IndependentValidation)
+    };
+    let step_s = v
+        .get("step")
+        .and_then(Value::as_str)
+        .unwrap_or("seal opened");
+    let note_s = v
+        .get("note")
+        .and_then(Value::as_str)
+        .or_else(|| v.get("blind_note").and_then(Value::as_str))
+        .unwrap_or("Sealed blind predictions; model and criteria unchanged.");
+    let blind_note = truncate_str(&format!("Step {step_s}: {note_s}"), 180);
+
+    ValidationEntry {
+        id: ID.to_string(),
+        name: NAME.to_string(),
+        verdict,
+        readable: true,
+        dois,
+        source_ref,
+        criterion,
+        result,
+        blind_status,
+        blind_note,
+        data_split,
+        source_file: rel.to_string(),
+        error: None,
+    }
+}
+
+fn build_tm17_entry(v: &Value, rel: &str) -> ValidationEntry {
+    const ID: &str = "tm17_davis_realsurface";
+    const NAME: &str = "TM.17: Geant4 RealSurface 2.2 DAVIS LUT screening (POST-HOC)";
+
+    let Some(raw_verdict) = v.get("verdict").and_then(Value::as_str).map(str::trim) else {
+        return unreadable_entry(ID, NAME, rel, "missing verdict field in results_tm17.json");
+    };
+    if raw_verdict.is_empty() {
+        return unreadable_entry(ID, NAME, rel, "empty verdict field in results_tm17.json");
+    }
+
+    let verdict = match classify_verdict_str(raw_verdict) {
+        ValidationVerdict::Fail => ValidationVerdict::Fail,
+        ValidationVerdict::NotEvaluated => ValidationVerdict::NotEvaluated,
+        ValidationVerdict::Pass => {
+            // Post-hoc candidate screening on open KS.1/KS.4/KS.6 data must never count as PASS.
+            let is_post_hoc = v.get("post_hoc").and_then(Value::as_bool).unwrap_or(true);
+            let has_passed = v
+                .pointer("/selection/passed")
+                .and_then(Value::as_array)
+                .is_some_and(|a| !a.is_empty());
+            if is_post_hoc || !has_passed {
+                return unreadable_entry(
+                    ID,
+                    NAME,
+                    rel,
+                    &format!("invalid PASS verdict for TM.17 post-hoc screening ('{raw_verdict}')"),
+                );
+            }
+            ValidationVerdict::Pass
+        }
+        ValidationVerdict::Unreadable => {
+            return unreadable_entry(
+                ID,
+                NAME,
+                rel,
+                &format!("unrecognized verdict '{raw_verdict}' in results_tm17.json"),
+            );
+        }
+    };
+
+    let n_cand = v
+        .pointer("/selection/candidates")
+        .and_then(Value::as_object)
+        .map(serde_json::Map::len)
+        .unwrap_or(0);
+    let n_passed = v
+        .pointer("/selection/passed")
+        .and_then(Value::as_array)
+        .map(Vec::len)
+        .unwrap_or(0);
+    let n_prop = v
+        .get("proposal")
+        .and_then(Value::as_array)
+        .map(Vec::len)
+        .unwrap_or(0);
+    let cum_total = v
+        .pointer("/cumulative_candidate_count/total_tm12_to_tm17")
+        .and_then(Value::as_u64);
+
+    let result = match cum_total {
+        Some(tot) => format!(
+            "{raw_verdict} ({n_passed}/{n_cand} candidates passed, {n_prop} proposals; \
+             {tot} cumulative TM.12-TM.17 candidates; KS.1/KS.4/KS.6 remain FAIL)"
+        ),
+        None => format!(
+            "{raw_verdict} ({n_passed}/{n_cand} candidates passed, {n_prop} proposals; \
+             post-hoc diagnostic only)"
+        ),
+    };
+
+    let blind_note = v
+        .get("status")
+        .and_then(Value::as_str)
+        .map(|s| truncate_str(s, 180))
+        .unwrap_or_else(|| {
+            "POST-HOC diagnostic over open KS.1, KS.4, KS.6 data (not a validation)".to_string()
+        });
+
+    ValidationEntry {
+        id: ID.to_string(),
+        name: NAME.to_string(),
+        verdict,
+        readable: true,
+        dois: Vec::new(),
+        source_ref:
+            "Geant4 RealSurface 2.2 DAVIS LUTs vs open KS.1, KS.4, KS.6 datasets (post-hoc)"
+                .to_string(),
+        criterion: "Post-hoc screening on KS.1/KS.4 (S1-S4) & KS.6 (A1-A3); not blind validation"
+            .to_string(),
+        result,
+        blind_status: BlindStatus::NotBlindPostHoc,
+        blind_note,
+        data_split: DataSplitRole::CalibrationData,
+        source_file: rel.to_string(),
+        error: None,
+    }
+}
+
+fn build_tm19_entry(v: &Value, rel: &str) -> ValidationEntry {
+    const ID: &str = "tm19_cherenkov_bgo";
+    const NAME: &str = "TM.19: Frank-Tamm Cherenkov BGO B1-B3 timing check (POST-HOC)";
+
+    let Some(raw_overall) = v.pointer("/verdict/overall").and_then(Value::as_str) else {
+        return unreadable_entry(
+            ID,
+            NAME,
+            rel,
+            "missing verdict.overall in results_tm19.json",
+        );
+    };
+    let mut verdict = classify_verdict_str(raw_overall);
+    if verdict == ValidationVerdict::Unreadable {
+        return unreadable_entry(
+            ID,
+            NAME,
+            rel,
+            &format!("unrecognized verdict.overall '{raw_overall}'"),
+        );
+    }
+    let sub_fail = ["K1", "K2"].iter().any(|k| {
+        v.get("verdict")
+            .and_then(|node| node.get(*k))
+            .and_then(|node| node.get("status"))
+            .and_then(Value::as_str)
+            .is_some_and(|st| classify_verdict_str(st) == ValidationVerdict::Fail)
+    });
+    if sub_fail && verdict == ValidationVerdict::Pass {
+        verdict = ValidationVerdict::Fail;
+    }
+
+    let mut dois = Vec::new();
+    if let Some(sm) = v.get("source_measurements") {
+        let mut strs = Vec::new();
+        collect_strings(sm, &mut strs);
+        for s in &strs {
+            extract_dois(s, &mut dois);
+        }
+    }
+    let source_ref = v
+        .pointer("/source_measurements/reference")
+        .and_then(Value::as_str)
+        .map(|s| truncate_str(s, 180))
+        .unwrap_or_else(|| {
+            "IEEE TRPMS 2024 (DOI 10.1109/trpms.2024.3518479), BGO B1-B3".to_string()
+        });
+
+    let lim_med = v
+        .pointer("/verdict/K1/limit_median")
+        .and_then(Value::as_f64)
+        .map(|x| format!("{:.0}%", x * 100.0))
+        .unwrap_or_else(|| "15%".to_string());
+    let lim_max = v
+        .pointer("/verdict/K1/limit_max")
+        .and_then(Value::as_f64)
+        .map(|x| format!("{:.0}%", x * 100.0))
+        .unwrap_or_else(|| "25%".to_string());
+    let criterion = format!(
+        "K1 median <= {lim_med} & max <= {lim_max} (BGO B1-B3); \
+         K2 fast-to-slow order match (post-hoc, not blind validation)"
+    );
+
+    let mut parts: Vec<String> = Vec::new();
+    if let Some(k1) = v.pointer("/verdict/K1") {
+        let st = k1.get("status").and_then(Value::as_str).unwrap_or("—");
+        let med = k1
+            .get("median_abs_rel_dev")
+            .and_then(Value::as_f64)
+            .map(|x| format!("{:.1}%", x * 100.0))
+            .unwrap_or_else(|| "—".to_string());
+        let max = k1
+            .get("max_abs_rel_dev")
+            .and_then(Value::as_f64)
+            .map(|x| format!("{:.1}%", x * 100.0))
+            .unwrap_or_else(|| "—".to_string());
+        parts.push(format!("K1 {st} (median {med}, max {max})"));
+    }
+    if let Some(k2) = v.pointer("/verdict/K2") {
+        let st = k2.get("status").and_then(Value::as_str).unwrap_or("—");
+        let order = k2
+            .get("predicted_order_fast_to_slow")
+            .and_then(Value::as_array)
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join(" < ")
+            })
+            .unwrap_or_default();
+        if order.is_empty() {
+            parts.push(format!("K2 {st}"));
+        } else {
+            parts.push(format!("K2 {st} ({order})"));
+        }
+    }
+    let result = if parts.is_empty() {
+        raw_overall.to_string()
+    } else {
+        format!("{}; post-hoc on open KS.4 measurements", parts.join("; "))
+    };
+
+    let blind_note = v
+        .get("status")
+        .and_then(Value::as_str)
+        .map(|s| truncate_str(s, 180))
+        .unwrap_or_else(|| {
+            "POST-HOC check on open KS.4 BGO measurements (not blind validation)".to_string()
+        });
+
+    ValidationEntry {
+        id: ID.to_string(),
+        name: NAME.to_string(),
+        verdict,
+        readable: true,
+        dois,
+        source_ref,
+        criterion,
+        result,
+        blind_status: BlindStatus::NotBlindPostHoc,
+        blind_note,
+        data_split: DataSplitRole::CalibrationData,
+        source_file: rel.to_string(),
+        error: None,
+    }
+}
+
 fn fallback_title(id: &str) -> String {
     match id {
         "stage2_xcom_semiconductors" => {
@@ -1580,10 +2091,17 @@ mod tests {
         );
 
         // Known FAILs must stay FAIL (never elevated to PASS)
+        assert!(
+            rep.counts.fail >= 5,
+            "expected known fails (c, d, h, ks9, tm19), got {}",
+            rep.counts.fail
+        );
         for known in [
             "c_sipm_noise_open_data",
             "d_cs137_resolution",
             "h_shielding_build_up",
+            "ks9_fastic_ctr",
+            "tm19_cherenkov_bgo",
         ] {
             let e = rep
                 .entries
@@ -1594,6 +2112,54 @@ mod tests {
             assert!(!e.criterion.is_empty(), "{known} criterion");
             assert!(!e.result.is_empty(), "{known} result");
         }
+
+        // KS.9 / KS.10 (4th blind CTR timing test): FAIL, Blind, IndependentValidation
+        let ks9 = rep
+            .entries
+            .iter()
+            .find(|x| x.id == "ks9_fastic_ctr")
+            .unwrap();
+        assert_eq!(ks9.verdict, ValidationVerdict::Fail);
+        assert_eq!(ks9.blind_status, BlindStatus::Blind);
+        assert_eq!(ks9.data_split, DataSplitRole::IndependentValidation);
+        assert_eq!(ks9.source_file, "validation/ks9/comparison_ks9.json");
+        assert!(ks9.source_ref.contains("2506.11655"), "{}", ks9.source_ref);
+        assert!(
+            ks9.result.contains("13.96%")
+                && ks9.result.contains("28.31%")
+                && ks9.result.contains("M4/M3")
+                && ks9.result.contains("6/8"),
+            "{}",
+            ks9.result
+        );
+
+        // TM.17 (RealSurface 2.2 DAVIS screening): BULUNAMADI -> NOT_EVALUATED, NotBlindPostHoc, never PASS
+        let tm17 = rep
+            .entries
+            .iter()
+            .find(|x| x.id == "tm17_davis_realsurface")
+            .unwrap();
+        assert_eq!(tm17.verdict, ValidationVerdict::NotEvaluated);
+        assert_ne!(tm17.verdict, ValidationVerdict::Pass);
+        assert_eq!(tm17.blind_status, BlindStatus::NotBlindPostHoc);
+        assert_eq!(tm17.data_split, DataSplitRole::CalibrationData);
+        assert!(tm17.result.contains("BULUNAMADI"), "{}", tm17.result);
+
+        // TM.19 (Frank-Tamm Cherenkov BGO): FAIL, NotBlindPostHoc, DOI extracted
+        let tm19 = rep
+            .entries
+            .iter()
+            .find(|x| x.id == "tm19_cherenkov_bgo")
+            .unwrap();
+        assert_eq!(tm19.verdict, ValidationVerdict::Fail);
+        assert_eq!(tm19.blind_status, BlindStatus::NotBlindPostHoc);
+        assert_eq!(tm19.data_split, DataSplitRole::CalibrationData);
+        assert!(tm19.dois.iter().any(|d| d == "10.1109/trpms.2024.3518479"));
+        assert!(
+            tm19.result.contains("29.1%") && tm19.result.contains("K2 PASS"),
+            "{}",
+            tm19.result
+        );
 
         // Calibration data and independent validation must both be represented and distinct
         assert!(rep.split_counts.independent_validation >= 1);
@@ -1971,5 +2537,107 @@ mod tests {
                 "10.5281/zenodo.7754573",
             ]
         );
+    }
+
+    #[test]
+    fn ks9_tm17_tm19_missing_or_corrupt_files_are_unreadable_never_pass() {
+        // 1. Existing validation/ks9 directory with missing comparison_ks9.json -> UNREADABLE, never PASS
+        let tmp_missing = temp_workspace("ks9_missing");
+        fs::write(
+            tmp_missing.join("validation/results/run_all_summary.json"),
+            serde_json::json!({ "results": [] }).to_string(),
+        )
+        .unwrap();
+        fs::create_dir_all(tmp_missing.join("validation/ks9")).unwrap();
+        let rep_missing = read_validation_status(&tmp_missing);
+        assert_eq!(rep_missing.counts.pass, 0);
+        assert_eq!(rep_missing.counts.unreadable, 1);
+        let ks9_m = rep_missing
+            .entries
+            .iter()
+            .find(|e| e.id == "ks9_fastic_ctr")
+            .expect("ks9 entry");
+        assert_eq!(ks9_m.verdict, ValidationVerdict::Unreadable);
+        assert!(!ks9_m.readable);
+        assert!(ks9_m.result.contains("okunamadı"), "{}", ks9_m.result);
+        assert!(rep_missing
+            .source_files
+            .iter()
+            .any(|f| f.path == "validation/ks9/comparison_ks9.json" && !f.readable));
+        let _ = fs::remove_dir_all(&tmp_missing);
+
+        // 2. Corrupt JSON in ks9/tm17/tm19 -> all UNREADABLE, pass == 0
+        let tmp_corrupt = temp_workspace("ks9_tm17_tm19_corrupt");
+        fs::write(
+            tmp_corrupt.join("validation/results/run_all_summary.json"),
+            serde_json::json!({ "results": [] }).to_string(),
+        )
+        .unwrap();
+        fs::create_dir_all(tmp_corrupt.join("validation/ks9")).unwrap();
+        fs::create_dir_all(tmp_corrupt.join("validation/tm17")).unwrap();
+        fs::create_dir_all(tmp_corrupt.join("validation/tm19")).unwrap();
+        fs::write(
+            tmp_corrupt.join("validation/ks9/comparison_ks9.json"),
+            "{ broken ks9 json",
+        )
+        .unwrap();
+        fs::write(
+            tmp_corrupt.join("validation/tm17/results_tm17.json"),
+            "not json",
+        )
+        .unwrap();
+        fs::write(
+            tmp_corrupt.join("validation/tm19/results_tm19.json"),
+            "{ \"verdict\": {} }",
+        )
+        .unwrap();
+
+        let rep_corrupt = read_validation_status(&tmp_corrupt);
+        assert_eq!(rep_corrupt.counts.pass, 0);
+        assert_eq!(rep_corrupt.counts.unreadable, 3);
+        for id in [
+            "ks9_fastic_ctr",
+            "tm17_davis_realsurface",
+            "tm19_cherenkov_bgo",
+        ] {
+            let e = rep_corrupt
+                .entries
+                .iter()
+                .find(|x| x.id == id)
+                .unwrap_or_else(|| panic!("missing {id}"));
+            assert_eq!(e.verdict, ValidationVerdict::Unreadable, "{id}");
+            assert!(!e.readable, "{id}");
+            assert!(e.result.contains("okunamadı"), "{id}: {}", e.result);
+        }
+        let _ = fs::remove_dir_all(&tmp_corrupt);
+
+        // 3. Schema/honesty guards: missing overall in ks9, bogus PASS in post-hoc tm17,
+        //    and overall PASS contradicted by K1 FAIL in ks9.
+        let ks9_no_overall = build_ks9_entry(
+            &serde_json::json!({ "task": "KS.10" }),
+            "validation/ks9/comparison_ks9.json",
+        );
+        assert_eq!(ks9_no_overall.verdict, ValidationVerdict::Unreadable);
+        assert!(!ks9_no_overall.readable);
+
+        let ks9_subfail = build_ks9_entry(
+            &serde_json::json!({
+                "overall": "PASS",
+                "K1": { "status": "FAIL", "median_abs_rel_dev": 0.2, "max_abs_rel_dev": 0.3 }
+            }),
+            "validation/ks9/comparison_ks9.json",
+        );
+        assert_eq!(ks9_subfail.verdict, ValidationVerdict::Fail);
+
+        let tm17_bogus_pass = build_tm17_entry(
+            &serde_json::json!({
+                "verdict": "PASS",
+                "post_hoc": true,
+                "selection": { "passed": [] }
+            }),
+            "validation/tm17/results_tm17.json",
+        );
+        assert_eq!(tm17_bogus_pass.verdict, ValidationVerdict::Unreadable);
+        assert_ne!(tm17_bogus_pass.verdict, ValidationVerdict::Pass);
     }
 }

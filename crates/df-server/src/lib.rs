@@ -4463,6 +4463,7 @@ mod tests {
             assert_eq!(embedded, &disk[..], "ui/{rel} differs from EMBEDDED_UI");
         }
         let disk = fs::read(ui_dir.join("index.html")).unwrap();
+        assert!(embedded_ui_asset("favicon.svg").is_some());
         assert!(embedded_ui_asset("vendor/codemirror/codemirror.min.js").is_some());
         assert!(embedded_ui_asset("pcb/parts.js").is_some());
         assert!(embedded_ui_asset("pcb/index.js").is_some());
@@ -4475,6 +4476,17 @@ mod tests {
         let r = static_ui_response(&empty, "/");
         assert_eq!(r.code, 200);
         assert_eq!(r.body, disk);
+        let fav = static_ui_response(&empty, "/favicon.svg");
+        assert_eq!(fav.code, 200);
+        assert_eq!(fav.content_type, "image/svg+xml");
+        assert!(
+            std::str::from_utf8(&fav.body)
+                .expect("utf-8 svg")
+                .contains("#FF8A2A"),
+            "embedded favicon.svg should be simge_3"
+        );
+        let ico = workbench_route("GET", "/favicon.ico", b"", &empty).expect("favicon.ico route");
+        assert_eq!(ico.code, 204);
         assert_eq!(static_ui_response(&empty, "/pcb/parts.js").code, 200);
         assert_eq!(static_ui_response(&empty, "/pcb/io.js").code, 200);
         assert_eq!(static_ui_response(&empty, "/missing.js").code, 404);
@@ -4804,6 +4816,7 @@ mod tests {
             content_type_for_path("styles.css"),
             "text/css; charset=utf-8"
         );
+        assert_eq!(content_type_for_path("favicon.svg"), "image/svg+xml");
     }
 
     #[test]

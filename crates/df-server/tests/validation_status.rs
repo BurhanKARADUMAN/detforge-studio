@@ -72,8 +72,14 @@ fn get_validation_status_returns_honest_sorted_report_without_pass_pct() {
     let unreadable = v["counts"]["unreadable"].as_u64().unwrap();
     let pass = v["counts"]["pass"].as_u64().unwrap();
     let total = v["counts"]["total"].as_u64().unwrap();
-    assert!(fail >= 3, "known fails (c, d, h) must be visible");
-    assert!(not_eval >= 1, "known NOT_EVALUATED (w2) must be visible");
+    assert!(
+        fail >= 5,
+        "known fails (c, d, h, ks9, tm19) must be visible"
+    );
+    assert!(
+        not_eval >= 2,
+        "known NOT_EVALUATED (w2, tm17) must be visible"
+    );
     assert_eq!(unreadable, 0, "repo JSON files must be readable");
     assert!(pass >= 1);
     assert_eq!(total, fail + not_eval + unreadable + pass);
@@ -125,6 +131,34 @@ fn get_validation_status_returns_honest_sorted_report_without_pass_pct() {
 
     let w_ne = by_id("w_radiation_aging_not_evaluated");
     assert_eq!(w_ne["verdict"], "NOT_EVALUATED");
+
+    // KS.9 / KS.10 (4th blind timing test): FAIL, Blind, IndependentValidation
+    let ks9 = by_id("ks9_fastic_ctr");
+    assert_eq!(ks9["verdict"], "FAIL");
+    assert_eq!(ks9["readable"], true);
+    assert_eq!(ks9["blind_status"], "blind");
+    assert_eq!(ks9["data_split"], "independent_validation");
+    assert_eq!(ks9["source_file"], "validation/ks9/comparison_ks9.json");
+    assert!(ks9["result"].as_str().unwrap().contains("13.96%"));
+    assert!(ks9["result"].as_str().unwrap().contains("28.31%"));
+
+    // TM.17 (RealSurface 2.2 DAVIS screening): BULUNAMADI -> NOT_EVALUATED, NotBlindPostHoc
+    let tm17 = by_id("tm17_davis_realsurface");
+    assert_eq!(tm17["verdict"], "NOT_EVALUATED");
+    assert_eq!(tm17["readable"], true);
+    assert_eq!(tm17["blind_status"], "not_blind_post_hoc");
+    assert!(tm17["result"].as_str().unwrap().contains("BULUNAMADI"));
+
+    // TM.19 (Frank-Tamm Cherenkov BGO): FAIL, NotBlindPostHoc
+    let tm19 = by_id("tm19_cherenkov_bgo");
+    assert_eq!(tm19["verdict"], "FAIL");
+    assert_eq!(tm19["readable"], true);
+    assert_eq!(tm19["blind_status"], "not_blind_post_hoc");
+    assert!(tm19["dois"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|x| x.as_str() == Some("10.1109/trpms.2024.3518479")));
 
     // No pass percentage anywhere in JSON
     let raw = serde_json::to_string(&v).unwrap().to_ascii_lowercase();
@@ -268,4 +302,66 @@ fn corrupt_and_missing_json_files_report_unreadable_and_never_pass() {
     assert_eq!(entries[7]["verdict"], "PASS");
 
     let _ = fs::remove_dir_all(&tmp_mix);
+}
+
+#[test]
+fn ks9_missing_and_corrupt_comparison_json_report_unreadable_never_pass() {
+    // 1. validation/ks9 directory exists without comparison_ks9.json -> UNREADABLE, never PASS
+    let tmp_missing = temp_dir("ks9_missing_http");
+    fs::create_dir_all(tmp_missing.join("validation/results")).unwrap();
+    fs::create_dir_all(tmp_missing.join("validation/ks9")).unwrap();
+    fs::write(
+        tmp_missing.join("validation/results/run_all_summary.json"),
+        serde_json::json!({
+            "results": [
+                { "id": "ok_pass", "verdict": "PASS", "metrics": { "ok": true } }
+            ]
+        })
+        .to_string(),
+    )
+    .unwrap();
+
+    let v_missing = get_status_json(&tmp_missing);
+    assert_eq!(v_missing["counts"]["pass"], 1);
+    assert_eq!(v_missing["counts"]["unreadable"], 1);
+    let ks9_m = v_missing["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["id"] == "ks9_fastic_ctr")
+        .expect("ks9 entry");
+    assert_eq!(ks9_m["verdict"], "UNREADABLE");
+    assert_eq!(ks9_m["readable"], false);
+    assert!(ks9_m["result"].as_str().unwrap().contains("okunamadı"));
+    let _ = fs::remove_dir_all(&tmp_missing);
+
+    // 2. Corrupt comparison_ks9.json -> UNREADABLE, never PASS
+    let tmp_corrupt = temp_dir("ks9_corrupt_http");
+    fs::create_dir_all(tmp_corrupt.join("validation/results")).unwrap();
+    fs::create_dir_all(tmp_corrupt.join("validation/ks9")).unwrap();
+    fs::write(
+        tmp_corrupt.join("validation/results/run_all_summary.json"),
+        serde_json::json!({ "results": [] }).to_string(),
+    )
+    .unwrap();
+    fs::write(
+        tmp_corrupt.join("validation/ks9/comparison_ks9.json"),
+        "{ \"overall\": ",
+    )
+    .unwrap();
+
+    let v_corrupt = get_status_json(&tmp_corrupt);
+    assert_eq!(v_corrupt["counts"]["pass"], 0);
+    assert_eq!(v_corrupt["counts"]["unreadable"], 1);
+    let ks9_c = &v_corrupt["entries"][0];
+    assert_eq!(ks9_c["id"], "ks9_fastic_ctr");
+    assert_eq!(ks9_c["verdict"], "UNREADABLE");
+    assert_eq!(ks9_c["readable"], false);
+    assert!(ks9_c["result"].as_str().unwrap().contains("okunamadı"));
+    assert!(v_corrupt["source_files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|f| f["path"] == "validation/ks9/comparison_ks9.json" && f["readable"] == false));
+    let _ = fs::remove_dir_all(&tmp_corrupt);
 }

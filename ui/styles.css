@@ -52,6 +52,13 @@ body {
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent);
 }
+.brand-logo {
+  width: 24px;
+  height: 24px;
+  display: block;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
 .badge {
   background: #1b2a41;
   color: var(--accent);
