@@ -1,0 +1,31 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "f_fem_convergence",
+  "title": "FEM analytic convergence (electrostatics / heat)",
+  "reference": {
+    "kind": "analytic",
+    "cases": [
+      "coaxial cylinder potential V = V0 ln(b/r)/ln(b/a) (curved boundary)",
+      "parallel plate with uniform space charge V = V0 z/d + rho/(2 eps0) z (d - z)",
+      "rod with uniform heat source, T = 0 at x = 0 and convection at x = L: T = -q x^2/(2k) + C x"
+    ]
+  },
+  "input": {
+    "program": "cargo run --release -p df-fem --example fem_convergence -- paper/figures/data/fem_convergence.json",
+    "refinement": "uniform in every direction (h halved per level, aspect ratio kept)"
+  },
+  "metrics": [
+    "L2 error vs mesh size",
+    "observed convergence order between the two finest meshes"
+  ],
+  "acceptance": {
+    "observed_order_min": 1.8,
+    "rule": "p + 1 - 0.2 for P1 elements (L2), every case",
+    "origin": "standard a priori estimate"
+  },
+  "not_evaluated": [
+    "linear elasticity: the Euler-Bernoulli tip deflection is a beam approximation, not an exact 3D solution (unit test only)",
+    "transient heat (backward Euler, dt proportional to h^2; unit test only)"
+  ],
+  "status": "run"
+}

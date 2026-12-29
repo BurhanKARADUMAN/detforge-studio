@@ -5,10 +5,16 @@ mapping so the small CSV/README subset can be identified before download.
 """
 import re
 import sys
+from pathlib import Path
 
 
 def main() -> int:
-    path = "C:/Users/burha/detforge-agent/target/e73_search/uhh18553_landing.html"
+    root = Path(__file__).resolve().parents[2]
+    path = (
+        Path(sys.argv[1])
+        if len(sys.argv) > 1
+        else root / "target" / "e73_search" / "uhh18553_landing.html"
+    )
     with open(path, encoding="utf-8", errors="replace") as fh:
         t = fh.read()
     rows = re.findall(

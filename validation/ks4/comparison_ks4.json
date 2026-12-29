@@ -1,0 +1,136 @@
+{
+  "K1": {
+    "limit_max": 0.25,
+    "limit_median": 0.15,
+    "max_abs_rel_dev": 0.3012564811261848,
+    "median_abs_rel_dev": 0.20013020109724627,
+    "status": "FAIL"
+  },
+  "K2": {
+    "measured_order_fast_to_slow": [
+      "S2",
+      "S1",
+      "S3"
+    ],
+    "predicted_order_fast_to_slow": [
+      "S1",
+      "S2",
+      "S3"
+    ],
+    "status": "FAIL"
+  },
+  "K3": {
+    "limit_half_width": 0.2,
+    "min_covered_p95": 2,
+    "n_covered_p95": 3,
+    "p68_half_width_over_centre": {
+      "S1": 0.22121947919897364,
+      "S2": 0.21360638097883397,
+      "S3": 0.1767189220079295
+    },
+    "status": "FAIL"
+  },
+  "criteria": {
+    "K1": "uc LGSO noktasinda ortanca |merkez-olculen|/olculen <= yuzde 15 VE hicbiri yuzde 25'i asmaz",
+    "K2": "S1, S2, S3 merkezlerinin siralamasi olculen siralamayla ayni",
+    "K3": "yuzde 95 araliklari uc noktanin en az ikisini kapsar VE her noktada yuzde 68 araligin yari genisligi merkezin yuzde 20'sini asmaz",
+    "on_fail": "model, girdi, aralik ve olcut degistirilmez",
+    "overall": "K1, K2 ve K3 birlikte PASS ise PASS",
+    "this_step": "karsilastirma yapilmaz: MUHUR ACILMADI"
+  },
+  "not_predicted_not_compared": [
+    {
+      "id": "B1",
+      "measured_err_ps": 1,
+      "measured_ps": 145,
+      "reason": "Model Cherenkov fotonu uretmiyor. ArrivalMix.prompt_frac yalniz serbest bir kesirdir; Cherenkov verimi, tayfi ve yonu hesaplanmaz.",
+      "setup": "2 mm, BGO 2x2x3",
+      "status": "ÖNGÖRÜLMEDİ"
+    },
+    {
+      "id": "B2",
+      "measured_err_ps": 1,
+      "measured_ps": 168,
+      "reason": "Model Cherenkov fotonu uretmiyor. ArrivalMix.prompt_frac yalniz serbest bir kesirdir; Cherenkov verimi, tayfi ve yonu hesaplanmaz.",
+      "setup": "4 mm, BGO 2x2x3",
+      "status": "ÖNGÖRÜLMEDİ"
+    },
+    {
+      "id": "B3",
+      "measured_err_ps": 2,
+      "measured_ps": 252,
+      "reason": "Model Cherenkov fotonu uretmiyor. ArrivalMix.prompt_frac yalniz serbest bir kesirdir; Cherenkov verimi, tayfi ve yonu hesaplanmaz.",
+      "setup": "4 mm, BGO 3x3x20",
+      "status": "ÖNGÖRÜLMEDİ"
+    }
+  ],
+  "note": "Predictions, intervals, model and criteria unchanged. Deviations use the forecast centre.",
+  "overall": "FAIL",
+  "points": [
+    {
+      "device": "2mm",
+      "geom": "G2x2x3",
+      "id": "S1",
+      "in_p68": false,
+      "in_p95": true,
+      "measured_err_ps": 1,
+      "measured_ps": 73,
+      "p68": [
+        49.44721668130603,
+        72.01526557278888
+      ],
+      "p95": [
+        40.339638417464265,
+        86.15193326325245
+      ],
+      "pred_centre_ps": 51.00827687778851,
+      "rel_dev": -0.3012564811261848
+    },
+    {
+      "device": "4mm",
+      "geom": "G2x2x3",
+      "id": "S2",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_err_ps": 1,
+      "measured_ps": 67,
+      "p68": [
+        50.72036498003144,
+        73.61524224174802
+      ],
+      "p95": [
+        42.24696905270359,
+        86.58459196790335
+      ],
+      "pred_centre_ps": 53.5912765264845,
+      "rel_dev": -0.20013020109724627
+    },
+    {
+      "device": "4mm",
+      "geom": "G3x3x20",
+      "id": "S3",
+      "in_p68": true,
+      "in_p95": true,
+      "measured_err_ps": 1,
+      "measured_ps": 102,
+      "p68": [
+        87.89205367247553,
+        122.59017547950356
+      ],
+      "p95": [
+        76.22191483926939,
+        143.7631497942956
+      ],
+      "pred_centre_ps": 98.17319337617707,
+      "rel_dev": -0.03751771199826404
+    }
+  ],
+  "sha256": {
+    "KOR_SINAMA_2_MUHUR.json": "a6a2a47980ba8aa7cf8fd233c196896eef2c05c0a45b178baa752cb7177904e0",
+    "criteria_ks4.json": "ef01c0213879180481f01f6267320e7a51f210aa3d4ad2045b4541c38a104156",
+    "predictions_ks4.json": "d15798c6e97942bbd58902dbbd37cf14222f6c6b9c7b85016f4114bdac30e4ad"
+  },
+  "source": "IEEE TRPMS 2024, DOI 10.1109/trpms.2024.3518479, Tablo II, 48 V, 511 keV, FWHM",
+  "step": "2 (seal opened)",
+  "task": "KS.5"
+}

@@ -8,7 +8,7 @@ use crate::elasticity::{Elasticity, Material};
 use crate::electrostatics::{weighting_potential, Electrostatics, Field};
 use crate::heat::Heat;
 use crate::locate::PointLocator;
-use crate::mesh::{box_mesh, cylinder_mesh, read_msh4, tet_volume, Mesh, Quality};
+use crate::mesh::{box_mesh_with_pixel, cylinder_mesh, read_msh4, tet_volume, Mesh, Quality};
 use crate::sparse::{Pcg, SolveInfo};
 use df_schema::physics::{
     parse_tag, safe_relative_path, HeatBoundary, MeshConfig, PhysicsConfig, MESH_UNITS,
@@ -18,7 +18,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 /// Bump when solver or artifact semantics change (part of the `0_fem_*` cache keys).
-pub const FEM_MODEL_VERSION: u32 = 1;
+pub const FEM_MODEL_VERSION: u32 = 2;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RegionInfo {
@@ -122,7 +122,18 @@ fn tag_map<T: Clone>(m: &BTreeMap<String, T>) -> BTreeMap<u32, T> {
 /// the cache key (the Gmsh file content, empty for structured meshes).
 pub fn build_mesh(cfg: &PhysicsConfig, root: &Path) -> Result<(Mesh, Vec<u8>), String> {
     let (mut m, bytes) = match &cfg.mesh {
-        MeshConfig::Box { size_mm, cells } => (box_mesh(size_mm.map(|v| v * 1e-3), *cells), vec![]),
+        MeshConfig::Box {
+            size_mm,
+            cells,
+            pixel_anode_mm,
+        } => (
+            box_mesh_with_pixel(
+                size_mm.map(|v| v * 1e-3),
+                *cells,
+                pixel_anode_mm.map(|p| p.map(|v| v * 1e-3)),
+            ),
+            vec![],
+        ),
         MeshConfig::Cylinder {
             r_inner_mm,
             r_outer_mm,

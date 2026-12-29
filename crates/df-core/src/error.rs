@@ -20,6 +20,10 @@ pub enum ErrorKind {
     /// An external engine (Geant4, ngspice, FreeCAD, …) or a pipeline stage failed.
     Engine,
     Cancelled,
+    /// The network is unreachable or timed out; local work continues.
+    Offline,
+    /// A remote service refused because of too many requests; retry later.
+    RateLimited,
     /// A bug or unexpected server state.
     Internal,
     /// Untyped failure carried over from a `String` error.
@@ -35,6 +39,8 @@ impl ErrorKind {
             Self::Forbidden => "forbidden",
             Self::Engine => "engine",
             Self::Cancelled => "cancelled",
+            Self::Offline => "offline",
+            Self::RateLimited => "rate-limited",
             Self::Internal => "internal",
             Self::Failed => "failed",
         }
@@ -48,6 +54,8 @@ impl ErrorKind {
             Self::Cancelled => 409,
             Self::Invalid => 422,
             Self::Engine | Self::Failed => 422,
+            Self::Offline => 503,
+            Self::RateLimited => 429,
             Self::Internal => 500,
         }
     }
@@ -60,6 +68,8 @@ impl ErrorKind {
             404 => Self::NotFound,
             409 => Self::Cancelled,
             422 => Self::Invalid,
+            429 => Self::RateLimited,
+            503 => Self::Offline,
             500..=599 => Self::Internal,
             _ => Self::Failed,
         }
@@ -172,6 +182,8 @@ mod tests {
             ErrorKind::NotFound,
             ErrorKind::Forbidden,
             ErrorKind::Cancelled,
+            ErrorKind::Offline,
+            ErrorKind::RateLimited,
             ErrorKind::Internal,
         ] {
             assert_eq!(serde_json::to_value(k).unwrap(), k.as_str());

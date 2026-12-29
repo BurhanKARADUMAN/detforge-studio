@@ -1,5 +1,7 @@
 //! Local HTTP API + static workbench page. Binds to 127.0.0.1 only, no auth (local tool).
 mod benchboard;
+#[cfg(test)]
+mod first_ten_minutes_tests;
 mod jobs;
 mod memguard;
 #[cfg(test)]
@@ -7,17 +9,21 @@ mod smoke_tests;
 
 use df_analysis::script::{ScriptEnv, ScriptRequest};
 use df_analysis::ArchiveConfig;
+#[cfg(test)]
 use df_catalog::Catalog;
 use df_core::{error_body, DfError, ErrorKind};
 use df_orchestrator::{HardwareSummary, Orchestrator, RunHooks, RunOptions};
 use df_schema::{FidelityLevel, ProjectFile};
 use jobs::{JobConfig, JobManager, PayloadRunner, Runner, FEM_STAGES};
 use serde_json::{json, Value};
+use std::io::{BufRead, Read, Write};
+use std::net::{TcpListener, TcpStream};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicU64;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
-use tiny_http::{Header, Method, Response, Server};
+use std::time::{Duration, Instant};
+use tiny_http::{Header, Method};
 
 struct Reply {
     code: u16,
@@ -172,48 +178,51 @@ fn run_reply(method: &Method, path: &str, runs_dir: &Path) -> Option<Reply> {
             }
         }
         (Method::Get, "export.zip") => {
-            if let Err(e) = export::run_manifest(runs_dir, id) {
-                return Some(lookup_err(e));
-            }
+            let m = match export::run_manifest(runs_dir, id) {
+                Ok(m) => m,
+                Err(e) => return Some(lookup_err(e)),
+            };
             let n = EXPORT_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             let tmp = runs_dir.join(format!(".export-{id}-{}-{n}.zip", std::process::id()));
-            match export::export_run_zip(runs_dir, id, &tmp) {
-                Ok(_) => file_reply(tmp, "application/zip", true, Some(format!("{id}.zip"))),
+            match export::export_run_zip_with_manifest(runs_dir, &m, &tmp) {
+                Ok(()) => file_reply(tmp, "application/zip", true, Some(format!("{id}.zip"))),
                 Err(e) => er(500, e),
             }
         }
         // Run report (A7): built on demand, nothing is written into the run directory.
-        (Method::Get, "report") | (Method::Get, "report.md") | (Method::Get, "report.png") => {
-            match df_analysis::report::run_report(runs_dir, id) {
+        // Markdown/JSON endpoints skip PNG rasterization; PNG endpoint skips provenance/Markdown.
+        (Method::Get, "report") | (Method::Get, "report.md") => {
+            match df_analysis::report::run_report_summary(runs_dir, id) {
                 Ok(r) if action == "report" => jr(
                     200,
                     json!({
                         "run_id": id,
                         "provenance": r.provenance,
                         "markdown": r.markdown,
-                        "has_png": r.png.is_some(),
+                        "has_png": r.has_png,
                     }),
                 ),
-                Ok(r) if action == "report.md" => Reply {
+                Ok(r) => Reply {
                     code: 200,
                     ctype: "text/markdown; charset=utf-8",
                     body: r.markdown.into_bytes(),
                     file: None,
                     attachment: Some(format!("{id}-report.md")),
                 },
-                Ok(r) => match r.png {
-                    Some(png) => Reply {
-                        code: 200,
-                        ctype: "image/png",
-                        body: png,
-                        file: None,
-                        attachment: Some(format!("{id}-report.png")),
-                    },
-                    None => er(404, "this run has no plottable data"),
-                },
                 Err(e) => lookup_err(e),
             }
         }
+        (Method::Get, "report.png") => match df_analysis::report::run_report_png(runs_dir, id) {
+            Ok(Some(png)) => Reply {
+                code: 200,
+                ctype: "image/png",
+                body: png,
+                file: None,
+                attachment: Some(format!("{id}-report.png")),
+            },
+            Ok(None) => er(404, "this run has no plottable data"),
+            Err(e) => lookup_err(e),
+        },
         // Rust photopeak refit: works without the WSL Python/ROOT environment
         (Method::Get, "builtin/photopeak") => match export::run_manifest(runs_dir, id) {
             Ok(_) => match df_analysis::builtin::photopeak_for_run(&runs_dir.join(id)) {
@@ -307,7 +316,7 @@ fn ser<T: serde::Serialize>(r: Result<T, String>) -> Reply {
 }
 
 fn catalog_reply(root: &Path) -> Reply {
-    match Catalog::load_from_dir(&root.join("library")) {
+    match df_server::load_catalog_cached(root) {
         Ok(cat) => {
             let items: Vec<Value> = cat
                 .list()
@@ -361,7 +370,7 @@ fn post_reply(path: &str, query: &str, body: &str, root: &Path) -> Reply {
         Ok(p) => p,
         Err(r) => return r,
     };
-    let cat = match Catalog::load_from_dir(&root.join("library")) {
+    let cat = match df_server::load_catalog_cached(root) {
         Ok(c) => c,
         Err(e) => return er(500, e),
     };
@@ -377,6 +386,9 @@ fn post_reply(path: &str, query: &str, body: &str, root: &Path) -> Reply {
         Ok(o) => o,
         Err(e) => return er(400, e),
     };
+    if let Err(e) = df_server::bounds::check_project_fem_cells(&project, root) {
+        return er(400, e);
+    }
     let orch = Orchestrator::new(root.join("cache"), hardware(root));
     ser(orch.plan(&project, &cat, &opts))
 }
@@ -619,7 +631,7 @@ fn script_runner(root: PathBuf) -> PayloadRunner<ScriptJob> {
 }
 
 /// `POST /api/fem`: validates the project's `physics` block and queues the FEM stages alone.
-fn fem_submit(body: &str, jobs: &Queues) -> Reply {
+fn fem_submit(body: &str, root: &Path, jobs: &Queues) -> Reply {
     let Some(fem) = &jobs.fem else {
         return er(404, "FEM jobs are not enabled");
     };
@@ -637,6 +649,9 @@ fn fem_submit(body: &str, jobs: &Queues) -> Reply {
     };
     if !issues.is_empty() {
         return invalid(&issues);
+    }
+    if let Err(e) = df_server::bounds::check_project_fem_cells(&project, root) {
+        return er(400, e);
     }
     let key = serde_json::from_str::<Value>(body)
         .map(|v| {
@@ -656,6 +671,7 @@ fn fem_submit(body: &str, jobs: &Queues) -> Reply {
 /// FEM job runner: cached `0_fem_*` stages, result `{physics: PhysicsReport}`.
 fn fem_runner(root: PathBuf) -> jobs::PayloadRunner<FemJob> {
     Arc::new(move |job: &FemJob, hooks: &mut dyn RunHooks| {
+        df_server::bounds::check_project_fem_cells(&job.project, &root)?;
         let orch = Orchestrator::new(root.join("cache"), hardware(&root));
         let (_, report) = orch.run_fem(&job.project, hooks)?;
         Ok(json!({ "physics": report }))
@@ -665,7 +681,7 @@ fn fem_runner(root: PathBuf) -> jobs::PayloadRunner<FemJob> {
 /// `POST /api/sweep`: validates the request and queues it; progress and cancellation go
 /// through `/api/job/{id}` and `/api/job/{id}/cancel`. The finished job's `result` is the
 /// sweep report plus `run_id`.
-fn sweep_submit(body: &str, jobs: &Queues) -> Reply {
+fn sweep_submit(body: &str, root: &Path, jobs: &Queues) -> Reply {
     let Some(sweep) = &jobs.sweep else {
         return er(404, "sweep jobs are not enabled");
     };
@@ -673,6 +689,9 @@ fn sweep_submit(body: &str, jobs: &Queues) -> Reply {
         Ok(j) => j,
         Err(e) => return er(400, e),
     };
+    if let Err(e) = df_server::bounds::check_project_composite(&job.project, root) {
+        return er(400, e);
+    }
     let canon = serde_json::from_str::<Value>(body)
         .map(|v| v.to_string())
         .unwrap_or_default();
@@ -739,12 +758,17 @@ fn submit_reply(query: &str, body: &str, jobs: &JobManager, root: &Path) -> Repl
         Err(r) => return r,
     };
     // Catalog failure here is reported later by the worker; validate structure regardless.
-    let issues = match Catalog::load_from_dir(&root.join("library")) {
+    let issues = match df_server::load_catalog_cached(root) {
         Ok(cat) => cat.validate_project(&project).1,
         Err(_) => project.validate_issues().1,
     };
     if !issues.is_empty() {
         return invalid(&issues);
+    }
+    if let Err(e) = df_server::bounds::check_project_mca_bins(&project)
+        .and_then(|()| df_server::bounds::check_project_fem_cells(&project, root))
+    {
+        return er(400, e);
     }
     let opts = match parse_opts(query) {
         Ok(o) => o,
@@ -806,6 +830,12 @@ fn route(method: &Method, url: &str, body: &str, root: &Path, jobs: &Queues) -> 
     if let Some(r) = run_reply(method, path, &root.join("runs")) {
         return r;
     }
+    // One physical-range check for every numeric field of every POST body (AV.2).
+    if *method == Method::Post {
+        if let Err(e) = df_server::bounds::check_body(path, body.as_bytes()) {
+            return er(400, e);
+        }
+    }
     match (method, path) {
         (Method::Get, "/api/health") => jr(
             200,
@@ -823,8 +853,8 @@ fn route(method: &Method, url: &str, body: &str, root: &Path, jobs: &Queues) -> 
         (Method::Get, "/api/jobs") => jr(200, json!({ "jobs": jobs.list() })),
         (Method::Post, "/api/run") => submit_reply(query, body, &jobs.study, root),
         (Method::Post, "/api/analysis/run") => analysis_submit(body, root, jobs),
-        (Method::Post, "/api/fem") => fem_submit(body, jobs),
-        (Method::Post, "/api/sweep") if jobs.sweep.is_some() => sweep_submit(body, jobs),
+        (Method::Post, "/api/fem") => fem_submit(body, root, jobs),
+        (Method::Post, "/api/sweep") if jobs.sweep.is_some() => sweep_submit(body, root, jobs),
         (Method::Post, "/api/opt") if jobs.opt.is_some() => opt_submit(body, jobs),
         (Method::Post, "/api/optics") => {
             optics_api_reply(df_server::optics_api::handle_single(body))
@@ -868,7 +898,8 @@ fn orchestrator_runner(root: PathBuf, cache_dir: PathBuf, archive: ArchiveConfig
               opts: &RunOptions,
               on_stage: &mut dyn RunHooks|
               -> Result<Value, String> {
-            let cat = Catalog::load_from_dir(&root.join("library"))?;
+            df_server::bounds::check_project_fem_cells(project, &root)?;
+            let cat = df_server::load_catalog_cached(&root)?;
             let orch = Orchestrator::new(cache_dir.clone(), hardware(&root));
             let (report, data) = orch.run_detailed(project, &cat, opts, on_stage)?;
             let input = df_analysis::StudyRunInput {
@@ -899,6 +930,7 @@ fn main() {
     });
     let mut runs_max_gb: Option<f64> = None;
     let mut events_max_rows: Option<usize> = None;
+    let mut open = false;
     let mut i = 1;
     while i < args.len() {
         match args[i].as_str() {
@@ -910,6 +942,7 @@ fn main() {
                 events_max_rows = args.get(i + 1).and_then(|s| s.parse().ok());
                 i += 1;
             }
+            "--open" => open = true,
             "--port" => {
                 port = args.get(i + 1).and_then(|s| s.parse().ok()).unwrap_or(port);
                 i += 1;
@@ -925,10 +958,20 @@ fn main() {
         i += 1;
     }
     let addr = format!("127.0.0.1:{port}");
-    let server = Server::http(&addr).unwrap_or_else(|e| {
+    let url = format!("http://{addr}/");
+    let server = TcpListener::bind(&addr).unwrap_or_else(|e| {
+        // A second double-click on the launcher shows the running workbench instead of failing.
+        if open && e.kind() == std::io::ErrorKind::AddrInUse {
+            println!("Port {port} is already in use; opening {url}");
+            df_server::open_browser(&url);
+            std::process::exit(0)
+        }
         eprintln!("cannot bind {addr}: {e}");
         std::process::exit(1)
     });
+    if open {
+        df_server::open_browser(&url);
+    }
     // Isıt: ilk /api/state isteği soğuk-start maliyetini ödemesin (PERF.1).
     let warm_root = root.clone();
     std::thread::spawn(move || df_server::warm_state_cache(&warm_root));
@@ -998,51 +1041,290 @@ fn main() {
         "DetForge Studio server: http://{addr}  (root {})",
         root.display()
     );
-    for mut req in server.incoming_requests() {
-        let method = req.method().clone();
-        let url = req.url().to_string();
-        let header_value = |name: &'static str| {
-            req.headers()
-                .iter()
-                .find(|h| h.field.equiv(name))
-                .map(|h| h.value.as_str().to_string())
-        };
-        let path = url.split('?').next().unwrap_or("");
-        let guard = local_guard(
-            &method,
-            header_value("Host").as_deref(),
-            header_value("Origin").as_deref(),
-            port,
+    // Own accept loop (tiny_http's internal pool has no read timeout and can queue a fresh
+    // connection behind a task that is blocked on an idle socket). One short-lived thread per
+    // connection, at most MAX_CONN at a time; every read has a deadline, so empty or
+    // half-sent connections free their slot. CPU-heavy endpoints share HEAVY_SLOTS permits;
+    // other mutating POSTs are serialized by `gate.write`; GETs run concurrently.
+    let in_flight = std::sync::atomic::AtomicUsize::new(0);
+    let gate = Gate {
+        write: std::sync::Mutex::new(()),
+        heavy: Permits::new(HEAVY_SLOTS),
+    };
+    std::thread::scope(|scope| {
+        for conn in server.incoming() {
+            let Ok(mut stream) = conn else { continue };
+            if in_flight.load(Ordering::SeqCst) >= MAX_CONN {
+                let _ = stream.set_write_timeout(Some(Duration::from_secs(1)));
+                write_reply(&mut stream, er(503, "too many concurrent connections"));
+                continue;
+            }
+            in_flight.fetch_add(1, Ordering::SeqCst);
+            let (root, jobs, gate, in_flight) = (&root, &jobs, &gate, &in_flight);
+            scope.spawn(move || {
+                handle_conn(stream, port, root, jobs, gate);
+                in_flight.fetch_sub(1, Ordering::SeqCst);
+            });
+        }
+    });
+}
+
+const MAX_CONN: usize = 128;
+/// Longest a connection may take to deliver its request head and body.
+const READ_BUDGET: Duration = Duration::from_secs(20);
+const WRITE_TIMEOUT: Duration = Duration::from_secs(60);
+const MAX_HEAD_BYTES: u64 = 64 * 1024;
+/// CPU-heavy endpoints that may run at once.
+const HEAVY_SLOTS: usize = 2;
+
+/// Counting semaphore (std only).
+struct Permits {
+    free: std::sync::Mutex<usize>,
+    cv: std::sync::Condvar,
+}
+
+struct Permit<'a>(&'a Permits);
+
+impl Permits {
+    fn new(n: usize) -> Self {
+        Self {
+            free: std::sync::Mutex::new(n),
+            cv: std::sync::Condvar::new(),
+        }
+    }
+    fn acquire(&self) -> Permit<'_> {
+        let mut g = self.free.lock().unwrap_or_else(|e| e.into_inner());
+        while *g == 0 {
+            g = self.cv.wait(g).unwrap_or_else(|e| e.into_inner());
+        }
+        *g -= 1;
+        Permit(self)
+    }
+}
+
+impl Drop for Permit<'_> {
+    fn drop(&mut self) {
+        *self.0.free.lock().unwrap_or_else(|e| e.into_inner()) += 1;
+        self.0.cv.notify_one();
+    }
+}
+
+struct Gate {
+    write: std::sync::Mutex<()>,
+    heavy: Permits,
+}
+
+/// POST endpoints that run long CPU-bound computations.
+fn is_heavy(method: &Method, path: &str) -> bool {
+    *method == Method::Post
+        && matches!(
+            path,
+            "/api/chain/v1"
+                | "/api/assembly/check"
+                | "/api/assembly/enclosure-stl"
+                | "/api/coinc"
+                | "/api/coinc-vcd"
+                | "/api/field-sim"
+                | "/api/spice-chain"
+                | "/api/sweep-2d"
+                | "/api/calib-fit"
+                | "/api/calib-holdout"
+                | "/api/calib-lab-scan"
+                | "/api/comsol-batch"
+                | "/api/semi-mca"
+                | "/api/optics"
+                | "/api/daq"
+                | "/api/imaging"
+                | "/api/neutron"
+                | "/api/spectro"
+                | "/api/hardware-live"
+                | "/api/fem-compare-czt"
+                | "/api/fem-export-field"
+                | "/api/uncertainty-budget"
+                | "/api/resolution-budget"
+                | "/api/exp-compare"
+                | "/api/spectroscopy-analyze"
+                | "/api/pcb"
+                | "/api/pcb-doc/example"
+                | "/api/pcb-doc/convert"
+                | "/api/pcb-io/preflight"
+                | "/api/pcb-io/export"
+                | "/api/pcb-io/export-zip"
+                | "/api/pcb/sim/dc"
+                | "/api/pcb/sim/thermal"
+                | "/api/pcb/sim/power-tree"
+                | "/api/pcb/sim/detector"
+                | "/api/pcb/sim/advice"
         )
-        .and_then(|()| {
-            if requires_client_header(&method, path) && header_value("X-DetForge-Client").is_none()
-            {
+}
+
+/// Reader that enforces one overall deadline across all reads on the socket.
+struct DeadlineReader {
+    stream: TcpStream,
+    deadline: Instant,
+}
+
+impl Read for DeadlineReader {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let left = self.deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        self.stream.set_read_timeout(Some(left))?;
+        self.stream.read(buf)
+    }
+}
+
+struct Parsed {
+    method: Method,
+    url: String,
+    headers: Vec<(String, String)>,
+    body: Result<String, Reply>,
+}
+
+fn hdr<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {
+    headers
+        .iter()
+        .find(|(k, _)| k.eq_ignore_ascii_case(name))
+        .map(|(_, v)| v.as_str())
+}
+
+/// Reads one request. `Err(Some(reply))` is a ready error reply (malformed head, ...);
+/// `Err(None)` means the peer sent nothing usable / went away, so no reply is written.
+fn read_request(
+    stream: &TcpStream,
+    guard_ok: impl Fn(&Method, &str, &[(String, String)]) -> bool,
+) -> Result<Parsed, Option<Reply>> {
+    let reader = DeadlineReader {
+        stream: stream.try_clone().map_err(|_| None)?,
+        deadline: Instant::now() + READ_BUDGET,
+    };
+    let mut br = std::io::BufReader::new(reader);
+    let mut lines: Vec<String> = Vec::new();
+    {
+        let mut head = (&mut br).take(MAX_HEAD_BYTES);
+        let mut line = String::new();
+        loop {
+            line.clear();
+            match head.read_line(&mut line) {
+                Ok(0) => {
+                    return Err(if lines.is_empty() {
+                        None
+                    } else {
+                        Some(er(400, "incomplete request head"))
+                    })
+                }
+                Ok(_) => {}
+                Err(_) if lines.is_empty() => return Err(None),
+                Err(_) => return Err(Some(er(408, "request head not received in time"))),
+            }
+            if !line.ends_with('\n') {
+                return Err(Some(er(431, "request head too large or incomplete")));
+            }
+            let t = line.trim_end_matches(['\r', '\n']);
+            if t.is_empty() {
+                if lines.is_empty() {
+                    continue; // tolerate stray CRLF before the request line
+                }
+                break;
+            }
+            lines.push(t.to_string());
+        }
+    }
+    let mut parts = lines[0].split_whitespace();
+    let (Some(m), Some(url), Some(ver)) = (parts.next(), parts.next(), parts.next()) else {
+        return Err(Some(er(400, "malformed request line")));
+    };
+    if !ver.starts_with("HTTP/1.") {
+        return Err(Some(er(505, "unsupported HTTP version")));
+    }
+    let Ok(method) = m.parse::<Method>() else {
+        return Err(Some(er(400, "unknown method")));
+    };
+    let headers: Vec<(String, String)> = lines[1..]
+        .iter()
+        .filter_map(|l| l.split_once(':'))
+        .map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))
+        .collect();
+    let url = url.to_string();
+    let mut body = Ok(String::new());
+    // A body is read only for requests that pass the guards, so a refused request never waits.
+    if method == Method::Post && guard_ok(&method, &url, &headers) {
+        if hdr(&headers, "Transfer-Encoding").is_some() {
+            body = Err(er(501, "chunked request bodies are not supported"));
+        } else {
+            let len = hdr(&headers, "Content-Length")
+                .and_then(|v| v.parse::<u64>().ok())
+                .unwrap_or(0);
+            let mut limited = (&mut br).take(len.min(df_server::MAX_BODY_BYTES as u64 + 1));
+            body = match df_server::read_body_limited(&mut limited, df_server::MAX_BODY_BYTES) {
+                Ok(b) if (b.len() as u64) < len => {
+                    Err(er(400, "request body shorter than Content-Length"))
+                }
+                Ok(b) => Ok(b),
+                Err(df_server::BodyError::TooLarge) => Err(er(413, "request body too large")),
+                Err(df_server::BodyError::NotUtf8) => {
+                    Err(er(400, "request body must be valid UTF-8"))
+                }
+                Err(_) => Err(er(408, "request body not received in time")),
+            };
+        }
+    }
+    Ok(Parsed {
+        method,
+        url,
+        headers,
+        body,
+    })
+}
+
+fn handle_conn(stream: TcpStream, port: u16, root: &Path, jobs: &Queues, gate: &Gate) {
+    let _ = stream.set_nodelay(true);
+    let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
+    let check = |method: &Method, url: &str, headers: &[(String, String)]| -> Result<(), String> {
+        let path = url.split('?').next().unwrap_or("");
+        local_guard(method, hdr(headers, "Host"), hdr(headers, "Origin"), port).and_then(|()| {
+            if requires_client_header(method, path) && hdr(headers, "X-DetForge-Client").is_none() {
                 Err("this endpoint requires the X-DetForge-Client header".to_string())
             } else {
                 Ok(())
             }
-        });
-        let mut body = String::new();
-        let mut body_err = None;
-        if guard.is_ok() && method == Method::Post {
-            match df_server::read_body_limited(req.as_reader(), df_server::MAX_BODY_BYTES) {
-                Ok(b) => body = b,
-                Err(df_server::BodyError::TooLarge) => {
-                    body_err = Some(er(413, "request body too large"))
-                }
-                Err(_) => body_err = Some(er(400, "request body must be valid UTF-8")),
-            }
+        })
+    };
+    let parsed = match read_request(&stream, |m, u, h| check(m, u, h).is_ok()) {
+        Ok(p) => p,
+        Err(Some(r)) => {
+            let mut s = stream;
+            write_reply(&mut s, r);
+            return;
         }
-        let reply = match guard {
-            Err(e) => er(403, e),
-            Ok(()) if body_err.is_some() => body_err.unwrap_or_else(|| er(400, "bad request body")),
-            Ok(()) => catch_unwind(AssertUnwindSafe(|| {
-                route(&method, &url, &body, &root, &jobs)
-            }))
-            .unwrap_or_else(|_| er(500, "internal error (panic) while handling request")),
-        };
-        send(req, reply);
-    }
+        Err(None) => return,
+    };
+    let Parsed {
+        method,
+        url,
+        headers,
+        body,
+    } = parsed;
+    let path = url.split('?').next().unwrap_or("").to_string();
+    let reply = match (check(&method, &url, &headers), body) {
+        (Err(e), _) => er(403, e),
+        (Ok(()), Err(r)) => r,
+        (Ok(()), Ok(body)) => catch_unwind(AssertUnwindSafe(|| {
+            if is_heavy(&method, &path) {
+                let _p = gate.heavy.acquire();
+                route(&method, &url, &body, root, jobs)
+            } else if method == Method::Post {
+                let _g = gate.write.lock().unwrap_or_else(|e| e.into_inner());
+                route(&method, &url, &body, root, jobs)
+            } else {
+                route(&method, &url, &body, root, jobs)
+            }
+        }))
+        .unwrap_or_else(|_| er(500, "internal error (panic) while handling request")),
+    };
+    let mut s = stream;
+    write_reply(&mut s, reply);
 }
 
 /// Header values must be printable ASCII; run names on disk need not be (a non-ASCII run
@@ -1068,7 +1350,42 @@ fn make_header(name: &str, value: &str) -> Option<Header> {
     Header::from_bytes(name.as_bytes(), value.as_bytes()).ok()
 }
 
-fn send(req: tiny_http::Request, reply: Reply) {
+fn status_text(code: u16) -> &'static str {
+    match code {
+        200 => "OK",
+        202 => "Accepted",
+        400 => "Bad Request",
+        403 => "Forbidden",
+        404 => "Not Found",
+        405 => "Method Not Allowed",
+        408 => "Request Timeout",
+        409 => "Conflict",
+        413 => "Payload Too Large",
+        422 => "Unprocessable Entity",
+        429 => "Too Many Requests",
+        431 => "Request Header Fields Too Large",
+        500 => "Internal Server Error",
+        501 => "Not Implemented",
+        503 => "Service Unavailable",
+        505 => "HTTP Version Not Supported",
+        _ => "Status",
+    }
+}
+
+fn write_head(w: &mut impl Write, code: u16, len: u64, headers: &[Header]) -> std::io::Result<()> {
+    write!(
+        w,
+        "HTTP/1.1 {code} {}\r\nContent-Length: {len}\r\nConnection: close\r\n",
+        status_text(code)
+    )?;
+    for h in headers {
+        write!(w, "{}: {}\r\n", h.field, h.value)?;
+    }
+    w.write_all(b"\r\n")
+}
+
+/// Writes one reply and closes; errors (peer gone, write timeout) are ignored.
+fn write_reply(stream: &mut TcpStream, reply: Reply) {
     let mut headers: Vec<Header> = make_header("Content-Type", reply.ctype)
         .into_iter()
         .collect();
@@ -1078,20 +1395,19 @@ fn send(req: tiny_http::Request, reply: Reply) {
     }
     match reply.file {
         Some(fb) => {
-            match std::fs::File::open(&fb.path) {
-                Ok(f) => {
-                    let mut resp = Response::from_file(f).with_status_code(200);
-                    if let Some(h) = make_header("Content-Security-Policy", SANDBOX_CSP) {
-                        resp.add_header(h);
+            match std::fs::File::open(&fb.path).and_then(|f| f.metadata().map(|m| (f, m.len()))) {
+                Ok((mut f, len)) => {
+                    headers.extend(make_header("Content-Security-Policy", SANDBOX_CSP));
+                    if write_head(stream, 200, len, &headers).is_ok() {
+                        let _ = std::io::copy(&mut f, stream);
                     }
-                    for h in headers {
-                        resp.add_header(h);
-                    }
-                    let _ = req.respond(resp);
                 }
                 Err(e) => {
                     let r = er(500, format!("cannot open file: {e}"));
-                    let _ = req.respond(Response::from_data(r.body).with_status_code(500));
+                    let h: Vec<Header> = make_header("Content-Type", r.ctype).into_iter().collect();
+                    if write_head(stream, 500, r.body.len() as u64, &h).is_ok() {
+                        let _ = stream.write_all(&r.body);
+                    }
                 }
             }
             if fb.delete_after {
@@ -1099,13 +1415,13 @@ fn send(req: tiny_http::Request, reply: Reply) {
             }
         }
         None => {
-            let mut resp = Response::from_data(reply.body).with_status_code(reply.code);
-            for h in headers {
-                resp.add_header(h);
+            if write_head(stream, reply.code, reply.body.len() as u64, &headers).is_ok() {
+                let _ = stream.write_all(&reply.body);
             }
-            let _ = req.respond(resp);
         }
     }
+    let _ = stream.flush();
+    let _ = stream.shutdown(std::net::Shutdown::Write);
 }
 
 #[cfg(test)]
@@ -1382,15 +1698,26 @@ mod tests {
         let s = route(&Method::Get, "/api/state", "", &root(), &j);
         assert_eq!(s.code, 200);
         assert!(body_json(&s)["default_project"].is_object());
+        // loading a project rewrites the recent list: use a throw-away root, not the repository
+        let tmp = std::env::temp_dir().join(format!("df_server_load_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        std::fs::create_dir_all(tmp.join("examples")).unwrap();
+        std::fs::write(
+            tmp.join("examples/lyso_sipm_tia.dfproj.json"),
+            example_text(),
+        )
+        .unwrap();
         let lp = route(
             &Method::Post,
             "/api/load-project",
             r#"{"path":"examples/lyso_sipm_tia.dfproj.json"}"#,
-            &root(),
+            &tmp,
             &j,
         );
         assert_eq!(lp.code, 200);
         assert!(body_json(&lp)["project"].is_object());
+        assert!(tmp.join("library/user_projects/.recent.json").is_file());
+        let _ = std::fs::remove_dir_all(&tmp);
         assert_eq!(
             route(
                 &Method::Post,
@@ -1796,7 +2123,25 @@ mod tests {
     /// cached FEM stages and returns the physics report (real runner, temporary root).
     #[test]
     fn fem_job_runs_the_physics_block() {
+        fn copy_library_tree(src: &Path, dst: &Path) {
+            std::fs::create_dir_all(dst).unwrap();
+            for entry in std::fs::read_dir(src).unwrap().flatten() {
+                let name = entry.file_name();
+                if name.to_string_lossy().starts_with("user") {
+                    continue;
+                }
+                let from = entry.path();
+                let to = dst.join(&name);
+                if from.is_dir() {
+                    copy_library_tree(&from, &to);
+                } else if from.is_file() {
+                    std::fs::copy(&from, &to).unwrap();
+                }
+            }
+        }
+
         let troot = std::env::temp_dir().join("df_server_fem_job_test");
+        df_server::invalidate_catalog_cache_for(&troot);
         let _ = std::fs::remove_dir_all(&troot);
         std::fs::create_dir_all(&troot).unwrap();
         let ids = Arc::new(AtomicU64::new(1));
@@ -1846,6 +2191,73 @@ mod tests {
         let ph = &snap["result"]["physics"];
         assert_eq!(ph["electrostatics"]["field"]["readout"], 6);
         assert!(ph["heat"]["temperature_k"].as_array().unwrap().is_empty());
+
+        // Oversized Gmsh mesh on POST /api/fem (no catalog required) and POST /api/run (with
+        // catalog present) is rejected up front with 400 and never enters the job queue.
+        std::fs::create_dir_all(troot.join("meshes")).unwrap();
+        let huge_msh = format!(
+            "$MeshFormat\n4.1 0 8\n$EndMeshFormat\n$Nodes\n1 {} 1 {}\n$EndNodes\n",
+            df_server::bounds::MAX_FEM_MESH_NODES + 1,
+            df_server::bounds::MAX_FEM_MESH_NODES + 1
+        );
+        std::fs::write(troot.join("meshes/huge.msh"), huge_msh).unwrap();
+        let mut gmsh_proj = proj.clone();
+        gmsh_proj["physics"]["mesh"] =
+            json!({"kind": "gmsh", "path": "meshes/huge.msh", "unit": "mm"});
+        let gmsh_body = gmsh_proj.to_string();
+
+        let fem_rej = post(&gmsh_body);
+        assert_eq!(
+            fem_rej.code,
+            400,
+            "{}",
+            String::from_utf8_lossy(&fem_rej.body)
+        );
+        let fem_msg = String::from_utf8_lossy(&fem_rej.body);
+        assert!(
+            fem_msg.contains("EN:")
+                && fem_msg.contains("TR:")
+                && fem_msg.contains(&df_server::bounds::MAX_FEM_MESH_NODES.to_string()),
+            "{fem_msg}"
+        );
+
+        copy_library_tree(&root().join("library"), &troot.join("library"));
+        df_server::invalidate_catalog_cache_for(&troot);
+        let plan_rej = route(&Method::Post, "/api/plan?lod=0", &gmsh_body, &troot, &q);
+        assert_eq!(
+            plan_rej.code,
+            400,
+            "{}",
+            String::from_utf8_lossy(&plan_rej.body)
+        );
+        let plan_msg = String::from_utf8_lossy(&plan_rej.body);
+        assert!(
+            plan_msg.contains("EN:")
+                && plan_msg.contains("TR:")
+                && plan_msg.contains(&df_server::bounds::MAX_FEM_MESH_NODES.to_string()),
+            "{plan_msg}"
+        );
+
+        let run_rej = route(&Method::Post, "/api/run?lod=0", &gmsh_body, &troot, &q);
+        assert_eq!(
+            run_rej.code,
+            400,
+            "{}",
+            String::from_utf8_lossy(&run_rej.body)
+        );
+        let run_msg = String::from_utf8_lossy(&run_rej.body);
+        assert!(
+            run_msg.contains("EN:")
+                && run_msg.contains("TR:")
+                && run_msg.contains(&df_server::bounds::MAX_FEM_MESH_NODES.to_string()),
+            "{run_msg}"
+        );
+        assert!(
+            q.study.list().is_empty(),
+            "oversized Gmsh study must not be queued"
+        );
+
+        df_server::invalidate_catalog_cache_for(&troot);
         let _ = std::fs::remove_dir_all(&troot);
     }
 
@@ -2041,5 +2453,206 @@ mod tests {
         assert_eq!(cancel.code, 200);
         let s = wait_job(&q, hid, "cancelled");
         assert!(s["result"].is_null(), "{s}");
+    }
+
+    /// This crate's Ishigami variant is `sin x1 + A·sin²x2 + B·x1³·sin x3` (not the
+    /// textbook `B·x3⁴·sin x1`), so with A = 7, B = 0.1: V1 = 1/2, V2 = 49/8,
+    /// V13 = 0.01·π⁶/14, S1 = [0.0684, 0.8377, 0]. The gap between S1 and the deprecated
+    /// frozen-mean residual ratio is 0.7693 / 0.6754 / 0.9061, so the fixed 0.5
+    /// separation in `opt_endpoint_uq_ishigami_matches_analytic_sobol` is reachable
+    /// (DZ.GD.4: the textbook-value finding does not apply here).
+    #[test]
+    fn ishigami_sobol_vs_mean_fix_gap_is_analytic() {
+        let e = df_opt::ishigami_variance(7.0, 0.1).unwrap();
+        // independent closed form, not read back from the library
+        let v1 = 0.5;
+        let v2 = 49.0 / 8.0;
+        let v13 = 0.01 * std::f64::consts::PI.powi(6) / 14.0;
+        let v = v1 + v2 + v13;
+        assert!((e.total - v).abs() < 1e-12, "V={}", e.total);
+        let residual = [
+            e.v2 / e.total,
+            (e.v1 + e.v13) / e.total,
+            (e.v1 + e.v2) / e.total,
+        ];
+        let want_s1 = [v1 / v, v2 / v, 0.0];
+        let want_res = [v2 / v, (v1 + v13) / v, (v1 + v2) / v];
+        let want_gap = [0.769334, 0.675412, 0.906078];
+        for i in 0..3 {
+            assert!(
+                (e.s_first[i] - want_s1[i]).abs() < 1e-3,
+                "S1[{i}]={}",
+                e.s_first[i]
+            );
+            assert!(
+                (residual[i] - want_res[i]).abs() < 1e-3,
+                "res[{i}]={}",
+                residual[i]
+            );
+            let gap = (e.s_first[i] - residual[i]).abs();
+            assert!((gap - want_gap[i]).abs() < 1e-3, "gap[{i}]={gap}");
+            // 0.5 separation holds even with the 2 x 0.02 endpoint tolerance
+            assert!(gap - 0.04 > 0.5, "gap[{i}]={gap}");
+        }
+    }
+
+    /// End-to-end `/api/opt` → `/api/job/{id}` verification of `uq` mode against
+    /// analytical Ishigami Sobol indices (`df_opt::ishigami_variance(7.0, 0.1)`),
+    /// deprecated `mean_fix_ratio` separation, and correlation / non-pow2 warnings.
+    #[test]
+    fn opt_endpoint_uq_ishigami_matches_analytic_sobol() {
+        let q = opt_queue();
+        let r = root();
+        let exact = df_opt::ishigami_variance(7.0, 0.1).unwrap();
+        let poll_done = |id: u64| -> Value {
+            let t0 = Instant::now();
+            loop {
+                let resp = route(&Method::Get, &format!("/api/job/{id}"), "", &r, &q);
+                assert_eq!(resp.code, 200, "{}", String::from_utf8_lossy(&resp.body));
+                let body = body_json(&resp);
+                if body["status"] == "done" {
+                    return body;
+                }
+                assert_ne!(body["status"], "error", "job failed: {body}");
+                assert!(t0.elapsed() < Duration::from_secs(10), "timeout: {body}");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        };
+
+        // 1. Power-of-two Sobol sampling over POST /api/opt -> GET /api/job/{id}
+        let req_body =
+            r#"{"mode":"uq","benchmark":"ishigami","seed":7,"n_samples":8192,"sampling":"sobol"}"#;
+        let sub = route(&Method::Post, "/api/opt", req_body, &r, &q);
+        assert_eq!(sub.code, 202, "{}", String::from_utf8_lossy(&sub.body));
+        let id = body_json(&sub)["job_id"].as_u64().unwrap();
+        let done = poll_done(id);
+        let res = &done["result"];
+
+        assert_eq!(res["mode"], "uq");
+        assert_eq!(res["benchmark"], "ishigami");
+        assert_eq!(res["sobol_estimator"], "saltelli_jansen");
+        assert!(res["warnings"].as_array().unwrap().is_empty());
+
+        let mean = res["mean"].as_f64().unwrap();
+        let std = res["std"].as_f64().unwrap();
+        assert!((mean - 3.5).abs() < 0.05, "mean={mean}");
+        assert!(
+            (std - exact.total.sqrt()).abs() < 0.05,
+            "std={std} vs {}",
+            exact.total.sqrt()
+        );
+
+        let s1: Vec<f64> = res["sobol_first"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_f64().unwrap())
+            .collect();
+        let st: Vec<f64> = res["sobol_total"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| x.as_f64().unwrap())
+            .collect();
+        for i in 0..3 {
+            assert!(
+                (s1[i] - exact.s_first[i]).abs() < 0.02,
+                "endpoint S_1[{i}]={} vs {}",
+                s1[i],
+                exact.s_first[i]
+            );
+            assert!(
+                (st[i] - exact.s_total[i]).abs() < 0.02,
+                "endpoint S_T[{i}]={} vs {}",
+                st[i],
+                exact.s_total[i]
+            );
+        }
+
+        // Legacy frozen-mean ratio is explicitly named `mean_fix_ratio` and marked deprecated.
+        let mfr = &res["mean_fix_ratio"];
+        assert_eq!(mfr["deprecated"], json!(true));
+        assert!(mfr["deprecation_note"]
+            .as_str()
+            .unwrap()
+            .to_ascii_lowercase()
+            .contains("deprecated"));
+        let expected_residual = [
+            exact.v2 / exact.total,
+            (exact.v1 + exact.v13) / exact.total,
+            (exact.v1 + exact.v2) / exact.total,
+        ];
+        for (i, &exp) in expected_residual.iter().enumerate() {
+            let got = mfr["residual_var_ratio"][i].as_f64().unwrap();
+            assert!((got - exp).abs() < 0.02, "mfr[{i}]={got} vs {exp}");
+            // Analytic S_1 / residual-ratio gap for this crate's Ishigami variant
+            // (B·x1³·sin x3) is 0.7693 / 0.6754 / 0.9061, so the fixed 0.5 separation
+            // is reachable even with both 0.02 endpoint tolerances
+            // (see `ishigami_sobol_vs_mean_fix_gap_is_analytic`).
+            let gap = (exact.s_first[i] - exp).abs();
+            assert!(
+                gap - 0.04 > 0.5,
+                "analytic gap[{i}]={gap} cannot satisfy 0.5"
+            );
+            assert!(
+                (s1[i] - got).abs() > 0.5,
+                "endpoint sobol_first[{i}]={} must not match deprecated mean_fix_ratio {got}",
+                s1[i]
+            );
+        }
+
+        // 2. Non-power-of-two Sobol and correlated inputs emit explicit warnings over HTTP.
+        let sub_np2 = route(
+            &Method::Post,
+            "/api/opt",
+            r#"{"mode":"uq","benchmark":"ishigami","seed":7,"n_samples":500,"sampling":"sobol"}"#,
+            &r,
+            &q,
+        );
+        assert_eq!(sub_np2.code, 202);
+        let done_np2 = poll_done(body_json(&sub_np2)["job_id"].as_u64().unwrap());
+        assert!(done_np2["result"]["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|w| w.as_str())
+            .any(|w| w.contains("power of two")));
+
+        let sub_corr = route(
+            &Method::Post,
+            "/api/opt",
+            r#"{"mode":"uq","benchmark":"ishigami","seed":7,"n_samples":256,"rho":0.5}"#,
+            &r,
+            &q,
+        );
+        assert_eq!(sub_corr.code, 202);
+        let done_corr = poll_done(body_json(&sub_corr)["job_id"].as_u64().unwrap());
+        assert!(done_corr["result"]["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|w| w.as_str())
+            .any(|w| w.contains("rho") && w.contains("independent")));
+    }
+
+    #[test]
+    fn heavy_pcb_endpoints_do_not_hold_write_gate_against_parts_terms() {
+        for p in [
+            "/api/pcb",
+            "/api/pcb-doc/example",
+            "/api/pcb-doc/convert",
+            "/api/pcb-io/preflight",
+            "/api/pcb-io/export",
+            "/api/pcb-io/export-zip",
+            "/api/pcb/sim/dc",
+            "/api/pcb/sim/thermal",
+            "/api/pcb/sim/power-tree",
+            "/api/pcb/sim/detector",
+            "/api/pcb/sim/advice",
+        ] {
+            assert!(is_heavy(&Method::Post, p), "{p} should use heavy permits");
+        }
+        assert!(!is_heavy(&Method::Post, "/api/parts/terms"));
+        assert!(!is_heavy(&Method::Get, "/api/pcb-doc/example"));
     }
 }

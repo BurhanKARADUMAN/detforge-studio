@@ -8,5 +8,8 @@ repository.workspace = true
 description = "External engine discovery and bridges for CERN ROOT, COMSOL batch jobs, and 3D semiconductor MCA runs."
 
 [dependencies]
+df-core = { path = "../df-core" }
+df-engine-lod0 = { path = "../df-engine-lod0" }
+df-fem = { path = "../df-fem" }
 serde.workspace = true
 serde_json.workspace = true

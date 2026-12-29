@@ -1,0 +1,34 @@
+{
+  "limits": {
+    "lce": 0.01,
+    "transit": 0.02
+  },
+  "rows": {
+    "KS1G20": {
+      "own_tracer_lce_max_rel_dev": 0.007462595419847506,
+      "own_tracer_transit_max_rel_dev": 0.010307518034954777,
+      "tm12_table_max_abs_diff": 5.551115123125783e-17
+    },
+    "KS1G3": {
+      "own_tracer_lce_max_rel_dev": 0.0026343690848655843,
+      "own_tracer_transit_max_rel_dev": 0.00593269733974533,
+      "tm12_table_max_abs_diff": 1.1102230246251565e-16
+    },
+    "KS4G20_4mm": {
+      "own_tracer_lce_max_rel_dev": 0.009526805940095695,
+      "own_tracer_transit_max_rel_dev": 0.013494461642463151,
+      "tm12_table_max_abs_diff": 1.1102230246251565e-16
+    },
+    "KS4G3_2mm": {
+      "own_tracer_lce_max_rel_dev": 0.006168845174927662,
+      "own_tracer_transit_max_rel_dev": 0.014124337523216401,
+      "tm12_table_max_abs_diff": 0.0
+    },
+    "KS4G3_4mm": {
+      "own_tracer_lce_max_rel_dev": 0.003512160228898553,
+      "own_tracer_transit_max_rel_dev": 0.006923413736912409,
+      "tm12_table_max_abs_diff": 0.0
+    }
+  },
+  "task": "TM.16"
+}

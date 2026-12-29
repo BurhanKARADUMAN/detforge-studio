@@ -15,7 +15,6 @@ fn material(name: &str) -> TomographyMaterial {
 }
 
 #[test]
-#[ignore = "requires local validation/calibration datasets excluded from public release"]
 fn highland_matches_geant4() {
     let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../validation/benchmarks/n_highland_mcs_g4/g4_runs.json");
@@ -90,7 +89,6 @@ fn highland_matches_geant4() {
 /// Benchmark n rerun r2 (; plan in benchmark.json `rerun_r2`, written before the run): the
 /// option that integrates the momentum loss, same 60 Geant4 points, acceptance unchanged.
 #[test]
-#[ignore = "requires local validation/calibration datasets excluded from public release"]
 fn highland_with_momentum_loss_rerun_r2() {
     let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../validation/benchmarks/n_highland_mcs_g4/g4_runs.json");
@@ -140,7 +138,6 @@ fn highland_with_momentum_loss_rerun_r2() {
 /// Z-dependent Gaussian-core width with continuous energy loss against the exact same 60 Geant4
 /// points and unchanged +/-11% acceptance criterion -> 0/60 failures.
 #[test]
-#[ignore = "requires local validation/calibration datasets excluded from public release"]
 fn moliere_bethe_with_loss_rerun_r3_passes_all_60() {
     let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../validation/benchmarks/n_highland_mcs_g4/g4_runs.json");

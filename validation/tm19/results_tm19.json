@@ -1,0 +1,739 @@
+{
+  "bgo_horizon_ns": 30.0,
+  "checks": {
+    "all_ok": true,
+    "custom_chain_matches_library_max_diff_ns": 3.552713678800501e-15,
+    "photon_conservation_all_ok": true
+  },
+  "cherenkov_physics": {
+    "bgo_511kev_k_shell": {
+      "active_track_mm": 0.3143043250853271,
+      "electron_energy_kev": 420.474,
+      "initial_beta": 0.8360899562948748,
+      "lambda_range_nm": [
+        310.0,
+        700.0
+      ],
+      "mean_cos_theta_c": 0.6151649205706566,
+      "mean_photons_310_700": 14.876881895566568,
+      "mean_photons_310_850_info": 16.798847912092846,
+      "mean_wavelength_nm": 448.11752467834566,
+      "provenance": "Bi4Ge3O12 rho=7.13 g/cm^3 (Luxium/NIST SRD 126); ICRU 37 Bragg I; Bi K-edge 90.526 keV; single-pole Sellmeier grounded in n(480)=2.15 and Williams et al. 1996 Appl. Opt. 35 3562-9 (cited via DOI 10.1088/1361-6560/ab63b4)",
+      "weighted_pde_cherenkov_nuv_mt": 0.46543778725125606,
+      "weighted_pde_scintillation_nuv_mt": 0.48607414706373014
+    },
+    "lyso_511kev_k_shell_info": {
+      "active_track_mm_390_750": 0.3078851596306293,
+      "electron_energy_kev": 447.686,
+      "initial_beta": 0.8461021824416479,
+      "mean_photons_310_700": 11.33451487615967,
+      "mean_photons_390_750": 7.610424462885962,
+      "provenance": "Lu1.8Y0.2SiO5 rho=7.10 g/cm^3 (xcom_lyso.json); ICRU 37 Bragg I; Lu K-edge 63.314 keV; single-pole Sellmeier grounded in n(420)=1.82 (Gundacker et al. 2020 DOI 10.1088/1361-6560/ab63b4)"
+    }
+  },
+  "cherenkov_tracks_per_grid_point": 250,
+  "conditions": {
+    "ks4_locked_optics_cherenkov": {
+      "cherenkov_enabled": true,
+      "crosstalk_lambda": 0.0,
+      "p_ct": 0.0,
+      "points": [
+        {
+          "cherenkov_edge_lost_frac": 0.0,
+          "cherenkov_mean_transit_ps": 195.11079525543852,
+          "cherenkov_optical_lce": 0.7076701079092501,
+          "cherenkov_photons_traced": 201494,
+          "ctr_fwhm_direct_ps": 92.29301789696422,
+          "ctr_gauss_fit_ps": 105.09018335164717,
+          "ctr_sd_ps": 152.15306246740536,
+          "device": "2mm",
+          "geom": "G2x2x3",
+          "id": "B1",
+          "mean_cherenkov_pe": 4.9235,
+          "mean_scint_pe": 1894.8810833333334,
+          "measured_err_ps": 1.0,
+          "measured_ps": 145.0,
+          "optics_key": "BGO_G2x2x3_locked_full",
+          "rel_dev_direct": -0.3634964282967985,
+          "rel_dev_gauss_fit": -0.27524011481622646,
+          "rel_dev_sd": 0.049331465292450805,
+          "scint_edge_lost_frac": 0.0,
+          "scint_lce": 0.7126388888888888,
+          "scint_mean_transit_ps": 151.37034138141533,
+          "setup": "2 mm, BGO 2x2x3",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 0.006083333333333333
+        },
+        {
+          "cherenkov_edge_lost_frac": 0.0,
+          "cherenkov_mean_transit_ps": 195.11079525543852,
+          "cherenkov_optical_lce": 0.7076701079092501,
+          "cherenkov_photons_traced": 201494,
+          "ctr_fwhm_direct_ps": 102.856992590676,
+          "ctr_gauss_fit_ps": 113.97761237112515,
+          "ctr_sd_ps": 156.5512885021317,
+          "device": "4mm",
+          "geom": "G2x2x3",
+          "id": "B2",
+          "mean_cherenkov_pe": 4.894833333333334,
+          "mean_scint_pe": 1894.40225,
+          "measured_err_ps": 1.0,
+          "measured_ps": 168.0,
+          "optics_key": "BGO_G2x2x3_locked_full",
+          "rel_dev_direct": -0.38775599648407144,
+          "rel_dev_gauss_fit": -0.32156183112425507,
+          "rel_dev_sd": -0.068147092249216,
+          "scint_edge_lost_frac": 0.0,
+          "scint_lce": 0.7126388888888888,
+          "scint_mean_transit_ps": 151.37034138141533,
+          "setup": "4 mm, BGO 2x2x3",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 0.006416666666666667
+        },
+        {
+          "cherenkov_edge_lost_frac": 0.0,
+          "cherenkov_mean_transit_ps": 522.9271157632328,
+          "cherenkov_optical_lce": 0.5438471130479889,
+          "cherenkov_photons_traced": 669348,
+          "ctr_fwhm_direct_ps": 211.14374385942477,
+          "ctr_gauss_fit_ps": 247.84959892501465,
+          "ctr_sd_ps": 367.2300696291473,
+          "device": "4mm",
+          "geom": "G3x3x20",
+          "id": "B3",
+          "mean_cherenkov_pe": 3.770166666666667,
+          "mean_scint_pe": 1463.9486666666667,
+          "measured_err_ps": 2.0,
+          "measured_ps": 252.0,
+          "optics_key": "BGO_G3x3x20_locked_full",
+          "rel_dev_direct": -0.16212800055783816,
+          "rel_dev_gauss_fit": -0.016469845535656114,
+          "rel_dev_sd": 0.45726218106804484,
+          "scint_edge_lost_frac": 0.0,
+          "scint_lce": 0.5462055555555556,
+          "scint_mean_transit_ps": 412.26646135219283,
+          "setup": "4 mm, BGO 3x3x20",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 0.0215
+        }
+      ],
+      "verdict_direct_fwhm": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 0.38775599648407144,
+          "median_abs_rel_dev": 0.3634964282967985,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "status": "PASS"
+        },
+        "overall": "FAIL"
+      },
+      "verdict_gauss_fit": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 0.32156183112425507,
+          "median_abs_rel_dev": 0.27524011481622646,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "status": "PASS"
+        },
+        "overall": "FAIL"
+      },
+      "verdict_sd": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 0.45726218106804484,
+          "median_abs_rel_dev": 0.068147092249216,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "status": "PASS"
+        },
+        "overall": "FAIL"
+      }
+    },
+    "ks4_published_cherenkov_ct": {
+      "cherenkov_enabled": true,
+      "crosstalk_lambda": 0.4119234181692109,
+      "p_ct": 0.337625,
+      "points": [
+        {
+          "cherenkov_edge_lost_frac": 0.054025088476580246,
+          "cherenkov_mean_transit_ps": 287.37659265742695,
+          "cherenkov_optical_lce": 0.26729728215948984,
+          "cherenkov_photons_traced": 200379,
+          "ctr_fwhm_direct_ps": 102.87084919174522,
+          "ctr_gauss_fit_ps": 114.03096550387073,
+          "ctr_sd_ps": 486.3065170449124,
+          "device": "2mm",
+          "geom": "G2x2x3",
+          "id": "B1",
+          "mean_cherenkov_pe": 1.8489166666666668,
+          "mean_scint_pe": 738.966,
+          "measured_err_ps": 1.0,
+          "measured_ps": 145.0,
+          "optics_key": "BGO_G2x2x3_pub_2mm",
+          "rel_dev_direct": -0.2905458676431364,
+          "rel_dev_gauss_fit": -0.21357954824916736,
+          "rel_dev_sd": 2.3538380485856027,
+          "scint_edge_lost_frac": 0.05555092592592593,
+          "scint_lce": 0.2780972222222222,
+          "scint_mean_transit_ps": 214.94903270874573,
+          "setup": "2 mm, BGO 2x2x3",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 0.152
+        },
+        {
+          "cherenkov_edge_lost_frac": 0.0,
+          "cherenkov_mean_transit_ps": 329.8570260665205,
+          "cherenkov_optical_lce": 0.3216547602999296,
+          "cherenkov_photons_traced": 200939,
+          "ctr_fwhm_direct_ps": 108.1564323259923,
+          "ctr_gauss_fit_ps": 116.09638597544485,
+          "ctr_sd_ps": 355.05461484851804,
+          "device": "4mm",
+          "geom": "G2x2x3",
+          "id": "B2",
+          "mean_cherenkov_pe": 2.191666666666667,
+          "mean_scint_pe": 890.7791666666667,
+          "measured_err_ps": 1.0,
+          "measured_ps": 168.0,
+          "optics_key": "BGO_G2x2x3_pub_4mm",
+          "rel_dev_direct": -0.3562117123452839,
+          "rel_dev_gauss_fit": -0.30895008347949493,
+          "rel_dev_sd": 1.113420326479274,
+          "scint_edge_lost_frac": 0.0,
+          "scint_lce": 0.3353842592592593,
+          "scint_mean_transit_ps": 239.97177748579125,
+          "setup": "4 mm, BGO 2x2x3",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 0.11125
+        },
+        {
+          "cherenkov_edge_lost_frac": 0.002480969035520129,
+          "cherenkov_mean_transit_ps": 537.9096914461472,
+          "cherenkov_optical_lce": 0.27505797679131405,
+          "cherenkov_photons_traced": 669828,
+          "ctr_fwhm_direct_ps": 224.05763851138948,
+          "ctr_gauss_fit_ps": 286.5022973243147,
+          "ctr_sd_ps": 616.1880452938624,
+          "device": "4mm",
+          "geom": "G3x3x20",
+          "id": "B3",
+          "mean_cherenkov_pe": 1.8904166666666666,
+          "mean_scint_pe": 758.0988333333333,
+          "measured_err_ps": 2.0,
+          "measured_ps": 252.0,
+          "optics_key": "BGO_G3x3x20_pub_4mm",
+          "rel_dev_direct": -0.11088238685956553,
+          "rel_dev_gauss_fit": 0.13691387827109014,
+          "rel_dev_sd": 1.4451906559280254,
+          "scint_edge_lost_frac": 0.002586111111111111,
+          "scint_lce": 0.2851958333333333,
+          "scint_mean_transit_ps": 423.6621226222907,
+          "setup": "4 mm, BGO 3x3x20",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 0.14883333333333335
+        }
+      ],
+      "verdict_direct_fwhm": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 0.3562117123452839,
+          "median_abs_rel_dev": 0.2905458676431364,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "status": "PASS"
+        },
+        "overall": "FAIL"
+      },
+      "verdict_gauss_fit": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 0.30895008347949493,
+          "median_abs_rel_dev": 0.21357954824916736,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "status": "PASS"
+        },
+        "overall": "FAIL"
+      },
+      "verdict_sd": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 2.3538380485856027,
+          "median_abs_rel_dev": 1.4451906559280254,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B2",
+            "B1",
+            "B3"
+          ],
+          "status": "FAIL"
+        },
+        "overall": "FAIL"
+      }
+    },
+    "ks4_published_cherenkov_no_ct": {
+      "cherenkov_enabled": true,
+      "crosstalk_lambda": 0.0,
+      "p_ct": 0.0,
+      "points": [
+        {
+          "cherenkov_edge_lost_frac": 0.054025088476580246,
+          "cherenkov_mean_transit_ps": 287.37659265742695,
+          "cherenkov_optical_lce": 0.26729728215948984,
+          "cherenkov_photons_traced": 200379,
+          "ctr_fwhm_direct_ps": 96.8014455858067,
+          "ctr_gauss_fit_ps": 106.056714200603,
+          "ctr_sd_ps": 486.32789801224095,
+          "device": "2mm",
+          "geom": "G2x2x3",
+          "id": "B1",
+          "mean_cherenkov_pe": 1.8489166666666668,
+          "mean_scint_pe": 738.966,
+          "measured_err_ps": 1.0,
+          "measured_ps": 145.0,
+          "optics_key": "BGO_G2x2x3_pub_2mm",
+          "rel_dev_direct": -0.3324038235461607,
+          "rel_dev_gauss_fit": -0.26857438482342766,
+          "rel_dev_sd": 2.353985503532696,
+          "scint_edge_lost_frac": 0.05555092592592593,
+          "scint_lce": 0.2780972222222222,
+          "scint_mean_transit_ps": 214.94903270874573,
+          "setup": "2 mm, BGO 2x2x3",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 0.152
+        },
+        {
+          "cherenkov_edge_lost_frac": 0.0,
+          "cherenkov_mean_transit_ps": 329.8570260665205,
+          "cherenkov_optical_lce": 0.3216547602999296,
+          "cherenkov_photons_traced": 200939,
+          "ctr_fwhm_direct_ps": 103.20879289281208,
+          "ctr_gauss_fit_ps": 109.8472465440352,
+          "ctr_sd_ps": 351.72110195312314,
+          "device": "4mm",
+          "geom": "G2x2x3",
+          "id": "B2",
+          "mean_cherenkov_pe": 2.191666666666667,
+          "mean_scint_pe": 890.7791666666667,
+          "measured_err_ps": 1.0,
+          "measured_ps": 168.0,
+          "optics_key": "BGO_G2x2x3_pub_4mm",
+          "rel_dev_direct": -0.38566194706659473,
+          "rel_dev_gauss_fit": -0.34614734199979047,
+          "rel_dev_sd": 1.093577987816209,
+          "scint_edge_lost_frac": 0.0,
+          "scint_lce": 0.3353842592592593,
+          "scint_mean_transit_ps": 239.97177748579125,
+          "setup": "4 mm, BGO 2x2x3",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 0.11125
+        },
+        {
+          "cherenkov_edge_lost_frac": 0.002480969035520129,
+          "cherenkov_mean_transit_ps": 537.9096914461472,
+          "cherenkov_optical_lce": 0.27505797679131405,
+          "cherenkov_photons_traced": 669828,
+          "ctr_fwhm_direct_ps": 218.47299037945825,
+          "ctr_gauss_fit_ps": 280.68033897247483,
+          "ctr_sd_ps": 614.6260986331348,
+          "device": "4mm",
+          "geom": "G3x3x20",
+          "id": "B3",
+          "mean_cherenkov_pe": 1.8904166666666666,
+          "mean_scint_pe": 758.0988333333333,
+          "measured_err_ps": 2.0,
+          "measured_ps": 252.0,
+          "optics_key": "BGO_G3x3x20_pub_4mm",
+          "rel_dev_direct": -0.13304368897040375,
+          "rel_dev_gauss_fit": 0.1138108689383921,
+          "rel_dev_sd": 1.4389924548933921,
+          "scint_edge_lost_frac": 0.002586111111111111,
+          "scint_lce": 0.2851958333333333,
+          "scint_mean_transit_ps": 423.6621226222907,
+          "setup": "4 mm, BGO 3x3x20",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 0.14883333333333335
+        }
+      ],
+      "verdict_direct_fwhm": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 0.38566194706659473,
+          "median_abs_rel_dev": 0.3324038235461607,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "status": "PASS"
+        },
+        "overall": "FAIL"
+      },
+      "verdict_gauss_fit": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 0.34614734199979047,
+          "median_abs_rel_dev": 0.26857438482342766,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "status": "PASS"
+        },
+        "overall": "FAIL"
+      },
+      "verdict_sd": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 2.353985503532696,
+          "median_abs_rel_dev": 1.4389924548933921,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B2",
+            "B1",
+            "B3"
+          ],
+          "status": "FAIL"
+        },
+        "overall": "FAIL"
+      }
+    },
+    "ks4_published_scint_only": {
+      "cherenkov_enabled": false,
+      "crosstalk_lambda": 0.4119234181692109,
+      "p_ct": 0.337625,
+      "points": [
+        {
+          "cherenkov_edge_lost_frac": 0.054025088476580246,
+          "cherenkov_mean_transit_ps": 287.37659265742695,
+          "cherenkov_optical_lce": 0.26729728215948984,
+          "cherenkov_photons_traced": 200379,
+          "ctr_fwhm_direct_ps": 647.2423551893152,
+          "ctr_gauss_fit_ps": 835.360868113811,
+          "ctr_sd_ps": 1118.3897147542677,
+          "device": "2mm",
+          "geom": "G2x2x3",
+          "id": "B1",
+          "mean_cherenkov_pe": 0.0,
+          "mean_scint_pe": 739.56925,
+          "measured_err_ps": 1.0,
+          "measured_ps": 145.0,
+          "optics_key": "BGO_G2x2x3_pub_2mm",
+          "rel_dev_direct": 3.463740380615967,
+          "rel_dev_gauss_fit": 4.761109435267662,
+          "rel_dev_sd": 6.713032515546674,
+          "scint_edge_lost_frac": 0.05555092592592593,
+          "scint_lce": 0.2780972222222222,
+          "scint_mean_transit_ps": 214.94903270874573,
+          "setup": "2 mm, BGO 2x2x3",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 1.0
+        },
+        {
+          "cherenkov_edge_lost_frac": 0.0,
+          "cherenkov_mean_transit_ps": 329.8570260665205,
+          "cherenkov_optical_lce": 0.3216547602999296,
+          "cherenkov_photons_traced": 200939,
+          "ctr_fwhm_direct_ps": 573.7051216007663,
+          "ctr_gauss_fit_ps": 739.9295719406641,
+          "ctr_sd_ps": 982.1930068920759,
+          "device": "4mm",
+          "geom": "G2x2x3",
+          "id": "B2",
+          "mean_cherenkov_pe": 0.0,
+          "mean_scint_pe": 891.26875,
+          "measured_err_ps": 1.0,
+          "measured_ps": 168.0,
+          "optics_key": "BGO_G2x2x3_pub_4mm",
+          "rel_dev_direct": 2.4149114380997996,
+          "rel_dev_gauss_fit": 3.4043426901230003,
+          "rel_dev_sd": 4.846386945786167,
+          "scint_edge_lost_frac": 0.0,
+          "scint_lce": 0.3353842592592593,
+          "scint_mean_transit_ps": 239.97177748579125,
+          "setup": "4 mm, BGO 2x2x3",
+          "thr_direct_spe": 0.2,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.2,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 1.0
+        },
+        {
+          "cherenkov_edge_lost_frac": 0.002480969035520129,
+          "cherenkov_mean_transit_ps": 537.9096914461472,
+          "cherenkov_optical_lce": 0.27505797679131405,
+          "cherenkov_photons_traced": 669828,
+          "ctr_fwhm_direct_ps": 758.6811515213902,
+          "ctr_gauss_fit_ps": 911.0687721081566,
+          "ctr_sd_ps": 1176.927127987607,
+          "device": "4mm",
+          "geom": "G3x3x20",
+          "id": "B3",
+          "mean_cherenkov_pe": 0.0,
+          "mean_scint_pe": 757.8233333333334,
+          "measured_err_ps": 2.0,
+          "measured_ps": 252.0,
+          "optics_key": "BGO_G3x3x20_pub_4mm",
+          "rel_dev_direct": 2.010639490164247,
+          "rel_dev_gauss_fit": 2.6153522702704626,
+          "rel_dev_sd": 3.6703457459825675,
+          "scint_edge_lost_frac": 0.002586111111111111,
+          "scint_lce": 0.2851958333333333,
+          "scint_mean_transit_ps": 423.6621226222907,
+          "setup": "4 mm, BGO 3x3x20",
+          "thr_direct_spe": 0.15,
+          "thr_gauss_fit_spe": 0.15,
+          "thr_sd_spe": 0.15,
+          "trigger_eff_direct": 1.0,
+          "zero_cherenkov_frac": 1.0
+        }
+      ],
+      "verdict_direct_fwhm": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 3.463740380615967,
+          "median_abs_rel_dev": 2.4149114380997996,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B2",
+            "B1",
+            "B3"
+          ],
+          "status": "FAIL"
+        },
+        "overall": "FAIL"
+      },
+      "verdict_gauss_fit": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 4.761109435267662,
+          "median_abs_rel_dev": 3.4043426901230003,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B2",
+            "B1",
+            "B3"
+          ],
+          "status": "FAIL"
+        },
+        "overall": "FAIL"
+      },
+      "verdict_sd": {
+        "K1": {
+          "limit_max": 0.25,
+          "limit_median": 0.15,
+          "max_abs_rel_dev": 6.713032515546674,
+          "median_abs_rel_dev": 4.846386945786167,
+          "status": "FAIL"
+        },
+        "K2": {
+          "measured_order_fast_to_slow": [
+            "B1",
+            "B2",
+            "B3"
+          ],
+          "predicted_order_fast_to_slow": [
+            "B2",
+            "B1",
+            "B3"
+          ],
+          "status": "FAIL"
+        },
+        "overall": "FAIL"
+      }
+    }
+  },
+  "events_per_set": 12000,
+  "free_tuned_parameters": false,
+  "post_hoc": true,
+  "primary_condition": "ks4_published_cherenkov_ct",
+  "primary_metric": "ctr_fwhm_direct_ps",
+  "scint_photons_per_slice": 36000,
+  "source_measurements": {
+    "B1": {
+      "measured_err_ps": 1.0,
+      "measured_ps": 145.0,
+      "setup": "2 mm, BGO 2x2x3"
+    },
+    "B2": {
+      "measured_err_ps": 1.0,
+      "measured_ps": 168.0,
+      "setup": "4 mm, BGO 2x2x3"
+    },
+    "B3": {
+      "measured_err_ps": 2.0,
+      "measured_ps": 252.0,
+      "setup": "4 mm, BGO 3x3x20"
+    },
+    "loaded_from": "validation/ks4/comparison_ks4.json",
+    "reference": "IEEE TRPMS 2024, DOI 10.1109/trpms.2024.3518479, Tablo II, 48 V, 511 keV, FWHM"
+  },
+  "status": "POST-HOC (KS.4 olcumleri acik; dogrulama degildir; eski validation/ks4 dosyalari degistirilmedi)",
+  "task": "TM.19",
+  "verdict": {
+    "K1": {
+      "limit_max": 0.25,
+      "limit_median": 0.15,
+      "max_abs_rel_dev": 0.3562117123452839,
+      "median_abs_rel_dev": 0.2905458676431364,
+      "status": "FAIL"
+    },
+    "K2": {
+      "measured_order_fast_to_slow": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "predicted_order_fast_to_slow": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "status": "PASS"
+    },
+    "overall": "FAIL"
+  }
+}

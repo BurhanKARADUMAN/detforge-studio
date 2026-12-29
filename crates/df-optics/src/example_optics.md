@@ -10,7 +10,8 @@
   - **Ground (UNIFIED)**: Mikro-faset pürüzlüğü (σ_α parametresi ile)
   - **Lambertian**: PTFE/Teflon diffuse yansıma
   - **ESR**: Vikuiti yüksek yansımlı ayna
-  - **LUT-Davis**: Roncali & Cherry / Stok Davis LUT tablosu
+  - **Analytic Angular LUT**: Analitik Fresnel/PTFE açısal CSV (`analytic_polished_esr`, `analytic_rough_teflon`)
+  - **RealSurface 2.2 DAVIS LUT**: Gerçek Geant4 RealSurface 2.2 `*_LUTR.z` + `*_LUT.z` (LSO/LYSO)
 - Fresnel yansıma/kırılma + TIR
 - Absorption length (Beer-Lambert yasası)
 - Rayleigh scattering (~1/λ^4)
@@ -71,16 +72,20 @@ let surface = SurfaceConfig::esr(0.98); // %98 yansıma
 // Yüksek yansımlı specular mirror
 ```
 
-### 5. LUT-Davis
+### 5. Analytic Angular LUT & Geant4 RealSurface 2.2 DAVIS LUT
 ```rust
-let finish = SurfaceFinish::LutDavis {
-    lut_path: "davis_lut.csv".to_string()
+// Analitik açısal CSV yaklaşımı (gerçek DAVIS ölçümü değildir):
+let analytic = SurfaceFinish::AnalyticLut {
+    profile: "analytic_polished_esr".to_string(),
 };
-// Davis LUT tablosundan yansıma/geçirgenlik verileri
+// Gerçek Geant4 RealSurface 2.2 DAVIS LUT (python scripts/fetch_realsurface.py gerektirir, LSO/LYSO):
+let davis = SurfaceFinish::RealSurfaceDavis {
+    surface: "PolishedESR".to_string(),
+    data_dir: None,
+};
 ```
 
-## Referans
+## Referanslar
 
-Bu crate, [100ps Surface Study](https://github.com/Stanford-SPRING/100ps-agent) ile uyumlu surface modellerini implemente eder:
-- Roncali & Cherry, "Surface Roughness Effects in SiPM-based TOF-PET" (2021)
-- Stok Davis, "Optical Surface Finish Models for Geant4" (2019)
+- E. Roncali & S. R. Cherry, *Phys. Med. Biol.* 58 (2013) 2185
+- M. Stockhoff, S. Jan, A. Dubois, S. R. Cherry & E. Roncali, *Phys. Med. Biol.* 62 (2017) L1–L8

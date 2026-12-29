@@ -22,6 +22,18 @@ cargo test -p df-pcb --test parasitics
 
 Örnek, LYSO SiPM + Hızlı TIA taşıyıcı kartını 2 katmanlı (1.6 mm FR-4) ve 4 katmanlı (`0.20 mm` prepreg + `In1.GND`) yığınlarda karşılaştırır, Türkçe Markdown raporunu yazar ve `circuit.tia_fast_ideal` SPICE deck'ine parazitikleri geri besler.
 
+## Dedektörden Karta Zincir (`POST /api/chain/v1`)
+
+Kristal, SiPM, bağlama ve ön yükselteç seçimini, isteğe bağlı bir `detforge.pcb/v2` belgesinin giriş netiyle birleştirir; tek hücre darbesi, yükselme süresi, gürültü ve CTR döndürür. Her sonuç birimini, kaynağını ve motorunu taşır.
+
+- **Kart modeli:** `L C y'' + R C y' + y = x`. `C`, SiPM uç kapasitansı ile net kapasitansının yarısıdır.
+- **Kart yokken** sonuç mevcut motorlarınkiyle aynıdır.
+- **Zamanlama** kartı yalnız eşdeğer yükselme süresiyle görür. KS.1, KS.4, KS.6 ve KS.9 kör sınamaları **FAIL**; küçük kristalde CTR çoğunlukla olduğundan iyi çıkar, KS.9'da 20 mm kristalde olduğundan kötü çıktı.
+- **Yükselme süresi endüktansla tekdüze artmaz:** küçük `L` çınlamayla kenarı dikleştirir ve süreyi kısaltır, büyük `L` uzatır. Kısalan bölge zamanlama kazancı değildir: yanıt bir not taşır, PCB sekmesindeki yerleşim önerileri de kendi kartları için uyarı gösterir.
+- **Zamanlama belirsizliği:** `ctr_leading_edge_fwhm` ve `ctr_cfd_fwhm`, `df-engine-lod0 (6_timing)` (`timing::spread`) tarafından yinelemeli 5σ kırpılmış örnek standart sapmasından `√2 · 2,3548 · σ` Gauss ölçeklemesiyle hesaplanır (histogram yarı yüksekliği değildir). `ctr_leading_edge_stat_sigma` ve `ctr_cfd_stat_sigma`, bu 5σ kırpılmış zaman damgaları üzerinde dağılımdan bağımsız (leave-one-out jackknife) 1σ MC sayım istatistiksel belirsizliğini verir; çarpık/kuyruklu dağılımlardaki basıklığı (kurtosis) içerir, sistematik model sapması hariçtir ve kör sınama uyarısında ayrıca belirtilir.
+- **Arayüz akış şeridi (ZN.2):** mevcut 22 sekmeyi çoğaltmadan sekme çubuğunun altında 4 adımlı bir şerit sunar: **Dedektör → Ön yükselteç → Kart → Sonuç**. Her adımda girdinin nereden geldiği (aktif proje, katalog veya önceki adım) görünür. Kart adımında PCB editöründe bir iz değiştirildiğinde (ör. Özellikler panelinden genişlik düzenlenince) Sonuç adımı **Eskidi** işareti alır ve tek tıkla yenilenir. Sonuç adımında kartsız ve kartlı zamanlama yan yana, farkı ve istatistiksel belirsizliğiyle listelenir; kapatılamayan kör sınama uyarısı sonucun yanında durur.
+- Kartın gürültüye etkisi: **ÖLÇÜLMEDİ**.
+
 ## Sınırlar ve Bilinen Kısıtlar
 
 - **Yarı-TEM toplu eleman sınırı:** İz uzunluğu dalga boyunun ~1/10'unu (`l > λ/10`) aştığında tek `π` modeli faz/yansıma detaylarını yakalamaz; `LumpedModelKind::MultiSectionPi { sections }` (en fazla 8 bölüm) kullanılmalıdır.

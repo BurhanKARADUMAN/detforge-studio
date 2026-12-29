@@ -18,7 +18,49 @@ rayon = "1"
 [dev-dependencies]
 criterion = { version = "0.5", default-features = false }
 df-catalog = { path = "../df-catalog" }
+df-optics = { path = "../df-optics" }
 
 [[bench]]
 name = "lod0"
 harness = false
+
+# example tests are not run by `cargo test` unless asked for
+[[example]]
+name = "tm9_ctr"
+test = true
+
+[[example]]
+name = "tm11_ctr"
+test = true
+
+[[example]]
+name = "ks4_ctr"
+test = true
+
+[[example]]
+name = "ks6_ctr"
+test = true
+
+[[example]]
+name = "tm14_ctr"
+test = true
+
+[[example]]
+name = "tm15_ctr"
+test = true
+
+[[example]]
+name = "tm17_ctr"
+test = true
+
+[[example]]
+name = "tm18_posthoc"
+test = true
+
+[[example]]
+name = "tm19_cherenkov_bgo"
+test = true
+
+[[example]]
+name = "ks9_ctr"
+test = true

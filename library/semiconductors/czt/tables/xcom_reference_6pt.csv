@@ -1,0 +1,9 @@
+# Independent NIST XCOM exact evaluations (accessed 2026-12-22, NOT part of standard grid)
+# Material: CadmiumZincTelluride (czt), density = 5.7600 g/cm^3
+energy_kev,mu_rayleigh_cm2_g,mu_compton_cm2_g,mu_pe_cm2_g,mu_total_with_coh_cm2_g
+59.5,2.354000e-01,1.121000e-01,6.212000e+00,6.559000e+00
+122,6.777000e-02,1.079000e-01,8.097000e-01,9.854000e-01
+356,9.256000e-03,8.156000e-02,3.899000e-02,1.298000e-01
+511,4.592000e-03,7.117000e-02,1.522000e-02,9.098000e-02
+661.7,2.770000e-03,6.395000e-02,8.138000e-03,7.486000e-02
+1332,6.939000e-04,4.585000e-02,1.895000e-03,4.876000e-02

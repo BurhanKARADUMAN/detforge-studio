@@ -20,6 +20,10 @@ use crate::placement::{
     PlacementViolationKind,
 };
 use crate::router::{RoutedBoard, RoutingAlgorithm, RoutingReport, TraceSegment, Via};
+use crate::zone::{
+    filled_poly_to_filled_poly_dist, point_to_filled_poly_dist, polygon_area_mm2, polygon_bbox,
+    segment_to_filled_poly_dist, PadShort, ResolvedZone,
+};
 use df_core::DfError;
 use df_schema::pcb::{point_in_polygon, point_to_segment_dist};
 use serde::{Deserialize, Serialize};
@@ -129,6 +133,7 @@ pub enum DrcViolationKind {
     TraceToPadClearance,
     ViaToPadClearance,
     PadToPadClearance,
+    ZoneClearance,
     ShortCircuit,
     OpenCircuit,
     UnconnectedNet,
@@ -140,6 +145,9 @@ pub enum DrcViolationKind {
     ViaAspectRatio,
     ViaLayerSpan,
     ViaInPad,
+    PadDrill,
+    PadAnnularRing,
+    SilkscreenToPadClearance,
     VoltageClearance,
     FloatingCopper,
     PlacementViolation,
@@ -160,6 +168,7 @@ impl DrcViolationKind {
             | Self::TraceToPadClearance
             | Self::ViaToPadClearance
             | Self::PadToPadClearance
+            | Self::ZoneClearance
             | Self::EdgeClearance
             | Self::CutoutClearance
             | Self::VoltageClearance => DrcCategory::Clearance,
@@ -169,6 +178,9 @@ impl DrcViolationKind {
             | Self::ViaAspectRatio
             | Self::ViaLayerSpan
             | Self::ViaInPad
+            | Self::PadDrill
+            | Self::PadAnnularRing
+            | Self::SilkscreenToPadClearance
             | Self::InvalidGeometry => DrcCategory::Manufacturing,
             Self::PlacementViolation => DrcCategory::Placement,
             Self::FloatingCopper => DrcCategory::CopperHygiene,
@@ -186,6 +198,7 @@ impl DrcViolationKind {
             Self::TraceToPadClearance => "DRC-CLR-TP",
             Self::ViaToPadClearance => "DRC-CLR-VP",
             Self::PadToPadClearance => "DRC-CLR-PP",
+            Self::ZoneClearance => "DRC-CLR-ZONE",
             Self::ShortCircuit => "DRC-SHORT",
             Self::OpenCircuit => "DRC-OPEN",
             Self::UnconnectedNet => "DRC-UNCONN",
@@ -197,6 +210,9 @@ impl DrcViolationKind {
             Self::ViaAspectRatio => "DRC-VIA-AR",
             Self::ViaLayerSpan => "DRC-VIA-SPAN",
             Self::ViaInPad => "DRC-VIP",
+            Self::PadDrill => "DRC-PAD-DRILL",
+            Self::PadAnnularRing => "DRC-PAD-RING",
+            Self::SilkscreenToPadClearance => "DRC-SILK-PAD",
             Self::VoltageClearance => "DRC-IPC2221",
             Self::FloatingCopper => "DRC-FLOAT",
             Self::PlacementViolation => "DRC-PLACE",
@@ -215,6 +231,7 @@ impl DrcViolationKind {
             Self::TraceToPadClearance => "İz–pad boşluk ihlali",
             Self::ViaToPadClearance => "Via–pad boşluk ihlali",
             Self::PadToPadClearance => "Pad–pad boşluk ihlali",
+            Self::ZoneClearance => "Bakır alan boşluk ihlali",
             Self::ShortCircuit => "Kısa devre (farklı net bakır teması)",
             Self::OpenCircuit => "Açık devre (kısmi / kopuk net)",
             Self::UnconnectedNet => "Bağlanmamış net (hiç yönlendirilmemiş)",
@@ -226,10 +243,46 @@ impl DrcViolationKind {
             Self::ViaAspectRatio => "Via en-boy oranı ihlali",
             Self::ViaLayerSpan => "Via katman aralığı ihlali",
             Self::ViaInPad => "Pad içi via (via-in-pad) ihlali",
+            Self::PadDrill => "Pad delik çapı ihlali",
+            Self::PadAnnularRing => "Pad halka (annular ring) genişliği ihlali",
+            Self::SilkscreenToPadClearance => "Serigrafi–pad boşluk ihlali",
             Self::VoltageClearance => "IPC-2221B gerilim boşluğu ihlali",
             Self::FloatingCopper => "Yüzen / sahipsiz bakır",
             Self::PlacementViolation => "Bileşen yerleşimi ihlali",
             Self::InvalidGeometry => "Geçersiz / sonlu olmayan geometri",
+        }
+    }
+
+    /// English human-readable defect name for UI and reports.
+    pub fn label_en(self) -> &'static str {
+        match self {
+            Self::TraceWidthMin => "Minimum trace width violation",
+            Self::TraceWidthMax => "Maximum trace width violation",
+            Self::TraceToTraceClearance => "Trace-to-trace clearance violation",
+            Self::TraceToViaClearance => "Trace-to-via clearance violation",
+            Self::ViaToViaClearance => "Via-to-via clearance violation",
+            Self::TraceToPadClearance => "Trace-to-pad clearance violation",
+            Self::ViaToPadClearance => "Via-to-pad clearance violation",
+            Self::PadToPadClearance => "Pad-to-pad clearance violation",
+            Self::ZoneClearance => "Copper zone clearance violation",
+            Self::ShortCircuit => "Short circuit (foreign copper contact)",
+            Self::OpenCircuit => "Open circuit (partially routed net)",
+            Self::UnconnectedNet => "Unconnected net (unrouted)",
+            Self::EdgeClearance => "Board edge clearance violation",
+            Self::CutoutClearance => "Cutout / mounting-hole clearance violation",
+            Self::ViaDrill => "Via drill diameter violation",
+            Self::ViaDiameter => "Via pad diameter violation",
+            Self::ViaAnnularRing => "Via annular ring width violation",
+            Self::ViaAspectRatio => "Via aspect ratio violation",
+            Self::ViaLayerSpan => "Via layer span violation",
+            Self::ViaInPad => "Via-in-pad violation",
+            Self::PadDrill => "Pad drill diameter violation",
+            Self::PadAnnularRing => "Pad annular ring width violation",
+            Self::SilkscreenToPadClearance => "Silkscreen-to-pad clearance violation",
+            Self::VoltageClearance => "IPC-2221B voltage clearance violation",
+            Self::FloatingCopper => "Floating / orphan copper",
+            Self::PlacementViolation => "Component placement / courtyard violation",
+            Self::InvalidGeometry => "Invalid / non-finite geometry",
         }
     }
 }
@@ -476,6 +529,71 @@ impl DrcReport {
     /// Returns all violations matching `kind`.
     pub fn violations_by_kind(&self, kind: DrcViolationKind) -> Vec<&DrcViolation> {
         self.violations.iter().filter(|v| v.kind == kind).collect()
+    }
+
+    /// Appends document-level findings (true pad shapes, THT pad drill/annular ring,
+    /// silkscreen-to-pad clearance), removes any weaker round-pad findings superseded by
+    /// stricter true-shape defects, re-sorts deterministically, and updates all counters.
+    pub(crate) fn merge_extra_violations(
+        &mut self,
+        extra: Vec<DrcViolation>,
+        superseded_indices: &BTreeSet<usize>,
+    ) {
+        if extra.is_empty() && superseded_indices.is_empty() {
+            return;
+        }
+        if !superseded_indices.is_empty() {
+            let mut idx = 0usize;
+            self.violations.retain(|_| {
+                let keep = !superseded_indices.contains(&idx);
+                idx += 1;
+                keep
+            });
+        }
+        self.violations.extend(extra);
+        sort_violations(&mut self.violations);
+        let nets = std::mem::take(&mut self.nets);
+        self.nets = attach_per_net_violation_counts(nets, &self.violations);
+
+        let mut error_count = 0usize;
+        let mut warning_count = 0usize;
+        let mut clearance_violations = 0usize;
+        let mut trace_width_violations = 0usize;
+        let mut short_circuit_violations = 0usize;
+        let mut open_circuit_violations = 0usize;
+        let mut unconnected_net_violations = 0usize;
+        let mut manufacturing_violations = 0usize;
+        let mut placement_violations = 0usize;
+        let mut copper_hygiene_warnings = 0usize;
+
+        for v in &self.violations {
+            match v.severity {
+                DrcSeverity::Error => error_count += 1,
+                DrcSeverity::Warning => warning_count += 1,
+            }
+            match v.category {
+                DrcCategory::Clearance => clearance_violations += 1,
+                DrcCategory::TraceWidth => trace_width_violations += 1,
+                DrcCategory::ShortCircuit => short_circuit_violations += 1,
+                DrcCategory::OpenCircuit => open_circuit_violations += 1,
+                DrcCategory::UnconnectedNet => unconnected_net_violations += 1,
+                DrcCategory::Manufacturing => manufacturing_violations += 1,
+                DrcCategory::Placement => placement_violations += 1,
+                DrcCategory::CopperHygiene => copper_hygiene_warnings += 1,
+            }
+        }
+        self.summary.passed = error_count == 0;
+        self.summary.total_violations = self.violations.len();
+        self.summary.error_count = error_count;
+        self.summary.warning_count = warning_count;
+        self.summary.clearance_violations = clearance_violations;
+        self.summary.trace_width_violations = trace_width_violations;
+        self.summary.short_circuit_violations = short_circuit_violations;
+        self.summary.open_circuit_violations = open_circuit_violations;
+        self.summary.unconnected_net_violations = unconnected_net_violations;
+        self.summary.manufacturing_violations = manufacturing_violations;
+        self.summary.placement_violations = placement_violations;
+        self.summary.copper_hygiene_warnings = copper_hygiene_warnings;
     }
 
     /// Wraps this report in a versioned [`DrcReportFile`] envelope.
@@ -1151,6 +1269,47 @@ impl DrcContext<'_> {
     }
 }
 
+fn add_pad_shape_shorts(ctx: &mut DrcContext<'_>, shorts: &[PadShort]) {
+    for s in shorts {
+        let desc_b = format!("pad {}", s.pad);
+        let named = format!("{desc_b} ('");
+        let known = ctx.violations.iter().any(|v| {
+            v.kind == DrcViolationKind::ShortCircuit
+                && v.net.trim().eq_ignore_ascii_case(&s.net)
+                && v.message.contains(&named)
+        });
+        if known {
+            continue;
+        }
+        let layer = ctx
+            .layer_names
+            .iter()
+            .position(|n| *n == s.layer)
+            .unwrap_or(0);
+        let mut req = ctx.board.design_rules().min_clearance_mm;
+        for net in [&s.net, &s.pad_net] {
+            if !net.is_empty() {
+                req = req.max(ctx.effective_rules(net).clearance_mm);
+            }
+        }
+        check_copper_pair(
+            ctx,
+            PairCheckInput {
+                clearance_kind: DrcViolationKind::TraceToPadClearance,
+                net_a: &s.net,
+                net_b: (!s.pad_net.is_empty()).then_some(s.pad_net.as_str()),
+                layer,
+                pos_mm: s.pos_mm,
+                gap_mm: s.gap_mm,
+                req_clearance_mm: req,
+                ipc_req_mm: 0.0,
+                desc_a: "trace",
+                desc_b: &desc_b,
+            },
+        );
+    }
+}
+
 struct PairCheckInput<'a> {
     clearance_kind: DrcViolationKind,
     net_a: &'a str,
@@ -1296,6 +1455,43 @@ pub fn run_drc(
     board: &Board,
     placement: &Placement,
     routed: &RoutedBoard,
+    config: &DrcConfig,
+) -> Result<DrcReport, Vec<DfError>> {
+    run_drc_with_zones(board, placement, routed, &[], config)
+}
+
+/// Runs a complete, deterministic Design Rule Check (DRC) on `(board, placement, routed, zones)`
+/// under `config`, auditing filled copper pour clearances, board/cutout margins, short circuits,
+/// and copper-pour electrical connectivity alongside traces, vias, and pads.
+pub fn run_drc_with_zones(
+    board: &Board,
+    placement: &Placement,
+    routed: &RoutedBoard,
+    zones: &[ResolvedZone],
+    config: &DrcConfig,
+) -> Result<DrcReport, Vec<DfError>> {
+    run_drc_with_pad_shorts(
+        board,
+        placement,
+        routed,
+        zones,
+        &[],
+        &BTreeSet::new(),
+        config,
+    )
+}
+
+/// [`run_drc_with_zones`] plus shorts found on true pad shapes. The placement model has round pads
+/// of one radius on one layer; `pad_shorts` adds only what that model did not already report, and
+/// `through_pins` names the pins (lowercase refdes, lowercase pin) whose plated barrel joins every
+/// copper layer, so copper on any layer connects to them.
+pub(crate) fn run_drc_with_pad_shorts(
+    board: &Board,
+    placement: &Placement,
+    routed: &RoutedBoard,
+    zones: &[ResolvedZone],
+    pad_shorts: &[PadShort],
+    through_pins: &BTreeSet<(String, String)>,
     config: &DrcConfig,
 ) -> Result<DrcReport, Vec<DfError>> {
     let cfg_issues = config.issues();
@@ -2079,6 +2275,22 @@ pub fn run_drc(
         }
     }
 
+    // 4b. Validate filled copper pour zones: board edge, cutout, trace, via, pad, and zone-zone clearances.
+    if !zones.is_empty() {
+        check_zones_drc(
+            &mut ctx,
+            zones,
+            &trace_valid,
+            &trace_clr,
+            &trace_ipc,
+            &via_valid,
+            &via_clr,
+            &via_ipc,
+            &pads,
+            hole_base,
+        );
+    }
+
     // 5. IPC-2221B net-class voltage clearance rule check.
     if config.check_voltage_clearance {
         for rv in board.check_voltage_clearances(config.voltage_environment) {
@@ -2231,8 +2443,11 @@ pub fn run_drc(
         }
     }
 
+    add_pad_shape_shorts(&mut ctx, pad_shorts);
+
     // 7. Electrical connectivity (open circuits, unconnected nets, floating/orphan copper).
-    let nets = check_connectivity_and_hygiene(&mut ctx, &trace_valid, &via_valid);
+    let nets =
+        check_connectivity_and_hygiene(&mut ctx, &trace_valid, &via_valid, zones, through_pins);
 
     // 8. Deterministic sort of violations and tally summary metrics.
     sort_violations(&mut ctx.violations);
@@ -2254,6 +2469,343 @@ pub fn run_drc(
         nets,
         violations: ctx.violations,
     })
+}
+
+fn bbox_within(a: [f64; 4], b: [f64; 4], margin: f64) -> bool {
+    a[0] <= b[2] + margin && a[2] >= b[0] - margin && a[1] <= b[3] + margin && a[3] >= b[1] - margin
+}
+
+fn cutout_probe_point(cutout: &BoardCutout) -> Option<[f64; 2]> {
+    match cutout {
+        BoardCutout::Hole { center_mm, .. } => Some(*center_mm),
+        BoardCutout::Slot {
+            origin_mm,
+            width_mm,
+            height_mm,
+            ..
+        } => Some([
+            origin_mm[0] + 0.5 * width_mm,
+            origin_mm[1] + 0.5 * height_mm,
+        ]),
+        BoardCutout::Polygon { points_mm, .. } => points_mm.first().copied(),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn check_zones_drc(
+    ctx: &mut DrcContext<'_>,
+    zones: &[ResolvedZone],
+    trace_valid: &[bool],
+    trace_clr: &[f64],
+    trace_ipc: &[f64],
+    via_valid: &[bool],
+    via_clr: &[f64],
+    via_ipc: &[f64],
+    pads: &[DrcPad],
+    hole_base: f64,
+) {
+    let board = ctx.board;
+    let routed = ctx.routed;
+    let rules = board.design_rules();
+    let n_cu = ctx.n_cu;
+    let pad_r = ctx.pad_r;
+
+    struct FlatIsland<'a> {
+        zone_id: &'a str,
+        net: &'a str,
+        net_lc: String,
+        layer: usize,
+        req_clr: f64,
+        ipc_clr: f64,
+        poly: &'a [[f64; 2]],
+        bbox: [f64; 4],
+    }
+
+    let mut flat: Vec<FlatIsland<'_>> = Vec::new();
+    for z in zones {
+        if z.layer_index >= n_cu {
+            continue;
+        }
+        let eff = ctx.effective_rules(&z.net);
+        let req_clr = z.clearance_mm.max(eff.clearance_mm);
+        let ipc_clr = ctx.ipc_clearance_for_net(&z.net);
+        let net_lc = z.net.trim().to_ascii_lowercase();
+        for isl in &z.islands {
+            if isl.len() < 3 {
+                continue;
+            }
+            if let Some(bbox) = polygon_bbox(isl) {
+                flat.push(FlatIsland {
+                    zone_id: &z.id,
+                    net: &z.net,
+                    net_lc: net_lc.clone(),
+                    layer: z.layer_index,
+                    req_clr,
+                    ipc_clr,
+                    poly: isl,
+                    bbox,
+                });
+            }
+        }
+    }
+
+    for fi in &flat {
+        let z_layer_name = ctx.layer_name(fi.layer);
+        let m = fi.poly.len();
+
+        // 1. Board outer edge clearance (report single worst point per island)
+        let mut worst_edge = (f64::INFINITY, fi.poly[0]);
+        for k in 0..m {
+            let (clr, pt) =
+                segment_outline_clearance(board.outline(), fi.poly[k], fi.poly[(k + 1) % m]);
+            if clr < worst_edge.0 {
+                worst_edge = (clr, pt);
+            }
+        }
+        update_min(&mut ctx.margins.min_edge_clearance, worst_edge.0);
+        if worst_edge.0 < rules.edge_clearance_mm - 1e-4 {
+            let deficit = (rules.edge_clearance_mm - worst_edge.0).max(0.0);
+            ctx.push_violation(DrcViolation {
+                code: DrcViolationKind::EdgeClearance.code().to_string(),
+                severity: DrcSeverity::Error,
+                category: DrcCategory::Clearance,
+                kind: DrcViolationKind::EdgeClearance,
+                net: fi.net.to_string(),
+                other_net: None,
+                refdes: None,
+                layer: Some(fi.layer),
+                layer_name: z_layer_name.clone(),
+                position_mm: finite_pt_or_zero(worst_edge.1),
+                secondary_position_mm: None,
+                actual_value: finite_or_zero(worst_edge.0),
+                required_value: rules.edge_clearance_mm,
+                unit: "mm".to_string(),
+                message: format!(
+                    "copper zone '{}' on net '{}' (layer {}) edge clearance is {:.4} mm < required {:.4} mm",
+                    fi.zone_id, fi.net, fi.layer, worst_edge.0, rules.edge_clearance_mm
+                ),
+                recommendation: format!(
+                    "Refill zone '{}' (B) or pull its outline inward by at least {:.4} mm from the board edge.",
+                    fi.zone_id, deficit
+                ),
+                recommendation_tr: format!(
+                    "'{}' bakır alanını B ile yenileyin veya kart kenarından en az {:.4} mm içeri çekin.",
+                    fi.zone_id, deficit
+                ),
+            });
+        }
+
+        // 2. Cutout / mounting-hole clearance (report single worst point per island per cutout)
+        for (ci, cutout) in board.cutouts().iter().enumerate() {
+            let req = match cutout {
+                BoardCutout::Hole { .. } => hole_base,
+                BoardCutout::Slot { .. } | BoardCutout::Polygon { .. } => rules.edge_clearance_mm,
+            };
+            let mut worst_cut = (f64::INFINITY, fi.poly[0]);
+            if let Some(probe) = cutout_probe_point(cutout) {
+                if point_in_polygon(probe, fi.poly) {
+                    worst_cut = (-req, probe);
+                }
+            }
+            if worst_cut.0 > 0.0 {
+                for k in 0..m {
+                    let (clr, pt) =
+                        segment_cutout_clearance(cutout, fi.poly[k], fi.poly[(k + 1) % m]);
+                    if clr < worst_cut.0 {
+                        worst_cut = (clr, pt);
+                    }
+                }
+            }
+            update_min(&mut ctx.margins.min_cutout_clearance, worst_cut.0);
+            if worst_cut.0 < req - 1e-4 {
+                let cname = cutout_label(cutout, ci);
+                let deficit = (req - worst_cut.0).max(0.0);
+                ctx.push_violation(DrcViolation {
+                    code: DrcViolationKind::CutoutClearance.code().to_string(),
+                    severity: DrcSeverity::Error,
+                    category: DrcCategory::Clearance,
+                    kind: DrcViolationKind::CutoutClearance,
+                    net: fi.net.to_string(),
+                    other_net: None,
+                    refdes: None,
+                    layer: Some(fi.layer),
+                    layer_name: z_layer_name.clone(),
+                    position_mm: finite_pt_or_zero(worst_cut.1),
+                    secondary_position_mm: None,
+                    actual_value: finite_or_zero(worst_cut.0),
+                    required_value: req,
+                    unit: "mm".to_string(),
+                    message: format!(
+                        "copper zone '{}' on net '{}' (layer {}) clearance to cutout '{cname}' is {:.4} mm < required {:.4} mm",
+                        fi.zone_id, fi.net, fi.layer, worst_cut.0, req
+                    ),
+                    recommendation: format!(
+                        "Refill copper zone '{}' so it clears cutout '{cname}' by at least {:.4} mm more.",
+                        fi.zone_id, deficit
+                    ),
+                    recommendation_tr: format!(
+                        "'{}' bakır alanını '{cname}' kesik/deliğinden en az {:.4} mm daha uzak olacak şekilde yenileyin.",
+                        fi.zone_id, deficit
+                    ),
+                });
+            }
+        }
+
+        // 3. Zone-to-other-net tracks
+        let z_desc = format!("zone {}", fi.zone_id);
+        for (ti, seg) in routed.traces.iter().enumerate() {
+            if !trace_valid[ti] || seg.layer != fi.layer {
+                continue;
+            }
+            let same_net = !fi.net_lc.is_empty() && seg.net.trim().eq_ignore_ascii_case(&fi.net_lc);
+            if same_net {
+                continue;
+            }
+            let req = fi.req_clr.max(trace_clr[ti]);
+            let ipc_req = fi.ipc_clr.max(trace_ipc[ti]);
+            let margin = req.max(ipc_req) + 0.5 * seg.width_mm + 0.05;
+            let t_bbox = [
+                seg.start_mm[0].min(seg.end_mm[0]),
+                seg.start_mm[1].min(seg.end_mm[1]),
+                seg.start_mm[0].max(seg.end_mm[0]),
+                seg.start_mm[1].max(seg.end_mm[1]),
+            ];
+            if !bbox_within(fi.bbox, t_bbox, margin) {
+                continue;
+            }
+            let (d, p_s, p_z) = segment_to_filled_poly_dist(seg.start_mm, seg.end_mm, fi.poly);
+            let gap = d - 0.5 * seg.width_mm;
+            check_copper_pair(
+                ctx,
+                PairCheckInput {
+                    clearance_kind: DrcViolationKind::ZoneClearance,
+                    net_a: fi.net,
+                    net_b: Some(&seg.net),
+                    layer: fi.layer,
+                    pos_mm: midpoint(p_s, p_z),
+                    gap_mm: gap,
+                    req_clearance_mm: req,
+                    ipc_req_mm: ipc_req,
+                    desc_a: &z_desc,
+                    desc_b: "trace",
+                },
+            );
+        }
+
+        // 4. Zone-to-other-net vias
+        for (vi, via) in routed.vias.iter().enumerate() {
+            if !via_valid[vi] || !via.spans_layer(fi.layer) {
+                continue;
+            }
+            let same_net = !fi.net_lc.is_empty() && via.net.trim().eq_ignore_ascii_case(&fi.net_lc);
+            if same_net {
+                continue;
+            }
+            let req = fi.req_clr.max(via_clr[vi]);
+            let ipc_req = fi.ipc_clr.max(via_ipc[vi]);
+            let margin = req.max(ipc_req) + 0.5 * via.diameter_mm + 0.05;
+            let v_bbox = [
+                via.position_mm[0],
+                via.position_mm[1],
+                via.position_mm[0],
+                via.position_mm[1],
+            ];
+            if !bbox_within(fi.bbox, v_bbox, margin) {
+                continue;
+            }
+            let (d, p_z) = point_to_filled_poly_dist(via.position_mm, fi.poly);
+            let gap = d - 0.5 * via.diameter_mm;
+            check_copper_pair(
+                ctx,
+                PairCheckInput {
+                    clearance_kind: DrcViolationKind::ZoneClearance,
+                    net_a: fi.net,
+                    net_b: Some(&via.net),
+                    layer: fi.layer,
+                    pos_mm: midpoint(via.position_mm, p_z),
+                    gap_mm: gap,
+                    req_clearance_mm: req,
+                    ipc_req_mm: ipc_req,
+                    desc_a: &z_desc,
+                    desc_b: "via",
+                },
+            );
+        }
+
+        // 5. Zone-to-other-net pads
+        for pad in pads {
+            if pad.layer != fi.layer {
+                continue;
+            }
+            let same_net =
+                !fi.net_lc.is_empty() && pad.net_lc.as_deref().is_some_and(|n| n == fi.net_lc);
+            if same_net {
+                continue;
+            }
+            let req = fi.req_clr.max(pad.clearance_mm);
+            let ipc_req = fi.ipc_clr.max(pad.ipc_voltage_clearance_mm);
+            let margin = req.max(ipc_req) + pad_r + 0.05;
+            let p_bbox = [pad.pos_mm[0], pad.pos_mm[1], pad.pos_mm[0], pad.pos_mm[1]];
+            if !bbox_within(fi.bbox, p_bbox, margin) {
+                continue;
+            }
+            let (d, p_z) = point_to_filled_poly_dist(pad.pos_mm, fi.poly);
+            let gap = d - pad_r;
+            let p_desc = format!("pad {}.{}", pad.refdes, pad.pin_name);
+            check_copper_pair(
+                ctx,
+                PairCheckInput {
+                    clearance_kind: DrcViolationKind::ZoneClearance,
+                    net_a: fi.net,
+                    net_b: pad.net_name.as_deref(),
+                    layer: fi.layer,
+                    pos_mm: midpoint(pad.pos_mm, p_z),
+                    gap_mm: gap,
+                    req_clearance_mm: req,
+                    ipc_req_mm: ipc_req,
+                    desc_a: &z_desc,
+                    desc_b: &p_desc,
+                },
+            );
+        }
+    }
+
+    // 6. Zone-to-other-net zone clearances & shorts on the same layer
+    for i in 0..flat.len() {
+        let a = &flat[i];
+        for b in flat.iter().skip(i + 1) {
+            if a.layer != b.layer {
+                continue;
+            }
+            let same_net = !a.net_lc.is_empty() && a.net_lc == b.net_lc;
+            if same_net {
+                continue;
+            }
+            let req = a.req_clr.max(b.req_clr);
+            let ipc_req = a.ipc_clr.max(b.ipc_clr);
+            if !bbox_within(a.bbox, b.bbox, req.max(ipc_req) + 0.05) {
+                continue;
+            }
+            let (gap, witness) = filled_poly_to_filled_poly_dist(a.poly, b.poly);
+            let desc_a = format!("zone {}", a.zone_id);
+            let desc_b = format!("zone {}", b.zone_id);
+            check_copper_pair(
+                ctx,
+                PairCheckInput {
+                    clearance_kind: DrcViolationKind::ZoneClearance,
+                    net_a: a.net,
+                    net_b: if b.net.is_empty() { None } else { Some(b.net) },
+                    layer: a.layer,
+                    pos_mm: witness,
+                    gap_mm: gap,
+                    req_clearance_mm: req,
+                    ipc_req_mm: ipc_req,
+                    desc_a: &desc_a,
+                    desc_b: &desc_b,
+                },
+            );
+        }
+    }
 }
 
 struct PinNetEntry {
@@ -2364,12 +2916,22 @@ struct NetPinNode {
     label: String,
     pos_mm: [f64; 2],
     layer: usize,
+    /// Plated through-hole pin: present on every copper layer, not only on `layer`.
+    through: bool,
+}
+
+impl NetPinNode {
+    fn on_layer(&self, layer: usize) -> bool {
+        self.through || self.layer == layer
+    }
 }
 
 fn check_connectivity_and_hygiene(
     ctx: &mut DrcContext<'_>,
     trace_valid: &[bool],
     via_valid: &[bool],
+    zones: &[ResolvedZone],
+    through_pins: &BTreeSet<(String, String)>,
 ) -> Vec<DrcNetStatus> {
     let placement = ctx.placement;
     let routed = ctx.routed;
@@ -2465,6 +3027,45 @@ fn check_connectivity_and_hygiene(
                 });
             }
         }
+        for z in zones {
+            if z.layer_index >= n_cu || z.islands.is_empty() {
+                continue;
+            }
+            let key = z.net.trim().to_ascii_lowercase();
+            if !key.is_empty() && !known_nets.contains(&key) {
+                let ln = ctx.layer_name(z.layer_index);
+                let pos = z.islands[0].first().copied().unwrap_or([0.0, 0.0]);
+                let area: f64 = z.islands.iter().map(|p| polygon_area_mm2(p)).sum();
+                ctx.push_violation(DrcViolation {
+                    code: DrcViolationKind::FloatingCopper.code().to_string(),
+                    severity: DrcSeverity::Warning,
+                    category: DrcCategory::CopperHygiene,
+                    kind: DrcViolationKind::FloatingCopper,
+                    net: z.net.clone(),
+                    other_net: None,
+                    refdes: None,
+                    layer: Some(z.layer_index),
+                    layer_name: ln,
+                    position_mm: pos,
+                    secondary_position_mm: None,
+                    actual_value: finite_or_zero(area),
+                    required_value: 0.0,
+                    unit: "mm^2".to_string(),
+                    message: format!(
+                        "floating copper zone '{}' on layer {} references unknown net '{}' (no matching placement net)",
+                        z.id, z.layer_index, z.net
+                    ),
+                    recommendation: format!(
+                        "Assign zone '{}' to a valid placement net or remove its copper pour.",
+                        z.id
+                    ),
+                    recommendation_tr: format!(
+                        "'{}' bakır alanını yerleşimde tanımlı bir net'e atayın veya dolgusunu kaldırın.",
+                        z.id
+                    ),
+                });
+            }
+        }
     }
 
     // Sort placement nets deterministically by lowercase name.
@@ -2492,6 +3093,7 @@ fn check_connectivity_and_hygiene(
                 continue;
             };
             let key = (r_lc, pin.trim().to_ascii_lowercase());
+            let through = through_pins.contains(&key);
             if !seen.insert(key) {
                 continue;
             }
@@ -2501,6 +3103,7 @@ fn check_connectivity_and_hygiene(
                     label: format!("{}.{}", comp.refdes, pin),
                     pos_mm: pos,
                     layer: component_copper_layer(comp.side, n_cu),
+                    through,
                 });
             }
         }
@@ -2543,10 +3146,23 @@ fn check_connectivity_and_hygiene(
                 .then_with(|| a.diameter_mm.total_cmp(&b.diameter_mm))
         });
 
+        let net_zone_islands: Vec<(usize, &str, &[[f64; 2]])> = zones
+            .iter()
+            .filter(|z| z.layer_index < n_cu && z.net.trim().eq_ignore_ascii_case(pnet.name.trim()))
+            .flat_map(|z| {
+                z.islands
+                    .iter()
+                    .filter(|p| p.len() >= 3)
+                    .map(move |p| (z.layer_index, z.id.as_str(), p.as_slice()))
+            })
+            .collect();
+
         let total_trace_length_mm: f64 = net_traces.iter().map(|t| t.length_mm()).sum();
         let n_p = net_pins.len();
         let n_t = net_traces.len();
         let n_v = net_vias.len();
+        let n_z = net_zone_islands.len();
+        let pad_r = ctx.pad_r;
 
         if excluded {
             statuses.push(DrcNetStatus {
@@ -2567,24 +3183,35 @@ fn check_connectivity_and_hygiene(
             continue;
         }
 
-        // Build Union-Find graph over pins, traces, and vias of this net.
-        let mut dsu = DisjointSet::new(n_p + n_t + n_v);
+        // Build Union-Find graph over pins, traces, vias, and filled zone islands of this net.
+        let mut dsu = DisjointSet::new(n_p + n_t + n_v + n_z);
         for (pi, p) in net_pins.iter().enumerate() {
             for (pj, q) in net_pins.iter().enumerate().skip(pi + 1) {
-                if p.layer == q.layer && dist2(p.pos_mm, q.pos_mm) <= tol {
+                if (p.on_layer(q.layer) || q.on_layer(p.layer)) && dist2(p.pos_mm, q.pos_mm) <= tol
+                {
                     dsu.union(pi, pj);
                 }
             }
             for (ti, seg) in net_traces.iter().enumerate() {
-                if seg.layer == p.layer
+                if p.on_layer(seg.layer)
                     && point_to_segment_dist(p.pos_mm, seg.start_mm, seg.end_mm) <= tol
                 {
                     dsu.union(pi, n_p + ti);
                 }
             }
             for (vi, via) in net_vias.iter().enumerate() {
-                if via.spans_layer(p.layer) && dist2(p.pos_mm, via.position_mm) <= tol {
+                if (p.through || via.spans_layer(p.layer))
+                    && dist2(p.pos_mm, via.position_mm) <= tol
+                {
                     dsu.union(pi, n_p + n_t + vi);
+                }
+            }
+            for (zi, &(z_layer, _, z_poly)) in net_zone_islands.iter().enumerate() {
+                if p.on_layer(z_layer)
+                    && (point_in_polygon(p.pos_mm, z_poly)
+                        || point_to_filled_poly_dist(p.pos_mm, z_poly).0 <= pad_r + tol)
+                {
+                    dsu.union(pi, n_p + n_t + n_v + zi);
                 }
             }
         }
@@ -2604,6 +3231,14 @@ fn check_connectivity_and_hygiene(
                     dsu.union(n_p + ti, n_p + n_t + vi);
                 }
             }
+            for (zi, &(z_layer, _, z_poly)) in net_zone_islands.iter().enumerate() {
+                if z_layer == a.layer
+                    && segment_to_filled_poly_dist(a.start_mm, a.end_mm, z_poly).0
+                        <= 0.5 * a.width_mm + tol
+                {
+                    dsu.union(n_p + ti, n_p + n_t + n_v + zi);
+                }
+            }
         }
         for (vi, a) in net_vias.iter().enumerate() {
             for (vj, b) in net_vias.iter().enumerate().skip(vi + 1) {
@@ -2611,6 +3246,21 @@ fn check_connectivity_and_hygiene(
                     && dist2(a.position_mm, b.position_mm) <= tol
                 {
                     dsu.union(n_p + n_t + vi, n_p + n_t + vj);
+                }
+            }
+            for (zi, &(z_layer, _, z_poly)) in net_zone_islands.iter().enumerate() {
+                if a.spans_layer(z_layer)
+                    && point_to_filled_poly_dist(a.position_mm, z_poly).0
+                        <= 0.5 * a.diameter_mm + tol
+                {
+                    dsu.union(n_p + n_t + vi, n_p + n_t + n_v + zi);
+                }
+            }
+        }
+        for (zi, &(la, _, pa)) in net_zone_islands.iter().enumerate() {
+            for (zj, &(lb, _, pb)) in net_zone_islands.iter().enumerate().skip(zi + 1) {
+                if la == lb && filled_poly_to_filled_poly_dist(pa, pb).0 <= tol {
+                    dsu.union(n_p + n_t + n_v + zi, n_p + n_t + n_v + zj);
                 }
             }
         }
@@ -2622,27 +3272,47 @@ fn check_connectivity_and_hygiene(
         }
 
         // Check for floating copper islands on this net (copper connected to zero pins).
-        if check_floating && (n_t > 0 || n_v > 0) {
-            let mut floating_roots: BTreeMap<usize, ([f64; 2], usize, f64)> = BTreeMap::new();
+        if check_floating && (n_t > 0 || n_v > 0 || n_z > 0) {
+            struct FloatingRootAcc {
+                pos: [f64; 2],
+                layer: usize,
+                trace_length_mm: f64,
+                zone_area_mm2: f64,
+                has_trace: bool,
+                has_zone: bool,
+            }
+            let update_anchor = |acc: &mut FloatingRootAcc, pos: [f64; 2], layer: usize| {
+                if layer < acc.layer
+                    || (layer == acc.layer
+                        && (pos[0].total_cmp(&acc.pos[0]).is_lt()
+                            || (pos[0].total_cmp(&acc.pos[0]).is_eq()
+                                && pos[1].total_cmp(&acc.pos[1]).is_lt())))
+                {
+                    acc.pos = pos;
+                    acc.layer = layer;
+                }
+            };
+            let mut floating_roots: BTreeMap<usize, FloatingRootAcc> = BTreeMap::new();
             for (ti, seg) in net_traces.iter().enumerate() {
                 let r = dsu.find(n_p + ti);
                 if !pin_roots.contains_key(&r) {
                     let mid = midpoint(seg.start_mm, seg.end_mm);
+                    let seg_len = seg.length_mm();
                     floating_roots
                         .entry(r)
                         .and_modify(|e| {
-                            e.2 += seg.length_mm();
-                            if seg.layer < e.1
-                                || (seg.layer == e.1
-                                    && (mid[0].total_cmp(&e.0[0]).is_lt()
-                                        || (mid[0].total_cmp(&e.0[0]).is_eq()
-                                            && mid[1].total_cmp(&e.0[1]).is_lt())))
-                            {
-                                e.0 = mid;
-                                e.1 = seg.layer;
-                            }
+                            e.trace_length_mm += seg_len;
+                            e.has_trace = true;
+                            update_anchor(e, mid, seg.layer);
                         })
-                        .or_insert((mid, seg.layer, seg.length_mm()));
+                        .or_insert(FloatingRootAcc {
+                            pos: mid,
+                            layer: seg.layer,
+                            trace_length_mm: seg_len,
+                            zone_area_mm2: 0.0,
+                            has_trace: true,
+                            has_zone: false,
+                        });
                 }
             }
             for (vi, via) in net_vias.iter().enumerate() {
@@ -2651,21 +3321,70 @@ fn check_connectivity_and_hygiene(
                     floating_roots
                         .entry(r)
                         .and_modify(|e| {
-                            if via.from_layer < e.1
-                                || (via.from_layer == e.1
-                                    && (via.position_mm[0].total_cmp(&e.0[0]).is_lt()
-                                        || (via.position_mm[0].total_cmp(&e.0[0]).is_eq()
-                                            && via.position_mm[1].total_cmp(&e.0[1]).is_lt())))
-                            {
-                                e.0 = via.position_mm;
-                                e.1 = via.from_layer;
-                            }
+                            update_anchor(e, via.position_mm, via.from_layer);
                         })
-                        .or_insert((via.position_mm, via.from_layer, 0.0));
+                        .or_insert(FloatingRootAcc {
+                            pos: via.position_mm,
+                            layer: via.from_layer,
+                            trace_length_mm: 0.0,
+                            zone_area_mm2: 0.0,
+                            has_trace: false,
+                            has_zone: false,
+                        });
                 }
             }
-            for (_root, (pos, layer, len)) in floating_roots {
-                let ln = ctx.layer_name(layer);
+            for (zi, &(z_layer, _, z_poly)) in net_zone_islands.iter().enumerate() {
+                let r = dsu.find(n_p + n_t + n_v + zi);
+                if !pin_roots.contains_key(&r) {
+                    let pt = z_poly.first().copied().unwrap_or([0.0, 0.0]);
+                    let area = polygon_area_mm2(z_poly);
+                    floating_roots
+                        .entry(r)
+                        .and_modify(|e| {
+                            e.zone_area_mm2 += area;
+                            e.has_zone = true;
+                            update_anchor(e, pt, z_layer);
+                        })
+                        .or_insert(FloatingRootAcc {
+                            pos: pt,
+                            layer: z_layer,
+                            trace_length_mm: 0.0,
+                            zone_area_mm2: area,
+                            has_trace: false,
+                            has_zone: true,
+                        });
+                }
+            }
+            for (_root, acc) in floating_roots {
+                let ln = ctx.layer_name(acc.layer);
+                let (actual_value, unit, message) = if acc.has_zone && !acc.has_trace {
+                    (
+                        finite_or_zero(acc.zone_area_mm2),
+                        "mm^2".to_string(),
+                        format!(
+                            "floating copper pour island on net '{}' (layer {}, area {:.3} mm^2) is not connected to any component pin",
+                            pnet.name, acc.layer, acc.zone_area_mm2
+                        ),
+                    )
+                } else if acc.has_zone && acc.has_trace {
+                    (
+                        finite_or_zero(acc.trace_length_mm),
+                        "mm".to_string(),
+                        format!(
+                            "floating copper island on net '{}' (layer {}, trace length {:.3} mm, pour area {:.3} mm^2) is not connected to any component pin",
+                            pnet.name, acc.layer, acc.trace_length_mm, acc.zone_area_mm2
+                        ),
+                    )
+                } else {
+                    (
+                        finite_or_zero(acc.trace_length_mm),
+                        "mm".to_string(),
+                        format!(
+                            "floating copper island on net '{}' (layer {}, length {:.3} mm) is not connected to any component pin",
+                            pnet.name, acc.layer, acc.trace_length_mm
+                        ),
+                    )
+                };
                 ctx.push_violation(DrcViolation {
                     code: DrcViolationKind::FloatingCopper.code().to_string(),
                     severity: DrcSeverity::Warning,
@@ -2674,24 +3393,21 @@ fn check_connectivity_and_hygiene(
                     net: pnet.name.clone(),
                     other_net: None,
                     refdes: None,
-                    layer: Some(layer),
+                    layer: Some(acc.layer),
                     layer_name: ln,
-                    position_mm: pos,
+                    position_mm: acc.pos,
                     secondary_position_mm: None,
-                    actual_value: finite_or_zero(len),
+                    actual_value,
                     required_value: 0.0,
-                    unit: "mm".to_string(),
-                    message: format!(
-                        "floating copper island on net '{}' (layer {}, length {:.3} mm) is not connected to any component pin",
-                        pnet.name, layer, len
-                    ),
+                    unit,
+                    message,
                     recommendation: format!(
                         "Connect this copper island to a pin on net '{}' or delete the unused copper stub.",
                         pnet.name
                     ),
                     recommendation_tr: format!(
-                        "'{}' net'indeki hiçbir pine bağlı olmayan bakır adasını (katman {layer}) ilgili pine bağlayın veya kullanılmayan bakırı silin.",
-                        pnet.name
+                        "'{}' net'indeki hiçbir pine bağlı olmayan bakır adasını (katman {}) ilgili pine bağlayın veya kullanılmayan bakırı silin.",
+                        pnet.name, acc.layer
                     ),
                 });
             }
@@ -2720,7 +3436,7 @@ fn check_connectivity_and_hygiene(
         let missing = num_islands.saturating_sub(1);
         let status = if num_islands <= 1 {
             DrcNetConnectivity::Connected
-        } else if n_t == 0 && n_v == 0 {
+        } else if n_t == 0 && n_v == 0 && n_z == 0 {
             let brk = closest_pin_pair_across_islands(&net_pins, &pin_roots);
             ctx.push_violation(DrcViolation {
                 code: DrcViolationKind::UnconnectedNet.code().to_string(),

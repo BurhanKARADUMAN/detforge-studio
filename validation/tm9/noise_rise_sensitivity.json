@@ -1,0 +1,303 @@
+{
+  "noise_over_spe": 0.030769,
+  "post_hoc": true,
+  "rows": [
+    {
+      "base": 60.776152777206214,
+      "base_thr": 6.0,
+      "id": "P1",
+      "noise": 60.80150061590639,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 6.0,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 58.896568579000245,
+      "base_thr": 4.0,
+      "id": "P2",
+      "noise": 58.9023700947019,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 4.0,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 68.80449511989532,
+      "base_thr": 8.0,
+      "id": "P3",
+      "noise": 68.81195184031506,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 8.0,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 53.10721185955069,
+      "base_thr": 2.0,
+      "id": "P4",
+      "noise": 53.18337624629027,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 2.0,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 60.91981525428976,
+      "base_thr": 4.0,
+      "id": "P5",
+      "noise": 60.925357704407865,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 4.0,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 54.061721455499786,
+      "base_thr": 3.0,
+      "id": "P6",
+      "noise": 54.09545760297359,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 3.0,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 48.09946090208134,
+      "base_thr": 2.0,
+      "id": "P7",
+      "noise": 48.15965668774122,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 2.0,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 48.31430530580468,
+      "base_thr": 2.0,
+      "id": "P8",
+      "noise": 48.375597179265384,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 2.0,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 61.18850321882094,
+      "base_thr": 3.0,
+      "id": "P9",
+      "noise": 61.24924254234562,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 3.0,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 46.39581079325531,
+      "base_thr": 2.0,
+      "id": "P10",
+      "noise": 46.464079100503035,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 2.0,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 96.69914771866033,
+      "base_thr": 1.5,
+      "id": "P11",
+      "noise": 96.68392428232738,
+      "noise_rms_mv": 0.10390098465801513,
+      "noise_thr": 1.5,
+      "sensor_rise_ns": 0.1
+    },
+    {
+      "base": 60.461630642037264,
+      "base_thr": 4.0,
+      "id": "P1",
+      "noise": 60.50252255790701,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 4.0,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 58.36910105080246,
+      "base_thr": 4.0,
+      "id": "P2",
+      "noise": 58.39090636821051,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 4.0,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 68.12832122940685,
+      "base_thr": 6.0,
+      "id": "P3",
+      "noise": 68.13977474929531,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 6.0,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 52.890736150086184,
+      "base_thr": 1.5,
+      "id": "P4",
+      "noise": 53.005240512554685,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 1.5,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 60.5232886898065,
+      "base_thr": 3.0,
+      "id": "P5",
+      "noise": 60.53274045052242,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 3.0,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 53.77340987591672,
+      "base_thr": 2.0,
+      "id": "P6",
+      "noise": 53.84843134443652,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 2.0,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 47.891659156138495,
+      "base_thr": 1.5,
+      "id": "P7",
+      "noise": 48.01280921909966,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 1.5,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 48.097549753658164,
+      "base_thr": 1.5,
+      "id": "P8",
+      "noise": 48.220528715172115,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 1.5,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 60.725248494852835,
+      "base_thr": 2.0,
+      "id": "P9",
+      "noise": 60.83212833021224,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 2.0,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 46.1885559906787,
+      "base_thr": 1.5,
+      "id": "P10",
+      "noise": 46.298779219214325,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 1.5,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 96.56207082724873,
+      "base_thr": 1.5,
+      "id": "P11",
+      "noise": 96.5899268907522,
+      "noise_rms_mv": 0.09490603022925036,
+      "noise_thr": 1.5,
+      "sensor_rise_ns": 0.2
+    },
+    {
+      "base": 60.026586455948284,
+      "base_thr": 3.0,
+      "id": "P1",
+      "noise": 60.116529813303885,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 3.0,
+      "sensor_rise_ns": 0.5
+    },
+    {
+      "base": 58.1437438596849,
+      "base_thr": 2.0,
+      "id": "P2",
+      "noise": 58.20956502352816,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 2.0,
+      "sensor_rise_ns": 0.5
+    },
+    {
+      "base": 67.69062554639292,
+      "base_thr": 4.0,
+      "id": "P3",
+      "noise": 67.72335105961703,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 4.0,
+      "sensor_rise_ns": 0.5
+    },
+    {
+      "base": 52.80564283462488,
+      "base_thr": 1.0,
+      "id": "P4",
+      "noise": 53.04650391306915,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 1.0,
+      "sensor_rise_ns": 0.5
+    },
+    {
+      "base": 60.31084205634686,
+      "base_thr": 1.5,
+      "id": "P5",
+      "noise": 60.38984414558827,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 1.5,
+      "sensor_rise_ns": 0.5
+    },
+    {
+      "base": 53.63520890064961,
+      "base_thr": 1.5,
+      "id": "P6",
+      "noise": 53.74626997839505,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 1.5,
+      "sensor_rise_ns": 0.5
+    },
+    {
+      "base": 47.8025099166568,
+      "base_thr": 1.0,
+      "id": "P7",
+      "noise": 48.10676335055052,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 1.0,
+      "sensor_rise_ns": 0.5
+    },
+    {
+      "base": 47.99670754023207,
+      "base_thr": 1.0,
+      "id": "P8",
+      "noise": 48.31885611796061,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 1.0,
+      "sensor_rise_ns": 0.5
+    },
+    {
+      "base": 60.49455607142374,
+      "base_thr": 1.5,
+      "id": "P9",
+      "noise": 60.66316012883511,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 1.5,
+      "sensor_rise_ns": 0.5
+    },
+    {
+      "base": 46.09428881406272,
+      "base_thr": 1.0,
+      "id": "P10",
+      "noise": 46.33357340391916,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 1.0,
+      "sensor_rise_ns": 0.5
+    },
+    {
+      "base": 96.31687789506555,
+      "base_thr": 1.0,
+      "id": "P11",
+      "noise": 96.41181726338449,
+      "noise_rms_mv": 0.07748628290854642,
+      "noise_thr": 1.0,
+      "sensor_rise_ns": 0.5
+    }
+  ]
+}

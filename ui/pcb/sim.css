@@ -1,0 +1,436 @@
+/* Board simulation panel (sim.js): takes the place of the right dock while it is open */
+.pcb-sim {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #11161f;
+  border-left: 1px solid #243041;
+  color: #e2e8f0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.pcb-sim.hidden,
+.pcb-sim .hidden,
+.pcb-sim-legend.hidden,
+.pcb-sim-tip.hidden,
+.pcb-sim-open .pcb-ed-main:not(.pcb-sch-main) > .pcb-ed-right,
+.sch-only #pcbEdSimBtn,
+.pcb-pv-open #pcbEdSimBtn,
+.pcb-pv-open .pcb-sim {
+  display: none !important;
+}
+.pcb-sim-open > .pcb-ed-main:not(.pcb-sch-main) {
+  grid-template-columns: 38px minmax(0, 1fr) 348px;
+}
+.pcb-sim-tabs,
+.pcb-sim-maprow,
+.pcb-sim-runrow {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+}
+.pcb-sim-tabs {
+  border-bottom: 1px solid #243041;
+}
+.pcb-sim-tabs .stale::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #facc15;
+}
+.pcb-sim-map {
+  flex: 0 0 auto;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #243041;
+}
+.pcb-sim-opacity {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px 4px;
+  color: #cbd5e1;
+}
+.pcb-sim-opacity input[type="range"] {
+  flex: 1 1 0;
+  min-width: 60px;
+  margin: 0;
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  accent-color: #7dd3fc;
+}
+.pcb-sim-opval {
+  min-width: 38px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #e2e8f0;
+}
+.pcb-pv-ctrl input[type="range"] {
+  width: 72px;
+  margin: 0;
+  accent-color: #7dd3fc;
+}
+.pcb-sim-runrow {
+  gap: 8px;
+}
+.pcb-sim-status {
+  flex: 1 1 0;
+  color: #86efac;
+}
+.pcb-sim-status.stale {
+  color: #fde047;
+  font-weight: 700;
+}
+.pcb-sim-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 8px 10px;
+}
+.pcb-sim select,
+.pcb-sim input:not([type="checkbox"]):not([type="range"]) {
+  box-sizing: border-box;
+  min-width: 0;
+  background: #0b0f14 !important;
+  color: #e2e8f0 !important;
+  border: 1px solid #33455e !important;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 11px;
+}
+.pcb-sim input.bad,
+.pcb-sim select.bad {
+  border-color: #fca5a5 !important;
+  box-shadow: 0 0 0 1px #fca5a5;
+}
+.pcb-sim h4 {
+  margin: 9px 0 3px;
+  color: #f8fafc;
+  font-size: 11.5px;
+}
+.pcb-sim p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.pcb-sim-hint {
+  color: #a9b8cb;
+}
+.pcb-sim-ok {
+  color: #86efac;
+}
+.pcb-sim-bad {
+  color: #fca5a5;
+}
+.pcb-sim-warn,
+.pcb-sim-warnings {
+  color: #fde047;
+}
+.pcb-sim-valid {
+  color: #cbd5e1;
+  font-weight: 700;
+}
+.pcb-sim-warnings,
+.pcb-sim-errors {
+  margin: 4px 0;
+  padding: 0 0 0 16px;
+}
+.pcb-sim-errors {
+  padding: 5px 8px 5px 22px;
+  border: 1px solid #b45454;
+  border-radius: 5px;
+  background: #2a1518;
+  color: #fecaca;
+}
+.pcb-sim-stale {
+  margin: 4px 0;
+  padding: 4px 8px;
+  border: 1px solid #facc15;
+  border-radius: 5px;
+  background: #2b2409;
+  color: #fde047;
+}
+.pcb-sim-scope {
+  margin: 4px 0;
+  padding: 3px 6px;
+  border: 1px solid #facc15;
+  border-radius: 4px;
+  background: #2b2409;
+  color: #fde047;
+  font-weight: 600;
+}
+.pcb-sim-adv-warnings {
+  margin: 4px 0;
+}
+.pcb-sim-subentry > .pcb-sim-entry {
+  margin-left: 6px;
+  background: #11161f;
+}
+.pcb-sim-result {
+  padding-bottom: 6px;
+  border-bottom: 1px solid #243041;
+}
+.pcb-sim-result.old .pcb-sim-table,
+.pcb-sim-result.old .pcb-sim-tree {
+  opacity: 0.72;
+}
+.pcb-sim-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 38px;
+  align-items: center;
+  gap: 5px;
+  margin: 3px 0;
+  color: #cbd5e1;
+}
+.pcb-sim-field.wide {
+  grid-template-columns: minmax(0, 1fr) 176px;
+}
+.pcb-sim-field input:not(.num) {
+  grid-column: 2 / -1;
+}
+.pcb-sim-field input:not(.num) + i {
+  display: none;
+}
+.pcb-sim-field i {
+  font-style: normal;
+  color: #a9b8cb;
+  white-space: nowrap;
+  font-size: 10.5px;
+}
+.pcb-sim-check,
+.pcb-sim-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.pcb-sim-check input {
+  margin: 0;
+}
+.pcb-sim-row {
+  flex-wrap: wrap;
+}
+.pcb-sim-entry,
+.pcb-sim-advice {
+  margin: 5px 0;
+  padding: 4px 7px 6px;
+  border: 1px solid #243041;
+  border-radius: 6px;
+  background: #151c27;
+}
+.pcb-sim-advice.applied {
+  border-color: #4ade80;
+}
+.pcb-sim-entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pcb-sim-pair + .pcb-sim-pair {
+  margin-top: 5px;
+  padding-top: 3px;
+  border-top: 1px dashed #243041;
+}
+.pcb-sim-table {
+  width: 100%;
+  margin: 3px 0;
+  border-collapse: collapse;
+  background: transparent;
+  font-size: 11px;
+}
+.pcb-sim-table th,
+.pcb-sim-table td {
+  padding: 2px 0 2px 6px;
+  border: none;
+  border-bottom: 1px solid #1f2a3b;
+  background: transparent !important; /* also under the pointer */
+  color: #cbd5e1;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.pcb-sim-table th:first-child {
+  padding-left: 0;
+}
+.pcb-sim-table td {
+  color: #f1f5f9;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pcb-sim-table thead th {
+  color: #f1f5f9;
+  font-weight: 700;
+}
+.pcb-sim-table.metrics {
+  table-layout: fixed;
+  font-size: 10.5px;
+}
+.pcb-sim-table.metrics thead th:not(:first-child) {
+  text-align: right;
+}
+.pcb-sim-assume summary {
+  cursor: pointer;
+  color: #7dd3fc;
+}
+.pcb-sim-assume code {
+  display: block;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 10.5px;
+}
+.pcb-sim-assume span {
+  color: #a9b8cb;
+}
+
+/* Power tree */
+.pcb-sim-tree,
+.pcb-sim-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pcb-sim-tree ul {
+  margin-left: 8px;
+  padding-left: 10px;
+  border-left: 1px solid #46597a;
+}
+.pcb-sim-node {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  margin: 4px 0;
+  padding: 3px 7px;
+  border: 1px solid #2b3a4f;
+  border-radius: 5px;
+  background: #151c27;
+}
+.pcb-sim-node b {
+  overflow-wrap: anywhere;
+}
+.pcb-sim-node i {
+  font-style: normal;
+  color: #7dd3fc;
+}
+.pcb-sim-node span,
+.pcb-sim-node em {
+  grid-column: 1 / -1;
+  color: #cbd5e1;
+  font-style: normal;
+}
+.pcb-sim-tree .over > .pcb-sim-node {
+  border-color: #f87171;
+}
+.pcb-sim-node em {
+  color: #fca5a5;
+}
+
+/* Colour scale: in the panel, and over the stage of the preview */
+.pcb-sim-legend {
+  padding: 0 8px;
+  color: #e2e8f0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.pcb-pv > .pcb-sim-legend {
+  display: grid;
+  grid-template-columns: minmax(215px, 310px) minmax(160px, 260px) minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 3px 9px 4px;
+  border-bottom: 1px solid #243041;
+  background: #11161f;
+}
+.pcb-pv > .pcb-sim-legend > .pcb-sim-legend-head,
+.pcb-pv > .pcb-sim-legend > .pcb-sim-legend-value {
+  grid-column: 1;
+}
+.pcb-pv > .pcb-sim-legend > .pcb-sim-legend-value {
+  grid-row: 2;
+  min-width: 215px;
+}
+.pcb-pv > .pcb-sim-legend > .pcb-sim-legend-bar,
+.pcb-pv > .pcb-sim-legend > .pcb-sim-legend-ticks {
+  grid-column: 2;
+}
+.pcb-pv > .pcb-sim-legend > .pcb-sim-legend-note {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+.pcb-sim-legend-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+}
+.pcb-sim-legend-title {
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.pcb-sim-stale-badge {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: #facc15;
+  color: #1b1308;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pcb-sim-legend .pcb-sim-legend-bar {
+  display: block;
+  width: 100% !important;
+  height: 11px !important;
+  margin: 3px 0 1px;
+  border: none !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  background: none !important;
+  image-rendering: pixelated;
+}
+/* The enlarged plot box sizes every canvas in it; the colour bar keeps its height */
+.plot-box.df-max .pcb-sim-legend .pcb-sim-legend-bar {
+  height: 11px !important;
+}
+.pcb-sim-legend-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.pcb-sim-legend-note {
+  color: #a9b8cb;
+  font-size: 10.5px;
+}
+.pcb-sim-legend-value {
+  min-height: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.pcb-sim-tip {
+  z-index: 5;
+}
+
+@container pcb-editor (max-width: 1500px) {
+  .pcb-ed-schema-pill {
+    display: none; /* the simulation button needs its place on the one-line top bar */
+  }
+}
+@container pcb-editor (max-width: 920px) {
+  .pcb-sim-open > .pcb-ed-main:not(.pcb-sch-main) {
+    grid-template-columns: 34px minmax(0, 1fr) 304px;
+  }
+  .pcb-sim-field.wide {
+    grid-template-columns: minmax(0, 1fr) 150px;
+  }
+  .pcb-sim-field {
+    grid-template-columns: minmax(0, 1fr) 84px 38px;
+  }
+}

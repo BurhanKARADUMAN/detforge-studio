@@ -1,0 +1,56 @@
+{
+  "C2_overall": "NOT_PASS",
+  "blind": false,
+  "criteria_bytes": 2396,
+  "criteria_file": "validation/tm4/criteria_tm4.json",
+  "criteria_sha256_note": "compute with sha256sum; locked value in PRE_REGISTERED_CRITERIA_R3.md EK TM.4",
+  "points": [
+    {
+      "C1": {
+        "corner_crlb_max_ps": 127.8688059228054,
+        "corner_crlb_min_ps": 61.39214672387264,
+        "corners_crlb_above_measured": 118,
+        "crlb_centre_ps": 82.26534384880807,
+        "limit_ps": 69.0,
+        "method": "numeric_fisher",
+        "verdict": "FAIL"
+      },
+      "C2": {
+        "corner_max_ps": 162.39020318388347,
+        "corner_min_ps": 73.71706712095236,
+        "corners_ok": 128,
+        "measured_inside_interval": false,
+        "rel_diff_centre": 0.4935282966276345,
+        "sim_centre_ctr_ps": 100.06639587405151,
+        "verdict": "FAIL"
+      },
+      "id": "A_2x2x3_teflon",
+      "mean_pe_centre": 4625.4442500000005,
+      "measured_ctr_fwhm_ps": 67.0
+    },
+    {
+      "C1": {
+        "corner_crlb_max_ps": 256.0836088157697,
+        "corner_crlb_min_ps": 74.16921973205748,
+        "corners_crlb_above_measured": 96,
+        "crlb_centre_ps": 100.74316740750741,
+        "limit_ps": 110.0,
+        "method": "numeric_fisher",
+        "verdict": "PASS"
+      },
+      "C2": {
+        "corner_max_ps": 346.28489512430394,
+        "corner_min_ps": 91.22029093936905,
+        "corners_ok": 128,
+        "measured_inside_interval": true,
+        "rel_diff_centre": 0.15624221369974609,
+        "sim_centre_ctr_ps": 124.87415907957258,
+        "verdict": "PASS"
+      },
+      "id": "B_3x3x19_teflon",
+      "mean_pe_centre": 3083.6295000000005,
+      "measured_ctr_fwhm_ps": 108.0
+    }
+  ],
+  "task": "TM.4"
+}

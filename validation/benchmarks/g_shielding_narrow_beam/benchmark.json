@@ -1,0 +1,53 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "g_shielding_narrow_beam",
+  "title": "Narrow-beam photon attenuation vs NIST (Hubbell-Seltzer / XCOM) mass attenuation coefficients",
+  "reference": {
+    "kind": "table",
+    "source": "J. H. Hubbell and S. M. Seltzer, NIST Standard Reference Database 126 (X-Ray Mass Attenuation Coefficients), https://physics.nist.gov/PhysRefData/XrayMassCoef/ (US Government work, public domain)",
+    "files": "nist_mu_rho.csv (extracted by tools/extract_nist_mu_rho.py; source page SHA-256 per material in the CSV header)",
+    "materials": ["Pb", "W", "Cu", "Fe", "Al", "Water", "Concrete (ordinary, 2.3 g/cm3)"],
+    "energy_range_mev": [0.06, 3.0],
+    "role": "reference table only; never fitted"
+  },
+  "input": {
+    "program": "cargo test -p df-engine-lod0 shielding_matches_nist_mu_rho",
+    "engine": "df_engine_lod0::shielding::{mass_attenuation_cm2_g, slab_transmission, stack_transmission}"
+  },
+  "metrics": [
+    "relative deviation of mu/rho at every NIST grid energy in 0.06-3 MeV (table transcription)",
+    "leave-one-out log-log interpolation error on the NIST grid (upper bound of interpolation error at half the node density)",
+    "transmission exp(-mu x) for x giving 1e-4 <= T <= 0.9: |ln T - ln T_ref| / |ln T_ref|",
+    "coaxial collimator stack: area-weighted transmission vs exact annulus sum"
+  ],
+  "acceptance": {
+    "grid_mu_rho_rel_max": 0.005,
+    "loo_interpolation_rel_max": 0.05,
+    "transmission_log_rel_max": 0.005,
+    "collimator_rule": "aligned coaxial holes: the beam through radius r passes every layer whose hole radius exceeds r; product of per-layer open fractions is not accepted",
+    "origin": "0.5% = 4-digit NIST values with rounding; 5% leave-one-out = interpolation on a grid twice as coarse as the shipped one, away from absorption edges",
+    "written": "2026-12-08, before the first run"
+  },
+  "not_evaluated": [
+    "broad-beam build-up (benchmark h, Geant4 + literature; EH.1 second part)",
+    "HDPE (no NIST SRD 126 entry; XCOM mixture only)",
+    "energies within one grid node of an absorption edge (leave-one-out undefined across an edge)"
+  ],
+  "status": "run (see results.json)",
+  "rerun_r3": {
+    "decision": "V11 (docs/VALIDATION.md section 8): the loo FAIL is a model error of the interpolation scheme (log-log linear misses the photoelectric/Compton curvature); replace it by monotone cubic (PCHIP, Fritsch-Carlson) interpolation of ln(mu/rho) vs ln(E) inside each edge-free segment. Grid values are unchanged by construction.",
+    "fixed_before_run": "scheme (PCHIP on ln-ln, scipy end-slope rule, split at absorption edges), same NIST grid, same leave-one-out protocol (remove one interior node, interpolate it from the remaining nodes of the same edge-free run); the shipped function and the test use the same routine",
+    "acceptance": "unchanged: loo_interpolation_rel_max <= 0.05 (also grid <= 0.005, transmission <= 0.005)",
+    "expectation_stated_before_run": "max loo drops clearly below 0.10 (cubic follows the curvature); whether it reaches 0.05 is not known",
+    "output": "results_r3.json (results.json is kept)",
+    "written": "2026-12-09, before the r3 run"
+  },
+  "rerun_r2": {
+    "decision": "K14/K21: NIST XCOM process columns (calibration/cache/nist_xcom/<material>_xcom.txt, SHA-256 verified against SHA256SUMS) allow per-process interpolation",
+    "fixed_before_run": "leave-one-out on the XCOM grid: remove one interior node; interpolate coherent, incoherent and photoelectric each by PCHIP on ln-ln through the remaining nodes of the same edge-free run; pair_nuclear+pair_electron by linear interpolation in lin-lin (threshold curve, zeros); sum = mu/rho_total_with_coh; compare to XCOM total_with_coh at the left-out node. Nodes are skipped when photoelectric is non-monotone over (i-1,i,i+1) (absorption edge adjacent); runs are split at such non-monotone points. Same grid, same protocol as r3, process-wise instead of total-wise.",
+    "acceptance": "unchanged: loo_interpolation_rel_max <= 0.05",
+    "expectation_stated_before_run": "per-process max loo is not larger than r3 total-wise PCHIP (0.0219) by more than a factor 1.5; not known whether it is smaller",
+    "output": "results_r2.json (results.json and results_r3.json kept)",
+    "written": "2026-12-09, before the r2 run"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "locked_before_run": "2026-12-23",
+  "task": "TM.5",
+  "post_hoc": true,
+  "post_hoc_note": "TM.4 sonucu (A: C1 FAIL 82,3 ps) bilinerek yazildi. Tum analiz post-hoc. TM.4 olcut/sonuc/kilit dosyasi degistirilmez; bu dosya onu YALNIZ okur.",
+  "base_inputs_file": "validation/tm4/criteria_tm4.json",
+  "base_inputs_sha256": "51ee4e12a353d8d6ed62cb3de88cd5ac280d0332b07404d15846a8abe9bba505",
+  "reference": {
+    "citation": "Nadig et al., Phys. Med. Biol. 68 (2023) 075002, Tablo 3 (Teflonlu PMI1X024 cift ustel yukselme)",
+    "doi": "10.1088/1361-6560/acbde4",
+    "note": "Cift ustel degerler gorev metninden aktarildi; makale bu oturumda yeniden okunmadi."
+  },
+  "hypotheses": {
+    "H1": {
+      "text": "tek ustel tau_r = 176 ps yanlis bicim; cift ustel yukselme",
+      "rise_components_ns_weight": [[0.026, 0.4993], [0.266, 0.5007]]
+    },
+    "H2": {
+      "text": "SPTR TM.4 merkezinde (30,6 ps sigma, 72 ps FWHM olculen) fazla kotumser; icsel 67 ps FWHM",
+      "sptr_fwhm_ps": 67.0,
+      "fwhm_over_sigma": 2.3548
+    },
+    "H3": {
+      "text": "toplanan foto-elektron sayisi fazla kotumser",
+      "light_yield_ph_per_mev": [34500.0, 37250.0, 40000.0],
+      "lce": [0.30, 0.50, 0.70],
+      "pde": [0.54, 0.585, 0.63],
+      "corner": {"light_yield_ph_per_mev": 40000.0, "lce": 0.70, "pde": 0.63},
+      "mid": {"light_yield_ph_per_mev": 37250.0, "lce": 0.50, "pde": 0.585},
+      "note": "LCE 0,70 ve PDE 0,63 icin kaynak YOK (gorev metninden alinan aralik); 3x3x19 icin LCE 0,70 fiziksel olarak sorgulanabilir."
+    },
+    "H4": {
+      "text": "modelde anlik (Cherenkov) foto-elektron yok",
+      "source_for_count": "YOK. Deger uydurulmaz.",
+      "inverse_target_ctr_fwhm_ps": 67.0,
+      "model": "N_p anlik foto-elektron, N_toplam = N + N_p, anlik yogunluk = delta(t0) * SPTR gauss; bound(N_p) = 67 ps icin bisection. Rapor 'gereken deger' olarak yazilir."
+    }
+  },
+  "scenarios": ["base", "H1", "H2", "H3corner", "H3mid", "H1+H2", "H1+H3corner", "H2+H3corner", "H1+H2+H3corner", "H1+H2+H3mid"],
+  "full_simulation_scenarios_note": "Tam benzetim cift ustel yukselmeyi desteklemez; yalniz H1 icermeyen senaryolar (base, H2, H3corner, H3mid, H2+H3corner, H2+H3mid) merkezde tek kosu. Kose taramasi yeniden kosulmaz.",
+  "criteria_reported_not_gating": {
+    "A_C1_resolved": "CRLB merkez <= 69 ps (TM.4 limiti degismez)",
+    "A_C1_target_67": "CRLB merkez <= 67 ps",
+    "A_sim_centre_within_25pct": "|sim - 67|/67 <= 0,25 (yalniz merkez; kose araligi yeniden kosulmadi)",
+    "B_broken_if": "CRLB merkez > 110 ps (B C1 limiti) VEYA tam benzetim merkez sapmasi > %25 (TM.4'te %15,6)",
+    "verdict_policy": "Hicbir senaryo 'dogrulandi' diye yazilmaz; 'veriyle uyumlu / uyumsuz / sinanamadi' denir."
+  },
+  "run_count": 1
+}

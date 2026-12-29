@@ -1,8 +1,12 @@
+pub mod ctr_range;
 pub mod deadtime;
+pub mod doi;
+pub mod hpge_cascade;
 pub mod mca;
 pub mod shielding;
 pub mod source;
 pub mod timing;
+pub mod timing_crlb;
 
 pub use deadtime::{
     apply_dead_time_and_pileup, apply_dead_time_and_pileup_cow, build_dead_time_curve,
@@ -2289,7 +2293,6 @@ mod tests {
     /// The first diagnostic (single-scatter LOD-0) differed by 3.1 pp in the < 100 keV share and by
     /// 7.9 keV in the mean deposit; the criterion is half of that.
     #[test]
-    #[ignore = "requires local validation/calibration datasets excluded from public release"]
     fn compton_continuum_matches_geant4_histogram() {
         let text = std::fs::read_to_string(concat!(
             env!("CARGO_MANIFEST_DIR"),
@@ -2852,7 +2855,6 @@ mod tests {
     /// mesh crystals vs Geant4 (validation/g4_lyso_shapes_reference.csv, made by
     /// tools/validation/g4_shape_reference.py; not used to tune anything), ±1.5 pp like the box test.
     #[test]
-    #[ignore = "requires local validation/calibration datasets excluded from public release"]
     fn mesh_crystals_match_geant4_shape_reference() {
         let text = std::fs::read_to_string(concat!(
             env!("CARGO_MANIFEST_DIR"),
@@ -2911,7 +2913,6 @@ mod tests {
     /// source models vs Geant4 (validation/g4_lyso_sources_reference.csv, made by
     /// tools/validation/g4_source_reference.py with the same cone and lines), ±1.5 pp.
     #[test]
-    #[ignore = "requires local validation/calibration datasets excluded from public release"]
     fn source_models_match_geant4_reference() {
         use df_schema::SourceGeometry as G;
         let text = std::fs::read_to_string(concat!(

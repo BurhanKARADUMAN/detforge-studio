@@ -493,14 +493,17 @@ pub fn guide_start(root: &Path, req: &GuidedStartRequest) -> Result<GuidedStartR
     let elec = req.electronics.trim().to_ascii_lowercase();
 
     let is_nai = crys.contains("nai") || meas.contains("nai");
+    let is_labr3 = crys.contains("labr") || meas.contains("labr");
     let is_muon = meas.contains("muon")
         || meas.contains("coinc")
         || crys.contains("ej200")
         || crys.contains("plastic")
-        || (sens.contains("pmt") && !crys.contains("lyso"));
+        || (sens.contains("pmt") && !crys.contains("lyso") && !is_nai && !is_labr3);
 
     let chosen_id = if is_nai {
         "nai_cs137"
+    } else if is_labr3 {
+        "labr3_cs137"
     } else if is_muon {
         "muon_telescope"
     } else {
@@ -830,11 +833,67 @@ mod tests {
                 lang: "tr".to_string(),
             },
         )
-        .expect("nai blocked guide");
+        .expect("nai guide");
         assert_eq!(nai.gallery_id, "nai_cs137");
-        assert_eq!(nai.status, "blocked");
-        assert!(!nai.can_apply);
-        assert!(nai.apply_payload.is_none());
-        assert_eq!(nai.fallback_gallery_id.as_deref(), Some("lyso_sipm_tia"));
+        assert_eq!(nai.status, "ok");
+        assert!(nai.can_apply);
+        assert!(nai.apply_payload.is_some());
+        assert!(nai.fallback_gallery_id.is_none());
+
+        let labr3 = guide_start(
+            &root,
+            &GuidedStartRequest {
+                measurement: "gamma_spec".to_string(),
+                crystal: "labr3".to_string(),
+                sensor: "sipm".to_string(),
+                electronics: "behavioral".to_string(),
+                lang: "en".to_string(),
+            },
+        )
+        .expect("labr3 guide");
+        assert_eq!(labr3.gallery_id, "labr3_cs137");
+        assert_eq!(labr3.status, "ok");
+        assert!(labr3.can_apply);
+    }
+
+    #[test]
+    fn guided_start_blocks_entries_marked_blocked() {
+        let tmp = std::env::temp_dir().join(format!("df_guide_blocked_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&tmp);
+        std::fs::create_dir_all(tmp.join("examples")).unwrap();
+        std::fs::write(
+            tmp.join("examples").join("gallery.json"),
+            r#"{
+              "schema": 1,
+              "entries": [{
+                "id": "nai_cs137",
+                "title_tr": "Test Blocked",
+                "title_en": "Test Blocked",
+                "desc_tr": "Eksik bileşen",
+                "desc_en": "Missing component",
+                "kind": "dfproj",
+                "status": "blocked",
+                "blocked_reason_tr": "ENGELLİ: test",
+                "blocked_reason_en": "BLOCKED: test"
+              }]
+            }"#,
+        )
+        .unwrap();
+        let res = guide_start(
+            &tmp,
+            &GuidedStartRequest {
+                measurement: "gamma_spec".to_string(),
+                crystal: "nai".to_string(),
+                sensor: "pmt".to_string(),
+                electronics: "behavioral".to_string(),
+                lang: "en".to_string(),
+            },
+        )
+        .expect("blocked guide");
+        assert_eq!(res.status, "blocked");
+        assert!(!res.can_apply);
+        assert!(res.apply_payload.is_none());
+        assert_eq!(res.fallback_gallery_id.as_deref(), Some("lyso_sipm_tia"));
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 }

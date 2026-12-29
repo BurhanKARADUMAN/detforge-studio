@@ -1,0 +1,107 @@
+{
+  "task": "KS.4",
+  "step": "1 (ongoru kilidi)",
+  "locked_before_run": "2026-12-25",
+  "blind": true,
+  "sealed_answer_sha256": "a6a2a47980ba8aa7cf8fd233c196896eef2c05c0a45b178baa752cb7177904e0",
+  "blind_note": "Olculen degerler verilmedi, aranmadi; web ve makale acilmadi. HAFIZA NOTU: bu makalenin tablo degerleri hatirlanmiyor; benzer NUV-MT + L(Y)SO/LGSO duzenekleri icin genel bir CTR mertebesi biliniyor olabilir. Hicbir girdide, aralikta veya secimde kullanilmadi; korluk kesin kanitlanamaz.",
+  "reference": {"doi": "10.1109/trpms.2024.3518479"},
+  "model": {
+    "name": "TM.11 'new' kosulu (tm11_ctr.rs), degismeden: iki bilesenli bozunma, gurultu/SPE 4/130, kesite tekduze yayim, capraz konusma KAPALI",
+    "commit": "d886ca756997858115f28b992958b59e75ac9b9d",
+    "src_trees": {
+      "crates/df-engine-lod0/src": "f65a4777dc4f69ae82e970e3308e8419f1d647f1",
+      "crates/df-optics/src": "e00be722f085872469721d4bc6499e3c3b70b7d3",
+      "crates/df-core/src": "246328f157978b9d9214ff210dd08026f79f3863"
+    },
+    "note": "Sonraki 9ffcc09 commit'i yalniz tm11_ctr.rs ornegindeki girdi denetimini degistirdi; ustteki uc kaynak agaci d886ca7 ile ayni.",
+    "known_bias": "Ayni model KS.1'de 2x2x3 noktalarini yuzde 12-24 dusuk, 2x2x20 noktasini yuzde 2 yuksek verdi (acik veri). Merkeze duzeltme UYGULANMADI; yalniz model_discrepancy genisligine girdi."
+  },
+  "setup": {
+    "sipm": "Broadcom NUV-MT, 48 V, kirilma 32,5 V, 40 um hucre, 20 C",
+    "devices": {
+      "2mm": {"active_mm": [2.00, 2.00], "cells": 2464, "sptr_fwhm_ps": 45},
+      "4mm": {"active_mm": [3.72, 3.62], "cells": 8334, "sptr_fwhm_ps": 55}
+    },
+    "pde_420nm_at_12V_overvoltage": 0.63,
+    "readout": "2 GHz, 38 dB, taban gurultusu 1,6 mV rms; osiloskop 3,5 GHz, 40 GS/s; lider kenar esigi taranip en iyisi",
+    "assembly": "Teflon bant, BC630 optik gres, parlatilmis yuzey, 511 keV fototepe, uctan okuma"
+  },
+  "crystal_lgso": {
+    "ly_ph_per_mev": 28000,
+    "tau_r_ps": 8.9,
+    "tau_d_ns": [37.2, 11.8],
+    "frac": [0.906, 0.094],
+    "mu_per_cm": 0.78,
+    "source": "yukselme ve bozunma PMC6016378 Sekil 2 (yuzde 0,05 mol Ce); isik verimi ve 511 keV zayiflama PMC4747834 Tablo 1 (yuzde 0,025 Ce); degerler gorev metninden aktarildi"
+  },
+  "points": [
+    {"id": "S1", "device": "2mm", "geom": "G2x2x3"},
+    {"id": "S2", "device": "4mm", "geom": "G2x2x3"},
+    {"id": "S3", "device": "4mm", "geom": "G3x3x20"}
+  ],
+  "secondary_not_a_criterion": {
+    "B1": "2 mm, BGO 2x2x3", "B2": "4 mm, BGO 2x2x3", "B3": "4 mm, BGO 3x3x20",
+    "status": "ONGORULMEDI",
+    "reason": "Model Cherenkov fotonu uretmiyor. ArrivalMix.prompt_frac yalniz serbest bir kesirdir; Cherenkov verimi, tayfi ve yonu hesaplanmaz."
+  },
+  "geometry": {
+    "G2x2x3": {"half_sizes_mm": [1.0, 1.0, 1.5], "depth_bins": 6},
+    "G3x3x20": {"half_sizes_mm": [1.5, 1.5, 10.0], "depth_bins": 20}
+  },
+  "optics": {
+    "n_coupling": 1.465,
+    "n_coupling_source": "BC-630 silikon gres; depodaki PRE_REGISTERED_CRITERIA_R2.md kaydi (1,463-1,465)",
+    "n_crystal_l_abs": "validation/tm8/criteria_tm8.json (LYSO: 1,82 ve 400 mm). LGSO'ya ozgu deger OLCULMEDI.",
+    "photons_per_slice": 200000,
+    "states": [
+      {"name": "centre", "refl": 0.935, "sigma": 0.20},
+      {"name": "r926_s10", "refl": 0.926, "sigma": 0.10},
+      {"name": "r926_s15", "refl": 0.926, "sigma": 0.15},
+      {"name": "r926_s20", "refl": 0.926, "sigma": 0.20},
+      {"name": "r944_s10", "refl": 0.944, "sigma": 0.10},
+      {"name": "r944_s15", "refl": 0.944, "sigma": 0.15},
+      {"name": "r944_s20", "refl": 0.944, "sigma": 0.20}
+    ],
+    "air_gap": true,
+    "states_note": "Ilk durum merkez (TM.8/TM.11 ile ayni), kalan alti durum cekilislerde esit olasilikli. sigma 0,10-0,20: TM.11'de acik L1-L3 isik aktarimini saran bolge. Hava araliksiz durum disarida: TM.11'de 20 mm noktasiyla curutuldu. Bu sarimda kismi temas olabilir, modellenmedi."
+  },
+  "nominal": {"sensor_rise_ns": 0.2, "noise_over_spe": 0.03076923076923077, "crosstalk_lambda": 0.0, "yield_sigma": 0.0},
+  "uncertainty": {
+    "n_draws": 512,
+    "events_per_draw": 2000,
+    "events_centre": 24000,
+    "ly_rel_sigma": 0.15,
+    "pde_rel_sigma": 0.05,
+    "pde_overvoltage_factor": [1.0, 1.08],
+    "pde_emission_factor": [0.939, 1.0],
+    "sptr_rel_sigma": 0.05,
+    "decay_rel_sigma": 0.05,
+    "rise_ln_sigma": 0.5,
+    "sensor_rise_ns": [0.1, 0.5],
+    "noise_over_spe_loguniform": [0.0154, 0.25],
+    "crosstalk_lambda": [0.0, 0.30],
+    "yield_sigma": [0.0, 0.05],
+    "edge_light_factor_2mm": [0.95, 1.0],
+    "model_discrepancy_ln_sigma": 0.15,
+    "notes": {
+      "ly": "VARSAYIM: yaklasik yuzde 10 olcum + yuzde 10 uretici/katki farki, karesel",
+      "pde": "48 V (15,5 V asiri gerilim) degeri makalede yok. VARSAYIM: 12 V degerinin 1,00-1,08 kati; yayim tayfi agirligi 0,939 TM.11 (AFBR-S4N44P014M); ikisi merkezde yok",
+      "decay_rise": "VARSAYIM: uretici/katki farki; iki bozunma sabiti ayni carpanla olceklenir",
+      "noise": "1,6 mV rms verildi ama tek hucre genligi verilmedi: oran OLCULMEDI. Merkez TM.10 orani, genis log-tekduze aralik",
+      "crosstalk": "Kutuphanedeki NUV-MT kaydi 0,14 (6,5 V asiri gerilim); 15,5 V degeri OLCULMEDI. VARSAYIM: 0-0,30. TM.11 'new' modelinde kapali oldugu icin merkezde kapali",
+      "edge": "2 mm aygitin etkin alani kristal ucuna esit; gres kalinligindan kenar kaybi VARSAYIM 0-yuzde 5. 4 mm aygitta kayip yok sayildi",
+      "model_discrepancy": "carpimsal lognormal, ortancasi 1. Acik KS.1 verisinden: TM.11 'new' RMS sapmasi ~0,21, tum duyarliliklar yigilinca ~0,08; ikisinin ortasi 0,145 -> 0,15. Kosudan once sabitlendi, K3 genisligine gore secilmedi"
+    },
+    "intervals": "yuzde 68 = [16; 84], yuzde 95 = [2,5; 97,5] yuzdelik; merkez = nominal girdilerle tek kosu (cekilislerin ortancasi degil)"
+  },
+  "seed": 20241204,
+  "criteria": {
+    "K1": "uc LGSO noktasinda ortanca |merkez-olculen|/olculen <= yuzde 15 VE hicbiri yuzde 25'i asmaz",
+    "K2": "S1, S2, S3 merkezlerinin siralamasi olculen siralamayla ayni",
+    "K3": "yuzde 95 araliklari uc noktanin en az ikisini kapsar VE her noktada yuzde 68 araligin yari genisligi merkezin yuzde 20'sini asmaz",
+    "overall": "K1, K2 ve K3 birlikte PASS ise PASS",
+    "on_fail": "model, girdi, aralik ve olcut degistirilmez",
+    "this_step": "karsilastirma yapilmaz: MUHUR ACILMADI"
+  }
+}

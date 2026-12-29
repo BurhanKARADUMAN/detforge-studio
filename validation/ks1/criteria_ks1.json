@@ -1,0 +1,72 @@
+{
+  "locked_before_run": "2026-12-24",
+  "task": "KS.1",
+  "blind": true,
+  "blind_note": "Kor sinama adim 1 (ongoru kilitle). Olculen CTR ve aktarim verimi degerleri verilmedi; muhurlu cevap dosyasinin SHA-256 ozeti c9fd3dbb3aeeabda21041febd8683bfce999462e67c94fce5659f752b2983fd7. Cevap aranmadi. HAFIZA SIZINTISI OLABILIR: Gundacker 2020 makalesinden 2x2x3 icin ~60 ps, 20 mm icin ~100 ps mertebesinde bulanik bir anim var; hicbir girdiye, araliga veya secime KULLANILMADI, dogrulugu bilinmiyor. Modelin onceki kor-olmayan sonuclari (TM.4-TM.8, Nadig 2023 A/B) Gundacker verisi degildir ama model gelistirilirken bilinen nokta olarak kullanildi.",
+  "model": {
+    "name": "TM.8 (lider kenar + en iyi esik, gama derinligi ACIK, giris -Z yuzu)",
+    "changed": false,
+    "note": "Kutuphane kodu (df-engine-lod0/src, df-optics/src) degismedi; yalniz yeni girdi tasiyan iki ornek program eklendi (ks1_lce, ks1_ctr).",
+    "decay_note": "Model tek ustel bozunma kabul eder; makalenin iki bilesenli bozunmasi tek bir etkin sabite indirgenir (modeli degistirmemek icin)."
+  },
+  "reference": {"citation": "Gundacker et al. 2020", "doi": "10.1088/1361-6560/ab63b4"},
+  "setup": "Teflon sarim >=3 kat, Meltmount n=1,582, uctan okuma, 511 keV, 3,5 GHz/40 GS/s, lider kenar esigi taranip en iyisi",
+  "crystals": {
+    "LSO04": {"tau_r_ps": 10, "tau_d_ns": [7.5, 32.4], "frac": [0.05, 0.95], "ly_ph_per_mev": 32000},
+    "LSO02": {"tau_r_ps": 9, "tau_d_ns": [10.8, 35.0], "frac": [0.05, 0.95], "ly_ph_per_mev": 39200},
+    "LYSO": {"tau_r_ps": 68, "tau_d_ns": [21.5, 43.8], "frac": [0.13, 0.87], "ly_ph_per_mev": 41100}
+  },
+  "points": [
+    {"id": "P1", "sipm": "HPK S13360 3x3", "crystal": "LSO04", "geom": "G3", "pde": 0.59, "sptr_fwhm_ps": 135},
+    {"id": "P2", "sipm": "HPK S14160 3x3", "crystal": "LSO04", "geom": "G3", "pde": 0.565, "sptr_fwhm_ps": 117},
+    {"id": "P3", "sipm": "Ketek PM3325 3x3", "crystal": "LSO04", "geom": "G3", "pde": 0.53, "sptr_fwhm_ps": 161},
+    {"id": "P4", "sipm": "Ketek PM3350 3x3", "crystal": "LSO04", "geom": "G3", "pde": 0.51, "sptr_fwhm_ps": 74},
+    {"id": "P5", "sipm": "SensL FJ30035 3x3", "crystal": "LSO04", "geom": "G3", "pde": 0.50, "sptr_fwhm_ps": 108},
+    {"id": "P6", "sipm": "Broadcom AFBR-S4N44C013 4x4", "crystal": "LSO04", "geom": "G3", "pde": 0.55, "sptr_fwhm_ps": 88},
+    {"id": "P7", "sipm": "FBK NUV-HD 4x4", "crystal": "LSO04", "geom": "G3", "pde": 0.59, "sptr_fwhm_ps": 68},
+    {"id": "P8", "sipm": "FBK NUV-HD resinsiz 4x4", "crystal": "LSO04", "geom": "G3", "pde": 0.59, "sptr_fwhm_ps": 69},
+    {"id": "P9", "sipm": "FBK NUV-HD", "crystal": "LYSO", "geom": "G3", "pde": 0.59, "sptr_fwhm_ps": 68},
+    {"id": "P10", "sipm": "FBK NUV-HD", "crystal": "LSO02", "geom": "G3", "pde": 0.59, "sptr_fwhm_ps": 68},
+    {"id": "P11", "sipm": "FBK NUV-HD", "crystal": "LSO02", "geom": "G20", "pde": 0.59, "sptr_fwhm_ps": 68}
+  ],
+  "transfer": [
+    {"id": "L1", "geom": "G3", "n_coupling": 1.582},
+    {"id": "L2", "geom": "G3", "n_coupling": 1.42},
+    {"id": "L3", "geom": "G3", "n_coupling": 1.0}
+  ],
+  "geometry": {
+    "G3": {"half_sizes_mm": [1.0, 1.0, 1.5], "depth_bins": 6},
+    "G20": {"half_sizes_mm": [1.0, 1.0, 10.0], "depth_bins": 20},
+    "sipm_area_note": "SiPM etkin alani (3x3 / 4x4) modelde yok: sensor kristal ucunu tam kaplar, yalniz PDE ve SPTR girer. Modelleme eksigi, ayarlanmadi."
+  },
+  "model_inputs_from_tm8_lock": "optik girdiler (n_kristal 1,82, L_abs 400 mm, sacilma yok, PTFE R merkez 0,935 aralik [0,926;0,944], sigma_alpha merkez 0,20 aralik [0;0,20], hava araligi merkez var aralik var/yok), TM.4 sabitleri (sensor_fall 2,0 ns, R_f 50, BW 3000 MHz, gurultu 0, dt 0,01 ns, enerji 0,511, cfd 0,02), esik taramasi, XCOM mu: hepsi validation/tm8 ve validation/tm4 kilitlerinden aynen okunur.",
+  "nominal": {
+    "decay_ns": "etkin sabit tau_eff = 1/sum(a_i/tau_i) (ilk foton hizini korur; zamanlama icin gerekce)",
+    "rise_ns": "kristal tau_r (makale)",
+    "sptr_sigma_ps": "FWHM/2,3548",
+    "sensor_rise_ns": 0.2,
+    "optics": "TM.8 merkez durumu (R 0,935; sigma 0,20; hava araligi var)"
+  },
+  "uncertainty": {
+    "n_draws": 256,
+    "ly": "Normal, goreli sigma 0,10 ('yaklasik %10 hata' 1 sigma okundu)",
+    "pde": "Normal, goreli sigma 0,05 (VARSAYIM: kaynak belirsizlik vermedi)",
+    "sptr": "Normal, goreli sigma 0,05 (VARSAYIM)",
+    "decay_ns": "Uniform [tau_eff, tau_ortalama]; tau_ortalama = isik agirlikli ortalama (iki bilesen -> tek ustel belirsizligi)",
+    "sensor_rise_ns": "Uniform [0,1; 0,5] (TM.4 araligi)",
+    "optical_state": "8 kose (R, sigma, hava araligi) esit olasilikli",
+    "model_discrepancy": "carpimsal lognormal, sigma_ln = 0,08 (VARSAYIM: TM.8'in iki nokta kalinti RMS'i ~%5,7, yukari yuvarlandi); yalniz girdi belirsizligi yetersiz kalirdi",
+    "per_draw_events": 2000,
+    "centre": "nominal girdilerle tek kosu, 6000 olay",
+    "intervals": "yuzde 68 = [16; 84] yuzdelik, yuzde 95 = [2,5; 97,5] yuzdelik; her CTR ve verim icin ayri, model tutarsizligi dahil",
+    "transfer_efficiency": "tekduze yayilimda LCE (kristal hacminde esit emisyon); belirsizlik: optik durum + MC hata + model tutarsizligi (sigma_ln 0,08); merkez TM.8 merkez optik durumu"
+  },
+  "seed": 20230224,
+  "criteria": {
+    "K1": "11 noktanin ortanca mutlak goreli sapmasi <= %15 VE en az 9 noktada mutlak sapma <= %25",
+    "K2": "P1-P8 siralamasinda Spearman >= 0,7 (tahmin merkezi vs olculen)",
+    "K3": "L1 icin |merkez-olculen|/olculen <= %15",
+    "K4": "yuzde 68 araliklari 11 CTR noktasinin 5 ile 10 arasini kapsar (5<=n<=10)",
+    "on_fail": "model, girdi, aralik ve olcut degistirilmez. Bu gorev karsilastirma yapmaz: sonuc MUHUR ACILMADI."
+  }
+}

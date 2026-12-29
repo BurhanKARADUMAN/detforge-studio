@@ -1,6 +1,8 @@
+[workspace]
+
 [package]
 name = "detforge-py"
-version = "1.0.3"
+version = "1.1.0"
 edition = "2021"
 authors = ["Burhan Karaduman"]
 license = "AGPL-3.0-or-later"
@@ -23,9 +25,7 @@ df-imaging = { path = "../../crates/df-imaging" }
 df-spectro = { path = "../../crates/df-spectro" }
 df-daq = { path = "../../crates/df-daq" }
 df-neutron = { path = "../../crates/df-neutron" }
-df-opt = { path = "../../crates/df-opt" }
 df-multiphysics = { path = "../../crates/df-multiphysics" }
-df-radiation = { path = "../../crates/df-radiation" }
 df-cad = { path = "../../crates/df-cad" }
 
 [profile.release]

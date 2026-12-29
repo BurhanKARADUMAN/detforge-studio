@@ -1,0 +1,9 @@
+{
+  "checks": {
+    "custom_matches_library_max_stamp_diff_ns": 1.1102230246251565e-16,
+    "custom_matches_library_ok": true,
+    "custom_matches_library_spe_rel_diff": 2.8795179536790333e-16,
+    "p11_depth_ok": true,
+    "p11_depth_ratio": 1.0066024747223672
+  }
+}

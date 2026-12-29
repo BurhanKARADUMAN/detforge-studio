@@ -1,6 +1,7 @@
 //! `df-server` optimization/UQ job API: request validation never panics and the
 //! three job modes (bayes / uq / pareto) produce sensible, deterministic results.
 
+use df_opt::ishigami_variance;
 use df_orchestrator::{RunHooks, StageRecord};
 use df_server::opt_api::{parse_opt_request, run_opt_job, OptRequest, OPT_CANCELLED};
 
@@ -126,31 +127,172 @@ fn uq_job_reports_sobol_indices_and_intervals() {
     let v = run_opt_job(&r, &mut ()).expect("uq job must run");
     assert_eq!(v["mode"].as_str().unwrap(), "uq");
     assert_eq!(v["n"].as_u64().unwrap(), 512);
+    assert_eq!(v["sobol_estimator"].as_str().unwrap(), "saltelli_jansen");
     let s1 = v["sobol_first"].as_array().unwrap();
-    assert_eq!(s1.len(), 3);
-    // df-opt's estimator is deterministic: indices stay in [0, 1] and
-    // s_total[i] == 1 - s_first[i]; the A-driven input (x1) must dominate the
-    // weakly-driven one (x2, B=0.1).
     let st = v["sobol_total"].as_array().unwrap();
-    for (sf, st) in s1.iter().zip(st) {
+    assert_eq!(s1.len(), 3);
+    assert_eq!(st.len(), 3);
+    // True Saltelli/Jansen Sobol indices stay in [0, 1]; on Ishigami ([-pi, pi]^3)
+    // x2 (7*sin^2(x2), S_1 ≈ 0.838) dominates x1 (sin(x1), S_1 ≈ 0.068) and x3 (S_1 = 0).
+    for (sf, st_val) in s1.iter().zip(st) {
         let sf = sf.as_f64().unwrap();
-        let st = st.as_f64().unwrap();
-        assert!((0.0..=1.0).contains(&sf) && (0.0..=1.0).contains(&st));
-        assert!((sf + st - 1.0).abs() < 1e-9);
+        let st_val = st_val.as_f64().unwrap();
+        assert!((0.0..=1.0).contains(&sf) && (0.0..=1.0).contains(&st_val));
     }
-    assert!(s1[0].as_f64().unwrap() > s1[1].as_f64().unwrap(), "{s1:?}");
+    assert!(s1[1].as_f64().unwrap() > s1[0].as_f64().unwrap(), "{s1:?}");
+    assert!(s1[1].as_f64().unwrap() > 0.6, "{s1:?}");
+    assert!(v["warnings"].as_array().unwrap().is_empty());
+
+    // Deprecated legacy single-matrix frozen-mean ratio is separated under `mean_fix_ratio`.
+    let mfr = v["mean_fix_ratio"].as_object().unwrap();
+    assert_eq!(mfr["deprecated"].as_bool(), Some(true));
+    assert!(mfr["deprecation_note"]
+        .as_str()
+        .unwrap()
+        .to_ascii_lowercase()
+        .contains("deprecated"));
+    let res_r = mfr["residual_var_ratio"].as_array().unwrap();
+    let comp_r = mfr["complement_ratio"].as_array().unwrap();
+    assert_eq!(res_r.len(), 3);
+    assert_eq!(comp_r.len(), 3);
+    for (rr, cr) in res_r.iter().zip(comp_r) {
+        let rr = rr.as_f64().unwrap();
+        let cr = cr.as_f64().unwrap();
+        assert!((0.0..=1.0).contains(&rr) && (0.0..=1.0).contains(&cr));
+        assert!((rr + cr - 1.0).abs() < 1e-9);
+    }
+
     let ci95 = v["ci95"].as_array().unwrap();
     let ci68 = v["ci68"].as_array().unwrap();
     assert!(ci95[0].as_f64().unwrap() <= ci68[0].as_f64().unwrap());
     assert!(ci68[1].as_f64().unwrap() <= ci95[1].as_f64().unwrap());
     assert!(v["samples"].as_array().unwrap().len() <= 256);
 
-    // correlated inputs (rho > 0) also work
+    // Correlated inputs (rho > 0) work and emit an explicit Sobol independence warning.
     let rc =
         parse(r#"{"mode":"uq","benchmark":"ishigami","seed":3,"n_samples":64,"rho":0.5}"#).unwrap();
     let vc = run_opt_job(&rc, &mut ()).expect("correlated uq job must run");
     assert_eq!(vc["n"].as_u64().unwrap(), 64);
     assert_eq!(vc["rho"].as_f64().unwrap(), 0.5);
+    assert_eq!(vc["sobol_estimator"].as_str().unwrap(), "saltelli_jansen");
+    let warns = vc["warnings"].as_array().unwrap();
+    assert!(
+        warns
+            .iter()
+            .filter_map(|w| w.as_str())
+            .any(|w| w.contains("rho") && w.contains("independent")),
+        "expected correlated-input Sobol warning, got {warns:?}"
+    );
+}
+
+#[test]
+fn uq_job_ishigami_matches_analytic_sobol_and_separates_mean_fix_ratio() {
+    let exact = ishigami_variance(7.0, 0.1).unwrap();
+    let r = parse(
+        r#"{"mode":"uq","benchmark":"ishigami","seed":42,"n_samples":8192,"sampling":"sobol"}"#,
+    )
+    .unwrap();
+    let v = run_opt_job(&r, &mut ()).expect("ishigami uq job must run");
+    assert_eq!(v["sobol_estimator"].as_str().unwrap(), "saltelli_jansen");
+    assert!(
+        v["warnings"].as_array().unwrap().is_empty(),
+        "power-of-two independent Sobol should have no warnings: {:?}",
+        v["warnings"]
+    );
+
+    let mean = v["mean"].as_f64().unwrap();
+    let std = v["std"].as_f64().unwrap();
+    assert!(
+        (mean - 3.5).abs() < 0.05,
+        "expected Ishigami mean ~3.5, got {mean}"
+    );
+    assert!(
+        (std - exact.total.sqrt()).abs() < 0.05,
+        "expected Ishigami std ~{}, got {std}",
+        exact.total.sqrt()
+    );
+
+    let s1: Vec<f64> = v["sobol_first"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x.as_f64().unwrap())
+        .collect();
+    let st: Vec<f64> = v["sobol_total"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x.as_f64().unwrap())
+        .collect();
+    for i in 0..3 {
+        assert!(
+            (s1[i] - exact.s_first[i]).abs() < 0.02,
+            "S_1[{i}]: got {}, expected {}",
+            s1[i],
+            exact.s_first[i]
+        );
+        assert!(
+            (st[i] - exact.s_total[i]).abs() < 0.02,
+            "S_T[{i}]: got {}, expected {}",
+            st[i],
+            exact.s_total[i]
+        );
+    }
+    // Pure interaction on x3: S_1[2] ≈ 0 while S_T[2] ≈ 0.0939; ordering S_1[1] > S_1[0] > S_1[2].
+    assert!(
+        s1[1] > s1[0] && s1[0] > s1[2],
+        "unexpected ordering: {s1:?}"
+    );
+    assert!(
+        s1[2] < 0.02 && st[2] > 0.05,
+        "x3 interaction: S1={s1:?}, ST={st:?}"
+    );
+
+    // Deprecated mean_fix_ratio matches frozen-mean residual ratios and differs from Sobol S_1.
+    let mfr = &v["mean_fix_ratio"];
+    assert_eq!(mfr["deprecated"].as_bool(), Some(true));
+    let expected_residual = [
+        exact.v2 / exact.total,
+        (exact.v1 + exact.v13) / exact.total,
+        (exact.v1 + exact.v2) / exact.total,
+    ];
+    let res_r: Vec<f64> = mfr["residual_var_ratio"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x.as_f64().unwrap())
+        .collect();
+    for i in 0..3 {
+        assert!(
+            (res_r[i] - expected_residual[i]).abs() < 0.02,
+            "mean_fix_ratio.residual_var_ratio[{i}]: got {}, expected {}",
+            res_r[i],
+            expected_residual[i]
+        );
+        assert!(
+            (s1[i] - res_r[i]).abs() > 0.5,
+            "dim {i}: sobol_first ({}) must differ from mean_fix_ratio ({})",
+            s1[i],
+            res_r[i]
+        );
+    }
+
+    // Non-power-of-two Sobol sample count emits a warning.
+    let r_np2 = parse(
+        r#"{"mode":"uq","benchmark":"ishigami","seed":42,"n_samples":500,"sampling":"sobol"}"#,
+    )
+    .unwrap();
+    let v_np2 = run_opt_job(&r_np2, &mut ()).expect("non-pow2 sobol uq job must run");
+    assert!(
+        v_np2["warnings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|w| w.as_str())
+            .any(|w| w.contains("power of two")),
+        "expected power-of-two warning, got {:?}",
+        v_np2["warnings"]
+    );
 }
 
 #[test]

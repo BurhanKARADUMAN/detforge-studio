@@ -8,8 +8,8 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 
 def test_version():
-    assert detforge.version() == "1.0.3"
-    assert detforge.__version__ == "1.0.3"
+    assert detforge.version() == "1.1.0"
+    assert detforge.__version__ == "1.1.0"
 
 
 def test_simulate_optics_deterministic_and_fast():
@@ -76,35 +76,25 @@ def test_run_project_full_lod0():
     assert rep["resolved_lod"] == "lod0"
 
 
-def test_mesh_optics_inverse_design_and_step_export():
-    mopt = detforge.simulate_mesh_optics(
-        shape="hex",
-        crystal="lyso",
-        finish="lut_davis",
-        lut_profile="polished_esr_air",
-        photons=20_000,
-        grease=True,
-        seed=2026,
-    )
-    assert mopt["detected"] + mopt["absorbed"] + mopt["escaped"] + mopt["lost"] == 20_000
-    assert mopt["lce"] > 0.10
+def test_new_crystals_and_stl_export():
+    for crys in ("nai", "labr3", "csi", "gagg", "ej309"):
+        res = detforge.simulate_optics(
+            crystal=crys,
+            finish="analytic_lut",
+            lut_profile="analytic_polished_esr",
+            photons=5_000,
+            grease=True,
+            sipm_array=(4, 4),
+            sipm_dead_gap_mm=0.2,
+            seed=7,
+        )
+        assert res["detected"] + res["absorbed"] + res["escaped"] + res["lost"] == 5_000
+        assert res["lce"] > 0.05
+        assert res["array_readout"]["nx"] == 4 and len(res["array_readout"]["counts"]) == 16
 
-    inv = detforge.inverse_design(
-        energy_kev=511.0,
-        max_ctr_ps=140.0,
-        max_fwhm_pct=12.0,
-        min_efficiency_pct=40.0,
-        max_budget_usd=350.0,
-    )
-    assert inv["evaluated_count"] > 500
-    assert inv["feasible_count"] > 0
-    assert inv["best"]["feasible"] is True
-    assert len(inv["pareto_front"]) >= 1
-
-    step = detforge.export_step(shape="hex", x_mm=6.0, z_mm=20.0, name="LYSO_Hex")
-    assert step.startswith("ISO-10303-21;")
-    assert "FACETED_BREP('LYSO_Hex'" in step
-    assert step.strip().endswith("END-ISO-10303-21;")
+    stl = detforge.export_stl(shape="hex", x_mm=6.0, z_mm=20.0)
+    assert isinstance(stl, (bytes, bytearray))
+    assert len(stl) >= 84 + 50 * 4
 
 
 def test_invalid_inputs_raise_value_error():

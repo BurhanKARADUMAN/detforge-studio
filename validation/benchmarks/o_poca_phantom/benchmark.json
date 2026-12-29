@@ -1,0 +1,37 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "o_poca_phantom",
+  "title": "PoCA reconstruction (df-coinc-engine compute_poca_3d and the muon-tomography MC): exactness, depth resolution and bias, known phantoms",
+  "reference": {
+    "kind": "analytic + Monte Carlo",
+    "source": "Thick uniform slab, Gaussian multiple scattering (PDG 2022 Eqs. 34.18-34.19, generated independently in the test), perfect tracking. PoCA depth = L/2 + (L/sqrt 12) (z1 . z2)/|z2|^2 with z1, z2 independent 2D standard normals; (z1 . z2)/|z2|^2 = T_2/sqrt 2 (Student t, 2 dof), so P(|depth - L/2| <= w L/sqrt 12) = w/sqrt(1 + w^2): median absolute depth error = L/6 and median depth = L/2 (derivation in results.json).",
+    "role": "reference only"
+  },
+  "input": {
+    "program": "cargo test --release -p df-coinc-engine poca_matches_phantoms -- --nocapture",
+    "engine": "compute_poca_3d; run_coincidence_sim with CoincConfig::default_muon_tomography()"
+  },
+  "metrics": [
+    "o1 compute_poca_3d on 10000 random line pairs through a known vertex (scatter angle 1-100 mrad): max position error; same result with direction vectors scaled by 0.1 and 10",
+    "o2 thick slab L = 100 mm, theta_0 = 10 mrad, 200000 tracks through compute_poca_3d: median depth vs L/2 and median |depth - L/2| vs L/6",
+    "o3 engine single slab (Pb and Fe, 50 mm, 3 GeV/c, 20000 events): reconstructed_target_z_mm vs target_z_center_mm",
+    "o4 engine phantom: 60 mm cube of Pb, then Fe, inside 100 mm concrete (as in the existing voxel test), voxel grid 16x16x12: peak voxel vs cube centre; object/background lambda for Pb vs Fe (reported)"
+  ],
+  "acceptance": {
+    "o1": "max error <= 1e-6 mm for unit vectors; identical (<= 1e-6 mm) or both None for scaled vectors",
+    "o2": "|median - L/2| <= 3 sigma (sigma from the t_2 density at 0: 1/(2 f(0) sqrt N) with f(0) = sqrt 12/(2 L) ... computed in the test) and |median abs error / (L/6) - 1| <= 0.03",
+    "o3": "|z_rec - z_centre| <= half a PoCA histogram bin",
+    "o4": "peak voxel centre within one voxel pitch of the cube centre on every axis, for Pb and for Fe",
+    "written": "2026-12-08, before the first run"
+  },
+  "status": "run 2026-12-08: first run FAIL (o1, o4); o1 PASS after fix; o4 FAIL recorded (criterion: peak voxel of a uniform cube); o2, o3 PASS (see results.json); rerun r2 2026-12-08 (post-hoc localisation criterion, seeds 7-9): o4 still FAIL, 2 of 6 runs, original criterion 6 of 6 (see results_r2.json)",
+  "rerun_r2": {
+    "decision": "K13 / S17 (b): o4 only. The cause of the first-run FAIL is the criterion (the peak voxel of a uniform cube is a noise maximum anywhere inside it), so a localisation criterion is added. POST-HOC: written after the first run, before this rerun; the original o4 criterion is still evaluated and reported on the same runs.",
+    "o4_posthoc": "threshold lambda_bg,est + 0.5 (lambda_peak - lambda_bg,est) with lambda_bg,est = median lambda of the populated voxels (no truth used); take the 26-connected component of voxels above the threshold that contains the peak voxel; its unweighted voxel-centre centroid must lie within one voxel pitch of the cube centre on every axis",
+    "o4_posthoc_runs": "Pb and Fe, configuration as in the first run (12000 events, 3 GeV/c, 60 mm cube at [25, -10, 10] in 100 mm concrete, voxels 16x16x12), seeds 7, 8, 9 (not used before); PASS only if all 6 runs pass",
+    "o4_original": "peak voxel within one pitch of the centre, reported for the same 6 runs",
+    "o1": "not rerun: the first-run fix changed the engine (threshold relative to |u_in|^2 |u_out|^2), not the criterion; the absolute-threshold result (FAIL, 7505/20000 mismatches) is already reported in results.json first_run",
+    "output": "results_r2.json (results.json of the first run is kept)",
+    "written": "2026-12-08, before the rerun"
+  }
+}

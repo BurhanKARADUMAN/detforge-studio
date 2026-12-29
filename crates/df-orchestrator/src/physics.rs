@@ -210,3 +210,73 @@ impl Orchestrator {
         Ok((records, report))
     }
 }
+
+/// Summary and COMSOL-compatible X-Z text exported from a project's 3D FEM electrostatics solve.
+#[derive(Debug, Clone)]
+pub struct FemFieldExport {
+    pub text: String,
+    pub material: String,
+    pub phi_w_mid: f64,
+    pub max_field_kv_cm: f64,
+    pub nx: usize,
+    pub nz: usize,
+}
+
+/// Solves `project.physics.electrostatics` and exports the mid-plane (`y = centre`) X-Z slice in
+/// DetForge's 8-column COMSOL-compatible grid format for `tab-field` and `tab-suite` (3D MCA).
+pub fn export_electrostatics_comsol_text(
+    project: &ProjectFile,
+    root: &Path,
+    nx: usize,
+    nz: usize,
+) -> Result<FemFieldExport, String> {
+    use df_field_bridge::FieldSource;
+
+    let ph = project
+        .physics
+        .as_ref()
+        .ok_or("the project has no physics block")?;
+    let es = ph
+        .electrostatics
+        .as_ref()
+        .ok_or("the project has no physics.electrostatics block")?;
+    let issues = ph.issues();
+    if !issues.is_empty() {
+        return Err(df_schema::join_issues(&issues));
+    }
+    let (mesh, _) = build_mesh(ph, root)?;
+    let solver = Pcg::default();
+    let (art, drift, w) = run_electrostatics(ph, &mesh, &solver)?;
+    let fem = FemField::new(mesh, &drift, &w)?;
+
+    let b = art.mesh.bounds_mm;
+    let mid_m = [0, 1, 2].map(|k| 0.5 * (b[0][k] + b[1][k]) * 1e-3);
+    let phi_w_mid = fem.sample(mid_m).phi_w;
+    let max_field_kv_cm = art.max_field_v_per_m / 1e5;
+
+    let nx = nx.clamp(5, 81);
+    let nz = nz.clamp(9, 121);
+    let text = fem.export_xz_slice_comsol_text(&project.name, nx, nz);
+    let mat_raw = es
+        .semiconductor
+        .as_deref()
+        .unwrap_or("czt")
+        .to_ascii_lowercase();
+    let material = match mat_raw.as_str() {
+        "silicon" | "si" => "si",
+        "cdte" => "cdte",
+        "czt" | "cdznte" => "czt",
+        "hpge" | "ge" => "hpge",
+        _ => "czt",
+    }
+    .to_string();
+
+    Ok(FemFieldExport {
+        text,
+        material,
+        phi_w_mid,
+        max_field_kv_cm,
+        nx,
+        nz,
+    })
+}

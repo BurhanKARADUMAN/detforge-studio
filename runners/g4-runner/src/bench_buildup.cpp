@@ -17,13 +17,17 @@
 #include "G4EmStandardPhysics_option3.hh"
 #include "G4EmStandardPhysics_option4.hh"
 #include "G4Event.hh"
+#include "G4Gamma.hh"
 #include "G4LogicalVolume.hh"
+#include "G4LossTableManager.hh"
 #include "G4NistManager.hh"
 #include "G4Orb.hh"
 #include "G4PVPlacement.hh"
 #include "G4ParticleGun.hh"
 #include "G4ParticleTable.hh"
+#include "G4ProcessManager.hh"
 #include "G4RunManager.hh"
+#include "G4VAtomDeexcitation.hh"
 #include "G4Step.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4UserEventAction.hh"
@@ -58,6 +62,8 @@ struct Cfg {
     int batches = 20;
     std::string out = "bench_buildup.json";
     std::string physics = "option4";  // option4 | option3 | livermore
+    bool rayleigh = true;
+    bool fluo = true;
 };
 
 std::vector<double> parse_list(const std::string& s) {
@@ -94,13 +100,40 @@ double air_muen(double e_mev) {
 
 class Physics : public G4VModularPhysicsList {
 public:
-    explicit Physics(const std::string& which) {
+    Physics(const std::string& which, bool enableRayleigh, bool enableFluo)
+        : fEnableRayleigh(enableRayleigh), fEnableFluo(enableFluo) {
         SetVerboseLevel(0);
         if (which == "option3") RegisterPhysics(new G4EmStandardPhysics_option3(0));
         else if (which == "livermore") RegisterPhysics(new G4EmLivermorePhysics(0));
         else RegisterPhysics(new G4EmStandardPhysics_option4(0));
-        G4EmParameters::Instance()->SetFluo(true);
+        G4EmParameters::Instance()->SetFluo(fEnableFluo);
     }
+    void ConstructProcess() override {
+        G4VModularPhysicsList::ConstructProcess();
+        G4EmParameters::Instance()->SetFluo(fEnableFluo);
+        G4EmParameters::Instance()->SetDeexcitationIgnoreCut(fEnableFluo);
+        if (auto* de = G4LossTableManager::Instance()->AtomDeexcitation()) {
+            de->SetFluo(fEnableFluo);
+            de->SetAuger(false);
+            de->SetPIXE(false);
+        }
+        if (!fEnableRayleigh) {
+            auto* pman = G4Gamma::Gamma()->GetProcessManager();
+            if (pman) {
+                auto* plist = pman->GetProcessList();
+                for (G4int i = static_cast<G4int>(plist->size()) - 1; i >= 0; --i) {
+                    auto* proc = (*plist)[i];
+                    if (proc && proc->GetProcessName() == "Rayl") {
+                        pman->RemoveProcess(proc);
+                    }
+                }
+            }
+        }
+    }
+
+private:
+    bool fEnableRayleigh = true;
+    bool fEnableFluo = true;
 };
 
 class Geometry : public G4VUserDetectorConstruction {
@@ -162,11 +195,15 @@ struct Tally {
     int nb = 20;
     std::vector<std::vector<double>> tot, unc;
     std::vector<long> events;
+    long fluo_gammas = 0;
+    long rayl_steps = 0;
     void init(int batches, int nr) {
         nb = batches;
         tot.assign(nb, std::vector<double>(nr, 0.0));
         unc.assign(nb, std::vector<double>(nr, 0.0));
         events.assign(nb, 0);
+        fluo_gammas = 0;
+        rayl_steps = 0;
     }
 };
 
@@ -181,9 +218,14 @@ public:
         auto* pre = step->GetPreStepPoint();
         auto* post = step->GetPostStepPoint();
         const bool primary = trk->GetTrackID() == 1;
+        if (!primary && trk->GetCurrentStepNumber() == 1) {
+            const auto* cr = trk->GetCreatorProcess();
+            if (cr && cr->GetProcessName() == "phot") fT->fluo_gammas += 1;
+        }
         const bool uncollided = primary && fPrimaryClean;
         const auto* proc = post->GetProcessDefinedStep();
         const std::string procName = proc ? proc->GetProcessName() : "";
+        if (procName == "Rayl") fT->rayl_steps += 1;
         const bool isTransport = procName.empty() || procName == "Transportation" ||
                                  procName == "CoupledTransportation";
         // For broad-beam exposure buildup B_r (Goldstein & Wilkins NYO-3075 / ANSI-ANS-6.4.3),
@@ -283,6 +325,8 @@ int main(int argc, char** argv) {
         else if (k == "batches") c.batches = std::stoi(v);
         else if (k == "out") c.out = v;
         else if (k == "physics") c.physics = v;
+        else if (k == "rayleigh") c.rayleigh = (v != "0" && v != "false" && v != "off");
+        else if (k == "fluo") c.fluo = (v != "0" && v != "false" && v != "off");
         else {
             std::cerr << "unknown key: " << k << "\n";
             return 1;
@@ -308,7 +352,7 @@ int main(int argc, char** argv) {
         auto* rm = new G4RunManager();
         auto* geo = new Geometry(c);
         rm->SetUserInitialization(geo);
-        rm->SetUserInitialization(new Physics(c.physics));
+        rm->SetUserInitialization(new Physics(c.physics, c.rayleigh, c.fluo));
         auto* step = new Stepping(c, geo, &tally);
         rm->SetUserAction(new Source(c));
         rm->SetUserAction(step);
@@ -316,14 +360,17 @@ int main(int argc, char** argv) {
         rm->Initialize();
         rm->BeamOn(static_cast<G4int>(c.events));
 
-        // Geant4's own total attenuation (photoelectric + Compton + pair + Rayleigh) at the source energy.
+        // Geant4's own total attenuation at the source energy (matches active rayleigh setting).
         // The calculator must be destroyed before the run manager (it reads the EM tables on destruction).
         const G4Material* medMat = G4NistManager::Instance()->FindOrBuildMaterial(c.material);
         double mu_g4 = 0.0;
         {
             G4EmCalculator calc;
             const auto* gammaDef = G4ParticleTable::GetParticleTable()->FindParticle("gamma");
-            for (const char* proc : {"phot", "compt", "conv", "Rayl"}) {
+            const std::vector<const char*> procs =
+                c.rayleigh ? std::vector<const char*>{"phot", "compt", "conv", "Rayl"}
+                           : std::vector<const char*>{"phot", "compt", "conv"};
+            for (const char* proc : procs) {
                 mu_g4 += calc.ComputeCrossSectionPerVolume(c.energy_mev * MeV, gammaDef, proc, medMat) * cm;
             }
         }
@@ -334,7 +381,12 @@ int main(int argc, char** argv) {
         o << "{\n  \"mode\": \"" << c.mode << "\",\n  \"material\": \"" << c.material
           << "\",\n  \"energy_mev\": " << c.energy_mev << ",\n  \"events\": " << c.events
           << ",\n  \"seed\": " << c.seed << ",\n  \"batches\": " << c.batches
-          << ",\n  \"physics\": \"" << c.physics << ", fluo on\",\n"
+          << ",\n  \"physics\": \"" << c.physics << ", fluo " << (c.fluo ? "on" : "off")
+          << ", rayleigh " << (c.rayleigh ? "on" : "off") << "\",\n"
+          << "  \"rayleigh\": " << (c.rayleigh ? "true" : "false") << ",\n"
+          << "  \"fluo\": " << (c.fluo ? "true" : "false") << ",\n"
+          << "  \"rayl_steps\": " << tally.rayl_steps << ",\n"
+          << "  \"fluo_gammas\": " << tally.fluo_gammas << ",\n"
           << "  \"mu_g4_per_cm\": " << mu_g4 << ",\n"
           << "  \"density_g_cm3\": " << density << ",\n";
         const int nr = static_cast<int>(tally.tot[0].size());

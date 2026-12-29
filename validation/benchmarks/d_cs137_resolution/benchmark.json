@@ -1,0 +1,41 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "d_cs137_resolution",
+  "title": "Cs-137 (661.657 keV) energy resolution vs measurement",
+  "reference": {
+    "kind": "measurement",
+    "doi": "https://zenodo.org/records/23512976",
+    "datasets": [
+      "dinot_pmt_n2014 (#5, CC-BY-4.0, BGO 5x5x5 mm^3 + N2014 PMT, Cs-137 661.657 keV; primary gated run)",
+      "clyc_pmt_sipm_tagged (#6, restricted access -> excluded)",
+      "clyc_sipm_array_iaea (#7, no license -> qualitative only)",
+      "nai_field_phits (#10, 410 GONE / successor 24126454 restricted -> holdout blocked)"
+    ]
+  },
+  "input": {
+    "project": "examples/bgo_n2014_cs137.dfproj.json (generated from calibration/datasets/dinot_pmt_n2014/mapping.json with verified scint.bgo + nnvt.n2014)"
+  },
+  "metrics": [
+    "photopeak resolution FWHM/E",
+    "chi2/ndf of the spectrum shape"
+  ],
+  "acceptance": {
+    "max_abs_resolution_diff_pp": 1.0,
+    "origin": "fixed before any data is available"
+  },
+  "audit_c5": {
+    "registered": "2026-12-11 (C5 gate audit + benchmark d unblocked via gated #5 BGO + N2014)",
+    "clyc_6_and_inorganic_11": {
+      "clyc_pmt_sipm_tagged_6": "re-verified via live Zenodo API: access_right=restricted, 0 public files, scint.clyc missing -> excluded, fit_performed=false",
+      "inorganic_scint_te_sipm_11": "re-verified via live Zenodo API: CC-BY-4.0, SPIE Data - Zenodo.xlsx downloaded & SHA-256 verified (22476 B); brachytherapy DCR/count-rate sheet lacks SiPM model/bias/T -> qualitative only, fit_performed=false"
+    },
+    "unblocked_run_dataset": "dinot_pmt_n2014 (#5, CC-BY-4.0, BGO 5x5x5 mm^3 + N2014 PMT HV=950 V, Cs-137 661.657 keV)",
+    "result_file": "validation/benchmarks/d_cs137_resolution/result.json",
+    "model_fwhm_pct": 10.97,
+    "measured_fwhm_pct": 15.3,
+    "diff_pp": -4.33,
+    "fit_performed": false,
+    "verdict": "FAIL"
+  },
+  "status": "run"
+}

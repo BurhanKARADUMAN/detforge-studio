@@ -1,0 +1,30 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "q_tia_daq_bridge",
+  "title": "Behavioral TIA (df-engine-lod0 run_lod0_electronics) vs closed form and vs ngspice; oscilloscope CSV and STM32 / live-serial parsers (df-academic hardware) on labeled synthetic recordings",
+  "reference": {
+    "kind": "analytic + synthetic recordings with known content",
+    "source": "Bi-exponential current i(t) = q/(tf - tr) (exp(-t/tf) - exp(-t/tr)) through a single-pole transimpedance Rf/(1 + s tau), tau = 1/(2 pi BW): v(t) = Rf q/(tf - tr) [tf/(tf - tau)(exp(-t/tf) - exp(-t/tau)) - tr/(tr - tau)(exp(-t/tr) - exp(-t/tau))]; peak by golden-section search. Johnson noise of Rf in the noise-equivalent bandwidth of one pole, ENBW = (pi/2) BW. Recordings: generated in the test with known pulse times and amplitudes, labeled SYNTHETIC; no real STM32 or oscilloscope recording exists in the repo.",
+    "role": "reference only"
+  },
+  "input": {
+    "program": "cargo test --release -p df-engine-lod0 behavioral_tia_matches_closed_form (q1, q2); cargo test --release -p df-academic tia_and_daq_bridge_match_references (q4, q5)",
+    "ngspice": "ngspice-42 in WSL2 (was missing on 2026-12-08, S13); q3 run 2026-12-09"
+  },
+  "metrics": [
+    "q1 behavioral TIA unit-charge peak [V/C] vs the closed form for (tr, tf, BW) = (1 ns, 40 ns, 150 MHz), (2 ns, 50 ns, 20 MHz), (0.5 ns, 10 ns, 300 MHz), Rf = 1 kOhm",
+    "q2 spread of peak_voltages_mv over 20000 identical 1 pC events vs baseline_noise_rms_mv; baseline_noise_rms_mv vs sqrt(4 k T Rf (pi/2) BW) at 300 K",
+    "q3 behavioral TIA vs ngspice (library tia_fast_ideal deck) on the q1 pulses: peak and pulse shape",
+    "q4 oscilloscope CSV, one synthetic 2-channel trace (20 ch1 pulses, 15 ch2 pulses, 12 coincident within 3 ns, negative polarity, amplitudes 50-150 mV, 0.2 ns sampling) written in three layouts: (a) native '# t_ns, ch1_mV, ch2_mV'; (b) two unprefixed text header lines and seconds/volts columns (a common bench-scope export layout); (c) a vendor preamble in the first columns next to the data columns (record length, sample interval, trigger point ... in columns 1-2, time and voltage in later columns)",
+    "q5 STM32 event CSV (event_id, t1_ns, v1_mv, t2_ns, v2_mv; 500 events, known coincidences within the window) and the live serial stream (JSONL and CSV lines, known rates): counts, rates, accidental estimate 2 tau R1 R2"
+  ],
+  "acceptance": {
+    "q1": "|peak / closed form - 1| <= 0.01 for every case",
+    "q2": "|std / reported rms - 1| <= 0.03 and |reported rms / formula - 1| <= 1e-6",
+    "q3": "|peak ratio - 1| <= 0.02 (NOT EVALUATED when ngspice is unavailable)",
+    "q4": "for each layout: detected channels 2, ch1/ch2/coincidence counts exact, mean ch1 amplitude within 1 % of the true mean, mean dt within 0.1 ns of the true mean",
+    "q5": "counts and coincidences exact; rates = counts / live time within 1e-9 relative; accidental estimate equals 2 tau R1 R2 within 1e-9 relative",
+    "written": "2026-12-08, before the first run"
+  },
+  "status": "run 2026-12-08: first run FAIL (q1 peak -0.7...-3.5 %, q4c panic); both fixed and PASS; q2, q4a, q4b, q5 PASS; q3 NOT EVALUATED then; run 2026-12-09 with ngspice-42: PASS (worst peak dev 0.032 %) - see results.json"
+}

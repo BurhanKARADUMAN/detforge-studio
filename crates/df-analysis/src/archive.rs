@@ -201,25 +201,62 @@ fn col(name: &str, unit: &str, description: &str) -> Column {
     }
 }
 
+struct CsvNum(f64);
+
+impl std::fmt::Display for CsvNum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if self.0.is_finite() {
+            write!(f, "{}", self.0)
+        } else {
+            Ok(())
+        }
+    }
+}
+
+struct CsvOptNum(Option<f64>);
+
+impl std::fmt::Display for CsvOptNum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if let Some(v) = self.0 {
+            CsvNum(v).fmt(f)
+        } else {
+            Ok(())
+        }
+    }
+}
+
+struct CsvText<'a>(&'a str);
+
+impl std::fmt::Display for CsvText<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if self.0.contains([',', '"', '\n', '\r']) {
+            f.write_str("\"")?;
+            let mut parts = self.0.split('"');
+            if let Some(first) = parts.next() {
+                f.write_str(first)?;
+                for part in parts {
+                    f.write_str("\"\"")?;
+                    f.write_str(part)?;
+                }
+            }
+            f.write_str("\"")
+        } else {
+            f.write_str(self.0)
+        }
+    }
+}
+
 /// CSV number: shortest round-trip form; empty for missing or non-finite values.
-fn num(v: f64) -> String {
-    if v.is_finite() {
-        v.to_string()
-    } else {
-        String::new()
-    }
+fn num(v: f64) -> CsvNum {
+    CsvNum(v)
 }
 
-fn opt_num(v: Option<f64>) -> String {
-    v.map(num).unwrap_or_default()
+fn opt_num(v: Option<f64>) -> CsvOptNum {
+    CsvOptNum(v)
 }
 
-fn csv_text(s: &str) -> String {
-    if s.contains([',', '"', '\n', '\r']) {
-        format!("\"{}\"", s.replace('"', "\"\""))
-    } else {
-        s.to_string()
-    }
+fn csv_text(s: &str) -> CsvText<'_> {
+    CsvText(s)
 }
 
 fn header(cols: &[Column]) -> String {
@@ -265,6 +302,9 @@ impl Builder {
     }
 
     /// Streams a file through `body`, which returns the CSV data row count (if any).
+    ///
+    /// Buffering sits outside `Hashing` so `Sha256::update` and file writes run in 64 KiB
+    /// chunks rather than once per formatted CSV field.
     fn write_with(
         &mut self,
         name: &str,
@@ -274,20 +314,24 @@ impl Builder {
         body: impl FnOnce(&mut dyn Write) -> io::Result<Option<u64>>,
     ) -> Result<(), String> {
         let (path, f) = self.open(name)?;
-        let mut w = Hashing {
-            inner: BufWriter::new(f),
-            hasher: Sha256::new(),
-            bytes: 0,
-        };
-        let rows = body(&mut w)
-            .and_then(|r| w.flush().map(|_| r))
-            .map_err(|e| format!("Failed writing '{}': {e}", path.display()))?;
+        let mut w = BufWriter::with_capacity(
+            64 * 1024,
+            Hashing {
+                inner: f,
+                hasher: Sha256::new(),
+                bytes: 0,
+            },
+        );
+        let rows = body(&mut w).map_err(|e| format!("Failed writing '{}': {e}", path.display()))?;
+        let h = w
+            .into_inner()
+            .map_err(|e| format!("Failed writing '{}': {}", path.display(), e.error()))?;
         self.files.push(FileEntry {
             name: name.to_string(),
             format: format.to_string(),
             description: description.to_string(),
-            bytes: w.bytes,
-            sha256: hex(&w.hasher.finalize()),
+            bytes: h.bytes,
+            sha256: hex(&h.hasher.finalize()),
             rows,
             columns,
         });
@@ -300,9 +344,8 @@ impl Builder {
         description: &str,
         value: &T,
     ) -> Result<(), String> {
-        let bytes = serde_json::to_vec_pretty(value).map_err(|e| e.to_string())?;
         self.write_with(name, "json", description, Vec::new(), |w| {
-            w.write_all(&bytes)?;
+            serde_json::to_writer_pretty(w, value).map_err(io::Error::from)?;
             Ok(None)
         })
     }

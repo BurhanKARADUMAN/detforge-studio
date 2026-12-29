@@ -11,7 +11,6 @@ pub fn norm_cdf(x: f64) -> f64 {
     // A&S 26.2.17: erf(z) ≈ sign(z) * (1 - p(z)),
     // p(z) = poly(t) * exp(-z^2), t = 1/(1 + 0.3275911 * |z|).
     // Φ(x) = 0.5 * (1 + erf(x / sqrt(2))).
-    let sign = if x < 0.0 { -1.0 } else { 1.0 };
     let z = x / std::f64::consts::SQRT_2;
     let t = 1.0 / (1.0 + 0.3275911 * z.abs());
     let coeffs = [
@@ -26,7 +25,11 @@ pub fn norm_cdf(x: f64) -> f64 {
         poly += a * t.powi(i as i32 + 1);
     }
     let p = poly * (-z * z).exp();
-    0.5 + sign * (1.0 - p) / 2.0
+    if x < 0.0 {
+        0.5 * p
+    } else {
+        1.0 - 0.5 * p
+    }
 }
 
 /// Standart normal PDF.

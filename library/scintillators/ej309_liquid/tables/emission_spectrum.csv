@@ -1,0 +1,12 @@
+# EJ-309 normalized optical emission spectrum (Eljen datasheet: peak 424 nm, range 390-510 nm)
+wavelength_nm,rel_intensity
+385,0.02
+395,0.18
+405,0.62
+415,0.88
+424,1.00
+435,0.82
+450,0.52
+470,0.24
+495,0.08
+525,0.02

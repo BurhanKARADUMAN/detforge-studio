@@ -70,9 +70,9 @@ fn main() {
         ("teflon(lambertian)", SurfaceFinish::Lambertian),
         ("esr(R=0.98)", SurfaceFinish::ESR { reflectivity: 0.98 }),
         (
-            "lut_davis(fallback diffuse)",
-            SurfaceFinish::LutDavis {
-                lut_path: String::new(),
+            "analytic_lut(rough_teflon)",
+            SurfaceFinish::AnalyticLut {
+                profile: "analytic_rough_teflon".to_string(),
             },
         ),
     ];

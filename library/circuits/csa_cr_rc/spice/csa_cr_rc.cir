@@ -1,0 +1,31 @@
+* DetForge Studio Universal SPICE3 Charge-Sensitive Amplifier + CR-RC Shaper
+* Compatible with both LTspice (Windows) and ngspice (WSL2/Linux)
+* Pins: det_in v_out gnd
+* Feedback decay tau_f = RF * CF; CR-RC shaping time tau_sh = 0.5 * RF * CF.
+* Peak output for impulse charge Q is approximately -(Q / CF) clamped at +/-VRAIL.
+.subckt DF_CSA_CR_RC det_in v_out gnd RF=50000 CF=2p VRAIL=3.3
+* Stage 1: High-gain Charge-Sensitive Preamplifier (CSA)
+Ecsa n_csa_raw gnd gnd det_in 1e4
+Rcsa_out n_csa_raw n_csa 100
+Rf det_in n_csa {RF}
+Cf det_in n_csa {CF}
+Rin det_in gnd 100Meg
+* Stage 2: Pole-zero compensated CR differentiator (tau_sh = 0.5 * RF * CF)
+C_cr n_csa n_cr {CF}
+R_pz n_csa n_cr {RF}
+R_cr n_cr gnd {RF * 0.5}
+* Stage 3: Buffered RC integrator with Euler e=2.71828 peak normalization
+E_cr_buf n_cr_buf gnd n_cr gnd 2.71828
+R_rc n_cr_buf n_rc {RF * 0.5}
+C_rc n_rc gnd {CF}
+* Stage 4: Rail-clamped unity output buffer
+E_sh n_raw gnd n_rc gnd 1.0
+Rint n_raw n_clamp 10k
+Vpos n_vpos gnd {VRAIL - 0.58}
+Vneg n_vneg gnd {-(VRAIL - 0.58)}
+Dhi n_clamp n_vpos DCLAMP
+Dlo n_vneg n_clamp DCLAMP
+.model DCLAMP D(Is=1e-12 N=1.0 Rs=0.01)
+Ebuf n_buf gnd n_clamp gnd 1.0
+Rout n_buf v_out 10
+.ends DF_CSA_CR_RC

@@ -1,0 +1,146 @@
+{
+  "schema_version": "detforge.studio.project/v1",
+  "name": "Pixelated CZT 10x10x5mm (2x2mm Small-Pixel Effect, FEM + Ramo)",
+  "description": "3D P1 tetrahedral FEM electrostatics and weighting potential for a 10 x 10 x 5 mm CdZnTe (CZT) detector with a 2 x 2 mm central readout pixel on the anode (z = 0, tag 7), surrounding guard anode (tag 5, 0 V), and planar cathode (z = 5 mm, tag 6, -500 V). Demonstrates the Barrett/He Small-Pixel Effect that suppresses CZT hole-tailing.",
+  "parameters": {
+    "E_gamma": {
+      "expr": "661.657",
+      "unit": "keV",
+      "description": "Cs-137 gamma energy"
+    },
+    "L_scint": {
+      "expr": "5.0",
+      "unit": "mm",
+      "description": "Detector thickness"
+    },
+    "V_bias": {
+      "expr": "42.0",
+      "unit": "V",
+      "description": "Reference chain SiPM bias (unused in FEM-only mode)"
+    },
+    "R_f": {
+      "expr": "50000.0",
+      "unit": "Ohm",
+      "description": "CSA feedback resistance"
+    },
+    "BW_tia": {
+      "expr": "1.6",
+      "unit": "MHz",
+      "description": "Shaping bandwidth"
+    },
+    "T_op": {
+      "expr": "298.15",
+      "unit": "K",
+      "description": "Room temperature (25 C)"
+    }
+  },
+  "geometry": [
+    {
+      "id": "czt_bulk",
+      "role": "scintillator",
+      "component_ref": "scint.lyso_ce",
+      "shape": {
+        "kind": "box",
+        "x_mm": "10.0",
+        "y_mm": "10.0",
+        "z_mm": "L_scint"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "pixel_readout",
+      "role": "sensor",
+      "component_ref": "hamamatsu.s14160_3015ps",
+      "shape": {
+        "kind": "box",
+        "x_mm": "2.0",
+        "y_mm": "2.0",
+        "z_mm": "0.5"
+      },
+      "position_mm": [
+        0.0,
+        0.0,
+        -2.75
+      ],
+      "rotation_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "source": {
+    "particle": "gamma",
+    "energy_kev": "E_gamma",
+    "events": 2000,
+    "seed": 2026
+  },
+  "scintillator_component_id": "scint.lyso_ce",
+  "sensor": {
+    "component_id": "hamamatsu.s14160_3015ps",
+    "bias_v": "V_bias",
+    "optical_collection_eff": 0.45
+  },
+  "electronics": {
+    "circuit_component_id": "circuit.csa_cr_rc",
+    "feedback_r_ohm": "R_f",
+    "bandwidth_mhz": "BW_tia",
+    "temperature_k": "T_op",
+    "spice_event_subset": 20,
+    "rail_v": 3.3
+  },
+  "study": {
+    "fidelity": "auto",
+    "mca_bins": 64
+  },
+  "physics": {
+    "mesh": {
+      "kind": "box",
+      "size_mm": [
+        10.0,
+        10.0,
+        5.0
+      ],
+      "cells": [
+        15,
+        15,
+        15
+      ],
+      "pixel_anode_mm": [
+        2.0,
+        2.0
+      ]
+    },
+    "materials": {
+      "1": {
+        "name": "CZT (Cd0.9Zn0.1Te)",
+        "eps_r": 10.9,
+        "charge_density_c_m3": 0.0
+      }
+    },
+    "electrostatics": {
+      "electrodes": {
+        "5": 0.0,
+        "6": -500.0,
+        "7": 0.0
+      },
+      "readout": 7,
+      "semiconductor": "czt",
+      "deposit_mm": [
+        5.0,
+        5.0,
+        3.5
+      ],
+      "edep_kev": 661.657
+    }
+  }
+}

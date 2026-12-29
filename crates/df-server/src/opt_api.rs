@@ -3,16 +3,20 @@
 //! Three modes on top of `df-opt`:
 //! - `bayes`: LHS initial design + GP (Matérn-5/2) surrogate, per-iteration acquisition
 //!   maximization (EI / UCB / POI), convergence curve of the best-so-far objective.
-//! - `uq`: sample the benchmark over its bounds (MCM / LHS / Sobol, optional correlated
-//!   inputs), then Sobol sensitivity indices + 68/95 % confidence intervals.
+//! - `uq`: sample two independent matrices `A`/`B` mapped to the benchmark bounds
+//!   (MCM / LHS / Sobol, optional Gaussian-copula correlated inputs), compute true
+//!   variance-based Sobol indices via Saltelli (2010) / Jansen (1999) (`sobol_first`,
+//!   `sobol_total`), 68/95 % confidence intervals, and the deprecated legacy
+//!   single-matrix frozen-mean ratio (`mean_fix_ratio`).
 //! - `pareto`: LHS candidates through the bi-objective ZDT1 test problem, Pareto front.
 //!
 //! All failures are plain `String` errors; nothing here panics.
 
 use df_opt::{
-    branin, confidence_intervals, hartmann6, ishigami, pareto_front, sample_correlated,
-    sample_inputs, sample_lhs, sobol_indices, zdt1, ExpectedImprovement, GaussianProcess,
-    Matérn5_2, ProbabilityOfImprovement, Sampling, UpperConfidenceBound,
+    branin, confidence_intervals, hartmann6, ishigami, mean_fix_ratio, pareto_front,
+    sample_correlated, sample_inputs, sample_lhs, sobol_indices_saltelli, zdt1,
+    ExpectedImprovement, GaussianProcess, Matérn5_2, ProbabilityOfImprovement, Sampling,
+    UpperConfidenceBound,
 };
 use df_orchestrator::{RunHooks, StageRecord, StageStatus};
 use serde_json::{json, Value};
@@ -390,6 +394,18 @@ fn run_bayes(req: &OptRequest, hooks: &mut dyn RunHooks) -> Result<Value, String
     }))
 }
 
+fn map_to_bounds(bounds: &[[f64; 2]], unit_rows: &[Vec<f64>]) -> Vec<Vec<f64>> {
+    unit_rows
+        .iter()
+        .map(|u| {
+            u.iter()
+                .enumerate()
+                .map(|(k, &ui)| bounds[k][0] + ui * (bounds[k][1] - bounds[k][0]))
+                .collect()
+        })
+        .collect()
+}
+
 fn run_uq(req: &OptRequest, hooks: &mut dyn RunHooks) -> Result<Value, String> {
     let t0 = Instant::now();
     let f = benchmark_fn(&req.benchmark)?;
@@ -399,17 +415,53 @@ fn run_uq(req: &OptRequest, hooks: &mut dyn RunHooks) -> Result<Value, String> {
         "sobol" => Sampling::Sobol,
         _ => Sampling::Lhs,
     };
-    let xs = if req.rho > 0.0 {
-        sample_correlated(req.seed, req.n_samples, dim, req.rho).map_err(|e| e.to_string())?
+    let seed_b = req.seed ^ 0x9E37_79B9_7F4A_7C15;
+    let mut warnings: Vec<String> = Vec::new();
+    let (unit_a, unit_b) = if req.rho > 0.0 {
+        warnings.push(format!(
+            "Correlated inputs (rho = {:.3}) use a Gaussian copula; Saltelli/Jansen Sobol indices assume independent inputs and should be interpreted as an independent-input approximation.",
+            req.rho
+        ));
+        let a =
+            sample_correlated(req.seed, req.n_samples, dim, req.rho).map_err(|e| e.to_string())?;
+        let b =
+            sample_correlated(seed_b, req.n_samples, dim, req.rho).map_err(|e| e.to_string())?;
+        (a, b)
+    } else if scheme == Sampling::Sobol {
+        if !req.n_samples.is_power_of_two() {
+            let lo = req.n_samples.next_power_of_two() >> 1;
+            let hi = req.n_samples.next_power_of_two();
+            warnings.push(format!(
+                "Sobol sequence sample count n_samples = {} is not a power of two; quasi-Monte Carlo balance is best at powers of two (e.g. {} or {}).",
+                req.n_samples, lo, hi
+            ));
+        }
+        let ab = sample_inputs(req.seed, req.n_samples, 2 * dim, Sampling::Sobol)
+            .map_err(|e| e.to_string())?;
+        let mut a = Vec::with_capacity(req.n_samples);
+        let mut b = Vec::with_capacity(req.n_samples);
+        for row in ab {
+            a.push(row[..dim].to_vec());
+            b.push(row[dim..].to_vec());
+        }
+        (a, b)
     } else {
-        sample_inputs(req.seed, req.n_samples, dim, scheme).map_err(|e| e.to_string())?
+        let a = sample_inputs(req.seed, req.n_samples, dim, scheme).map_err(|e| e.to_string())?;
+        let b = sample_inputs(seed_b, req.n_samples, dim, scheme).map_err(|e| e.to_string())?;
+        (a, b)
     };
+    let xs_a = map_to_bounds(&req.bounds, &unit_a);
+    let xs_b = map_to_bounds(&req.bounds, &unit_b);
     hooks.stage_done(&stage_rec("opt_setup", "opt-setup", t0));
     if !hooks.progress("opt_evaluate", 0, 1) {
         return Err(OPT_CANCELLED.to_string());
     }
-    let ys: Vec<f64> = xs.iter().map(|u| eval_at(f, &req.bounds, u)).collect();
-    let sobol = sobol_indices(f, &xs).map_err(|e| e.to_string())?;
+    let ys: Vec<f64> = xs_a.iter().map(|x| f(x)).collect();
+    if ys.iter().any(|y| !y.is_finite()) {
+        return Err("benchmark produced a non-finite value during UQ evaluation".to_string());
+    }
+    let sobol = sobol_indices_saltelli(f, &xs_a, &xs_b).map_err(|e| e.to_string())?;
+    let legacy_mean_fix = mean_fix_ratio(f, &xs_a).map_err(|e| e.to_string())?;
     let ci = confidence_intervals(&ys);
     hooks.stage_done(&stage_rec("opt_evaluate", "opt-evaluate", t0));
 
@@ -421,15 +473,7 @@ fn run_uq(req: &OptRequest, hooks: &mut dyn RunHooks) -> Result<Value, String> {
 
     let samples: Vec<Value> = downsample_indices(n, MAX_SAMPLES_OUT)
         .into_iter()
-        .map(|i| {
-            let u = &xs[i];
-            let x: Vec<f64> = u
-                .iter()
-                .enumerate()
-                .map(|(k, &ui)| req.bounds[k][0] + ui * (req.bounds[k][1] - req.bounds[k][0]))
-                .collect();
-            json!({ "u": u, "x": x, "f": ys[i] })
-        })
+        .map(|i| json!({ "u": &unit_a[i], "x": &xs_a[i], "f": ys[i] }))
         .collect();
 
     Ok(json!({
@@ -442,8 +486,16 @@ fn run_uq(req: &OptRequest, hooks: &mut dyn RunHooks) -> Result<Value, String> {
         "n": n,
         "mean": mean,
         "std": std,
+        "sobol_estimator": "saltelli_jansen",
         "sobol_first": sobol.s_first,
         "sobol_total": sobol.s_total,
+        "mean_fix_ratio": {
+            "residual_var_ratio": legacy_mean_fix.residual_var_ratio,
+            "complement_ratio": legacy_mean_fix.complement_ratio,
+            "deprecated": true,
+            "deprecation_note": "Deprecated single-matrix frozen-mean residual variance ratio (Var(f_{-i})/V and 1 - Var(f_{-i})/V); not true Sobol indices. Use sobol_first and sobol_total (Saltelli/Jansen). Scheduled for removal in a future release.",
+        },
+        "warnings": warnings,
         "ci68": [ci.lower68, ci.upper68],
         "ci95": [ci.lower95, ci.upper95],
         "samples": samples,

@@ -1,0 +1,148 @@
+{
+  "task": "TM.16",
+  "note": "Şekil 17 ölçüm değil BENZETİMDİR ve gözle okunmuştur (±2 ps); uydurma yapılmaz, yalnız hangi terimin",
+  "sptr_fwhm_ps": [
+    0,
+    40,
+    70,
+    100,
+    140,
+    200
+  ],
+  "events": 6000,
+  "first_k": 60,
+  "read_from_figure": {
+    "digital_mlh_3mm_ps": [
+      41,
+      51,
+      59,
+      66,
+      73,
+      83
+    ],
+    "analog_hf_3mm_ps": [
+      56,
+      59,
+      65,
+      71,
+      77,
+      87
+    ],
+    "digital_mlh_20mm_ps": [
+      84,
+      90,
+      97,
+      104,
+      114,
+      122
+    ],
+    "analog_hf_20mm_ps": [
+      99,
+      101,
+      107,
+      113,
+      121,
+      129
+    ],
+    "digital_mlh_3mm_ps_slope": 26.2,
+    "analog_hf_3mm_ps_slope": 25.7,
+    "digital_mlh_20mm_ps_slope": 42.1,
+    "analog_hf_20mm_ps_slope": 39.9
+  },
+  "3mm": {
+    "mean_lce": 0.6591,
+    "gauss_fisher": [
+      37.82,
+      41.24,
+      46.38,
+      51.99,
+      59.27,
+      69.29
+    ],
+    "traced_fisher": [
+      14.31,
+      46.35,
+      55.36,
+      62.74,
+      70.96,
+      81.14
+    ],
+    "weighted": [
+      41.95,
+      49.94,
+      57.26,
+      63.85,
+      70.9,
+      83.33
+    ],
+    "weighted_ch": [
+      42.82,
+      50.77,
+      58.45,
+      64.49,
+      74.94,
+      86.1
+    ],
+    "analog_ch": [
+      47.53,
+      52.25,
+      61.32,
+      66.15,
+      75.27,
+      85.06
+    ],
+    "gauss_fisher_slope_ps": 20.4,
+    "traced_fisher_slope_ps": 27.1,
+    "weighted_slope_ps": 28.2,
+    "weighted_ch_slope_ps": 30.7,
+    "analog_ch_slope_ps": 26.7
+  },
+  "20mm": {
+    "mean_lce": 0.3825,
+    "gauss_fisher": [
+      47.78,
+      52.42,
+      59.03,
+      66.21,
+      75.51,
+      88.31
+    ],
+    "traced_fisher": [
+      21.56,
+      61.31,
+      73.45,
+      83.2,
+      93.68,
+      106.33
+    ],
+    "weighted": [
+      81.8,
+      87.74,
+      97.71,
+      100.43,
+      111.34,
+      123.35
+    ],
+    "weighted_ch": [
+      82.28,
+      88.95,
+      94.51,
+      101.64,
+      106.95,
+      117.73
+    ],
+    "analog_ch": [
+      92.98,
+      95.52,
+      97.7,
+      105.15,
+      112.23,
+      121.33
+    ],
+    "gauss_fisher_slope_ps": 33.2,
+    "traced_fisher_slope_ps": 45.5,
+    "weighted_slope_ps": 43.6,
+    "weighted_ch_slope_ps": 37.9,
+    "analog_ch_slope_ps": 39.8
+  }
+}

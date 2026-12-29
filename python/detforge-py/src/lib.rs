@@ -56,6 +56,9 @@ fn version() -> String {
     pde = 0.35,
     reflectivity = 0.98,
     sigma_alpha_rad = 0.1,
+    lut_profile = "polished_esr",
+    sipm_array = None,
+    sipm_dead_gap_mm = 0.0,
     time_bins = 40,
     max_tracks = 100,
     seed = 2026
@@ -71,6 +74,9 @@ fn simulate_optics(
     pde: f64,
     reflectivity: f64,
     sigma_alpha_rad: f64,
+    lut_profile: &str,
+    sipm_array: Option<(usize, usize)>,
+    sipm_dead_gap_mm: f64,
     time_bins: usize,
     max_tracks: usize,
     seed: u64,
@@ -79,10 +85,14 @@ fn simulate_optics(
         "lyso" | "lyso:ce" => df_optics::medium::common_media::lyso(),
         "bgo" => df_optics::medium::common_media::bgo(),
         "nai" | "nai(tl)" | "nai_tl" => df_optics::medium::common_media::nai_tl(),
+        "labr3" | "labr3:ce" | "labr3_ce" => df_optics::medium::common_media::labr3_ce(),
+        "csi" | "csi(tl)" | "csi_tl" => df_optics::medium::common_media::csi_tl(),
+        "gagg" | "gagg:ce" | "gagg_ce" => df_optics::medium::common_media::gagg_ce(),
         "ej200" | "ej-200" | "ej_200" => df_optics::medium::common_media::ej_200(),
+        "ej309" | "ej-309" | "ej_309" => df_optics::medium::common_media::ej_309(),
         other => {
             return Err(PyValueError::new_err(format!(
-                "unknown crystal '{other}' (expected lyso | bgo | nai | ej200)"
+                "unknown crystal '{other}' (expected lyso | bgo | nai | labr3 | csi | gagg | ej200 | ej309)"
             )))
         }
     };
@@ -93,12 +103,19 @@ fn simulate_optics(
         "esr" => df_optics::surface::SurfaceFinish::ESR {
             reflectivity: reflectivity.clamp(0.0, 1.0),
         },
+        "analytic_lut" => df_optics::surface::SurfaceFinish::AnalyticLut {
+            profile: lut_profile.to_string(),
+        },
+        "realsurface_davis" => df_optics::surface::SurfaceFinish::RealSurfaceDavis {
+            surface: lut_profile.to_string(),
+            data_dir: None,
+        },
         "lut_davis" | "davis" => df_optics::surface::SurfaceFinish::LutDavis {
-            lut_path: "builtin_davis_esr".to_string(),
+            lut_path: lut_profile.to_string(),
         },
         other => {
             return Err(PyValueError::new_err(format!(
-                "unknown finish '{other}' (expected polished | ground | lambertian | esr | lut_davis)"
+                "unknown finish '{other}' (expected polished | ground | lambertian | esr | analytic_lut | realsurface_davis | lut_davis)"
             )))
         }
     };
@@ -109,8 +126,19 @@ fn simulate_optics(
     req.pde = pde;
     req.time_bins = time_bins;
     req.max_tracks = max_tracks;
+    if let Some((nx, ny)) = sipm_array {
+        if nx == 0 || ny == 0 || nx > 16 || ny > 16 {
+            return Err(PyValueError::new_err(
+                "sipm_array dimensions must be in 1..=16",
+            ));
+        }
+        req.sipm_array = Some([nx, ny]);
+        req.sipm_dead_gap_mm = sipm_dead_gap_mm.max(0.0);
+    }
 
-    let res = py.allow_threads(move || df_optics::sim::simulate(&req));
+    let res = py
+        .allow_threads(move || df_optics::sim::simulate_checked(&req))
+        .map_err(PyValueError::new_err)?;
     let val = serde_json::to_value(&res).map_err(|e| PyValueError::new_err(e.to_string()))?;
     json_to_py(py, &val)
 }
@@ -221,7 +249,7 @@ fn reconstruct_muon3d(
 ) -> PyResult<PyObject> {
     let out = py
         .allow_threads(move || -> Result<serde_json::Value, String> {
-            if n < 4 || n > 64 {
+            if !(4..=64).contains(&n) {
                 return Err(format!("n must be in 4..=64, got {n}"));
             }
             let half = voxel_mm * n as f64 / 2.0;
@@ -519,141 +547,28 @@ fn run_project(
     json_to_py(py, &out)
 }
 
-/// Run parallel BVH 3D triangle-mesh optical ray-tracing (hexagonal / cylinder / tapered crystal)
-/// with real UC Davis LUT support, Rayleigh scattering, and Cauchy wavelength dispersion.
+/// Export a watertight 3D detector primitive (`box`, `hex`, `cylinder`, `sphere`) to binary STL bytes.
 #[pyfunction]
-#[pyo3(signature = (
-    shape = "hex",
-    r_bottom_mm = 3.0,
-    r_top_mm = 3.0,
-    length_mm = 20.0,
-    crystal = "lyso",
-    finish = "lut_davis",
-    lut_profile = "polished_esr_air",
-    photons = 50_000,
-    grease = true,
-    pde = 0.35,
-    enable_rayleigh = true,
-    seed = 2026
-))]
-#[allow(clippy::too_many_arguments)]
-fn simulate_mesh_optics(
-    py: Python<'_>,
-    shape: &str,
-    r_bottom_mm: f64,
-    r_top_mm: f64,
-    length_mm: f64,
-    crystal: &str,
-    finish: &str,
-    lut_profile: &str,
-    photons: u64,
-    grease: bool,
-    pde: f64,
-    enable_rayleigh: bool,
-    seed: u64,
-) -> PyResult<PyObject> {
-    let med = match crystal.to_ascii_lowercase().as_str() {
-        "lyso" | "lyso:ce" => df_optics::medium::common_media::lyso(),
-        "bgo" => df_optics::medium::common_media::bgo(),
-        "nai" | "nai(tl)" | "nai_tl" => df_optics::medium::common_media::nai_tl(),
-        "ej200" | "ej-200" | "ej_200" => df_optics::medium::common_media::ej_200(),
-        other => return Err(PyValueError::new_err(format!("unknown crystal '{other}'"))),
-    };
-    let surf = match finish.to_ascii_lowercase().as_str() {
-        "polished" => df_optics::surface::SurfaceFinish::Polished,
-        "ground" => df_optics::surface::SurfaceFinish::Ground { sigma_alpha_rad: 0.1 },
-        "lambertian" | "teflon" => df_optics::surface::SurfaceFinish::Lambertian,
-        "esr" => df_optics::surface::SurfaceFinish::ESR { reflectivity: 0.98 },
-        "lut_davis" | "davis" => df_optics::surface::SurfaceFinish::LutDavis {
-            lut_path: lut_profile.to_string(),
-        },
-        other => return Err(PyValueError::new_err(format!("unknown finish '{other}'"))),
-    };
-    let n_sides = match shape.to_ascii_lowercase().as_str() {
-        "hex" | "hexagonal" => 6usize,
-        "cylinder" | "cyl" => 24usize,
-        "tapered" | "cone" => 12usize,
-        "square" | "box" => 4usize,
-        other => return Err(PyValueError::new_err(format!("unknown shape '{other}'"))),
-    };
-    let out = py
-        .allow_threads(move || -> Result<serde_json::Value, String> {
-            let (v, t, d) =
-                df_optics::mesh_bvh::tapered_prism_mesh(n_sides, r_bottom_mm, r_top_mm, length_mm);
-            let bvh = df_optics::mesh_bvh::MeshBvh::build(&v, &t, &d)?;
-            let mut req = df_optics::mesh_bvh::MeshSimRequest::new(med, surf, photons, seed);
-            req.grease = grease;
-            req.pde = pde;
-            req.enable_rayleigh = enable_rayleigh;
-            let res = df_optics::mesh_bvh::simulate_mesh(&bvh, &req);
-            serde_json::to_value(&res).map_err(|e| e.to_string())
-        })
-        .map_err(PyValueError::new_err)?;
-    json_to_py(py, &out)
-}
-
-/// Run multi-objective inverse detector design (CTR vs FWHM vs Cost Pareto front).
-#[pyfunction]
-#[pyo3(signature = (
-    energy_kev = 511.0,
-    max_ctr_ps = 150.0,
-    max_fwhm_pct = 12.0,
-    min_efficiency_pct = 35.0,
-    max_budget_usd = 400.0,
-    max_length_mm = 30.0
-))]
-fn inverse_design(
-    py: Python<'_>,
-    energy_kev: f64,
-    max_ctr_ps: f64,
-    max_fwhm_pct: f64,
-    min_efficiency_pct: f64,
-    max_budget_usd: f64,
-    max_length_mm: f64,
-) -> PyResult<PyObject> {
-    let spec = df_opt::InverseDesignSpec {
-        energy_kev,
-        max_ctr_ps,
-        max_fwhm_pct,
-        min_efficiency_pct,
-        max_budget_usd,
-        max_length_mm,
-    };
-    let rep = py
-        .allow_threads(move || df_opt::run_inverse_design(&spec))
-        .map_err(PyValueError::new_err)?;
-    let val = serde_json::to_value(&rep).map_err(|e| PyValueError::new_err(e.to_string()))?;
-    json_to_py(py, &val)
-}
-
-/// Export a 3D detector geometry primitive (`box`, `hex`, `cylinder`, `sphere`) to ISO 10303-21 STEP AP214.
-#[pyfunction]
-#[pyo3(signature = (shape = "hex", x_mm = 6.0, y_mm = 6.0, z_mm = 20.0, name = "DetForge_Crystal"))]
-fn export_step(
-    shape: &str,
-    x_mm: f64,
-    y_mm: f64,
-    z_mm: f64,
-    name: &str,
-) -> PyResult<String> {
+#[pyo3(signature = (shape = "hex", x_mm = 6.0, y_mm = 6.0, z_mm = 20.0))]
+fn export_stl(shape: &str, x_mm: f64, y_mm: f64, z_mm: f64) -> PyResult<Vec<u8>> {
     let mesh = match shape.to_ascii_lowercase().as_str() {
         "box" => df_cad::box_mesh(x_mm, y_mm, z_mm),
         "hex" => df_cad::hex_prism_mesh(x_mm, z_mm),
         "cylinder" => df_cad::cylinder_mesh(x_mm * 0.5, z_mm, 32),
         "sphere" => df_cad::sphere_mesh(x_mm * 0.5, 24, 16),
-        other => Err(format!("unknown shape '{other}'")),
+        other => Err(format!(
+            "unknown shape '{other}' (expected box | hex | cylinder | sphere)"
+        )),
     }
     .map_err(PyValueError::new_err)?;
-    df_cad::export_step_ap214(&mesh, name).map_err(PyValueError::new_err)
+    Ok(mesh.to_binary_stl())
 }
 
 #[pymodule]
 fn _detforge(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(version, m)?)?;
     m.add_function(wrap_pyfunction!(simulate_optics, m)?)?;
-    m.add_function(wrap_pyfunction!(simulate_mesh_optics, m)?)?;
-    m.add_function(wrap_pyfunction!(inverse_design, m)?)?;
-    m.add_function(wrap_pyfunction!(export_step, m)?)?;
+    m.add_function(wrap_pyfunction!(export_stl, m)?)?;
     m.add_function(wrap_pyfunction!(reconstruct_fbp2d, m)?)?;
     m.add_function(wrap_pyfunction!(reconstruct_osem2d, m)?)?;
     m.add_function(wrap_pyfunction!(reconstruct_muon3d, m)?)?;

@@ -20,9 +20,9 @@ cd python/detforge-py && maturin build --release
 ```python
 import detforge
 
-# 1. Paralel 3B optik ışın izleme (~1,93M foton/sn) & BVH altıgen mesh + 91° Davis LUT
+# 1. Paralel 3B optik ışın izleme (`df-optics`) — analitik LUT veya Geant4 RealSurface 2.2 DAVIS LUT
 opt = detforge.simulate_optics(crystal="lyso", finish="esr", photons=500_000, grease=True)
-hex_opt = detforge.simulate_mesh_optics(shape="hex", finish="lut_davis", lut_profile="polished_esr_air", photons=50_000)
+lut_opt = detforge.simulate_optics(crystal="lyso", finish="analytic_lut", lut_profile="analytic_polished_esr", photons=50_000)
 
 # 2. Seyrek CSR 2B OSEM / FBP & 3B Müon PoCA tomografi
 osem = detforge.reconstruct_osem2d(n=128, n_angles=180, iterations=20, n_subsets=8)

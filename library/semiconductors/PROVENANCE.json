@@ -1,0 +1,227 @@
+{
+  "source": "NIST XCOM: Photon Cross Sections Database (NIST Standard Reference Database 8)",
+  "license": "Public Domain (U.S. Government work, NIST SRD 8)",
+  "accessed_date": "2026-12-22",
+  "materials": [
+    {
+      "id": "si",
+      "name": "Silicon",
+      "url": "https://physics.nist.gov/cgi-bin/Xcom/xcom3_1",
+      "density_g_cm3": 2.329,
+      "density_source": "PDG 2024 Atomic & Nuclear Properties (Si, Z=14): 2.329 g/cm^3",
+      "standard_grid_rows": 48,
+      "raw_response_sha256": "bd232be17d2a4ecce2184517df109a88b58b7d2058a2acac76262286532cdb2e",
+      "raw_response_bytes": 28438,
+      "ref_response_sha256": "8509a7af7ceabcd168867869f54d5bf0c948303f5651720cebfeb8e9284482e2",
+      "ref_response_bytes": 6654,
+      "files": [
+        {
+          "file": "library/semiconductors/si/tables/xcom_mass_attenuation.csv",
+          "bytes": 3007,
+          "sha256": "180adecc615c9a415cb492482785e8bde3699d822679f410455af6bafcae4eaa"
+        },
+        {
+          "file": "library/semiconductors/si/tables/xcom_reference_6pt.csv",
+          "bytes": 563,
+          "sha256": "144caeae9790ca943341376bd9eb2e6945cd4f0b48c075d00eb1209e75d22f1a"
+        },
+        {
+          "file": "library/semiconductors/si/tables/mu_rayleigh_per_cm.csv",
+          "bytes": 850,
+          "sha256": "e1d0e10c8ee7a80df1ec571469ceddd5597a1030f075c42de59696bc6b3f640f"
+        },
+        {
+          "file": "library/semiconductors/si/tables/mu_compton_per_cm.csv",
+          "bytes": 850,
+          "sha256": "d05eec6136b353cf9842116b1703eea8294be1e0d7a52c4a289593f9e5315877"
+        },
+        {
+          "file": "library/semiconductors/si/tables/mu_pe_per_cm.csv",
+          "bytes": 850,
+          "sha256": "d5cedc7fb7e71231967313516d885b2180fe9ecb22aadd8949c6beb003d629a0"
+        },
+        {
+          "file": "library/semiconductors/si/tables/mu_total_per_cm.csv",
+          "bytes": 850,
+          "sha256": "51e2b092d9f903e4ebce0856fdfe42477845e949ae210fd4bfb34e053a5e8735"
+        }
+      ]
+    },
+    {
+      "id": "hpge",
+      "name": "Germanium",
+      "url": "https://physics.nist.gov/cgi-bin/Xcom/xcom3_1",
+      "density_g_cm3": 5.323,
+      "density_source": "PDG 2024 Atomic & Nuclear Properties (Ge, Z=32): 5.323 g/cm^3",
+      "standard_grid_rows": 57,
+      "raw_response_sha256": "90f01a5c83f8667bc5611b10a6b6cc92e72b850565ee7452757479d515eadca2",
+      "raw_response_bytes": 31144,
+      "ref_response_sha256": "8a1fb6589871520d22ac3cf4f5b7a2843ababeaded554d51bc7ed490d72c7a3a",
+      "ref_response_bytes": 6660,
+      "files": [
+        {
+          "file": "library/semiconductors/hpge/tables/xcom_mass_attenuation.csv",
+          "bytes": 3531,
+          "sha256": "68f76934002122441afba37a972d6b3d15153023f22c55742206cac1aecdb40a"
+        },
+        {
+          "file": "library/semiconductors/hpge/tables/xcom_reference_6pt.csv",
+          "bytes": 567,
+          "sha256": "a2fe60ab4f9f0e4233a0f21bb1325b8bd148676864322ae7a2f4aa240cc84f53"
+        },
+        {
+          "file": "library/semiconductors/hpge/tables/mu_rayleigh_per_cm.csv",
+          "bytes": 1019,
+          "sha256": "1aa81d3d4e112f49b839abfbd32f58334f2947c3cb0ced5ea3557bfb05b76c55"
+        },
+        {
+          "file": "library/semiconductors/hpge/tables/mu_compton_per_cm.csv",
+          "bytes": 1019,
+          "sha256": "6429bacac0f1d1617c1efcd5885bb0aba323d5e932bbe94b3a3420106b94324b"
+        },
+        {
+          "file": "library/semiconductors/hpge/tables/mu_pe_per_cm.csv",
+          "bytes": 1019,
+          "sha256": "321a42fdc335280f97a97d20012906839f23d8d749838838501474c4739e5f5c"
+        },
+        {
+          "file": "library/semiconductors/hpge/tables/mu_total_per_cm.csv",
+          "bytes": 1019,
+          "sha256": "49cf7e27c9f14a8f79583684b449afab24acf8ca56f845472a97e0341b730106"
+        }
+      ]
+    },
+    {
+      "id": "gaas",
+      "name": "GalliumArsenide",
+      "url": "https://physics.nist.gov/cgi-bin/Xcom/xcom3_2",
+      "density_g_cm3": 5.3176,
+      "density_source": "CRC / NIST GaAs (zinc-blende, 300 K): 5.3176 g/cm^3",
+      "standard_grid_rows": 68,
+      "raw_response_sha256": "c09629146821ef6c5b04a6f77f02530da3ccbe590812d51b180f67149b75b452",
+      "raw_response_bytes": 34488,
+      "ref_response_sha256": "ae061ce1cfa149f0696793ee591dc61b6047ef6720659daefe8ff575a28e3722",
+      "ref_response_bytes": 6702,
+      "files": [
+        {
+          "file": "library/semiconductors/gaas/tables/xcom_mass_attenuation.csv",
+          "bytes": 4166,
+          "sha256": "a4704d3a4376232e9888bd53dea4d4230293ca551a61826f41050b5c4e8d79d4"
+        },
+        {
+          "file": "library/semiconductors/gaas/tables/xcom_reference_6pt.csv",
+          "bytes": 573,
+          "sha256": "0d0acee479e9f078b736feaf3d2fdeb662193cb15c43b1623344c083bed384d4"
+        },
+        {
+          "file": "library/semiconductors/gaas/tables/mu_rayleigh_per_cm.csv",
+          "bytes": 1229,
+          "sha256": "9a6cd453277ac81d41ac43376b8e945eb8052e12ed5cbe1ea773189ca9b9e691"
+        },
+        {
+          "file": "library/semiconductors/gaas/tables/mu_compton_per_cm.csv",
+          "bytes": 1229,
+          "sha256": "b44eb5e00962448b0f6b22e9599129294c946ce4ce024d74a60fa220ab331d68"
+        },
+        {
+          "file": "library/semiconductors/gaas/tables/mu_pe_per_cm.csv",
+          "bytes": 1229,
+          "sha256": "8b45804c08bab56d5a78beb012734a3f0e57bbf452ea2f0706dc4cdf158a9624"
+        },
+        {
+          "file": "library/semiconductors/gaas/tables/mu_total_per_cm.csv",
+          "bytes": 1229,
+          "sha256": "f42016438a8748b9724da7d93248dc5509eb28bca2538e3cc5e3d78e86150046"
+        }
+      ]
+    },
+    {
+      "id": "cdte",
+      "name": "CadmiumTelluride",
+      "url": "https://physics.nist.gov/cgi-bin/Xcom/xcom3_2",
+      "density_g_cm3": 5.85,
+      "density_source": "NIST X-Ray Mass Attenuation Coefficients (Cadmium Telluride, pml.nist.gov) & PDG 2024: 5.85 g/cm^3",
+      "standard_grid_rows": 69,
+      "raw_response_sha256": "e3792e423c5800e62f9c739ee96c2f7b172d55a4814cd28a564414c257a58f26",
+      "raw_response_bytes": 34819,
+      "ref_response_sha256": "f97474ef9d8c8e8a7ad1aa0344f062ddc8d064a81c60fb9641667e62b549c8b6",
+      "ref_response_bytes": 6705,
+      "files": [
+        {
+          "file": "library/semiconductors/cdte/tables/xcom_mass_attenuation.csv",
+          "bytes": 4273,
+          "sha256": "0e8e279938acd5e30c23f35c4327b53721f3c0ed3f062d11fbb29bed129be3e8"
+        },
+        {
+          "file": "library/semiconductors/cdte/tables/xcom_reference_6pt.csv",
+          "bytes": 574,
+          "sha256": "5121bf153dfbf408563addb8b3a6d208ce8b222d5a6b630973537203620194d1"
+        },
+        {
+          "file": "library/semiconductors/cdte/tables/mu_rayleigh_per_cm.csv",
+          "bytes": 1249,
+          "sha256": "e15bd22c6165455f83273ae393d4ccbd34c62c6857721c024889dac973242e5b"
+        },
+        {
+          "file": "library/semiconductors/cdte/tables/mu_compton_per_cm.csv",
+          "bytes": 1249,
+          "sha256": "84218f0b3db22a2784d5589e40b3be404fe60f7c7ea01ce4978376db7911082c"
+        },
+        {
+          "file": "library/semiconductors/cdte/tables/mu_pe_per_cm.csv",
+          "bytes": 1249,
+          "sha256": "6c177046b07a9ab8d071654e2747f1f37ac4119b4ce7956cbbb14ffa5f743c15"
+        },
+        {
+          "file": "library/semiconductors/cdte/tables/mu_total_per_cm.csv",
+          "bytes": 1249,
+          "sha256": "e0c150a6a371471f0ce670deffc813a8765d086a5864c20e713d270342ecdc37"
+        }
+      ]
+    },
+    {
+      "id": "czt",
+      "name": "CadmiumZincTelluride",
+      "url": "https://physics.nist.gov/cgi-bin/Xcom/xcom3_3",
+      "density_g_cm3": 5.76,
+      "density_source": "PDG 2024 Atomic & Nuclear Properties (cadmium_zinc_telluride, Cd0.9Zn0.1Te): 5.760 g/cm^3",
+      "standard_grid_rows": 80,
+      "raw_response_sha256": "213a24a1dc2d04b575b47be58ca7a259bd6ee364e03f37d7b80522f8e08bf3ab",
+      "raw_response_bytes": 38182,
+      "ref_response_sha256": "2c8d756599f65fb416f4755f46a8c29762354d62b39db066f1396265d0a8e3e5",
+      "ref_response_bytes": 6766,
+      "files": [
+        {
+          "file": "library/semiconductors/czt/tables/xcom_mass_attenuation.csv",
+          "bytes": 4903,
+          "sha256": "9921208407b89c2540b7283083c180482ea07ed85f64c04723c4adbf7a5a0e34"
+        },
+        {
+          "file": "library/semiconductors/czt/tables/xcom_reference_6pt.csv",
+          "bytes": 577,
+          "sha256": "8188e6475b93de737db14abb65f5b7ad6761df4bf6cbeb30e160cb0df884e03c"
+        },
+        {
+          "file": "library/semiconductors/czt/tables/mu_rayleigh_per_cm.csv",
+          "bytes": 1456,
+          "sha256": "4209b5f4b187f2934462508f0ad45090da666d3e964603dc99ea976b0b348a49"
+        },
+        {
+          "file": "library/semiconductors/czt/tables/mu_compton_per_cm.csv",
+          "bytes": 1456,
+          "sha256": "24a7c143673346ee8324c9bdfd6773f18cdf806f17223d81e5e20d0e9791b61b"
+        },
+        {
+          "file": "library/semiconductors/czt/tables/mu_pe_per_cm.csv",
+          "bytes": 1456,
+          "sha256": "1df390f59cf860ee2daa021c01f8d313cb765c5a12196e934e900e63bee23725"
+        },
+        {
+          "file": "library/semiconductors/czt/tables/mu_total_per_cm.csv",
+          "bytes": 1456,
+          "sha256": "3a82acd0915576d6b7730fee67866c50363ea01202a7af9e65e4bdffd1f7ee47"
+        }
+      ]
+    }
+  ]
+}

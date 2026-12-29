@@ -1,0 +1,40 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "t_optics_lod15",
+  "title": "LOD-1.5 optics: analytic closed forms (t1), E4.3 experimental/Geant4 LCE + photon arrival time (t2), engine throughput (t3)",
+  "reference": {
+    "kind": "analytic",
+    "description": "t1 references are closed forms computed independently in the test: Fresnel/Snell (unpolarized R = (Rs+Rp)/2, n1=1.0 air, n2=1.82 LYSO), Beer-Lambert survival exp(-x/L_abs), Lambertian escape-cone fraction 1 - sqrt(1 - 1/n^2) for isotropic emitters inside a flat-interface medium, Lambertian mean cos(theta) = 2/3. t2 reference is E4.3 open datasets (#4 lyso_ctr_ncn Zenodo 21915527, #5 dinot_pmt_n2014 Zenodo 23512976) - raw files gated, zenodo.org unreachable from the build environment (K55/S61). t3 reference (Geant4 optical photons/s) not measurable here: the WSL G4 runner is not built in this environment."
+  },
+  "input": {
+    "project": "examples/lyso_sipm_tia.dfproj.json",
+    "note": "crystal box half-sizes are read from the project file (3.0 x 3.0 x L_scint=20.0 mm), the same source df-engine-lod0 transport and the E3 df-cad geometry validate against; engine under test: df-optics (LOD-1.5), Medium::lyso() n=1.82"
+  },
+  "metrics": [
+    "t1_snell_max_angle_err_rad",
+    "t1_fresnel_reflect_frac_max_abs_diff",
+    "t1_beer_lambert_survival_max_abs_diff",
+    "t1_lambertian_escape_frac_abs_diff",
+    "t1_lambertian_mean_cos_theta_abs_diff",
+    "t2_experimental_lce",
+    "t2_photon_arrival_time_distribution",
+    "t3_optics_photons_per_s",
+    "t3_geant4_optics_photons_per_s"
+  ],
+  "acceptance": {
+    "t1_snell_max_angle_err_rad": 1e-9,
+    "t1_fresnel_reflect_frac_max_abs_diff": 0.01,
+    "t1_fresnel_trials_per_angle": 1000000,
+    "t1_beer_lambert_survival_max_abs_diff": 0.005,
+    "t1_beer_lambert_trials_per_point": 2000000,
+    "t1_lambertian_escape_frac_abs_diff": 0.005,
+    "t1_lambertian_mean_cos_theta_abs_diff": 0.01,
+    "t1_lambertian_trials": 400000,
+    "t3_min_optics_photons_per_s": 100000.0,
+    "t2_experimental_lce": "ÖLÇÜLMEDİ (blocked): raw data of E4.3 #4/#5 gated; criterion stays fixed - once data is available, engine LCE must match the experimental LCE within the tolerance set at that time (not relaxed retroactively)",
+    "t2_photon_arrival_time_distribution": "ÖLÇÜLMEDİ (blocked): same as t2_experimental_lce; surface models (Ground sigma_alpha, LutDavis) compared against the experimental arrival-time distribution when data is available",
+    "t3_geant4_optics_photons_per_s": "ÖLÇÜLMEDİ: Geant4 optical runner not built in this environment; speedup vs Geant4 optics cannot be computed",
+    "origin": "criteria written 2026-12-12 before any result was produced (E4.4); tolerances chosen from MC binomial sigma (>= 10 sigma margin) and fixed here; they are not relaxed after seeing results"
+  },
+  "status": "run"
+}

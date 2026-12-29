@@ -1,0 +1,83 @@
+{
+  "note": "tanı, ölçüte girmez; geçiş yüzdelikleri derinlik ağırlıklı ortalama",
+  "rows": {
+    "2x2x3_meltmount_tam_ortme": {
+      "mean_lce": 0.7879,
+      "lce_min_max": [
+        0.7696,
+        0.8119
+      ],
+      "transit_10_50_90_ps": [
+        10.7,
+        43.0,
+        274.4
+      ],
+      "first_photon_depth_sd_ps": 2.5
+    },
+    "3x3x20_meltmount_tam_ortme": {
+      "mean_lce": 0.4663,
+      "lce_min_max": [
+        0.4297,
+        0.6733
+      ],
+      "transit_10_50_90_ps": [
+        83.9,
+        181.1,
+        773.5
+      ],
+      "first_photon_depth_sd_ps": 15.1
+    },
+    "2x2x3_pencere_200um": {
+      "mean_lce": 0.7231,
+      "lce_min_max": [
+        0.712,
+        0.7402
+      ],
+      "transit_10_50_90_ps": [
+        11.9,
+        43.3,
+        315.0
+      ],
+      "first_photon_depth_sd_ps": 2.5
+    },
+    "3x3x20_pencere_200um": {
+      "mean_lce": 0.3979,
+      "lce_min_max": [
+        0.3729,
+        0.527
+      ],
+      "transit_10_50_90_ps": [
+        84.1,
+        181.3,
+        758.2
+      ],
+      "first_photon_depth_sd_ps": 15.1
+    },
+    "2x2x3_gres_n1.41": {
+      "mean_lce": 0.6486,
+      "lce_min_max": [
+        0.6451,
+        0.6538
+      ],
+      "transit_10_50_90_ps": [
+        10.4,
+        44.9,
+        448.7
+      ],
+      "first_photon_depth_sd_ps": 2.5
+    },
+    "2x2x20_gres_n1.41": {
+      "mean_lce": 0.3742,
+      "lce_min_max": [
+        0.3455,
+        0.4727
+      ],
+      "transit_10_50_90_ps": [
+        82.6,
+        178.8,
+        641.1
+      ],
+      "first_photon_depth_sd_ps": 15.1
+    }
+  }
+}

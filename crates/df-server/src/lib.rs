@@ -1,10 +1,8 @@
 use df_academic::{
-    analyze_hardware_csv, analyze_spectroscopy, build_reproducible_bundle,
-    compare_experimental_spectrum, compute_resolution_budget, generate_coinc_vcd,
+    analyze_hardware_csv, analyze_spectroscopy, build_reproducible_bundle, generate_coinc_vcd,
     generate_latex_report, ingest_live_daq_stream, BundleExportRequest, CoincVcdRequest,
-    ExpCompareReport, ExpCompareRequest, HardwareBridgeReport, HardwareBridgeRequest,
-    LatexExportResponse, LatexReportRequest, LiveDaqIngestRequest, LiveDaqReport, ResolutionBudget,
-    ResolutionBudgetRequest, SpectroscopyAnalyzeReport, SpectroscopyAnalyzeRequest,
+    HardwareBridgeReport, HardwareBridgeRequest, LatexExportResponse, LatexReportRequest,
+    LiveDaqIngestRequest, LiveDaqReport, SpectroscopyAnalyzeReport, SpectroscopyAnalyzeRequest,
     VcdExportResponse,
 };
 use df_cad::{FeatureOp, FeatureTree, MeshValidation};
@@ -39,7 +37,10 @@ use df_spice_bridge::{detect_spice_engine, run_single_spice_pulse, SpiceSimParam
 use df_spice_chain::{run_spice_chain, ChainConfig, ChainReport};
 use std::sync::atomic::{AtomicBool, Ordering};
 
+pub mod assembly_api;
+pub mod bounds;
 pub mod bridge_api;
+pub mod chain_api;
 pub mod daq_api;
 pub mod diagnostics;
 pub mod filetypes;
@@ -48,10 +49,17 @@ pub mod imaging_api;
 pub mod neutron_api;
 pub mod opt_api;
 pub mod optics_api;
+pub mod parts_api;
 pub mod pcb_api;
+pub mod pcb_doc_api;
+pub mod pcb_io_api;
+pub mod pcb_sim_api;
+pub mod perf_bench;
 pub mod radiation_api;
 pub mod session;
 pub mod spectro_api;
+pub mod uq_budget_api;
+pub mod validation_status;
 
 static SERVER_STOP: AtomicBool = AtomicBool::new(false);
 
@@ -65,6 +73,71 @@ struct StateCache {
 }
 
 static STATE_CACHE: std::sync::Mutex<Option<StateCache>> = std::sync::Mutex::new(None);
+
+/// Metadata-fingerprint validated component catalog cache (`library/`).
+/// Always checks directory metadata stats (no blind TTL skip) so any file change on disk
+/// triggers a reload while repeated validates/plans/runs avoid re-reading and re-hashing
+/// every component manifest and CSV table.
+struct CatalogCache {
+    fingerprint: u64,
+    catalog: Arc<Catalog>,
+}
+
+const MAX_CATALOG_CACHE_ROOTS: usize = 8;
+
+static CATALOG_CACHE: std::sync::Mutex<BTreeMap<PathBuf, CatalogCache>> =
+    std::sync::Mutex::new(BTreeMap::new());
+
+/// Clears cached catalog and state entries for `root` (called after library mutations).
+pub fn invalidate_catalog_cache_for(root: &Path) {
+    CATALOG_CACHE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .remove(root);
+    let mut state = STATE_CACHE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if state.as_ref().is_some_and(|s| s.root == root) {
+        *state = None;
+    }
+}
+
+/// Loads `root/library` as a shared `Arc<Catalog>`, reusing the parsed catalog when the
+/// metadata fingerprint (paths, mtimes, byte lengths) of `root/library` is unchanged.
+pub fn load_catalog_cached(root: &Path) -> Result<Arc<Catalog>, String> {
+    let lib_dir = root.join("library");
+    let mut fp = fnv1a64(lib_dir.to_string_lossy().as_bytes());
+    fingerprint_tree(&mut fp, &lib_dir);
+    {
+        let cache = CATALOG_CACHE
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(entry) = cache.get(root) {
+            if entry.fingerprint == fp {
+                return Ok(Arc::clone(&entry.catalog));
+            }
+        }
+    }
+    let catalog = Arc::new(Catalog::load_from_dir(&lib_dir)?);
+    let mut fp_after = fnv1a64(lib_dir.to_string_lossy().as_bytes());
+    fingerprint_tree(&mut fp_after, &lib_dir);
+    let mut cache = CATALOG_CACHE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if cache.len() >= MAX_CATALOG_CACHE_ROOTS && !cache.contains_key(root) {
+        if let Some(first_key) = cache.keys().next().cloned() {
+            cache.remove(&first_key);
+        }
+    }
+    cache.insert(
+        root.to_path_buf(),
+        CatalogCache {
+            fingerprint: fp_after,
+            catalog: Arc::clone(&catalog),
+        },
+    );
+    Ok(catalog)
+}
 
 /// TTL içindeki istekler dosya sistemine hiç dokunmaz (UI periyodik polling'i).
 const STATE_CACHE_TTL: std::time::Duration = std::time::Duration::from_millis(250);
@@ -816,7 +889,7 @@ fn sanitize_ui_subpath(req_path: &str) -> Option<String> {
     Some(rel.to_string())
 }
 
-fn resolve_safe_workspace_path(root: &Path, rel: &str) -> Result<PathBuf, String> {
+pub(crate) fn resolve_safe_workspace_path(root: &Path, rel: &str) -> Result<PathBuf, String> {
     let trimmed = rel.trim().replace('\\', "/");
     if trimmed.is_empty()
         || trimmed.contains("..")
@@ -1086,7 +1159,8 @@ fn handle_upload_file(root: &Path, body: &[u8]) -> Result<UploadFileResponseDto,
                 let json = serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?;
                 fs::write(dest_dir.join("component.json"), format!("{json}\n"))
                     .map_err(|e| e.to_string())?;
-                let catalog = Catalog::load_from_dir(&root.join("library"))?;
+                invalidate_catalog_cache_for(root);
+                let catalog = load_catalog_cached(root)?;
                 catalog_out = Some(build_catalog_dto(&catalog));
                 kind = "spice".to_string();
                 rel_path = format!("library/user/{}/spice/{fname}", comp_id.replace('.', "_"));
@@ -1110,6 +1184,53 @@ fn handle_upload_file(root: &Path, body: &[u8]) -> Result<UploadFileResponseDto,
                 message = format!("Imported COMSOL field grid '{fname}' into Shockley-Ramo tab.");
             }
         }
+    }
+
+    if kind == "generic" && low.ends_with(".chn") {
+        let stem = Path::new(&fname)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("spectrum");
+        let spec = df_calib::import::parse_ortec_chn(&bytes, stem)?;
+        let dest_dir = root.join("library").join("user_files");
+        fs::create_dir_all(&dest_dir).map_err(|e| e.to_string())?;
+        fs::write(dest_dir.join(&fname), &bytes).map_err(|e| e.to_string())?;
+        kind = "spectrum".to_string();
+        rel_path = format!("library/user_files/{fname}");
+        message = format!(
+            "Imported ORTEC .chn spectrum '{fname}' ({} channels, {:.0} counts, axis: {}).",
+            spec.counts.len(),
+            spec.total(),
+            spec.x_unit
+        );
+    }
+
+    if kind == "generic"
+        && (low.ends_with(".n42")
+            || (low.ends_with(".xml")
+                && std::str::from_utf8(&bytes).is_ok_and(|t| t.contains("ChannelData"))))
+    {
+        let txt = std::str::from_utf8(&bytes)
+            .map_err(|e| format!("N42 file '{fname}' is not valid UTF-8: {e}"))?;
+        let stem = Path::new(&fname)
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("spectrum");
+        let ds = df_calib::import::parse_n42_spectrum(txt, stem)?;
+        let (n_ch, total, x_unit) = match &ds.measurement {
+            df_calib::measurement::Measurement::Spectrum(s) => {
+                (s.counts.len(), s.total(), s.x_unit.clone())
+            }
+            _ => (0, 0.0, "channel".to_string()),
+        };
+        let dest_dir = root.join("library").join("user_files");
+        fs::create_dir_all(&dest_dir).map_err(|e| e.to_string())?;
+        fs::write(dest_dir.join(&fname), &bytes).map_err(|e| e.to_string())?;
+        kind = "spectrum".to_string();
+        rel_path = format!("library/user_files/{fname}");
+        message = format!(
+            "Imported ANSI N42.42 spectrum '{fname}' ({n_ch} channels, {total:.0} counts, axis: {x_unit})."
+        );
     }
 
     if kind == "generic" && low.ends_with(".json") {
@@ -1322,8 +1443,9 @@ fn handle_state(root: &Path) -> Result<StateDto, String> {
 
     let start = std::time::Instant::now();
 
-    // Katalog yüklemesi - library/ klasöründeki tüm component.json dosyalarını tarar
-    let catalog = Catalog::load_from_dir(&root.join("library"))?;
+    // Katalog yüklemesi - library/ klasöründeki tüm component.json dosyalarını parmak izi
+    // değişmediyse önbellekten paylaşır
+    let catalog = load_catalog_cached(root)?;
 
     // Hardware önbellek - env_profile.json'dan yüklenir (çok hızlı)
     let hardware = HardwareSummary::load_or_default(&root.join("env_profile.json"));
@@ -1666,7 +1788,8 @@ fn handle_add_catalog_component(
     fs::write(dest_dir.join("component.json"), format!("{json}\n"))
         .map_err(|e| format!("Cannot write component.json: {e}"))?;
 
-    let catalog = Catalog::load_from_dir(&root.join("library"))?;
+    invalidate_catalog_cache_for(root);
+    let catalog = load_catalog_cached(root)?;
     Ok(AddCatalogComponentResponseDto {
         component_id: comp_id,
         rel_path,
@@ -1825,6 +1948,221 @@ fn handle_cad_feature_tree(root: &Path, body: &[u8]) -> Result<CadFeatureTreeRes
     })
 }
 
+fn handle_fem_export_field(root: &Path, body: &[u8]) -> Result<serde_json::Value, String> {
+    #[derive(Deserialize)]
+    struct FemExportReq {
+        project: ProjectFile,
+        #[serde(default)]
+        filename: Option<String>,
+        #[serde(default)]
+        nx: Option<usize>,
+        #[serde(default)]
+        nz: Option<usize>,
+    }
+    let req: FemExportReq =
+        serde_json::from_slice(body).map_err(|e| format!("Invalid fem-export-field JSON: {e}"))?;
+    bounds::check_project_composite(&req.project, root)?;
+    let exp = df_orchestrator::physics::export_electrostatics_comsol_text(
+        &req.project,
+        root,
+        req.nx.unwrap_or(21),
+        req.nz.unwrap_or(41),
+    )?;
+
+    let raw_slug = req
+        .filename
+        .as_deref()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or(&req.project.name);
+    let mut slug: String = raw_slug
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() {
+                c.to_ascii_lowercase()
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    while slug.contains("__") {
+        slug = slug.replace("__", "_");
+    }
+    let slug = slug.trim_matches('_');
+    let slug = if slug.is_empty() {
+        format!("{}_fem_field", exp.material)
+    } else if slug.len() > 44 {
+        slug[..44].trim_end_matches('_').to_string()
+    } else {
+        slug.to_string()
+    };
+    let fname = if slug.contains(&exp.material) {
+        format!("{slug}_fem.txt")
+    } else {
+        format!("{}_{slug}_fem.txt", exp.material)
+    };
+    let dest_dir = root.join("library").join("user_fields");
+    fs::create_dir_all(&dest_dir).map_err(|e| format!("Cannot create user_fields dir: {e}"))?;
+    fs::write(dest_dir.join(&fname), &exp.text)
+        .map_err(|e| format!("Cannot save exported FEM field: {e}"))?;
+    let rel_path = format!("library/user_fields/{fname}");
+
+    Ok(serde_json::json!({
+        "rel_path": rel_path,
+        "material": exp.material,
+        "phi_w_mid": exp.phi_w_mid,
+        "max_field_kv_cm": exp.max_field_kv_cm,
+        "nx": exp.nx,
+        "nz": exp.nz,
+        "bytes": exp.text.len(),
+    }))
+}
+
+fn handle_fem_compare_czt(_root: &Path, body: &[u8]) -> Result<serde_json::Value, String> {
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct CztCompareReq {
+        energy_kev: Option<f64>,
+        width_mm: Option<f64>,
+        thickness_mm: Option<f64>,
+        pixel_mm: Option<f64>,
+        pixel_pitch_mm: Option<f64>,
+        bias_v: Option<f64>,
+        irradiation: Option<String>,
+        events: Option<usize>,
+        cells: Option<usize>,
+        tau_e_us: Option<f64>,
+        tau_h_us: Option<f64>,
+        enc_electrons: Option<f64>,
+        single_pixel_only: Option<bool>,
+        doi_correction: Option<bool>,
+    }
+
+    let req: CztCompareReq = if body.is_empty() {
+        CztCompareReq::default()
+    } else {
+        serde_json::from_slice(body).map_err(|e| format!("Invalid fem-compare-czt JSON: {e}"))?
+    };
+
+    let energy_kev = req.energy_kev.unwrap_or(661.657);
+    let width_mm = req.width_mm.unwrap_or(10.0);
+    let thickness_mm = req.thickness_mm.unwrap_or(5.0);
+    let pixel_mm = req.pixel_mm.unwrap_or(2.0);
+    let bias_v = req.bias_v.unwrap_or(-500.0);
+    let irradiation =
+        df_multiphysics::IrradiationSide::parse(req.irradiation.as_deref().unwrap_or("cathode"))?;
+    let events = req.events.unwrap_or(6000).clamp(500, 30_000);
+    let cells = req.cells.unwrap_or(12).clamp(8, 24);
+    let enc_electrons = req.enc_electrons.unwrap_or(120.0);
+    if !(enc_electrons.is_finite() && (0.0..=10_000.0).contains(&enc_electrons)) {
+        return Err("enc_electrons must be finite and in [0, 10000]".to_string());
+    }
+
+    let base_req = df_multiphysics::Czt3dRequest {
+        material: "czt".to_string(),
+        energy_kev,
+        width_mm,
+        thickness_mm,
+        pixel_mm,
+        pixel_pitch_mm: req.pixel_pitch_mm,
+        pixelated: false,
+        bias_v,
+        irradiation,
+        events,
+        cells,
+        tau_e_us: req.tau_e_us,
+        tau_h_us: req.tau_h_us,
+        mu_e_cm2_vs: None,
+        mu_h_cm2_vs: None,
+        enc_electrons,
+        temperature_k: 298.15,
+        bins: 120,
+        trigger_threshold_kev: 15.0,
+        single_pixel_only: req.single_pixel_only.unwrap_or(false),
+        doi_correction: req.doi_correction.unwrap_or(false),
+        doi_cathode_cut: 0.15,
+        seed: 2026_1222,
+        ..Default::default()
+    };
+
+    let req_planar = df_multiphysics::Czt3dRequest {
+        pixelated: false,
+        ..base_req.clone()
+    };
+    let req_pixel = df_multiphysics::Czt3dRequest {
+        pixelated: true,
+        ..base_req
+    };
+    // Planar and pixelated solves are independent deterministic runs with identical RNG seeds;
+    // executing them concurrently via `std::thread::scope` keeps all outputs bit-identical.
+    let (rep_planar, rep_pixel) = std::thread::scope(|s| {
+        let h_planar = s.spawn(|| df_multiphysics::run_czt_3d_simulation(&req_planar));
+        let rep_pixel = df_multiphysics::run_czt_3d_simulation(&req_pixel);
+        let rep_planar = h_planar
+            .join()
+            .unwrap_or_else(|_| Err("planar CZT FEM worker panicked".to_string()));
+        (rep_planar, rep_pixel)
+    });
+    let rep_planar = rep_planar?;
+    let rep_pixel = rep_pixel?;
+
+    let pack = |rep: &df_multiphysics::Czt3dReport| {
+        serde_json::json!({
+            "phi_w_mid": rep.phi_w_mid,
+            "max_field_kv_cm": rep.max_field_kv_cm,
+            "mean_cce_pct": rep.mean_cce_pct,
+            "mean_cce_err_pct": rep.mean_cce_err_pct,
+            "peak_energy_kev": rep.peak_energy_kev,
+            "peak_energy_err_kev": rep.peak_energy_err_kev,
+            "fwhm_kev": rep.fwhm_kev,
+            "fwhm_err_kev": rep.fwhm_err_kev,
+            "resolution_pct": rep.resolution_pct,
+            "resolution_err_pct": rep.resolution_err_pct,
+            "tail_fraction_pct": rep.tail_fraction_pct,
+            "tail_fraction_err_pct": rep.tail_fraction_err_pct,
+            "full_energy_tail_fraction_pct": rep.full_energy_tail_fraction_pct,
+            "compton_fraction_pct": rep.compton_fraction_pct,
+            "charge_shared_fraction_pct": rep.charge_shared_fraction_pct,
+            "doi_corrected_fwhm_kev": rep.doi_corrected_fwhm_kev,
+            "doi_corrected_resolution_pct": rep.doi_corrected_resolution_pct,
+            "lambda_e_over_l": rep.lambda_e_over_l,
+            "lambda_h_over_l": rep.lambda_h_over_l,
+            "cce_z_um": rep.cce_z_um,
+            "cce_total": rep.cce_total,
+            "cce_electron": rep.cce_electron,
+            "cce_hole": rep.cce_hole,
+            "ramo_phi_w": rep.ramo_phi_w,
+            "mca_energy_kev": rep.mca_energy_kev,
+            "mca_counts": rep.mca_counts,
+            "fwhm_definition": rep.fwhm_definition,
+            "tail_definition": rep.tail_definition,
+        })
+    };
+
+    Ok(serde_json::json!({
+        "config": {
+            "energy_kev": energy_kev,
+            "width_mm": width_mm,
+            "thickness_mm": thickness_mm,
+            "pixel_mm": pixel_mm,
+            "pixel_pitch_mm": rep_pixel.pixel_pitch_mm,
+            "w_over_l": pixel_mm / thickness_mm,
+            "bias_v": bias_v,
+            "irradiation": irradiation.as_str(),
+            "events": events,
+            "cells": cells,
+            "model": "3D FEM + NIST XCOM + Klein-Nishina + Thermal Diffusion & Charge Sharing (simulation)",
+        },
+        "planar": pack(&rep_planar),
+        "pixelated": pack(&rep_pixel),
+        "improvement": {
+            "delta_cce_pct": rep_pixel.mean_cce_pct - rep_planar.mean_cce_pct,
+            "delta_tail_pct": rep_pixel.tail_fraction_pct - rep_planar.tail_fraction_pct,
+            "delta_fwhm_kev": rep_pixel.fwhm_kev - rep_planar.fwhm_kev,
+            "phi_w_mid_ratio": rep_pixel.phi_w_mid / rep_planar.phi_w_mid.max(1e-6),
+        }
+    }))
+}
+
 fn handle_field_sim(root: &Path, body: &[u8]) -> Result<FieldSimResponseDto, String> {
     let req: FieldSimRequestDto =
         serde_json::from_slice(body).map_err(|e| format!("Invalid field-sim JSON: {e}"))?;
@@ -1861,6 +2199,7 @@ fn handle_field_sim(root: &Path, body: &[u8]) -> Result<FieldSimResponseDto, Str
     let z_max_um = hi[2] * 1e6;
 
     let material = SemiconductorMaterial::parse(&req.material)?;
+    let rf_ohm = check_range("rf_ohm", req.rf_ohm, 1.0, 1e9, "Ohm")?;
     let e_mid = grid.sample([mid_x, mid_y, mid_z]).e_vm;
     let ve = material.drift_velocity(e_mid, true);
     let vh = material.drift_velocity(e_mid, false);
@@ -1893,11 +2232,11 @@ fn handle_field_sim(root: &Path, body: &[u8]) -> Result<FieldSimResponseDto, Str
         .is_some_and(|s| s.eq_ignore_ascii_case("none"));
     let spice = if !skip_spice {
         if let Some(eng) = detect_spice_engine(req.spice.as_deref()) {
-            let catalog = Catalog::load_from_dir(&root.join("library"))?;
+            let catalog = load_catalog_cached(root)?;
             let circuit = catalog.get("circuit.tia_fast_ideal")?;
             let pwl = ramo_to_pwl_pulse(&ramo);
             let sim_params = SpiceSimParams {
-                feedback_r_ohm: req.rf_ohm.max(1.0),
+                feedback_r_ohm: rf_ohm,
                 bandwidth_mhz: req.bandwidth_mhz.unwrap_or(80.0).max(1.0),
                 temperature_k: 300.0,
                 rail_v: 3.3,
@@ -1945,10 +2284,334 @@ fn handle_field_sim(root: &Path, body: &[u8]) -> Result<FieldSimResponseDto, Str
     })
 }
 
-fn handle_exp_compare(_root: &Path, body: &[u8]) -> Result<ExpCompareReport, String> {
-    let req: ExpCompareRequest =
+#[derive(Debug, Deserialize)]
+struct UnifiedExpCompareRequest {
+    sim_x: Vec<f64>,
+    sim_counts: Vec<f64>,
+    #[serde(default)]
+    exp_text: Option<String>,
+    #[serde(default)]
+    exp_base64: Option<String>,
+    #[serde(default)]
+    file_name: Option<String>,
+    #[serde(default)]
+    kind: Option<String>,
+    #[serde(default)]
+    label: Option<String>,
+    #[serde(default)]
+    normalization: Option<df_calib::compare::NormalizationMode>,
+    #[serde(default)]
+    uncertainty_mode: Option<df_calib::compare::UncertaintyMode>,
+    #[serde(default)]
+    user_uncertainty: Option<Vec<f64>>,
+    #[serde(default)]
+    align_photopeak: Option<bool>,
+    #[serde(default)]
+    extra_free_params: Option<usize>,
+    #[serde(default)]
+    sim_live_time_s: Option<f64>,
+    #[serde(default, alias = "split", alias = "data_split")]
+    dataset_role: Option<df_calib::split::DatasetSplit>,
+    #[serde(default)]
+    study_id: Option<String>,
+    #[serde(default)]
+    calibration_sha256s: Option<Vec<String>>,
+}
+
+#[derive(Debug, Serialize)]
+struct UnifiedExpCompareResponse {
+    // Legacy ExpCompareReport fields preserved for UI compatibility:
+    label: String,
+    parsed_points: usize,
+    scale_factor: f64,
+    chi2: f64,
+    dof: usize,
+    chi2_per_dof: f64,
+    ks_statistic: f64,
+    pearson_r: f64,
+    nrmse_pct: f64,
+    aligned_exp_counts: Vec<f64>,
+    scaled_sim_counts: Vec<f64>,
+    pull_residuals: Vec<f64>,
+    summary: String,
+    // Unified MW.1 comparison fields:
+    format: String,
+    x_unit: String,
+    x: Vec<f64>,
+    axis_scale: f64,
+    normalization: df_calib::compare::NormalizationMode,
+    normalization_description: String,
+    uncertainty_model: df_calib::compare::UncertaintyModel,
+    n_free_params: usize,
+    used_bins: usize,
+    chi2_stat: Option<f64>,
+    chi2_ndf_stat: Option<f64>,
+    residuals: Vec<f64>,
+    sigma: Vec<f64>,
+    measured_peak: Option<df_calib::compare::Peak>,
+    simulated_peak: Option<df_calib::compare::Peak>,
+    d_position: Option<f64>,
+    d_position_pct: Option<f64>,
+    d_fwhm: Option<f64>,
+    d_resolution_pp: Option<f64>,
+    // MW.2 calibration vs validation split separation fields:
+    dataset_sha256: String,
+    dataset_role: Option<df_calib::split::DatasetSplit>,
+    dataset_role_label: Option<&'static str>,
+    independent_validation: bool,
+    validation_label: Option<&'static str>,
+    leakage_detected: bool,
+    warnings: Vec<String>,
+    split_audit: Option<df_calib::split::SplitAudit>,
+    // MW.4 comparison report export snapshot:
+    comparison_report: df_calib::report::ComparisonReport,
+}
+
+fn handle_exp_compare(root: &Path, body: &[u8]) -> Result<UnifiedExpCompareResponse, String> {
+    use df_calib::compare::{
+        compare_measured, CompareOptions, NormalizationMode, SimulatedReference, UncertaintyMode,
+    };
+    use df_calib::import::import_measurement_bytes;
+    use df_calib::measurement::Measurement;
+    use df_calib::split::{
+        normalize_sha256_list, normalize_study_id, record_and_audit_split, SplitCheckRequest,
+    };
+
+    let req: UnifiedExpCompareRequest =
         serde_json::from_slice(body).map_err(|e| format!("Invalid /api/exp-compare JSON: {e}"))?;
-    compare_experimental_spectrum(&req)
+    let _ = normalize_study_id(req.study_id.as_deref())?;
+    if let Some(ref list) = req.calibration_sha256s {
+        let _ = normalize_sha256_list(list)?;
+        if req.dataset_role.is_none() {
+            return Err("calibration_sha256s requires dataset_role ('ayar' or 'sınama')".into());
+        }
+    }
+    let (bytes, fname): (Vec<u8>, String) = match (&req.exp_base64, &req.exp_text) {
+        (Some(b64), _) if !b64.trim().is_empty() => (
+            decode_base64(b64)?,
+            req.file_name
+                .clone()
+                .unwrap_or_else(|| "measurement.chn".to_string()),
+        ),
+        (_, Some(txt)) if !txt.trim().is_empty() => (
+            txt.as_bytes().to_vec(),
+            req.file_name
+                .clone()
+                .unwrap_or_else(|| "measurement.csv".to_string()),
+        ),
+        _ => {
+            return Err("provide non-empty 'exp_text' or 'exp_base64' for /api/exp-compare".into());
+        }
+    };
+
+    let mut meas = import_measurement_bytes(&bytes, &fname, req.kind.as_deref())?;
+    // Backward compatibility: unnamed 1-column count-only CSV compared against a calibrated sim_x
+    // grid whose domain does not overlap [0, m-1] spans the simulation x-axis range.
+    if let Measurement::Spectrum(s) = &mut meas.measurement {
+        if s.calibration.is_empty()
+            && meas.x_centers.is_none()
+            && meas.bin_edges.is_none()
+            && s.x_unit == "channel"
+            && req.sim_x.len() >= 2
+            && s.counts.len() >= 2
+            && req.sim_x.iter().all(|v| v.is_finite())
+        {
+            let m_lo = 0.0;
+            let m_hi = (s.counts.len() - 1) as f64;
+            let s_lo = req.sim_x[0];
+            if let Some(&s_hi) = req.sim_x.last() {
+                if s_hi > s_lo && (s_hi < m_lo || s_lo > m_hi) {
+                    let dx = (s_hi - s_lo) / (s.counts.len() - 1) as f64;
+                    s.calibration = vec![s_lo, dx];
+                }
+            }
+        }
+    }
+
+    let opts = CompareOptions {
+        align_photopeak: req.align_photopeak.unwrap_or(false),
+        normalization: req.normalization.unwrap_or(NormalizationMode::Area),
+        uncertainty_mode: req.uncertainty_mode.unwrap_or(UncertaintyMode::Auto),
+        user_uncertainty: req.user_uncertainty,
+        extra_free_params: req.extra_free_params.unwrap_or(0),
+        sim_live_time_s: req.sim_live_time_s,
+        ..Default::default()
+    };
+
+    let sim_ref = match &meas.measurement {
+        Measurement::Waveform(_) => SimulatedReference::Waveform {
+            t_ns: &req.sim_x,
+            values: &req.sim_counts,
+        },
+        _ => SimulatedReference::BinnedSpectrum {
+            x: &req.sim_x,
+            counts: &req.sim_counts,
+            bin_edges: None,
+            live_time_s: req.sim_live_time_s,
+        },
+    };
+    let cmp = compare_measured(&meas, sim_ref, &opts)?;
+
+    let split_audit = match req.dataset_role {
+        Some(role) => Some(record_and_audit_split(
+            root,
+            &SplitCheckRequest {
+                sha256: &meas.sha256,
+                role,
+                file_name: &meas.file_name,
+                study_id: req.study_id.as_deref(),
+                endpoint: "/api/exp-compare",
+                synthetic: meas.synthetic,
+                calibration_sha256s: req.calibration_sha256s.as_deref(),
+            },
+        )?),
+        None => None,
+    };
+    let (
+        dataset_role,
+        dataset_role_label,
+        independent_validation,
+        validation_label,
+        leakage_detected,
+        mut warnings,
+    ) = match &split_audit {
+        Some(a) => (
+            Some(a.role),
+            Some(a.role_label),
+            a.independent_validation,
+            a.validation_label,
+            a.leakage_detected,
+            a.warnings.clone(),
+        ),
+        None => (None, None, false, None, false, Vec::new()),
+    };
+    for w in &cmp.warnings {
+        if !warnings.iter().any(|existing| existing == w) {
+            warnings.push(w.clone());
+        }
+    }
+
+    let n = cmp.measured.len().max(1);
+    let mean_o = cmp.measured.iter().sum::<f64>() / (n as f64);
+    let mean_e = cmp.simulated.iter().sum::<f64>() / (n as f64);
+    let (mut cov, mut var_o, mut var_e, mut sq_err_sum) = (0.0, 0.0, 0.0, 0.0);
+    for (&o, &e) in cmp.measured.iter().zip(&cmp.simulated) {
+        let do_ = o - mean_o;
+        let de_ = e - mean_e;
+        cov += do_ * de_;
+        var_o += do_ * do_;
+        var_e += de_ * de_;
+        sq_err_sum += (o - e) * (o - e);
+    }
+    let pearson_r = if var_o > 1e-12 && var_e > 1e-12 {
+        (cov / (var_o * var_e).sqrt()).clamp(-1.0, 1.0)
+    } else {
+        0.0
+    };
+    let peak_o = cmp.measured.iter().map(|v| v.abs()).fold(1.0_f64, f64::max);
+    let nrmse_pct = ((sq_err_sum / (n as f64)).sqrt() / peak_o) * 100.0;
+    let label = req
+        .label
+        .unwrap_or_else(|| format!("Experimental Dataset ({})", meas.format));
+    let chi2_per_dof = if cmp.chi2_ndf.is_finite() {
+        cmp.chi2_ndf
+    } else {
+        0.0
+    };
+    let ks_statistic = if cmp.ks_d.is_finite() { cmp.ks_d } else { 0.0 };
+    let mut summary = format!(
+        "{label} [{}]: chi2/ndf = {:.3} (ndf={}, free_params={}), norm = {} ({:.4}x), r = {:.4}, NRMSE = {:.2}%.",
+        meas.format,
+        chi2_per_dof,
+        cmp.ndf,
+        cmp.n_free_params,
+        cmp.normalization_description,
+        cmp.norm,
+        pearson_r,
+        nrmse_pct
+    );
+    if let Some(vl) = validation_label {
+        summary.push_str(&format!(" [{vl}]"));
+    }
+    if !warnings.is_empty() {
+        summary.push(' ');
+        summary.push_str(&warnings.join(" "));
+    }
+
+    let sim_ref_entry = serialize_simulated_reference_entry(&req.sim_x, &req.sim_counts)?;
+    let comparison_report =
+        df_calib::report::build_comparison_report(df_calib::report::ComparisonReportBuild {
+            title: label.clone(),
+            run_version: None,
+            files: vec![
+                df_calib::report::ReportFileEntry {
+                    role: "measurement".to_string(),
+                    name: meas.file_name.clone(),
+                    format: meas.format.clone(),
+                    sha256: meas.sha256.clone(),
+                    size_bytes: Some(bytes.len() as u64),
+                },
+                sim_ref_entry,
+            ],
+            run_id: None,
+            project_name: None,
+            simulation_seed: None,
+            study_id: req.study_id.clone(),
+            setup: None,
+            compare_options: &opts,
+            extra_inputs: BTreeMap::new(),
+            synthetic: meas.synthetic,
+            gate: None,
+            split_audit: split_audit.as_ref(),
+            comparison: Some(&cmp),
+            extra_warnings: Vec::new(),
+            notes: None,
+        });
+    let _ = register_issued_report(root, &comparison_report)?;
+
+    Ok(UnifiedExpCompareResponse {
+        label,
+        parsed_points: cmp.x.len(),
+        scale_factor: cmp.norm,
+        chi2: cmp.chi2,
+        dof: cmp.ndf,
+        chi2_per_dof,
+        ks_statistic,
+        pearson_r,
+        nrmse_pct,
+        aligned_exp_counts: cmp.measured,
+        scaled_sim_counts: cmp.simulated,
+        pull_residuals: cmp.pull,
+        summary,
+        format: meas.format,
+        x_unit: cmp.x_unit,
+        x: cmp.x,
+        axis_scale: cmp.scale,
+        normalization: cmp.normalization,
+        normalization_description: cmp.normalization_description,
+        uncertainty_model: cmp.uncertainty_model,
+        n_free_params: cmp.n_free_params,
+        used_bins: cmp.used_bins,
+        chi2_stat: cmp.chi2_stat,
+        chi2_ndf_stat: cmp.chi2_ndf_stat,
+        residuals: cmp.residuals,
+        sigma: cmp.sigma,
+        measured_peak: cmp.measured_peak,
+        simulated_peak: cmp.simulated_peak,
+        d_position: cmp.d_position,
+        d_position_pct: cmp.d_position_pct,
+        d_fwhm: cmp.d_fwhm,
+        d_resolution_pp: cmp.d_resolution_pp,
+        dataset_sha256: meas.sha256,
+        dataset_role,
+        dataset_role_label,
+        independent_validation,
+        validation_label,
+        leakage_detected,
+        warnings,
+        split_audit,
+        comparison_report,
+    })
 }
 
 fn handle_hardware_bridge(_root: &Path, body: &[u8]) -> Result<HardwareBridgeReport, String> {
@@ -1963,10 +2626,11 @@ fn handle_hardware_live(_root: &Path, body: &[u8]) -> Result<LiveDaqReport, Stri
     ingest_live_daq_stream(&req)
 }
 
-fn handle_resolution_budget(_root: &Path, body: &[u8]) -> Result<ResolutionBudget, String> {
-    let req: ResolutionBudgetRequest = serde_json::from_slice(body)
-        .map_err(|e| format!("Invalid /api/resolution-budget JSON: {e}"))?;
-    Ok(compute_resolution_budget(&req))
+fn handle_resolution_budget(
+    _root: &Path,
+    body: &[u8],
+) -> Result<uq_budget_api::ResolutionBudgetApiResponse, String> {
+    uq_budget_api::handle_resolution_budget_api(body)
 }
 
 fn handle_export_latex(_root: &Path, body: &[u8]) -> Result<LatexExportResponse, String> {
@@ -2045,31 +2709,165 @@ fn handle_import_npes(_root: &Path, body: &[u8]) -> Result<NpesImportedSpectrum,
 #[derive(Deserialize)]
 struct UserCompareRequest {
     file_name: String,
-    /// File content as text (CSV / NPES JSON / MCA).
+    /// File content as text (CSV / NPES JSON / MCA / N42 XML).
+    #[serde(default)]
     content: String,
+    /// Optional base64-encoded binary content (e.g. ORTEC `.chn`).
+    #[serde(default)]
+    content_base64: Option<String>,
     #[serde(default)]
     setup: df_calib::userdata::UserSetup,
     /// Simulation run (`runs/<id>/events.csv`); empty = gate check only.
     #[serde(default)]
     run_id: String,
+    #[serde(default)]
+    normalization: Option<df_calib::compare::NormalizationMode>,
+    #[serde(default)]
+    uncertainty_mode: Option<df_calib::compare::UncertaintyMode>,
+    #[serde(default)]
+    user_uncertainty: Option<Vec<f64>>,
+    #[serde(default)]
+    align_photopeak: Option<bool>,
+    #[serde(default)]
+    extra_free_params: Option<usize>,
+    #[serde(default)]
+    sim_live_time_s: Option<f64>,
+    #[serde(default, alias = "split", alias = "data_split")]
+    dataset_role: Option<df_calib::split::DatasetSplit>,
+    #[serde(default)]
+    study_id: Option<String>,
+    #[serde(default)]
+    calibration_sha256s: Option<Vec<String>>,
+}
+
+struct RunProvenanceInfo {
+    files: Vec<df_calib::report::ReportFileEntry>,
+    run_version: Option<String>,
+    project_name: Option<String>,
+    simulation_seed: Option<u64>,
+}
+
+fn collect_run_provenance(root: &Path, run_id: &str, events_bytes: &[u8]) -> RunProvenanceInfo {
+    let run_dir = root.join("runs").join(run_id);
+    let mut files = vec![df_calib::report::ReportFileEntry {
+        role: "simulation_events".to_string(),
+        name: format!("runs/{run_id}/events.csv"),
+        format: "csv".to_string(),
+        sha256: sha256_bytes(events_bytes),
+        size_bytes: Some(events_bytes.len() as u64),
+    }];
+    let mut run_version = None;
+    let mut project_name = None;
+    let mut simulation_seed = None;
+
+    if let Ok(proj_bytes) = fs::read(run_dir.join("project.dfproj.json")) {
+        files.push(df_calib::report::ReportFileEntry {
+            role: "simulation_project".to_string(),
+            name: format!("runs/{run_id}/project.dfproj.json"),
+            format: "json".to_string(),
+            sha256: sha256_bytes(&proj_bytes),
+            size_bytes: Some(proj_bytes.len() as u64),
+        });
+        if let Ok(v) = serde_json::from_slice::<serde_json::Value>(&proj_bytes) {
+            project_name = v
+                .get("name")
+                .and_then(|x| x.as_str())
+                .filter(|s| !s.trim().is_empty())
+                .map(str::to_string);
+            simulation_seed = v.pointer("/source/seed").and_then(|x| x.as_u64());
+        }
+    }
+
+    if let Some(v) = fs::read(run_dir.join("manifest.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+    {
+        run_version = v
+            .get("df_version")
+            .and_then(|x| x.as_str())
+            .filter(|s| !s.trim().is_empty())
+            .map(str::to_string);
+        if project_name.is_none() {
+            project_name = v
+                .get("project_name")
+                .and_then(|x| x.as_str())
+                .filter(|s| !s.trim().is_empty())
+                .map(str::to_string);
+        }
+    }
+
+    RunProvenanceInfo {
+        files,
+        run_version,
+        project_name,
+        simulation_seed,
+    }
 }
 
 /// `POST /api/user-compare`: user measurement + setup form → gate → report. A closed gate
 /// answers 200 with `gate.open=false` and the reasons; no files are written.
 fn handle_user_compare(root: &Path, body: &[u8]) -> Result<df_calib::userdata::UserReport, String> {
+    use df_calib::split::{
+        audit_split_readonly, normalize_sha256_list, normalize_study_id, SplitCheckRequest,
+    };
     use df_calib::userdata as ud;
     let req: UserCompareRequest =
         serde_json::from_slice(body).map_err(|e| format!("Invalid /api/user-compare JSON: {e}"))?;
-    let us = ud::import_user_spectrum(&req.content, &req.file_name)?;
+    let _ = normalize_study_id(req.study_id.as_deref())?;
+    if let Some(ref list) = req.calibration_sha256s {
+        let _ = normalize_sha256_list(list)?;
+        if req.dataset_role.is_none() {
+            return Err("calibration_sha256s requires dataset_role ('ayar' or 'sınama')".into());
+        }
+    }
+    let (us, meas_size_bytes) = match req.content_base64.as_deref().map(str::trim) {
+        Some(b64) if !b64.is_empty() => {
+            let bytes = decode_base64(b64)?;
+            let sz = bytes.len() as u64;
+            (ud::import_user_bytes(&bytes, &req.file_name)?, sz)
+        }
+        _ => {
+            let sz = req.content.len() as u64;
+            (ud::import_user_spectrum(&req.content, &req.file_name)?, sz)
+        }
+    };
+    let mut opts = df_calib::compare::CompareOptions::default();
+    if let Some(norm) = req.normalization {
+        opts.normalization = norm;
+    }
+    if let Some(um) = req.uncertainty_mode {
+        opts.uncertainty_mode = um;
+    }
+    if let Some(u) = req.user_uncertainty {
+        opts.user_uncertainty = Some(u);
+    }
+    if let Some(a) = req.align_photopeak {
+        opts.align_photopeak = a;
+    }
+    if let Some(k) = req.extra_free_params {
+        opts.extra_free_params = k;
+    }
+    if let Some(lt) = req.sim_live_time_s {
+        opts.sim_live_time_s = Some(lt);
+    }
     if req.run_id.is_empty() {
         let gate = ud::gate(&us, &req.setup);
-        return Ok(ud::UserReport {
-            gate,
-            synthetic: us.synthetic,
-            label: us.synthetic.then_some(ud::NOT_A_MEASUREMENT),
-            comparison: None,
-            report_dir: None,
-        });
+        let audit = match req.dataset_role {
+            Some(role) => Some(audit_split_readonly(
+                root,
+                &SplitCheckRequest {
+                    sha256: &us.sha256,
+                    role,
+                    file_name: &us.file_name,
+                    study_id: req.study_id.as_deref(),
+                    endpoint: "/api/user-compare",
+                    synthetic: us.synthetic,
+                    calibration_sha256s: req.calibration_sha256s.as_deref(),
+                },
+            )?),
+            None => None,
+        };
+        return Ok(ud::UserReport::build(&us, gate, None, None, audit));
     }
     if !req
         .run_id
@@ -2089,19 +2887,645 @@ fn handle_user_compare(root: &Path, body: &[u8]) -> Result<df_calib::userdata::U
         .join("reports")
         .join("user")
         .join(&req.run_id);
-    ud::compare_user(
+    let split_opts = req.dataset_role.map(|role| ud::UserSplitOptions {
+        ledger_root: root,
+        role,
+        study_id: req.study_id.as_deref(),
+        calibration_sha256s: req.calibration_sha256s.as_deref(),
+    });
+    let prov = collect_run_provenance(root, &req.run_id, text.as_bytes());
+    let run_prov = ud::UserRunProvenance {
+        measurement_size_bytes: Some(meas_size_bytes),
+        extra_files: prov.files,
+        run_version: prov.run_version,
+        project_name: prov.project_name,
+        simulation_seed: prov.simulation_seed,
+    };
+    let rep = ud::compare_user_with_provenance(
         &us,
         &req.setup,
         &sim,
         &req.run_id,
         &out,
-        &df_calib::compare::CompareOptions::default(),
+        &opts,
+        &ud::UserCompareExtras {
+            split: split_opts.as_ref(),
+            provenance: Some(&run_prov),
+        },
+    )?;
+    if let Some(ref cmp_report) = rep.comparison_report {
+        let _ = register_issued_report(root, cmp_report)?;
+    }
+    Ok(rep)
+}
+
+const MAX_ISSUED_REPORTS: usize = 256;
+
+struct IssuedReportEntry {
+    root_key: PathBuf,
+    digest: String,
+    report: df_calib::report::ComparisonReport,
+}
+
+static ISSUED_REPORTS: std::sync::Mutex<std::collections::VecDeque<IssuedReportEntry>> =
+    std::sync::Mutex::new(std::collections::VecDeque::new());
+
+fn normalize_root_key(root: &Path) -> PathBuf {
+    fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf())
+}
+
+fn register_issued_report(
+    root: &Path,
+    report: &df_calib::report::ComparisonReport,
+) -> Result<String, String> {
+    let digest = df_calib::report::canonical_report_sha256(report)?;
+    let root_key = normalize_root_key(root);
+    let mut store = ISSUED_REPORTS.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(pos) = store
+        .iter()
+        .position(|e| e.root_key == root_key && e.digest == digest)
+    {
+        store.remove(pos);
+    }
+    store.push_back(IssuedReportEntry {
+        root_key,
+        digest: digest.clone(),
+        report: report.clone(),
+    });
+    while store.len() > MAX_ISSUED_REPORTS {
+        store.pop_front();
+    }
+    Ok(digest)
+}
+
+#[cfg(test)]
+fn clear_issued_reports_for_root(root: &Path) {
+    let root_key = normalize_root_key(root);
+    ISSUED_REPORTS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .retain(|e| e.root_key != root_key);
+}
+
+fn load_verified_disk_report(
+    root: &Path,
+    client_report: &df_calib::report::ComparisonReport,
+    client_digest: &str,
+) -> Option<df_calib::report::ComparisonReport> {
+    let rid = client_report
+        .inputs
+        .run_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())?;
+    if !rid
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    {
+        return None;
+    }
+    let disk_path = root
+        .join("calibration")
+        .join("reports")
+        .join("user")
+        .join(rid)
+        .join("comparison_report.json");
+    let raw = fs::read_to_string(&disk_path).ok()?;
+    let disk_rep = serde_json::from_str::<df_calib::report::ComparisonReport>(&raw).ok()?;
+    let disk_digest = df_calib::report::canonical_report_sha256(&disk_rep).ok()?;
+    let same = df_calib::report::reports_core_equal(&disk_rep, client_report).ok()?;
+    (disk_digest == client_digest && same).then_some(disk_rep)
+}
+
+fn verify_issued_report(
+    root: &Path,
+    client_report: &df_calib::report::ComparisonReport,
+) -> Result<df_calib::report::ComparisonReport, String> {
+    let client_digest = df_calib::report::canonical_report_sha256(client_report)?;
+    let root_key = normalize_root_key(root);
+
+    let found = {
+        let store = ISSUED_REPORTS.lock().unwrap_or_else(|e| e.into_inner());
+        store
+            .iter()
+            .rev()
+            .find(|e| e.root_key == root_key && e.digest == client_digest)
+            .map(|e| e.report.clone())
+    };
+    if let Some(stored) = found {
+        let same = df_calib::report::reports_core_equal(&stored, client_report)?;
+        if same {
+            return Ok(stored);
+        }
+    }
+
+    // Disk fallback for archived open-gate user comparisons (survives server restarts while
+    // still rejecting any client tampering against the server-persisted comparison_report.json).
+    if let Some(disk_rep) = load_verified_disk_report(root, client_report, &client_digest) {
+        return Ok(disk_rep);
+    }
+
+    Err(
+        "unverified or modified comparison report: client-supplied 'report' failed server integrity check; re-run comparison or supply raw measurement inputs"
+            .into(),
     )
+}
+
+fn build_serialized_file_entry<T: Serialize>(
+    role: &str,
+    name: &str,
+    format: &str,
+    value: &T,
+) -> Result<df_calib::report::ReportFileEntry, String> {
+    let bytes = serde_json::to_vec(value)
+        .map_err(|e| format!("cannot serialize {role} ('{name}') for SHA-256 provenance: {e}"))?;
+    Ok(df_calib::report::ReportFileEntry {
+        role: role.to_string(),
+        name: name.to_string(),
+        format: format.to_string(),
+        sha256: sha256_bytes(&bytes),
+        size_bytes: Some(bytes.len() as u64),
+    })
+}
+
+fn serialize_simulated_reference_entry(
+    sim_x: &[f64],
+    sim_counts: &[f64],
+) -> Result<df_calib::report::ReportFileEntry, String> {
+    #[derive(Serialize)]
+    struct SimRefPayload<'a> {
+        sim_x: &'a [f64],
+        sim_counts: &'a [f64],
+    }
+    if sim_x.iter().any(|v| !v.is_finite()) {
+        return Err("simulated_reference sim_x contains non-finite values".into());
+    }
+    if sim_counts.iter().any(|v| !v.is_finite()) {
+        return Err("simulated_reference sim_counts contains non-finite values".into());
+    }
+    build_serialized_file_entry(
+        "simulated_reference",
+        "simulated_reference.json",
+        "json",
+        &SimRefPayload { sim_x, sim_counts },
+    )
+}
+
+fn default_report_format() -> String {
+    "json".to_string()
+}
+
+#[derive(Deserialize)]
+struct ComparisonReportExportRequest {
+    #[serde(default = "default_report_format")]
+    format: String,
+    #[serde(default)]
+    report: Option<df_calib::report::ComparisonReport>,
+    #[serde(default)]
+    file_name: Option<String>,
+    #[serde(default, alias = "exp_text")]
+    content: Option<String>,
+    #[serde(default, alias = "exp_base64")]
+    content_base64: Option<String>,
+    #[serde(default)]
+    kind: Option<String>,
+    #[serde(default)]
+    setup: Option<df_calib::userdata::UserSetup>,
+    #[serde(default)]
+    run_id: Option<String>,
+    #[serde(default)]
+    sim_x: Option<Vec<f64>>,
+    #[serde(default)]
+    sim_counts: Option<Vec<f64>>,
+    #[serde(default)]
+    normalization: Option<df_calib::compare::NormalizationMode>,
+    #[serde(default)]
+    uncertainty_mode: Option<df_calib::compare::UncertaintyMode>,
+    #[serde(default)]
+    user_uncertainty: Option<Vec<f64>>,
+    #[serde(default)]
+    align_photopeak: Option<bool>,
+    #[serde(default)]
+    extra_free_params: Option<usize>,
+    #[serde(default)]
+    sim_live_time_s: Option<f64>,
+    #[serde(default, alias = "split", alias = "data_split")]
+    dataset_role: Option<df_calib::split::DatasetSplit>,
+    #[serde(default)]
+    study_id: Option<String>,
+    #[serde(default)]
+    calibration_sha256s: Option<Vec<String>>,
+    #[serde(default)]
+    title: Option<String>,
+    #[serde(default)]
+    notes: Option<String>,
+    #[serde(default)]
+    warnings: Vec<String>,
+    #[serde(default)]
+    extra_inputs: BTreeMap<String, String>,
+}
+
+/// Server-owned report / input key names that client-supplied `extra_inputs` must never shadow
+/// or overwrite.
+const RESERVED_SERVER_REPORT_KEYS: &[&str] = &[
+    "schema",
+    "title",
+    "generated_unix_s",
+    "exported_unix_s",
+    "exporter_version",
+    "version",
+    "detforge_version",
+    "build_hash",
+    "run_version",
+    "files",
+    "sha256",
+    "inputs",
+    "run_id",
+    "project_name",
+    "simulation_seed",
+    "study_id",
+    "setup",
+    "crystal",
+    "sensor",
+    "bias_v",
+    "temperature_c",
+    "electronics",
+    "compare_options",
+    "normalization",
+    "align_photopeak",
+    "uncertainty_mode",
+    "window",
+    "peak_half_width",
+    "peak_guess",
+    "extra_free_params",
+    "sim_live_time_s",
+    "has_user_uncertainty",
+    "extra",
+    "synthetic",
+    "synthetic_label",
+    "gate",
+    "split",
+    "dataset_role",
+    "dataset_role_label",
+    "independent_validation",
+    "validation_label",
+    "leakage_detected",
+    "metrics",
+    "chi2",
+    "ndf",
+    "chi2_ndf",
+    "peaks",
+    "warnings",
+    "notes",
+    "user_notes",
+    "series",
+];
+
+fn apply_client_extra_inputs(
+    rep: &mut df_calib::report::ComparisonReport,
+    extra_inputs: BTreeMap<String, String>,
+) -> Result<(), String> {
+    if extra_inputs.is_empty() {
+        return Ok(());
+    }
+    for key in extra_inputs.keys() {
+        let norm = key.trim().to_ascii_lowercase();
+        if norm.is_empty() {
+            return Err("extra_inputs keys must not be empty".into());
+        }
+        if RESERVED_SERVER_REPORT_KEYS.contains(&norm.as_str()) {
+            return Err(format!(
+                "extra_inputs key '{key}' collides with server-managed report key '{norm}' and cannot overwrite it"
+            ));
+        }
+        if rep
+            .inputs
+            .extra
+            .keys()
+            .any(|existing| existing.trim().to_ascii_lowercase() == norm)
+        {
+            return Err(format!(
+                "extra_inputs key '{key}' collides with an existing server-written input key and cannot overwrite it"
+            ));
+        }
+    }
+    rep.insert_user_notes(extra_inputs);
+    Ok(())
+}
+
+fn build_export_report_from_request(
+    root: &Path,
+    req: ComparisonReportExportRequest,
+) -> Result<(String, df_calib::report::ComparisonReport), String> {
+    use df_calib::compare::{
+        compare, compare_measured, CompareOptions, NormalizationMode, SimulatedReference,
+        UncertaintyMode,
+    };
+    use df_calib::import::import_measurement_bytes;
+    use df_calib::measurement::Measurement;
+    use df_calib::report::{build_comparison_report, ComparisonReportBuild, ReportFileEntry};
+    use df_calib::split::{
+        audit_split_readonly, normalize_sha256_list, normalize_study_id, SplitCheckRequest,
+    };
+    use df_calib::userdata as ud;
+
+    let fmt = req.format.trim().to_ascii_lowercase();
+    if fmt != "json" && fmt != "html" {
+        return Err(format!(
+            "unsupported export format '{}': expected 'json' or 'html'",
+            req.format
+        ));
+    }
+
+    if let Some(client_rep) = req.report {
+        if !req.warnings.is_empty() {
+            return Err(
+                "cannot modify or inject warnings when exporting a server-issued comparison report"
+                    .into(),
+            );
+        }
+        let mut rep = verify_issued_report(root, &client_rep)?;
+        if let Some(t) = req.title.filter(|s| !s.trim().is_empty()) {
+            rep.title = t;
+        }
+        if let Some(n) = req.notes {
+            rep.notes = Some(n);
+        }
+        apply_client_extra_inputs(&mut rep, req.extra_inputs)?;
+        rep.stamp_export();
+        rep.validate_finite()?;
+        return Ok((fmt, rep));
+    }
+
+    let _ = normalize_study_id(req.study_id.as_deref())?;
+    if let Some(ref list) = req.calibration_sha256s {
+        let _ = normalize_sha256_list(list)?;
+        if req.dataset_role.is_none() {
+            return Err("calibration_sha256s requires dataset_role ('ayar' or 'sınama')".into());
+        }
+    }
+
+    let mut opts = CompareOptions::default();
+    if let Some(norm) = req.normalization {
+        opts.normalization = norm;
+    }
+    if let Some(um) = req.uncertainty_mode {
+        opts.uncertainty_mode = um;
+    }
+    if let Some(u) = req.user_uncertainty {
+        opts.user_uncertainty = Some(u);
+    }
+    if let Some(a) = req.align_photopeak {
+        opts.align_photopeak = a;
+    }
+    if let Some(k) = req.extra_free_params {
+        opts.extra_free_params = k;
+    }
+    if let Some(lt) = req.sim_live_time_s {
+        opts.sim_live_time_s = Some(lt);
+    }
+
+    if let Some(rid) = req
+        .run_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        if !rid
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        {
+            return Err("run_id may contain only letters, digits, '_' and '-'".into());
+        }
+        let fname = req
+            .file_name
+            .as_deref()
+            .filter(|s| !s.trim().is_empty())
+            .ok_or("file_name is required when exporting with run_id")?;
+        let (us, meas_size) = match req.content_base64.as_deref().map(str::trim) {
+            Some(b64) if !b64.is_empty() => {
+                let bytes = decode_base64(b64)?;
+                let sz = bytes.len() as u64;
+                (ud::import_user_bytes(&bytes, fname)?, sz)
+            }
+            _ => {
+                let txt = req.content.as_deref().unwrap_or("");
+                (ud::import_user_spectrum(txt, fname)?, txt.len() as u64)
+            }
+        };
+        let events = root.join("runs").join(rid).join("events.csv");
+        let text = fs::read_to_string(&events).map_err(|e| format!("{}: {e}", events.display()))?;
+        let t = df_calib::import::csv_table(&text, "events")?;
+        let sim = t
+            .column("peak_mv")
+            .ok_or("events.csv has no peak_mv column")?;
+        let setup = req.setup.unwrap_or_default();
+        let gate = ud::gate(&us, &setup);
+        if !gate.open {
+            return Err(format!(
+                "comparison gate is closed: {}",
+                gate.reasons.join("; ")
+            ));
+        }
+        let audit = match req.dataset_role {
+            Some(role) => Some(audit_split_readonly(
+                root,
+                &SplitCheckRequest {
+                    sha256: &us.sha256,
+                    role,
+                    file_name: &us.file_name,
+                    study_id: req.study_id.as_deref(),
+                    endpoint: "/api/comparison-report",
+                    synthetic: us.synthetic,
+                    calibration_sha256s: req.calibration_sha256s.as_deref(),
+                },
+            )?),
+            None => None,
+        };
+        let cmp = compare(&us.spectrum, &sim, &opts)?;
+        let prov = collect_run_provenance(root, rid, text.as_bytes());
+        let mut files = vec![ReportFileEntry {
+            role: "measurement".to_string(),
+            name: us.file_name.clone(),
+            format: us.format.to_string(),
+            sha256: us.sha256.clone(),
+            size_bytes: Some(meas_size),
+        }];
+        files.extend(prov.files);
+        let title = req
+            .title
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| format!("Measurement vs simulation: {}", us.file_name));
+        let mut rep = build_comparison_report(ComparisonReportBuild {
+            title,
+            run_version: prov.run_version,
+            files,
+            run_id: Some(rid.to_string()),
+            project_name: prov.project_name,
+            simulation_seed: prov.simulation_seed,
+            study_id: req.study_id,
+            setup: Some(&setup),
+            compare_options: &opts,
+            extra_inputs: BTreeMap::new(),
+            synthetic: us.synthetic,
+            gate: Some(&gate),
+            split_audit: audit.as_ref(),
+            comparison: Some(&cmp),
+            extra_warnings: req.warnings,
+            notes: req.notes,
+        });
+        apply_client_extra_inputs(&mut rep, req.extra_inputs)?;
+        rep.stamp_export();
+        let _ = register_issued_report(root, &rep)?;
+        return Ok((fmt, rep));
+    }
+
+    if let (Some(sim_x), Some(sim_counts)) = (req.sim_x, req.sim_counts) {
+        let (bytes, fname): (Vec<u8>, String) = match (&req.content_base64, &req.content) {
+            (Some(b64), _) if !b64.trim().is_empty() => (
+                decode_base64(b64)?,
+                req.file_name
+                    .clone()
+                    .unwrap_or_else(|| "measurement.chn".to_string()),
+            ),
+            (_, Some(txt)) if !txt.trim().is_empty() => (
+                txt.as_bytes().to_vec(),
+                req.file_name
+                    .clone()
+                    .unwrap_or_else(|| "measurement.csv".to_string()),
+            ),
+            _ => {
+                return Err(
+                    "provide non-empty 'content' or 'content_base64' for /api/comparison-report"
+                        .into(),
+                );
+            }
+        };
+        let meas = import_measurement_bytes(&bytes, &fname, req.kind.as_deref())?;
+        let exp_opts = CompareOptions {
+            align_photopeak: req.align_photopeak.unwrap_or(false),
+            normalization: req.normalization.unwrap_or(NormalizationMode::Area),
+            uncertainty_mode: req.uncertainty_mode.unwrap_or(UncertaintyMode::Auto),
+            ..opts
+        };
+        let sim_ref = match &meas.measurement {
+            Measurement::Waveform(_) => SimulatedReference::Waveform {
+                t_ns: &sim_x,
+                values: &sim_counts,
+            },
+            _ => SimulatedReference::BinnedSpectrum {
+                x: &sim_x,
+                counts: &sim_counts,
+                bin_edges: None,
+                live_time_s: req.sim_live_time_s,
+            },
+        };
+        let cmp = compare_measured(&meas, sim_ref, &exp_opts)?;
+        let audit = match req.dataset_role {
+            Some(role) => Some(audit_split_readonly(
+                root,
+                &SplitCheckRequest {
+                    sha256: &meas.sha256,
+                    role,
+                    file_name: &meas.file_name,
+                    study_id: req.study_id.as_deref(),
+                    endpoint: "/api/comparison-report",
+                    synthetic: meas.synthetic,
+                    calibration_sha256s: req.calibration_sha256s.as_deref(),
+                },
+            )?),
+            None => None,
+        };
+        let sim_ref_entry = serialize_simulated_reference_entry(&sim_x, &sim_counts)?;
+        let title = req
+            .title
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| format!("Experimental Comparison ({})", meas.file_name));
+        let mut rep = build_comparison_report(ComparisonReportBuild {
+            title,
+            run_version: None,
+            files: vec![
+                ReportFileEntry {
+                    role: "measurement".to_string(),
+                    name: meas.file_name.clone(),
+                    format: meas.format.clone(),
+                    sha256: meas.sha256.clone(),
+                    size_bytes: Some(bytes.len() as u64),
+                },
+                sim_ref_entry,
+            ],
+            run_id: None,
+            project_name: None,
+            simulation_seed: None,
+            study_id: req.study_id,
+            setup: req.setup.as_ref(),
+            compare_options: &exp_opts,
+            extra_inputs: BTreeMap::new(),
+            synthetic: meas.synthetic,
+            gate: None,
+            split_audit: audit.as_ref(),
+            comparison: Some(&cmp),
+            extra_warnings: req.warnings,
+            notes: req.notes,
+        });
+        apply_client_extra_inputs(&mut rep, req.extra_inputs)?;
+        rep.stamp_export();
+        let _ = register_issued_report(root, &rep)?;
+        return Ok((fmt, rep));
+    }
+
+    Err(
+        "provide 'report', or measurement + 'run_id', or measurement + 'sim_x'/'sim_counts' for /api/comparison-report"
+            .into(),
+    )
+}
+
+/// `POST /api/comparison-report`: exports a comparison report as pretty JSON or XSS-safe HTML.
+fn handle_comparison_report(root: &Path, body: &[u8]) -> ApiResponse {
+    let req: ComparisonReportExportRequest = match serde_json::from_slice(body) {
+        Ok(r) => r,
+        Err(e) => {
+            return error_response(400, &format!("Invalid /api/comparison-report JSON: {e}"));
+        }
+    };
+    let (fmt, rep) = match build_export_report_from_request(root, req) {
+        Ok(v) => v,
+        Err(e) => return error_response(400, &e),
+    };
+    if fmt == "html" {
+        ApiResponse {
+            code: 200,
+            content_type: "text/html; charset=utf-8",
+            body: df_calib::report::render_html(&rep).into_bytes(),
+        }
+    } else {
+        match df_calib::report::to_json_pretty(&rep) {
+            Ok(text) => ApiResponse {
+                code: 200,
+                content_type: "application/json; charset=utf-8",
+                body: text.into_bytes(),
+            },
+            Err(e) => error_response(500, &e),
+        }
+    }
 }
 
 fn handle_semi_mca(root: &Path, body: &[u8]) -> Result<SemiMcaReport, String> {
     let req: SemiMcaRequest =
         serde_json::from_slice(body).map_err(|e| format!("Invalid /api/semi-mca JSON: {e}"))?;
+    check_range("energy_kev", req.energy_kev, 1.0, 20_000.0, "keV")?;
+    check_range("events", req.events as f64, 1.0, 100_000.0, "events")?;
+    if let Some(te) = req.tau_e_us {
+        check_range("tau_e_us", te, 1e-4, 1.0e6, "us")?;
+    }
+    if let Some(th) = req.tau_h_us {
+        check_range("tau_h_us", th, 1e-4, 1.0e6, "us")?;
+    }
+    check_range("enc_electrons", req.enc_electrons, 0.0, 1.0e5, "electrons")?;
+    check_range("bins", req.bins as f64, 16.0, 256.0, "bins")?;
+    if let Some(th_um) = req.expected_thickness_um {
+        check_range("expected_thickness_um", th_um, 1.0, 1.0e6, "um")?;
+    }
     run_semiconductor_3d_mca(root, &req)
 }
 
@@ -2128,8 +3552,11 @@ fn handle_shutdown(_root: &Path, _body: &[u8]) -> Result<serde_json::Value, Stri
 fn handle_spice_chain(root: &Path, body: &[u8]) -> Result<ChainReport, String> {
     let cfg: ChainConfig =
         serde_json::from_slice(body).map_err(|e| format!("Invalid /api/spice-chain JSON: {e}"))?;
+    check_range("delta_t_ns", cfg.delta_t_ns, -13.0, 100.0, "ns")?;
     run_spice_chain(root, &cfg)
 }
+
+use bounds::check_range;
 
 fn handle_coinc(root: &Path, body: &[u8]) -> Result<CoincReport, String> {
     let req: CoincApiRequestDto =
@@ -2156,7 +3583,7 @@ fn handle_coinc(root: &Path, body: &[u8]) -> Result<CoincReport, String> {
         cfg.n_planes = np.clamp(2, 3);
     }
     if let Some(act) = req.source_activity_bq {
-        cfg.source_activity_bq = act.max(0.0);
+        cfg.source_activity_bq = check_range("source_activity_bq", act, 0.0, 1e10, "Bq")?;
     }
     if let Some(sid) = &req.sensor_id {
         if !sid.trim().is_empty() {
@@ -2164,22 +3591,22 @@ fn handle_coinc(root: &Path, body: &[u8]) -> Result<CoincReport, String> {
         }
     }
     if let Some(sep) = req.separation_mm {
-        cfg.separation_mm = sep;
+        cfg.separation_mm = check_range("separation_mm", sep, 1.0, 10_000.0, "mm")?;
     }
     if let Some(off) = req.source_offset_mm {
-        cfg.source_offset_mm = off;
+        cfg.source_offset_mm = check_range("source_offset_mm", off, -10_000.0, 10_000.0, "mm")?;
     }
     if let Some(win) = req.coincidence_window_ns {
-        cfg.coincidence_window_ns = win;
+        cfg.coincidence_window_ns = check_range("coincidence_window_ns", win, 0.01, 1_000.0, "ns")?;
     }
     if let Some(d) = &req.discriminator {
         cfg.discriminator = DiscriminatorKind::parse(d)?;
     }
     if let Some(th) = req.threshold_mv {
-        cfg.threshold_mv = th;
+        cfg.threshold_mv = check_range("threshold_mv", th, 0.0, 20_000.0, "mV")?;
     }
     if let Some(bg) = req.background_rate_hz {
-        cfg.background_rate_hz = bg.max(0.0);
+        cfg.background_rate_hz = check_range("background_rate_hz", bg, 0.0, 1e5, "Hz")?;
     }
     if let Some(rail) = req.rail_mv {
         cfg.rail_mv = rail.clamp(100.0, 20_000.0);
@@ -2194,7 +3621,7 @@ fn handle_coinc(root: &Path, body: &[u8]) -> Result<CoincReport, String> {
         cfg.muon_momentum_mev_c = mom.clamp(200.0, 50_000.0);
     }
     if let Some(ts) = req.tracker_spacing_mm {
-        cfg.tracker_spacing_mm = ts.clamp(30.0, 500.0);
+        cfg.tracker_spacing_mm = check_range("tracker_spacing_mm", ts, 30.0, 500.0, "mm")?;
     }
     if let Some(ps) = req.pulse_stretch_ns {
         cfg.pulse_stretch_ns = ps.clamp(1.0, 10_000.0);
@@ -2217,15 +3644,28 @@ fn handle_coinc(root: &Path, body: &[u8]) -> Result<CoincReport, String> {
         }
     }
     if let Some(ec) = req.embedded_center_mm {
+        for (i, v) in ec.iter().enumerate() {
+            check_range(
+                &format!("embedded_center_mm.{i}"),
+                *v,
+                -10_000.0,
+                10_000.0,
+                "mm",
+            )?;
+        }
         cfg.embedded_center_mm = ec;
     }
     if let Some(es) = req.embedded_size_mm {
+        for (i, v) in es.iter().enumerate() {
+            check_range(&format!("embedded_size_mm.{i}"), *v, 0.1, 2000.0, "mm")?;
+        }
         cfg.embedded_size_mm = es;
     }
     if let Some(vd) = req.voxel_dims {
         cfg.voxel_dims = vd;
     }
-    let catalog = Catalog::load_from_dir(&root.join("library"))?;
+    bounds::check_coinc_composite(&cfg)?;
+    let catalog = load_catalog_cached(root)?;
     run_coincidence_sim(&catalog, &cfg)
 }
 
@@ -2233,6 +3673,7 @@ fn handle_coinc(root: &Path, body: &[u8]) -> Result<CoincReport, String> {
 /// `SweepReport` plus `run_id` (or `archive_error`).
 fn handle_sweep(root: &Path, body: &[u8]) -> Result<serde_json::Value, String> {
     let job = parse_sweep_job(body)?;
+    bounds::check_project_composite(&job.project, root)?;
     execute_sweep_job(root, &job, &mut ())
 }
 
@@ -2260,6 +3701,8 @@ pub fn parse_sweep_job(body: &[u8]) -> Result<SweepJob, String> {
     if req.values.len() > 32 {
         return Err("Parametric sweep is limited to 32 points per request".to_string());
     }
+    bounds::check_project_sync_events(&req.project)?;
+    bounds::check_project_mca_bins(&req.project)?;
     Ok(SweepJob {
         project: req.project,
         request: SweepRequest {
@@ -2280,7 +3723,8 @@ pub fn execute_sweep_job(
     job: &SweepJob,
     hooks: &mut dyn df_orchestrator::RunHooks,
 ) -> Result<serde_json::Value, String> {
-    let catalog = Catalog::load_from_dir(&root.join("library"))?;
+    bounds::check_project_composite(&job.project, root)?;
+    let catalog = load_catalog_cached(root)?;
     let hardware = HardwareSummary::load_or_default(&root.join("env_profile.json"));
     let orch = Orchestrator::new(root.join("cache"), hardware);
     let (req, sw_req, opts) = (&job.project, &job.request, &job.opts);
@@ -2302,7 +3746,9 @@ pub fn execute_sweep_job(
 fn handle_sweep_2d(root: &Path, body: &[u8]) -> Result<Sweep2dReport, String> {
     let req: Sweep2dApiRequestDto =
         serde_json::from_slice(body).map_err(|e| format!("Invalid /api/sweep-2d JSON: {e}"))?;
-    let catalog = Catalog::load_from_dir(&root.join("library"))?;
+    bounds::check_project_composite(&req.project, root)?;
+    bounds::check_sweep_2d_composite(req.values_x.len(), req.values_y.len())?;
+    let catalog = load_catalog_cached(root)?;
     let hardware = HardwareSummary::load_or_default(&root.join("env_profile.json"));
     let orch = Orchestrator::new(root.join("cache"), hardware);
     let lod_override = match req.lod.as_deref() {
@@ -2325,7 +3771,8 @@ fn handle_sweep_2d(root: &Path, body: &[u8]) -> Result<Sweep2dReport, String> {
 fn handle_run(root: &Path, body: &[u8]) -> Result<RunResponseDto, String> {
     let req: RunRequestDto =
         serde_json::from_slice(body).map_err(|e| format!("Invalid /api/run JSON: {e}"))?;
-    let catalog = Catalog::load_from_dir(&root.join("library"))?;
+    bounds::check_project_composite(&req.project, root)?;
+    let catalog = load_catalog_cached(root)?;
     let hardware = HardwareSummary::load_or_default(&root.join("env_profile.json"));
     let orch = Orchestrator::new(root.join("cache"), hardware);
 
@@ -2419,7 +3866,8 @@ fn handle_import_spice(root: &Path, body: &[u8]) -> Result<Vec<CatalogItemDto>, 
     fs::write(dest_dir.join("component.json"), format!("{json}\n"))
         .map_err(|e| format!("Cannot write component.json: {e}"))?;
 
-    let catalog = Catalog::load_from_dir(&root.join("library"))?;
+    invalidate_catalog_cache_for(root);
+    let catalog = load_catalog_cached(root)?;
     Ok(build_catalog_dto(&catalog))
 }
 
@@ -2446,10 +3894,37 @@ fn error_response(code: u16, msg: &str) -> ApiResponse {
     json_response(code, &df_core::error_body(&[e]))
 }
 
+fn parts_reply(
+    body: &[u8],
+    f: impl FnOnce(&str) -> Result<serde_json::Value, (u16, String)>,
+) -> ApiResponse {
+    match std::str::from_utf8(body) {
+        Ok(text) => match f(text) {
+            Ok(v) => reply(Ok::<_, String>(v), 500),
+            Err((code, msg)) => error_response(code, &msg),
+        },
+        Err(e) => error_response(400, &format!("Invalid UTF-8 body for /api/parts: {e}")),
+    }
+}
+
 fn reply<T: Serialize>(r: Result<T, String>, err_code: u16) -> ApiResponse {
     match r {
         Ok(v) => json_response(200, &v),
         Err(e) => error_response(err_code, &e),
+    }
+}
+
+fn pcb_doc_reply(r: pcb_doc_api::DocApiResult) -> ApiResponse {
+    match r {
+        Ok(v) => json_response(200, &v),
+        Err((code, issues)) => json_response(code, &df_core::error_body(&issues)),
+    }
+}
+
+fn pcb_io_json_reply(r: pcb_io_api::IoJsonResult) -> ApiResponse {
+    match r {
+        Ok(v) => json_response(200, &v),
+        Err((code, body)) => json_response(code, &body),
     }
 }
 
@@ -2519,6 +3994,11 @@ fn static_ui_response(root: &Path, req_path: &str) -> ApiResponse {
 /// `/api/run` is not handled here: each server runs studies its own way. Returns `None`
 /// when the method/path is not a Workbench route.
 pub fn workbench_route(method: &str, path: &str, body: &[u8], root: &Path) -> Option<ApiResponse> {
+    if method == "POST" {
+        if let Err(e) = bounds::check_body(path, body) {
+            return Some(error_response(400, &e));
+        }
+    }
     let resp = match (method, path) {
         ("GET", "/api/root-plot") => match fs::read(root.join("cache/_root/root_spectrum.png")) {
             Ok(bytes) => ApiResponse {
@@ -2533,6 +4013,10 @@ pub fn workbench_route(method: &str, path: &str, body: &[u8], root: &Path) -> Op
             },
         },
         ("GET", "/api/calib-datasets") => reply(handle_calib_datasets(root), 500),
+        ("GET", "/api/validation-status") => reply(
+            Ok::<_, String>(validation_status::read_validation_status(root)),
+            500,
+        ),
         ("GET", "/api/ev-benchmarks") => reply(handle_ev_benchmarks(root), 500),
         ("GET", "/api/engines") => reply(handle_engines(root), 500),
         ("GET", "/api/version") => {
@@ -2577,12 +4061,17 @@ pub fn workbench_route(method: &str, path: &str, body: &[u8], root: &Path) -> Op
         ("POST", "/api/cad-mesh") => reply(handle_cad_mesh(root, body), 400),
         ("POST", "/api/cad-upload") => reply(handle_cad_upload(root, body), 400),
         ("POST", "/api/field-sim") => reply(handle_field_sim(root, body), 400),
+        ("POST", "/api/fem-export-field") => reply(handle_fem_export_field(root, body), 400),
+        ("POST", "/api/fem-compare-czt") => reply(handle_fem_compare_czt(root, body), 400),
         ("POST", "/api/upload-file") => reply(handle_upload_file(root, body), 400),
         ("POST", "/api/read-user-file") => reply(handle_read_user_file(root, body), 400),
         ("POST", "/api/exp-compare") => reply(handle_exp_compare(root, body), 400),
         ("POST", "/api/hardware-bridge") => reply(handle_hardware_bridge(root, body), 400),
         ("POST", "/api/hardware-live") => reply(handle_hardware_live(root, body), 400),
         ("POST", "/api/resolution-budget") => reply(handle_resolution_budget(root, body), 400),
+        ("POST", "/api/uncertainty-budget") => {
+            reply(uq_budget_api::handle_uncertainty_budget(body), 400)
+        }
         ("POST", "/api/export-latex") => reply(handle_export_latex(root, body), 400),
         ("POST", "/api/diagnostics") => reply(diagnostics::handle(root, body), 400),
         ("POST", "/api/export-bundle") => handle_export_bundle(root, body),
@@ -2593,11 +4082,30 @@ pub fn workbench_route(method: &str, path: &str, body: &[u8], root: &Path) -> Op
         ("POST", "/api/spectroscopy-analyze") => reply(handle_spectroscopy_analyze(body), 400),
         ("POST", "/api/import-npes") => reply(handle_import_npes(root, body), 400),
         ("POST", "/api/user-compare") => reply(handle_user_compare(root, body), 400),
+        ("POST", "/api/comparison-report") => handle_comparison_report(root, body),
         ("POST", "/api/semi-mca") => reply(handle_semi_mca(root, body), 400),
         ("POST", "/api/comsol-batch") => reply(handle_comsol_batch(root, body), 400),
         ("POST", "/api/root-inspect") => reply(handle_root_inspect(root, body), 400),
         ("POST", "/api/shutdown") => reply(handle_shutdown(root, body), 400),
         ("POST", "/api/spice-chain") => reply(handle_spice_chain(root, body), 400),
+        ("POST", "/api/chain/v1") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_doc_reply(chain_api::handle(root, text)),
+            Err(e) => error_response(400, &format!("Invalid UTF-8 body for /api/chain/v1: {e}")),
+        },
+        ("POST", "/api/assembly/check") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_doc_reply(assembly_api::handle(root, text)),
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/assembly/check: {e}"),
+            ),
+        },
+        ("POST", "/api/assembly/enclosure-stl") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_doc_reply(assembly_api::export::handle_enclosure_stl(root, text)),
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/assembly/enclosure-stl: {e}"),
+            ),
+        },
         ("POST", "/api/coinc") => reply(handle_coinc(root, body), 400),
         ("POST", "/api/sweep") => reply(handle_sweep(root, body), 400),
         ("POST", "/api/sweep-2d") => reply(handle_sweep_2d(root, body), 400),
@@ -2665,6 +4173,16 @@ pub fn workbench_route(method: &str, path: &str, body: &[u8], root: &Path) -> Op
             },
             Err(e) => error_response(400, &format!("Invalid UTF-8 body for /api/imaging: {e}")),
         },
+        ("POST", "/api/imaging/import-root") => match std::str::from_utf8(body) {
+            Ok(text) => match imaging_api::handle_root_import(text, root) {
+                Ok(v) => reply(Ok::<_, String>(v), 500),
+                Err((code, msg)) => error_response(code, &msg),
+            },
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/imaging/import-root: {e}"),
+            ),
+        },
         ("POST", "/api/neutron") => match std::str::from_utf8(body) {
             Ok(text) => match neutron_api::handle(text) {
                 Ok(v) => reply(Ok::<_, String>(v), 500),
@@ -2679,12 +4197,120 @@ pub fn workbench_route(method: &str, path: &str, body: &[u8], root: &Path) -> Op
             },
             Err(e) => error_response(400, &format!("Invalid UTF-8 body for /api/pcb: {e}")),
         },
+        ("POST", "/api/pcb/export-gerber-zip") => match std::str::from_utf8(body) {
+            Ok(text) => match pcb_api::handle_gerber_zip(text) {
+                Ok(zip_bytes) => ApiResponse {
+                    code: 200,
+                    content_type: "application/zip",
+                    body: zip_bytes,
+                },
+                Err((code, msg)) => error_response(code, &msg),
+            },
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/pcb/export-gerber-zip: {e}"),
+            ),
+        },
+        ("POST", "/api/pcb/export-kicad") => match std::str::from_utf8(body) {
+            Ok(text) => match pcb_api::handle_kicad_pcb(text) {
+                Ok(kicad_text) => ApiResponse {
+                    code: 200,
+                    content_type: "text/plain; charset=utf-8",
+                    body: kicad_text.into_bytes(),
+                },
+                Err((code, msg)) => error_response(code, &msg),
+            },
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/pcb/export-kicad: {e}"),
+            ),
+        },
+        ("POST", "/api/parts/search") => parts_reply(body, |t| parts_api::handle_search(t, root)),
+        ("POST", "/api/parts/preview") => parts_reply(body, |t| parts_api::handle_preview(t, root)),
+        ("POST", "/api/parts/install") => parts_reply(body, |t| parts_api::handle_install(t, root)),
+        ("POST", "/api/parts/terms") => parts_reply(body, parts_api::handle_terms),
+        ("POST", "/api/parts/model") => parts_reply(body, |t| parts_api::handle_model(t, root)),
+        ("GET", "/api/pcb/sim/references") => pcb_doc_reply(pcb_sim_api::handle_references()),
+        ("POST", p) if p.starts_with("/api/pcb/sim/") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_doc_reply(pcb_sim_api::handle(root, p, text)),
+            Err(e) => error_response(400, &format!("Invalid UTF-8 body for {p}: {e}")),
+        },
+        ("POST", "/api/pcb-doc/new") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_doc_reply(pcb_doc_api::handle_new(text)),
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/pcb-doc/new: {e}"),
+            ),
+        },
+        ("POST", "/api/pcb-doc/validate") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_doc_reply(pcb_doc_api::handle_validate(text)),
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/pcb-doc/validate: {e}"),
+            ),
+        },
+        ("GET", "/api/pcb-doc/footprints") => pcb_doc_reply(pcb_doc_api::handle_footprints()),
+        ("GET", "/api/pcb-doc/example") => pcb_doc_reply(pcb_doc_api::handle_example("")),
+        ("POST", "/api/pcb-doc/example") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_doc_reply(pcb_doc_api::handle_example(text)),
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/pcb-doc/example: {e}"),
+            ),
+        },
+        ("POST", "/api/pcb-doc/convert") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_doc_reply(pcb_doc_api::handle_convert(text)),
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/pcb-doc/convert: {e}"),
+            ),
+        },
+        ("POST", "/api/pcb-io/import") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_io_json_reply(pcb_io_api::handle_import(text)),
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/pcb-io/import: {e}"),
+            ),
+        },
+        ("POST", "/api/pcb-io/preflight") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_io_json_reply(pcb_io_api::handle_preflight(text)),
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/pcb-io/preflight: {e}"),
+            ),
+        },
+        ("POST", "/api/pcb-io/export") => match std::str::from_utf8(body) {
+            Ok(text) => pcb_io_json_reply(pcb_io_api::handle_export(text)),
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/pcb-io/export: {e}"),
+            ),
+        },
+        ("POST", "/api/pcb-io/export-zip") => match std::str::from_utf8(body) {
+            Ok(text) => match pcb_io_api::handle_export_zip(text) {
+                Ok(zip_bytes) => ApiResponse {
+                    code: 200,
+                    content_type: "application/zip",
+                    body: zip_bytes,
+                },
+                Err((code, err_val)) => json_response(code, &err_val),
+            },
+            Err(e) => error_response(
+                400,
+                &format!("Invalid UTF-8 body for /api/pcb-io/export-zip: {e}"),
+            ),
+        },
         ("POST", "/api/spectro") => match std::str::from_utf8(body) {
             Ok(text) => match spectro_api::handle(text) {
                 Ok(v) => reply(Ok::<_, String>(v), 500),
                 Err((code, msg)) => error_response(code, &msg),
             },
             Err(e) => error_response(400, &format!("Invalid UTF-8 body for /api/spectro: {e}")),
+        },
+        ("GET", "/favicon.ico") => ApiResponse {
+            code: 204,
+            content_type: "image/x-icon",
+            body: Vec::new(),
         },
         ("GET", p) => static_ui_response(root, p),
         _ => return None,
@@ -2695,13 +4321,28 @@ pub fn workbench_route(method: &str, path: &str, body: &[u8], root: &Path) -> Op
 fn status_text(code: u16) -> &'static str {
     match code {
         200 => "200 OK",
+        204 => "204 No Content",
         400 => "400 Bad Request",
         403 => "403 Forbidden",
         404 => "404 Not Found",
         405 => "405 Method Not Allowed",
+        409 => "409 Conflict",
         422 => "422 Unprocessable Entity",
+        429 => "429 Too Many Requests",
+        502 => "502 Bad Gateway",
+        503 => "503 Service Unavailable",
         _ => "500 Internal Server Error",
     }
+}
+
+/// Synchronous `POST /api/run` handler shared by the legacy server (`handle_client`) and
+/// integration tests: runs `bounds::check_body` and `handle_run` (including composite event,
+/// MCA bin, and structured/Gmsh FEM mesh caps).
+pub fn run_sync_route(root: &Path, body: &[u8]) -> ApiResponse {
+    if let Err(e) = bounds::check_body("/api/run", body) {
+        return error_response(400, &e);
+    }
+    reply(handle_run(root, body), 400)
 }
 
 fn handle_client(mut stream: TcpStream, root: &Path, port: u16) {
@@ -2718,7 +4359,7 @@ fn handle_client(mut stream: TcpStream, root: &Path, port: u16) {
     let resp = if let Err(e) = guard {
         error_response(403, &e)
     } else if req.method == "POST" && req.path == "/api/run" {
-        reply(handle_run(root, &req.body), 400)
+        run_sync_route(root, &req.body)
     } else {
         workbench_route(&req.method, &req.path, &req.body, root)
             .unwrap_or_else(|| error_response(405, "Method not allowed"))
@@ -2799,10 +4440,34 @@ mod tests {
 
     #[test]
     fn embedded_ui_matches_disk_and_serves_without_ui_dir() {
+        fn walk_ui(dir: &Path, base: &Path, out: &mut Vec<(String, std::path::PathBuf)>) {
+            for entry in fs::read_dir(dir).unwrap() {
+                let p = entry.unwrap().path();
+                if p.is_dir() {
+                    walk_ui(&p, base, out);
+                } else if let Ok(rel) = p.strip_prefix(base) {
+                    out.push((rel.to_string_lossy().replace('\\', "/"), p));
+                }
+            }
+        }
+
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let disk = fs::read(root.join("ui/index.html")).unwrap();
-        assert_eq!(embedded_ui_asset("index.html").unwrap(), &disk[..]);
+        let ui_dir = root.join("ui");
+        let mut disk_files = Vec::new();
+        walk_ui(&ui_dir, &ui_dir, &mut disk_files);
+        assert!(!disk_files.is_empty());
+        for (rel, path) in &disk_files {
+            let disk = fs::read(path).unwrap();
+            let embedded = embedded_ui_asset(rel)
+                .unwrap_or_else(|| panic!("ui/{rel} is missing from EMBEDDED_UI"));
+            assert_eq!(embedded, &disk[..], "ui/{rel} differs from EMBEDDED_UI");
+        }
+        let disk = fs::read(ui_dir.join("index.html")).unwrap();
         assert!(embedded_ui_asset("vendor/codemirror/codemirror.min.js").is_some());
+        assert!(embedded_ui_asset("pcb/parts.js").is_some());
+        assert!(embedded_ui_asset("pcb/index.js").is_some());
+        assert!(embedded_ui_asset("pcb/io.js").is_some());
+        assert!(embedded_ui_asset("pcb/editor.css").is_some());
         assert!(embedded_ui_asset("nope.js").is_none());
         // Workspace without a ui/ folder (packaged layout) still serves the UI.
         let empty = std::env::temp_dir().join("df_embedded_ui_empty_root");
@@ -2810,6 +4475,8 @@ mod tests {
         let r = static_ui_response(&empty, "/");
         assert_eq!(r.code, 200);
         assert_eq!(r.body, disk);
+        assert_eq!(static_ui_response(&empty, "/pcb/parts.js").code, 200);
+        assert_eq!(static_ui_response(&empty, "/pcb/io.js").code, 200);
         assert_eq!(static_ui_response(&empty, "/missing.js").code, 404);
         assert_eq!(static_ui_response(&empty, "/../x").code, 400);
     }
@@ -3153,19 +4820,32 @@ mod tests {
             ids,
             [
                 "lyso_sipm_tia",
+                "heated_sipm_board",
                 "muon_telescope",
                 "nai_cs137",
+                "labr3_cs137",
                 "bgo_pmt_cs137"
             ]
         );
         let catalog = Catalog::load_from_dir(&root.join("library")).unwrap();
+        for expected_id in [
+            "scint.nai_tl",
+            "scint.labr3_ce",
+            "scint.csi_tl",
+            "scint.gagg_ce",
+            "circuit.csa_cr_rc",
+        ] {
+            assert!(
+                catalog.get(expected_id).is_ok(),
+                "expected catalog component {expected_id} to load cleanly"
+            );
+        }
         for e in entries {
             let id = e["id"].as_str().unwrap();
-            if e["status"] == "blocked" {
-                assert_eq!(id, "nai_cs137");
-                assert!(catalog.get("scint.nai_tl").is_err());
-                continue;
-            }
+            assert_eq!(
+                e["status"], "ok",
+                "gallery entry {id} should not be blocked"
+            );
             match e["kind"].as_str().unwrap() {
                 "dfproj" => {
                     let name = e["project"].as_str().unwrap();
@@ -3180,8 +4860,336 @@ mod tests {
                         .unwrap_or_else(|er| panic!("{id}: {er}"));
                     assert!(rep.true_coincidences > 0, "{id}: no coincidences");
                 }
+                "pcb-sim" => {
+                    // The whole click is covered by tools/playwright_gallery.py
+                    let body = serde_json::json!({"kind": e["args"]["board"], "routed": true});
+                    let resp = workbench_route(
+                        "POST",
+                        "/api/pcb-doc/example",
+                        &serde_json::to_vec(&body).unwrap(),
+                        &root,
+                    )
+                    .unwrap();
+                    assert_eq!(resp.code, 200, "{id}: board");
+                    let v: serde_json::Value = serde_json::from_slice(&resp.body).unwrap();
+                    let parts = v["doc"]["parts"].as_array().unwrap();
+                    let sim = &e["args"]["simulation"];
+                    for r in [
+                        &sim["thermal"]["parts"][0]["refdes"],
+                        &serde_json::json!(sim["sipm"]["temp"]["pad"]
+                            .as_str()
+                            .unwrap()
+                            .split('.')
+                            .next()
+                            .unwrap()),
+                    ] {
+                        assert!(
+                            parts.iter().any(|p| &p["refdes"] == r),
+                            "{id}: part {r} is not on the board"
+                        );
+                    }
+                    for k in ["vbr_source", "dcr_source"] {
+                        assert_eq!(sim["sipm"][k], "illustrative", "{id}: {k} is not labelled");
+                    }
+                }
                 k => panic!("{id}: kind {k}"),
             }
+        }
+    }
+
+    #[test]
+    fn new_scintillators_and_csa_pass_diagnostics_and_run_cleanly() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..");
+        let catalog = Catalog::load_from_dir(&root.join("library")).unwrap();
+
+        // 1. Every new NIST XCOM scintillator loads cleanly with valid positive 511 keV mu & tables
+        for id in [
+            "scint.nai_tl",
+            "scint.labr3_ce",
+            "scint.csi_tl",
+            "scint.gagg_ce",
+        ] {
+            let comp = catalog.get(id).unwrap_or_else(|e| panic!("{id}: {e}"));
+            let mu_pe = comp.curves.get("mu_pe_per_cm").expect("mu_pe_per_cm");
+            let mu_cmp = comp
+                .curves
+                .get("mu_compton_per_cm")
+                .expect("mu_compton_per_cm");
+            let mu_ray = comp
+                .curves
+                .get("mu_rayleigh_per_cm")
+                .expect("mu_rayleigh_per_cm");
+            assert!(mu_pe.points.len() >= 20, "{id} mu_pe points");
+            assert!(mu_cmp.points.len() >= 20, "{id} mu_compton points");
+            assert!(mu_ray.points.len() >= 20, "{id} mu_rayleigh points");
+            assert!(mu_pe.points.iter().all(|p| p.y > 0.0));
+            assert!(mu_cmp.points.iter().all(|p| p.y > 0.0));
+        }
+
+        // 2. CSA+CR-RC circuit builds a valid SPICE deck
+        let csa = catalog.get("circuit.csa_cr_rc").expect("circuit.csa_cr_rc");
+        let pwl = df_spice_bridge::PwlPulse {
+            times_s: vec![0.0, 1e-9, 10e-9, 100e-9],
+            currents_a: vec![0.0, 1e-4, 2e-5, 0.0],
+            target_charge_c: 1.49e-12,
+            integrated_charge_c: 1.49e-12,
+            relative_charge_error: 0.0,
+        };
+        let spice_params = df_spice_bridge::SpiceSimParams {
+            feedback_r_ohm: 50_000.0,
+            bandwidth_mhz: 1.6,
+            temperature_k: 298.15,
+            rail_v: 3.3,
+            anchor_count: 1,
+            seed: 42,
+        };
+        let deck = df_spice_bridge::build_spice_deck(csa, &pwl, &spice_params, true, "csa.dat")
+            .expect("csa deck");
+        assert!(deck.contains("DF_CSA_CR_RC"));
+
+        // 3. Both new Cs-137 example projects run end-to-end LOD-0 transport + MCA
+        //    and pass Physics Check cleanly (0 critical, 0 warnings).
+        for proj_name in ["nai_tl_cs137.dfproj.json", "labr3_sipm_cs137.dfproj.json"] {
+            let raw = fs::read_to_string(root.join("examples").join(proj_name)).unwrap();
+            let mut project: ProjectFile = serde_json::from_str(&raw).unwrap();
+            project.source.events = 800;
+
+            let run_body = serde_json::to_vec(&serde_json::json!({
+                "project": project,
+                "lod": "lod0",
+                "spice": "behavioral"
+            }))
+            .unwrap();
+            let run_out = handle_run(&root, &run_body)
+                .unwrap_or_else(|e| panic!("{proj_name} handle_run failed: {e}"));
+            assert!(
+                run_out.report.analysis.detected_fraction_pct > 10.0,
+                "{proj_name} expected >10% detected fraction, got {}",
+                run_out.report.analysis.detected_fraction_pct
+            );
+            assert!(
+                run_out.report.analysis.mean_peak_mv > 1.0,
+                "{proj_name} expected >1 mV mean peak, got {}",
+                run_out.report.analysis.mean_peak_mv
+            );
+            let diag = run_out
+                .report
+                .diagnostics
+                .as_ref()
+                .unwrap_or_else(|| panic!("{proj_name} missing diagnostics"));
+            let crit = diag
+                .items
+                .iter()
+                .filter(|i| {
+                    matches!(
+                        i.severity,
+                        df_orchestrator::diagnostics::DiagnosticSeverity::Critical
+                    )
+                })
+                .count();
+            let warn = diag
+                .items
+                .iter()
+                .filter(|i| {
+                    matches!(
+                        i.severity,
+                        df_orchestrator::diagnostics::DiagnosticSeverity::Warning
+                    )
+                })
+                .count();
+            assert_eq!(
+                crit, 0,
+                "{proj_name} unexpected critical diagnostics: {diag:?}"
+            );
+            assert_eq!(
+                warn, 0,
+                "{proj_name} unexpected warning diagnostics: {diag:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn fem_export_field_bridges_pixelated_czt_to_ramo_sim() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..");
+        let raw = fs::read_to_string(root.join("examples").join("fem_czt_pixelated.dfproj.json"))
+            .expect("fem_czt_pixelated example");
+        let mut proj: ProjectFile = serde_json::from_str(&raw).expect("parse fem_czt_pixelated");
+        proj.validate().expect("validate fem_czt_pixelated");
+        // Use a compact 10x10x10 mesh in unit test for fast execution while preserving 2mm/5mm aspect ratio
+        if let Some(ref mut ph) = proj.physics {
+            if let df_schema::physics::MeshConfig::Box { ref mut cells, .. } = ph.mesh {
+                *cells = [10, 10, 10];
+            }
+        }
+        let tmp = std::env::temp_dir().join(format!("df_fem_export_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+
+        let body = serde_json::to_vec(&serde_json::json!({
+            "project": proj,
+            "filename": "czt_pix_test"
+        }))
+        .unwrap();
+        let resp = workbench_route("POST", "/api/fem-export-field", &body, &tmp)
+            .expect("route /api/fem-export-field");
+        assert_eq!(resp.code, 200, "{}", String::from_utf8_lossy(&resp.body));
+        let v: serde_json::Value = serde_json::from_slice(&resp.body).unwrap();
+        assert_eq!(v["material"], "czt");
+        assert!(
+            v["phi_w_mid"].as_f64().unwrap() < 0.25,
+            "Small-Pixel Effect expected phi_w_mid < 0.25, got {}",
+            v["phi_w_mid"]
+        );
+        let rel_path = v["rel_path"].as_str().unwrap().to_string();
+        assert!(tmp.join(&rel_path).exists());
+
+        let exported_text = fs::read_to_string(tmp.join(&rel_path)).unwrap();
+
+        // Now run Shockley-Ramo directly on the exported 3D FEM field against the real catalog!
+        let sim_body = serde_json::to_vec(&serde_json::json!({
+            "content": exported_text,
+            "material": "czt",
+            "edep_kev": 661.657,
+            "depth_um": 3500.0,
+            "rf_ohm": 1000.0,
+            "bandwidth_mhz": 50.0,
+            "spice": "behavioral"
+        }))
+        .unwrap();
+        let sim_resp = workbench_route("POST", "/api/field-sim", &sim_body, &root)
+            .expect("route /api/field-sim");
+        assert_eq!(
+            sim_resp.code,
+            200,
+            "{}",
+            String::from_utf8_lossy(&sim_resp.body)
+        );
+        let sv: serde_json::Value = serde_json::from_slice(&sim_resp.body).unwrap();
+        assert!(sv["ramo"]["integrated_charge_fc"].as_f64().unwrap().abs() > 10.0);
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn fem_compare_czt_proves_small_pixel_effect_suppresses_hole_tailing() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let body = serde_json::to_vec(&serde_json::json!({
+            "energy_kev": 661.657,
+            "width_mm": 10.0,
+            "thickness_mm": 5.0,
+            "pixel_mm": 2.0,
+            "bias_v": -500.0,
+            "events": 4000,
+            "cells": 10
+        }))
+        .unwrap();
+        let resp = workbench_route("POST", "/api/fem-compare-czt", &body, &root)
+            .expect("route /api/fem-compare-czt");
+        assert_eq!(resp.code, 200, "{}", String::from_utf8_lossy(&resp.body));
+        let v: serde_json::Value = serde_json::from_slice(&resp.body).unwrap();
+        let phi_pl = v["planar"]["phi_w_mid"].as_f64().unwrap();
+        let phi_px = v["pixelated"]["phi_w_mid"].as_f64().unwrap();
+        let cce_pl = v["planar"]["mean_cce_pct"].as_f64().unwrap();
+        let cce_px = v["pixelated"]["mean_cce_pct"].as_f64().unwrap();
+        let tail_pl = v["planar"]["tail_fraction_pct"].as_f64().unwrap();
+        let tail_px = v["pixelated"]["tail_fraction_pct"].as_f64().unwrap();
+        assert!(
+            (phi_pl - 0.50).abs() < 0.05,
+            "planar Phi_w(L/2) should be ~0.50, got {phi_pl}"
+        );
+        assert!(
+            phi_px < 0.25,
+            "pixelated Phi_w(L/2) should be < 0.25 (Small-Pixel Effect), got {phi_px}"
+        );
+        assert!(
+            cce_px > cce_pl + 10.0,
+            "pixelated mean CCE ({cce_px:.1}%) should strongly exceed planar ({cce_pl:.1}%)"
+        );
+        assert!(
+            tail_px < tail_pl,
+            "pixelated hole-tailing ({tail_px:.1}%) should be lower than planar ({tail_pl:.1}%)"
+        );
+    }
+
+    #[test]
+    fn fem_compare_czt_parallel_matches_sequential_within_engine_jitter() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let body = serde_json::to_vec(&serde_json::json!({
+            "energy_kev": 661.657,
+            "width_mm": 10.0,
+            "thickness_mm": 5.0,
+            "pixel_mm": 2.0,
+            "bias_v": -500.0,
+            "events": 600,
+            "cells": 8
+        }))
+        .unwrap();
+        let got = handle_fem_compare_czt(&root, &body).unwrap();
+        let base_req = df_multiphysics::Czt3dRequest {
+            material: "czt".to_string(),
+            energy_kev: 661.657,
+            width_mm: 10.0,
+            thickness_mm: 5.0,
+            pixel_mm: 2.0,
+            pixel_pitch_mm: None,
+            pixelated: false,
+            bias_v: -500.0,
+            irradiation: df_multiphysics::IrradiationSide::Cathode,
+            events: 600,
+            cells: 8,
+            tau_e_us: None,
+            tau_h_us: None,
+            mu_e_cm2_vs: None,
+            mu_h_cm2_vs: None,
+            enc_electrons: 120.0,
+            temperature_k: 298.15,
+            bins: 120,
+            trigger_threshold_kev: 15.0,
+            single_pixel_only: false,
+            doi_correction: false,
+            doi_cathode_cut: 0.15,
+            seed: 2026_1222,
+            ..Default::default()
+        };
+        let seq_planar = df_multiphysics::run_czt_3d_simulation(&df_multiphysics::Czt3dRequest {
+            pixelated: false,
+            ..base_req.clone()
+        })
+        .unwrap();
+        let seq_pixel = df_multiphysics::run_czt_3d_simulation(&df_multiphysics::Czt3dRequest {
+            pixelated: true,
+            ..base_req
+        })
+        .unwrap();
+        // `df-fem` assembles boundary faces from a `HashMap` whose iteration order is random
+        // per instance, so even two *sequential* calls differ by a few ulp (observed: 2 ulp on
+        // `pixelated.mean_cce_pct`). Exact bit equality is therefore not a property of the
+        // engine; require agreement within 1e-12 relative (~4500 ulp), far below any physical
+        // change, which still catches a mis-wired worker (wrong request, swapped outputs).
+        let close = |label: &str, key: &str, got_v: f64, seq_v: f64| {
+            let tol = 1e-12 * got_v.abs().max(seq_v.abs()).max(f64::MIN_POSITIVE);
+            assert!(
+                (got_v - seq_v).abs() <= tol,
+                "{label} {key}: parallel {got_v:e} vs sequential {seq_v:e}"
+            );
+        };
+        for (label, got_obj, seq) in [
+            ("planar", &got["planar"], &seq_planar),
+            ("pixelated", &got["pixelated"], &seq_pixel),
+        ] {
+            let g = |k: &str| got_obj[k].as_f64().unwrap();
+            close(label, "phi_w_mid", g("phi_w_mid"), seq.phi_w_mid);
+            close(label, "mean_cce_pct", g("mean_cce_pct"), seq.mean_cce_pct);
+            close(label, "fwhm_kev", g("fwhm_kev"), seq.fwhm_kev);
+            close(
+                label,
+                "tail_fraction_pct",
+                g("tail_fraction_pct"),
+                seq.tail_fraction_pct,
+            );
         }
     }
 
@@ -3900,5 +5908,1676 @@ mod tests {
             !gallery_raw.contains("K17"),
             "stale internal plan code in gallery.json"
         );
+    }
+
+    #[test]
+    fn exp_compare_user_compare_and_upload_support_csv_chn_n42_and_waveform() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let encode_b64 = |bytes: &[u8]| -> String {
+            const T: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+            let mut o = String::new();
+            for c in bytes.chunks(3) {
+                let n = (c[0] as u32) << 16
+                    | (*c.get(1).unwrap_or(&0) as u32) << 8
+                    | *c.get(2).unwrap_or(&0) as u32;
+                for i in 0..4 {
+                    if i <= c.len() {
+                        o.push(T[(n >> (18 - 6 * i) & 63) as usize] as char);
+                    } else {
+                        o.push('=');
+                    }
+                }
+            }
+            o
+        };
+
+        // 1. /api/exp-compare with CSV spectrum + user uncertainty + different bin widths
+        let csv_body = serde_json::to_vec(&serde_json::json!({
+            "sim_x": [5.0, 15.0, 25.0, 35.0, 45.0, 55.0, 65.0, 75.0],
+            "sim_counts": [10.0, 10.0, 50.0, 50.0, 30.0, 30.0, 10.0, 10.0],
+            "exp_text": "energy [keV],counts,sigma\n10,20,2\n30,100,2\n50,60,2\n70,20,2\n",
+            "file_name": "coarse.csv",
+            "normalization": "none",
+            "uncertainty_mode": "user_only"
+        }))
+        .unwrap();
+        let csv_rep = handle_exp_compare(&root, &csv_body).unwrap();
+        assert_eq!(csv_rep.format, "csv_spectrum");
+        assert_eq!(csv_rep.n_free_params, 0);
+        assert!(csv_rep.normalization_description.contains("none"));
+        assert!(csv_rep.chi2 < 1e-12);
+        assert!(csv_rep.residuals.iter().all(|r| r.abs() < 1e-12));
+
+        // 2. /api/exp-compare with binary ORTEC .chn (base64)
+        let mut chn = vec![0u8; 32 + 10 * 4 + 512];
+        chn[0..2].copy_from_slice(&(-1i16).to_le_bytes());
+        chn[12..16].copy_from_slice(&15_000u32.to_le_bytes());
+        chn[30..32].copy_from_slice(&10u16.to_le_bytes());
+        let chn_counts = [0u32, 0, 20, 50, 100, 50, 20, 0, 0, 0];
+        for (i, &c) in chn_counts.iter().enumerate() {
+            chn[32 + i * 4..36 + i * 4].copy_from_slice(&c.to_le_bytes());
+        }
+        let tr = 32 + 10 * 4;
+        chn[tr..tr + 2].copy_from_slice(&(-102i16).to_le_bytes());
+        chn[tr + 4..tr + 8].copy_from_slice(&0.0f32.to_le_bytes());
+        chn[tr + 8..tr + 12].copy_from_slice(&10.0f32.to_le_bytes());
+        let chn_b64 = encode_b64(&chn);
+
+        let chn_body = serde_json::to_vec(&serde_json::json!({
+            "sim_x": [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0],
+            "sim_counts": [0.0, 0.0, 20.0, 50.0, 100.0, 50.0, 20.0, 0.0, 0.0, 0.0],
+            "exp_base64": chn_b64,
+            "file_name": "lab.chn",
+            "normalization": "area"
+        }))
+        .unwrap();
+        let chn_rep = handle_exp_compare(&root, &chn_body).unwrap();
+        assert_eq!(chn_rep.format, "ortec_chn");
+        assert_eq!(chn_rep.n_free_params, 1);
+        assert!(chn_rep.chi2 < 1e-12);
+        assert!(chn_rep.d_position.unwrap().abs() < 1e-9);
+        assert!(chn_rep.d_fwhm.unwrap().abs() < 1e-9);
+
+        // 3. /api/exp-compare with ANSI N42.42 XML
+        let n42 = r#"<RadInstrumentData>
+            <EnergyCalibration id="ec"><CoefficientValues>0 10</CoefficientValues></EnergyCalibration>
+            <Spectrum energyCalibrationReference="ec">
+                <LiveTimeDuration>PT300S</LiveTimeDuration>
+                <ChannelData>0 0 20 50 100 50 20 0 0 0</ChannelData>
+            </Spectrum>
+        </RadInstrumentData>"#;
+        let n42_body = serde_json::to_vec(&serde_json::json!({
+            "sim_x": [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0],
+            "sim_counts": [0.0, 0.0, 40.0, 100.0, 200.0, 100.0, 40.0, 0.0, 0.0, 0.0],
+            "exp_text": n42,
+            "file_name": "lab.n42",
+            "normalization": "live_time",
+            "sim_live_time_s": 600.0
+        }))
+        .unwrap();
+        let n42_rep = handle_exp_compare(&root, &n42_body).unwrap();
+        assert_eq!(n42_rep.format, "n42");
+        assert_eq!(n42_rep.n_free_params, 0);
+        assert!((n42_rep.scale_factor - 0.5).abs() < 1e-12);
+        assert!(n42_rep.chi2 < 1e-12);
+
+        // 4. /api/exp-compare with CSV waveform
+        let wf_body = serde_json::to_vec(&serde_json::json!({
+            "sim_x": [0.0, 1.0, 2.0, 3.0, 4.0],
+            "sim_counts": [0.0, 50.0, 102.0, 50.0, 0.0],
+            "exp_text": "t_ns,ch1_mv,sigma_mv\n0,0,1\n1,50,1\n2,100,1\n3,50,1\n4,0,1\n",
+            "file_name": "scope.csv",
+            "normalization": "none"
+        }))
+        .unwrap();
+        let wf_rep = handle_exp_compare(&root, &wf_body).unwrap();
+        assert_eq!(wf_rep.format, "csv_waveform");
+        assert!((wf_rep.chi2 - 4.0).abs() < 1e-12);
+        assert_eq!(wf_rep.dof, 5);
+
+        // 5. /api/exp-compare rejects empty, NaN, negative counts without panic
+        for bad in [
+            serde_json::json!({"sim_x":[0,1],"sim_counts":[1,2],"exp_text":""}),
+            serde_json::json!({"sim_x":[0,1],"sim_counts":[1,2],"exp_text":"e,counts\n0,NaN\n1,2\n"}),
+            serde_json::json!({"sim_x":[0,1],"sim_counts":[1,2],"exp_text":"e,counts\n0,-5\n1,2\n"}),
+        ] {
+            let b = serde_json::to_vec(&bad).unwrap();
+            assert!(handle_exp_compare(&root, &b).is_err(), "{bad}");
+        }
+
+        // 6. /api/user-compare accepts binary .chn via content_base64 and .n42 via content
+        let setup =
+            serde_json::json!({"crystal":"LYSO","sensor":"SiPM","bias_v":29.5,"temperature_c":21});
+        let uc_chn = serde_json::to_vec(&serde_json::json!({
+            "file_name": "lab.chn",
+            "content_base64": chn_b64,
+            "setup": setup,
+            "run_id": ""
+        }))
+        .unwrap();
+        assert!(handle_user_compare(&root, &uc_chn).unwrap().gate.open);
+
+        let uc_n42 = serde_json::to_vec(&serde_json::json!({
+            "file_name": "lab.n42",
+            "content": n42,
+            "setup": setup,
+            "run_id": ""
+        }))
+        .unwrap();
+        assert!(handle_user_compare(&root, &uc_n42).unwrap().gate.open);
+
+        // 7. /api/upload-file validates .chn and .n42 spectra and refuses corrupt files
+        let tmp = std::env::temp_dir().join(format!("df_mw1_upload_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+        let up_chn = upload(&tmp, "lab.chn", &chn).unwrap();
+        assert_eq!(up_chn.kind, "spectrum");
+        let up_n42 = upload(&tmp, "lab.n42", n42.as_bytes()).unwrap();
+        assert_eq!(up_n42.kind, "spectrum");
+        assert!(upload(&tmp, "bad.chn", &[0u8; 16]).is_err());
+        assert!(upload(&tmp, "bad.n42", b"<broken").is_err());
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn exp_compare_separates_calibration_and_validation_by_sha256() {
+        let tmp = std::env::temp_dir().join(format!("df_mw2_exp_split_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+
+        let sim_x = [10.0, 20.0, 30.0, 40.0, 50.0];
+        let sim_counts = [0.0, 50.0, 100.0, 50.0, 0.0];
+        let csv_a = "energy [keV],counts\n10,0\n20,50\n30,100\n40,50\n50,0\n";
+        let csv_b = "energy [keV],counts\n10,0\n20,48\n30,104\n40,48\n50,0\n";
+        let csv_c = "energy [keV],counts\n10,0\n20,52\n30,96\n40,52\n50,0\n";
+
+        let post = |payload: serde_json::Value| -> serde_json::Value {
+            let body = serde_json::to_vec(&payload).unwrap();
+            let resp = workbench_route("POST", "/api/exp-compare", &body, &tmp)
+                .expect("route /api/exp-compare");
+            assert_eq!(resp.code, 200, "{}", String::from_utf8_lossy(&resp.body));
+            serde_json::from_slice(&resp.body).unwrap()
+        };
+
+        // 1. File A marked as "ayar" (calibration)
+        let a_cal = post(serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_a,
+            "file_name": "meas_ayar.csv",
+            "normalization": "none",
+            "dataset_role": "ayar"
+        }));
+        let sha_a = a_cal["dataset_sha256"].as_str().unwrap().to_string();
+        assert_eq!(sha_a.len(), 64);
+        assert_eq!(a_cal["dataset_role"], "calibration");
+        assert_eq!(a_cal["dataset_role_label"], "ayar");
+        assert_eq!(a_cal["independent_validation"], false);
+        assert!(a_cal["validation_label"].is_null());
+        assert_eq!(a_cal["leakage_detected"], false);
+        assert!(a_cal["warnings"].as_array().unwrap().is_empty());
+
+        // 2. Distinct file B marked as "sınama" (validation) -> labelled "bağımsız sınama"
+        let b_val = post(serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_b,
+            "file_name": "meas_sinama.csv",
+            "normalization": "none",
+            "dataset_role": "sınama"
+        }));
+        assert_ne!(b_val["dataset_sha256"].as_str().unwrap(), sha_a);
+        assert_eq!(b_val["dataset_role"], "validation");
+        assert_eq!(b_val["dataset_role_label"], "sınama");
+        assert_eq!(b_val["independent_validation"], true);
+        assert_eq!(b_val["validation_label"], "bağımsız sınama");
+        assert_eq!(b_val["leakage_detected"], false);
+        assert!(b_val["warnings"].as_array().unwrap().is_empty());
+        assert!(b_val["summary"]
+            .as_str()
+            .unwrap()
+            .contains("bağımsız sınama"));
+
+        // 3. Same file A (under a DIFFERENT file name!) marked as "sınama" -> explicit warning, NOT labelled "bağımsız sınama"
+        let a_val = post(serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_a,
+            "file_name": "totally_different_name.csv",
+            "normalization": "none",
+            "dataset_role": "sınama"
+        }));
+        assert_eq!(a_val["dataset_sha256"], sha_a);
+        assert_eq!(a_val["dataset_role"], "validation");
+        assert_eq!(a_val["dataset_role_label"], "sınama");
+        assert_eq!(a_val["independent_validation"], false);
+        assert!(a_val["validation_label"].is_null());
+        assert_eq!(a_val["leakage_detected"], true);
+        assert_eq!(a_val["split_audit"]["prior_calibration_uses"], 1);
+        let warns = a_val["warnings"].as_array().unwrap();
+        assert!(!warns.is_empty());
+        assert!(warns[0].as_str().unwrap().contains("UYARI:"));
+        assert!(warns[0].as_str().unwrap().contains(&sha_a));
+        let summary_a = a_val["summary"].as_str().unwrap();
+        assert!(summary_a.contains("UYARI:"));
+        assert!(
+            !summary_a.contains("bağımsız sınama"),
+            "contaminated summary must not carry independent validation label: {summary_a}"
+        );
+
+        // 4. Reverse order on binary ORTEC .chn: validation first (independent), then calibration (leakage), then validation again (contaminated)
+        let mut chn = vec![0u8; 32 + 5 * 4 + 512];
+        chn[0..2].copy_from_slice(&(-1i16).to_le_bytes());
+        chn[30..32].copy_from_slice(&5u16.to_le_bytes());
+        for (i, &c) in [0u32, 50, 100, 50, 0].iter().enumerate() {
+            chn[32 + i * 4..36 + i * 4].copy_from_slice(&c.to_le_bytes());
+        }
+        let tr = 32 + 5 * 4;
+        chn[tr..tr + 2].copy_from_slice(&(-102i16).to_le_bytes());
+        chn[tr + 4..tr + 8].copy_from_slice(&10.0f32.to_le_bytes());
+        chn[tr + 8..tr + 12].copy_from_slice(&10.0f32.to_le_bytes());
+        let chn_b64: String = {
+            const T: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+            let mut o = String::new();
+            for chunk in chn.chunks(3) {
+                let n = (chunk[0] as u32) << 16
+                    | (*chunk.get(1).unwrap_or(&0) as u32) << 8
+                    | *chunk.get(2).unwrap_or(&0) as u32;
+                for i in 0..4 {
+                    if i <= chunk.len() {
+                        o.push(T[(n >> (18 - 6 * i) & 63) as usize] as char);
+                    } else {
+                        o.push('=');
+                    }
+                }
+            }
+            o
+        };
+        let chn_val1 = post(serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_base64": chn_b64,
+            "file_name": "run1.chn",
+            "normalization": "none",
+            "dataset_role": "validation"
+        }));
+        assert_eq!(chn_val1["independent_validation"], true);
+        assert_eq!(chn_val1["validation_label"], "bağımsız sınama");
+
+        let chn_cal = post(serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_base64": chn_b64,
+            "file_name": "run1_cal.chn",
+            "normalization": "none",
+            "dataset_role": "calibration"
+        }));
+        assert_eq!(chn_cal["leakage_detected"], true);
+        assert_eq!(chn_cal["independent_validation"], false);
+        assert!(chn_cal["validation_label"].is_null());
+        assert!(!chn_cal["warnings"].as_array().unwrap().is_empty());
+
+        let chn_val2 = post(serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_base64": chn_b64,
+            "file_name": "run1_retest.chn",
+            "normalization": "none",
+            "dataset_role": "sinama"
+        }));
+        assert_eq!(chn_val2["leakage_detected"], true);
+        assert_eq!(chn_val2["independent_validation"], false);
+        assert!(chn_val2["validation_label"].is_null());
+
+        // 5. Explicit calibration_sha256s detects leakage even in a fresh study_id scope
+        let sha_c = sha256_bytes(csv_c.as_bytes());
+        let c_explicit = post(serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_c,
+            "file_name": "c.csv",
+            "normalization": "none",
+            "dataset_role": "sınama",
+            "study_id": "fresh_scope",
+            "calibration_sha256s": [sha_c.to_uppercase()]
+        }));
+        assert_eq!(c_explicit["leakage_detected"], true);
+        assert_eq!(c_explicit["independent_validation"], false);
+        assert!(c_explicit["validation_label"].is_null());
+        assert!(!c_explicit["warnings"].as_array().unwrap().is_empty());
+
+        // 6. Synthetic file marked as "sınama" must NOT be labelled "bağımsız sınama"
+        let syn_csv = "# SYNTHETIC NOT A MEASUREMENT\nenergy [keV],counts\n10,0\n20,50\n30,100\n40,50\n50,0\n";
+        let syn_val = post(serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": syn_csv,
+            "file_name": "syn.csv",
+            "normalization": "none",
+            "dataset_role": "sınama",
+            "study_id": "syn_scope"
+        }));
+        assert_eq!(syn_val["independent_validation"], false);
+        assert!(syn_val["validation_label"].is_null());
+        assert!(!syn_val["warnings"].as_array().unwrap().is_empty());
+
+        // 7. Legacy request without dataset_role keeps backward compatibility and never claims independent validation
+        let legacy = post(serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_b,
+            "file_name": "legacy.csv",
+            "normalization": "none"
+        }));
+        assert!(legacy["dataset_role"].is_null());
+        assert!(legacy["validation_label"].is_null());
+        assert_eq!(legacy["independent_validation"], false);
+        assert_eq!(legacy["leakage_detected"], false);
+        assert!(legacy["split_audit"].is_null());
+        assert_eq!(legacy["dataset_sha256"].as_str().unwrap().len(), 64);
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn user_compare_separates_calibration_and_validation_by_sha256() {
+        let tmp = std::env::temp_dir().join(format!("df_mw2_user_split_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+
+        // Deterministic events.csv for three run IDs
+        let mut seed = 12345u64;
+        let mut next_u = || {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (seed >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let mut events_csv = String::from("peak_mv\n");
+        for _ in 0..4_000 {
+            let v = if next_u() < 0.4 {
+                let g: f64 = (0..12).map(|_| next_u()).sum::<f64>() - 6.0;
+                100.0 + 3.5 * g
+            } else {
+                70.0 * next_u()
+            };
+            events_csv.push_str(&format!("{v:.4}\n"));
+        }
+        for rid in ["run_cal_a", "run_val_b", "run_val_a"] {
+            let rdir = tmp.join("runs").join(rid);
+            fs::create_dir_all(&rdir).unwrap();
+            fs::write(rdir.join("events.csv"), &events_csv).unwrap();
+        }
+
+        let build_spec = |shift: f64| -> String {
+            let mut s = String::from("energy [keV],counts\n");
+            for ch in 0..120 {
+                let x = ch as f64 * 5.0;
+                let g = 400.0 * (-0.5 * ((x - (300.0 + shift)) / 18.0).powi(2)).exp();
+                let bg = if x < 240.0 { 40.0 } else { 2.0 };
+                s.push_str(&format!("{x:.1},{:.0}\n", (g + bg).round()));
+            }
+            s
+        };
+        let csv_a = build_spec(0.0);
+        let csv_b = build_spec(12.0);
+        let setup =
+            serde_json::json!({"crystal":"LYSO","sensor":"SiPM","bias_v":29.5,"temperature_c":21});
+
+        let post = |payload: serde_json::Value| -> serde_json::Value {
+            let body = serde_json::to_vec(&payload).unwrap();
+            let resp = workbench_route("POST", "/api/user-compare", &body, &tmp)
+                .expect("route /api/user-compare");
+            assert_eq!(resp.code, 200, "{}", String::from_utf8_lossy(&resp.body));
+            serde_json::from_slice(&resp.body).unwrap()
+        };
+
+        // 1. A marked as "ayar"
+        let r_cal = post(serde_json::json!({
+            "file_name": "lab_a.csv",
+            "content": csv_a,
+            "setup": setup,
+            "run_id": "run_cal_a",
+            "dataset_role": "ayar"
+        }));
+        let sha_a = r_cal["dataset_sha256"].as_str().unwrap().to_string();
+        assert_eq!(r_cal["gate"]["open"], true);
+        assert_eq!(r_cal["dataset_role"], "calibration");
+        assert_eq!(r_cal["dataset_role_label"], "ayar");
+        assert_eq!(r_cal["independent_validation"], false);
+        assert!(r_cal["validation_label"].is_null());
+        assert_eq!(r_cal["leakage_detected"], false);
+
+        // 2. B marked as "sınama" -> independent validation
+        let r_val_b = post(serde_json::json!({
+            "file_name": "lab_b.csv",
+            "content": csv_b,
+            "setup": setup,
+            "run_id": "run_val_b",
+            "dataset_role": "sınama"
+        }));
+        assert_eq!(r_val_b["independent_validation"], true);
+        assert_eq!(r_val_b["validation_label"], "bağımsız sınama");
+        assert_eq!(r_val_b["leakage_detected"], false);
+        let md_b =
+            fs::read_to_string(tmp.join("calibration/reports/user/run_val_b/report.md")).unwrap();
+        assert!(md_b.contains("bağımsız sınama"));
+
+        // 3. Same content as A (renamed) marked as "sınama" -> warning, NOT "bağımsız sınama"
+        let r_val_a = post(serde_json::json!({
+            "file_name": "lab_a_renamed.csv",
+            "content": csv_a,
+            "setup": setup,
+            "run_id": "run_val_a",
+            "dataset_role": "sınama"
+        }));
+        assert_eq!(r_val_a["dataset_sha256"], sha_a);
+        assert_eq!(r_val_a["independent_validation"], false);
+        assert!(r_val_a["validation_label"].is_null());
+        assert_eq!(r_val_a["leakage_detected"], true);
+        assert!(r_val_a["warnings"][0].as_str().unwrap().contains(&sha_a));
+        let md_a =
+            fs::read_to_string(tmp.join("calibration/reports/user/run_val_a/report.md")).unwrap();
+        assert!(md_a.contains("UYARI:"));
+        assert!(md_a.contains(&sha_a));
+        assert!(!md_a.contains("bağımsız sınama"));
+        let import_json: serde_json::Value = serde_json::from_str(
+            &fs::read_to_string(tmp.join("calibration/reports/user/run_val_a/user_import.json"))
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(import_json["leakage_detected"], true);
+        assert!(import_json["validation_label"].is_null());
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn compare_endpoints_reject_malformed_split_and_bad_requests() {
+        let tmp = std::env::temp_dir().join(format!("df_mw2_bad_req_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+
+        let sim_x = [10.0, 20.0, 30.0, 40.0, 50.0];
+        let sim_counts = [0.0, 50.0, 100.0, 50.0, 0.0];
+        let ok_csv = "energy [keV],counts\n10,0\n20,50\n30,100\n40,50\n50,0\n";
+        let valid_sha = "0".repeat(64);
+        let long_study = "s".repeat(65);
+        let bad_hex_sha = "z".repeat(64);
+
+        let exp_bad_payloads = [
+            // Invalid dataset_role values and wrong types
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":""}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"   "}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"bilinmeyen"}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"both"}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":123}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":true}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":[]}),
+            // Invalid study_id values (traversal / empty / too long)
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"ayar","study_id":""}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"ayar","study_id":"../escape"}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"ayar","study_id":"a/b"}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"ayar","study_id":long_study}),
+            // Invalid calibration_sha256s and calibration_sha256s without dataset_role
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"sınama","calibration_sha256s":["abcd"]}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"sınama","calibration_sha256s":[bad_hex_sha]}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"sınama","calibration_sha256s":[""]}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"calibration_sha256s":[valid_sha]}),
+            // Malformed measurement / normalization / base64 payloads
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"ayar","normalization":"magic"}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":ok_csv,"dataset_role":"ayar","uncertainty_mode":"guess"}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_base64":"!!!bad!!!","dataset_role":"ayar"}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"dataset_role":"ayar"}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":[1.0],"exp_text":ok_csv,"dataset_role":"ayar"}),
+            serde_json::json!({"sim_x":sim_x,"sim_counts":sim_counts,"exp_text":"e,counts\n10,-1\n20,5\n","dataset_role":"ayar"}),
+        ];
+
+        for bad in &exp_bad_payloads {
+            let body = serde_json::to_vec(bad).unwrap();
+            let resp = workbench_route("POST", "/api/exp-compare", &body, &tmp)
+                .expect("route /api/exp-compare");
+            assert_eq!(resp.code, 400, "expected 400 for {bad}");
+            let v: serde_json::Value = serde_json::from_slice(&resp.body).unwrap();
+            assert_eq!(v["ok"], false, "expected ok=false for {bad}");
+        }
+
+        let setup =
+            serde_json::json!({"crystal":"LYSO","sensor":"SiPM","bias_v":29.5,"temperature_c":21});
+        let ok_user_csv =
+            "energy [keV],counts\n0,1\n1,2\n2,3\n3,4\n4,5\n5,6\n6,7\n7,8\n8,9\n9,10\n";
+        let user_bad_payloads = [
+            serde_json::json!({"file_name":"u.csv","content":ok_user_csv,"setup":setup,"run_id":"","dataset_role":""}),
+            serde_json::json!({"file_name":"u.csv","content":ok_user_csv,"setup":setup,"run_id":"","dataset_role":"unknown"}),
+            serde_json::json!({"file_name":"u.csv","content":ok_user_csv,"setup":setup,"run_id":"","dataset_role":42}),
+            serde_json::json!({"file_name":"u.csv","content":ok_user_csv,"setup":setup,"run_id":"","dataset_role":"sınama","study_id":"../bad"}),
+            serde_json::json!({"file_name":"u.csv","content":ok_user_csv,"setup":setup,"run_id":"","dataset_role":"sınama","calibration_sha256s":["not-hex"]}),
+            serde_json::json!({"file_name":"u.csv","content":ok_user_csv,"setup":setup,"run_id":"","calibration_sha256s":[valid_sha]}),
+            serde_json::json!({"file_name":"u.chn","content_base64":"!!!","setup":setup,"run_id":"","dataset_role":"ayar"}),
+            serde_json::json!({"file_name":"u.csv","content":ok_user_csv,"setup":setup,"run_id":"../escape","dataset_role":"ayar"}),
+        ];
+
+        for bad in &user_bad_payloads {
+            let body = serde_json::to_vec(bad).unwrap();
+            let resp = workbench_route("POST", "/api/user-compare", &body, &tmp)
+                .expect("route /api/user-compare");
+            assert_eq!(resp.code, 400, "expected 400 for {bad}");
+            let v: serde_json::Value = serde_json::from_slice(&resp.body).unwrap();
+            assert_eq!(v["ok"], false, "expected ok=false for {bad}");
+        }
+
+        // Raw broken JSON strings on both endpoints
+        for raw in ["", "{", "null", "[]", "{\"dataset_role\":"] {
+            for ep in ["/api/exp-compare", "/api/user-compare"] {
+                let resp = workbench_route("POST", ep, raw.as_bytes(), &tmp).unwrap();
+                assert_eq!(resp.code, 400, "{ep} raw={raw:?}");
+            }
+        }
+
+        // None of the malformed requests may touch or create the split ledger
+        assert!(
+            !tmp.join(df_calib::split::SPLIT_LEDGER).exists(),
+            "malformed requests must never write to the dataset split ledger"
+        );
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn split_hardening_cross_study_corrupt_and_unreadable_ledger() {
+        let tmp = std::env::temp_dir().join(format!("df_dz1_split_api_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+
+        let sim_x = [10.0, 20.0, 30.0, 40.0, 50.0];
+        let sim_counts = [0.0, 50.0, 100.0, 50.0, 0.0];
+        let csv_a = "energy [keV],counts\n10,0\n20,50\n30,100\n40,50\n50,0\n";
+        let csv_b = "energy [keV],counts\n10,0\n20,45\n30,110\n40,45\n50,0\n";
+
+        // 1. Calibrate csv_a under study_cal_x
+        let cal_body = serde_json::to_vec(&serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_a,
+            "file_name": "a.csv",
+            "normalization": "none",
+            "dataset_role": "ayar",
+            "study_id": "study_cal_x"
+        }))
+        .unwrap();
+        let cal_resp = workbench_route("POST", "/api/exp-compare", &cal_body, &tmp).unwrap();
+        assert_eq!(cal_resp.code, 200);
+
+        // 2. Validate csv_a under a different study_id -> leakage detected, names study_cal_x, no independent label
+        let val_body = serde_json::to_vec(&serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_a,
+            "file_name": "a_val.csv",
+            "normalization": "none",
+            "dataset_role": "sınama",
+            "study_id": "study_val_y"
+        }))
+        .unwrap();
+        let val_resp = workbench_route("POST", "/api/exp-compare", &val_body, &tmp).unwrap();
+        assert_eq!(val_resp.code, 200);
+        let val_json: serde_json::Value = serde_json::from_slice(&val_resp.body).unwrap();
+        assert_eq!(val_json["leakage_detected"], true);
+        assert_eq!(val_json["independent_validation"], false);
+        assert!(val_json["validation_label"].is_null());
+        let warnings = val_json["warnings"].as_array().unwrap();
+        let names_prior = warnings
+            .iter()
+            .any(|w| w.as_str().unwrap_or("").contains("study_cal_x"));
+        assert!(names_prior, "expected study_cal_x in {warnings:?}");
+        let val_summary = val_json["summary"].as_str().unwrap();
+        assert!(!val_summary.contains("bağımsız sınama"));
+
+        // 3. Corrupt JSONL line in ledger withholds independent validation label and warns
+        let ledger_path = tmp.join(df_calib::split::SPLIT_LEDGER);
+        let mut ledger_txt = fs::read_to_string(&ledger_path).unwrap();
+        ledger_txt.push_str("{corrupt_line\n");
+        fs::write(&ledger_path, ledger_txt).unwrap();
+
+        let b_body = serde_json::to_vec(&serde_json::json!({
+            "sim_x": sim_x,
+            "sim_counts": sim_counts,
+            "exp_text": csv_b,
+            "file_name": "b.csv",
+            "normalization": "none",
+            "dataset_role": "sınama",
+            "study_id": "study_val_z"
+        }))
+        .unwrap();
+        let b_resp = workbench_route("POST", "/api/exp-compare", &b_body, &tmp).unwrap();
+        assert_eq!(b_resp.code, 200);
+        let b_json: serde_json::Value = serde_json::from_slice(&b_resp.body).unwrap();
+        assert_eq!(b_json["independent_validation"], false);
+        assert!(b_json["validation_label"].is_null());
+        let b_warnings = b_json["warnings"].as_array().unwrap();
+        let has_corrupt_warn = b_warnings
+            .iter()
+            .any(|w| w.as_str().unwrap_or("").contains("bozuk JSONL"));
+        assert!(
+            has_corrupt_warn,
+            "expected corrupt JSONL warning: {b_warnings:?}"
+        );
+        let b_summary = b_json["summary"].as_str().unwrap();
+        assert!(!b_summary.contains("bağımsız sınama"));
+
+        // 4. Unreadable ledger (invalid UTF-8 bytes) fails explicitly instead of treating ledger as empty
+        fs::write(&ledger_path, [0xff_u8, 0xfe, 0xfd]).unwrap();
+        let err_resp = workbench_route("POST", "/api/exp-compare", &b_body, &tmp).unwrap();
+        assert_eq!(err_resp.code, 400);
+        let err_json: serde_json::Value = serde_json::from_slice(&err_resp.body).unwrap();
+        assert_eq!(err_json["ok"], false);
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn comparison_report_exports_json_and_html_with_provenance_and_blocks_xss() {
+        let tmp = std::env::temp_dir().join(format!("df_mw4_report_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+
+        // Build an archived simulation run with events.csv, project.dfproj.json, and manifest.json
+        let mut seed = 777u64;
+        let mut next_u = || {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (seed >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let mut events_csv = String::from("peak_mv\n");
+        for _ in 0..4_000 {
+            let v = if next_u() < 0.42 {
+                let g: f64 = (0..12).map(|_| next_u()).sum::<f64>() - 6.0;
+                100.0 + 3.4 * g
+            } else {
+                70.0 * next_u()
+            };
+            events_csv.push_str(&format!("{v:.4}\n"));
+        }
+        let proj_json = serde_json::json!({
+            "name": "LYSO Bench Study",
+            "source": { "seed": 20261223u64, "events": 4000 }
+        })
+        .to_string();
+        let manifest_json = serde_json::json!({
+            "df_version": "1.0.3",
+            "project_name": "LYSO Bench Study"
+        })
+        .to_string();
+        let rdir = tmp.join("runs").join("run_mw4");
+        fs::create_dir_all(&rdir).unwrap();
+        fs::write(rdir.join("events.csv"), &events_csv).unwrap();
+        fs::write(rdir.join("project.dfproj.json"), &proj_json).unwrap();
+        fs::write(rdir.join("manifest.json"), &manifest_json).unwrap();
+
+        let expected_events_sha = sha256_bytes(events_csv.as_bytes());
+        let expected_proj_sha = sha256_bytes(proj_json.as_bytes());
+
+        let mut meas_csv = String::from("energy [keV],counts\n");
+        for ch in 0..120 {
+            let x = ch as f64 * 5.0;
+            let g = 400.0 * (-0.5 * ((x - 300.0) / 18.0).powi(2)).exp();
+            let bg = if x < 240.0 { 40.0 } else { 2.0 };
+            meas_csv.push_str(&format!("{x:.1},{:.0}\n", (g + bg).round()));
+        }
+        let expected_meas_sha = sha256_bytes(meas_csv.as_bytes());
+
+        // 1. Run /api/user-compare as clean independent validation ("sınama")
+        let uc_body = serde_json::to_vec(&serde_json::json!({
+            "file_name": "bench_val.csv",
+            "content": meas_csv,
+            "setup": {
+                "crystal": "LYSO 3x3x20 mm",
+                "sensor": "SiPM 6 mm",
+                "bias_v": 29.5,
+                "temperature_c": 21.0,
+                "electronics": "Fast TIA"
+            },
+            "run_id": "run_mw4",
+            "normalization": "area",
+            "align_photopeak": true,
+            "dataset_role": "sınama",
+            "study_id": "mw4_study"
+        }))
+        .unwrap();
+        let uc_resp = workbench_route("POST", "/api/user-compare", &uc_body, &tmp).unwrap();
+        assert_eq!(
+            uc_resp.code,
+            200,
+            "{}",
+            String::from_utf8_lossy(&uc_resp.body)
+        );
+        let uc_val: serde_json::Value = serde_json::from_slice(&uc_resp.body).unwrap();
+        let rep_obj = uc_val["comparison_report"].clone();
+        assert_eq!(
+            rep_obj["schema"],
+            df_calib::report::COMPARISON_REPORT_SCHEMA
+        );
+        assert_eq!(
+            rep_obj["version"]["detforge_version"],
+            df_core::version::VERSION
+        );
+        assert_eq!(rep_obj["version"]["run_version"], "1.0.3");
+        assert_eq!(rep_obj["inputs"]["simulation_seed"], 20261223u64);
+        assert_eq!(rep_obj["split"]["independent_validation"], true);
+        assert_eq!(rep_obj["split"]["validation_label"], "bağımsız sınama");
+
+        // Verify disk files were written with full SHA-256 provenance
+        let report_dir = tmp.join("calibration/reports/user/run_mw4");
+        let disk_json = fs::read_to_string(report_dir.join("comparison_report.json")).unwrap();
+        let disk_html = fs::read_to_string(report_dir.join("comparison_report.html")).unwrap();
+        for sha in [&expected_meas_sha, &expected_events_sha, &expected_proj_sha] {
+            assert!(disk_json.contains(sha), "disk JSON missing sha {sha}");
+            assert!(disk_html.contains(sha), "disk HTML missing sha {sha}");
+        }
+
+        // Count ledger lines before export to verify export does not pollute the split ledger
+        let ledger_path = tmp.join(df_calib::split::SPLIT_LEDGER);
+        let ledger_lines_before = fs::read_to_string(&ledger_path).unwrap().lines().count();
+
+        // 2. Export JSON via POST /api/comparison-report
+        let exp_json_req = serde_json::to_vec(&serde_json::json!({
+            "format": "json",
+            "report": rep_obj,
+            "notes": "Bench export note"
+        }))
+        .unwrap();
+        let exp_json_resp =
+            workbench_route("POST", "/api/comparison-report", &exp_json_req, &tmp).unwrap();
+        assert_eq!(exp_json_resp.code, 200);
+        assert_eq!(
+            exp_json_resp.content_type,
+            "application/json; charset=utf-8"
+        );
+        let exported: df_calib::report::ComparisonReport =
+            serde_json::from_slice(&exp_json_resp.body).unwrap();
+        assert_eq!(exported.files.len(), 3);
+        assert!(exported.metrics.as_ref().unwrap().chi2_ndf.is_some());
+        assert!(exported.peaks.as_ref().unwrap().d_position.is_some());
+        assert!(exported.peaks.as_ref().unwrap().d_fwhm.is_some());
+        assert_eq!(exported.notes.as_deref(), Some("Bench export note"));
+        let exp_ts = exported.exported_unix_s.expect("exported_unix_s");
+        assert!(exp_ts >= exported.generated_unix_s);
+        assert_eq!(
+            exported.exporter_version.as_deref(),
+            Some(df_calib::report::current_exporter_version().as_str())
+        );
+
+        // 3. Export HTML via POST /api/comparison-report with XSS payloads in user fields
+        let xss_req = serde_json::to_vec(&serde_json::json!({
+            "format": "html",
+            "file_name": "evil_<img src=x onerror=alert(1)>.csv",
+            "content": meas_csv,
+            "setup": {
+                "crystal": "<script>alert('crystal')</script>",
+                "sensor": "\"><img src=x onerror=\"alert('sensor')\">",
+                "bias_v": 29.5,
+                "temperature_c": 21.0,
+                "electronics": "'><svg onload=alert('elec')>"
+            },
+            "run_id": "run_mw4",
+            "dataset_role": "sınama",
+            "study_id": "mw4_study",
+            "title": "</title><script>alert('title')</script>",
+            "notes": "<iframe src=\"javascript:alert('note')\"></iframe> & 'quote'",
+            "warnings": ["<script>alert('warn')</script>"],
+            "extra_inputs": {
+                "<b onmouseover=\"alert('k')\">k</b>": "<script>alert('v')</script>"
+            }
+        }))
+        .unwrap();
+        let xss_resp = workbench_route("POST", "/api/comparison-report", &xss_req, &tmp).unwrap();
+        assert_eq!(
+            xss_resp.code,
+            200,
+            "{}",
+            String::from_utf8_lossy(&xss_resp.body)
+        );
+        assert_eq!(xss_resp.content_type, "text/html; charset=utf-8");
+        let html = String::from_utf8(xss_resp.body).unwrap();
+        let lower = html.to_ascii_lowercase();
+        assert!(html.starts_with("<!DOCTYPE html>"));
+        for forbidden in [
+            "<script",
+            "</script>",
+            "<img ",
+            "<iframe",
+            "<svg onload",
+            "</title><script",
+            "<b onmouseover",
+        ] {
+            assert!(
+                !lower.contains(forbidden),
+                "unescaped XSS token {forbidden:?} found in /api/comparison-report HTML"
+            );
+        }
+        for escaped in [
+            "&lt;script&gt;alert(&#39;crystal&#39;)&lt;/script&gt;",
+            "&quot;&gt;&lt;img src=x onerror=&quot;alert(&#39;sensor&#39;)&quot;&gt;",
+            "&#39;&gt;&lt;svg onload=alert(&#39;elec&#39;)&gt;",
+            "&lt;/title&gt;&lt;script&gt;alert(&#39;title&#39;)&lt;/script&gt;",
+            "&lt;iframe src=&quot;javascript:alert(&#39;note&#39;)&quot;&gt;&lt;/iframe&gt;",
+            "&lt;script&gt;alert(&#39;warn&#39;)&lt;/script&gt;",
+            &expected_meas_sha,
+            &expected_events_sha,
+            &expected_proj_sha,
+        ] {
+            assert!(
+                html.contains(escaped),
+                "missing escaped content {escaped:?}"
+            );
+        }
+
+        assert!(
+            html.contains("<code>user_notes</code>") && html.contains("kullanıcı beyanı"),
+            "run_id export must place client extra_inputs under user_notes / kullanıcı beyanı"
+        );
+
+        // Export must NOT have mutated the split ledger
+        let ledger_lines_after = fs::read_to_string(&ledger_path).unwrap().lines().count();
+        assert_eq!(ledger_lines_before, ledger_lines_after);
+
+        // 4. Reject invalid format / malformed JSON / traversal run_id with HTTP 400
+        for bad in [
+            serde_json::json!({ "format": "pdf", "report": rep_obj }),
+            serde_json::json!({ "format": "", "report": rep_obj }),
+            serde_json::json!({ "format": "html" }),
+            serde_json::json!({
+                "format": "html",
+                "file_name": "a.csv",
+                "content": meas_csv,
+                "run_id": "../escape"
+            }),
+        ] {
+            let b = serde_json::to_vec(&bad).unwrap();
+            let r = workbench_route("POST", "/api/comparison-report", &b, &tmp).unwrap();
+            assert_eq!(r.code, 400, "expected 400 for {bad}");
+        }
+        assert_eq!(
+            workbench_route("POST", "/api/comparison-report", b"{bad", &tmp)
+                .unwrap()
+                .code,
+            400
+        );
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn comparison_report_rejects_client_tampering_and_forged_reports() {
+        let tmp = std::env::temp_dir().join(format!("df_dz3_tamper_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+
+        let mut seed = 4321u64;
+        let mut next_u = || {
+            seed = seed
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            (seed >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let mut events_csv = String::from("peak_mv\n");
+        for _ in 0..4_000 {
+            let v = if next_u() < 0.42 {
+                let g: f64 = (0..12).map(|_| next_u()).sum::<f64>() - 6.0;
+                100.0 + 3.4 * g
+            } else {
+                70.0 * next_u()
+            };
+            events_csv.push_str(&format!("{v:.4}\n"));
+        }
+        for rid in ["run_dz3_syn", "run_dz3_cal", "run_dz3_leak"] {
+            let rdir = tmp.join("runs").join(rid);
+            fs::create_dir_all(&rdir).unwrap();
+            fs::write(rdir.join("events.csv"), &events_csv).unwrap();
+        }
+
+        let mut body_csv = String::from("energy [keV],counts\n");
+        for ch in 0..120 {
+            let x = ch as f64 * 5.0;
+            let g = 400.0 * (-0.5 * ((x - 300.0) / 18.0).powi(2)).exp();
+            let bg = if x < 240.0 { 40.0 } else { 2.0 };
+            body_csv.push_str(&format!("{x:.1},{:.0}\n", (g + bg).round()));
+        }
+        let synth_csv = format!("# SYNTHETIC NOT A MEASUREMENT\n{body_csv}");
+        let setup = serde_json::json!({
+            "crystal": "LYSO 3x3x20 mm",
+            "sensor": "SiPM 6 mm",
+            "bias_v": 29.5,
+            "temperature_c": 21.0,
+            "electronics": "Fast TIA"
+        });
+
+        let post_json = |path: &str, payload: &serde_json::Value| -> ApiResponse {
+            let body = serde_json::to_vec(payload).unwrap();
+            workbench_route("POST", path, &body, &tmp).expect("route must exist")
+        };
+
+        // Issue a synthetic comparison report via /api/user-compare.
+        let syn_uc = post_json(
+            "/api/user-compare",
+            &serde_json::json!({
+                "file_name": "synthetic_demo.csv",
+                "content": synth_csv,
+                "setup": setup,
+                "run_id": "run_dz3_syn",
+                "dataset_role": "sınama",
+                "study_id": "dz3_s1"
+            }),
+        );
+        assert_eq!(syn_uc.code, 200);
+        let syn_val: serde_json::Value = serde_json::from_slice(&syn_uc.body).unwrap();
+        let syn_rep = syn_val["comparison_report"].clone();
+        assert_eq!(syn_rep["synthetic"], true);
+        assert!(!syn_rep["warnings"].as_array().unwrap().is_empty());
+
+        // Issue a leaked non-synthetic report (first ayar, then sınama -> leakage_detected = true).
+        let cal_uc = post_json(
+            "/api/user-compare",
+            &serde_json::json!({
+                "file_name": "real_a.csv",
+                "content": body_csv,
+                "setup": setup,
+                "run_id": "run_dz3_cal",
+                "dataset_role": "ayar",
+                "study_id": "dz3_s2"
+            }),
+        );
+        assert_eq!(cal_uc.code, 200);
+        let leak_uc = post_json(
+            "/api/user-compare",
+            &serde_json::json!({
+                "file_name": "real_a_val.csv",
+                "content": body_csv,
+                "setup": setup,
+                "run_id": "run_dz3_leak",
+                "dataset_role": "sınama",
+                "study_id": "dz3_s2"
+            }),
+        );
+        assert_eq!(leak_uc.code, 200);
+        let leak_val: serde_json::Value = serde_json::from_slice(&leak_uc.body).unwrap();
+        let leak_rep = leak_val["comparison_report"].clone();
+        assert_eq!(leak_rep["split"]["leakage_detected"], true);
+        assert_eq!(leak_rep["split"]["independent_validation"], false);
+        assert!(leak_rep["split"]["validation_label"].is_null());
+
+        // (1a) Tamper synthetic flag (true -> false) and synthetic_label -> must return 400.
+        let mut t_synth = syn_rep.clone();
+        t_synth["synthetic"] = serde_json::json!(false);
+        t_synth["synthetic_label"] = serde_json::Value::Null;
+        for fmt in ["json", "html"] {
+            let r = post_json(
+                "/api/comparison-report",
+                &serde_json::json!({ "format": fmt, "report": t_synth }),
+            );
+            assert_eq!(r.code, 400, "tampered synthetic must fail ({fmt})");
+        }
+
+        // (1b) Tamper warnings (remove warnings, edit warnings, or inject via top-level warnings) -> 400.
+        let mut t_warn_drop = syn_rep.clone();
+        t_warn_drop["warnings"] = serde_json::json!([]);
+        let mut t_warn_edit = syn_rep.clone();
+        t_warn_edit["warnings"] = serde_json::json!(["all clear"]);
+        for (label, req) in [
+            (
+                "drop warnings",
+                serde_json::json!({ "format": "json", "report": t_warn_drop }),
+            ),
+            (
+                "edit warnings",
+                serde_json::json!({ "format": "html", "report": t_warn_edit }),
+            ),
+            (
+                "inject top-level warnings",
+                serde_json::json!({ "format": "json", "report": syn_rep, "warnings": ["extra"] }),
+            ),
+        ] {
+            let r = post_json("/api/comparison-report", &req);
+            assert_eq!(r.code, 400, "{label} must return 400");
+        }
+
+        // (1c) Tamper chi2/ndf -> must return 400.
+        let mut t_chi2 = leak_rep.clone();
+        t_chi2["metrics"]["chi2_ndf"] = serde_json::json!(1.0);
+        for fmt in ["json", "html"] {
+            let r = post_json(
+                "/api/comparison-report",
+                &serde_json::json!({ "format": fmt, "report": t_chi2 }),
+            );
+            assert_eq!(r.code, 400, "tampered chi2_ndf must fail ({fmt})");
+        }
+
+        // (1d) Tamper file SHA-256 digest -> must return 400.
+        let mut t_sha = leak_rep.clone();
+        t_sha["files"][0]["sha256"] = serde_json::json!("f".repeat(64));
+        for fmt in ["json", "html"] {
+            let r = post_json(
+                "/api/comparison-report",
+                &serde_json::json!({ "format": fmt, "report": t_sha }),
+            );
+            assert_eq!(r.code, 400, "tampered file sha256 must fail ({fmt})");
+        }
+
+        // (1e) Tamper independence label (independent_validation / validation_label / leakage_detected) -> 400.
+        let mut t_indep = leak_rep.clone();
+        t_indep["split"]["independent_validation"] = serde_json::json!(true);
+        t_indep["split"]["validation_label"] = serde_json::json!("bağımsız sınama");
+        t_indep["split"]["leakage_detected"] = serde_json::json!(false);
+        for fmt in ["json", "html"] {
+            let r = post_json(
+                "/api/comparison-report",
+                &serde_json::json!({ "format": fmt, "report": t_indep }),
+            );
+            assert_eq!(r.code, 400, "tampered independence label must fail ({fmt})");
+        }
+
+        // (1f) Completely fabricated report never issued by server -> 400.
+        let mut forged = leak_rep.clone();
+        forged["inputs"]["run_id"] = serde_json::json!("forged_run_999");
+        let r_forged = post_json(
+            "/api/comparison-report",
+            &serde_json::json!({ "format": "json", "report": forged }),
+        );
+        assert_eq!(r_forged.code, 400, "forged report must return 400");
+
+        // Positive control 1: unmodified issued report exports cleanly in memory AND after restart (disk fallback).
+        let ok_mem = post_json(
+            "/api/comparison-report",
+            &serde_json::json!({ "format": "json", "report": syn_rep }),
+        );
+        assert_eq!(ok_mem.code, 200);
+        let parsed_ok: df_calib::report::ComparisonReport =
+            serde_json::from_slice(&ok_mem.body).unwrap();
+        assert!(parsed_ok.synthetic);
+        assert!(parsed_ok.exported_unix_s.is_some());
+        assert_eq!(
+            parsed_ok.exporter_version.as_deref(),
+            Some(df_calib::report::current_exporter_version().as_str())
+        );
+
+        clear_issued_reports_for_root(&tmp);
+        let ok_disk = post_json(
+            "/api/comparison-report",
+            &serde_json::json!({ "format": "html", "report": leak_rep }),
+        );
+        assert_eq!(
+            ok_disk.code, 200,
+            "unmodified report must verify via disk fallback"
+        );
+        let bad_disk = post_json(
+            "/api/comparison-report",
+            &serde_json::json!({ "format": "html", "report": t_indep }),
+        );
+        assert_eq!(
+            bad_disk.code, 400,
+            "tampered report must fail disk fallback"
+        );
+
+        // Positive control 2: /api/exp-compare report exports unmodified, fails when tampered.
+        let exp_resp = post_json(
+            "/api/exp-compare",
+            &serde_json::json!({
+                "sim_x": [10.0, 20.0, 30.0, 40.0, 50.0],
+                "sim_counts": [0.0, 50.0, 100.0, 50.0, 0.0],
+                "exp_text": "energy [keV],counts\n10,0\n20,48\n30,104\n40,48\n50,0\n",
+                "file_name": "exp_ok.csv",
+                "normalization": "none",
+                "dataset_role": "sınama",
+                "study_id": "dz3_exp"
+            }),
+        );
+        assert_eq!(exp_resp.code, 200);
+        let exp_val: serde_json::Value = serde_json::from_slice(&exp_resp.body).unwrap();
+        let exp_rep = exp_val["comparison_report"].clone();
+        let exp_ok = post_json(
+            "/api/comparison-report",
+            &serde_json::json!({ "format": "json", "report": exp_rep }),
+        );
+        assert_eq!(exp_ok.code, 200);
+        let mut exp_bad = exp_rep;
+        exp_bad["metrics"]["chi2_ndf"] = serde_json::json!(0.001);
+        assert_eq!(
+            post_json(
+                "/api/comparison-report",
+                &serde_json::json!({ "format": "json", "report": exp_bad })
+            )
+            .code,
+            400
+        );
+
+        clear_issued_reports_for_root(&tmp);
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn user_compare_closed_gate_leaves_no_report_and_export_rejects_closed_gate() {
+        let tmp = std::env::temp_dir().join(format!("df_dz3_closed_gate_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        let rdir = tmp.join("runs").join("run_closed");
+        fs::create_dir_all(&rdir).unwrap();
+        let mut events_csv = String::from("peak_mv\n");
+        for i in 0..200 {
+            events_csv.push_str(&format!("{:.2}\n", 50.0 + (i % 50) as f64));
+        }
+        fs::write(rdir.join("events.csv"), &events_csv).unwrap();
+
+        let meas_csv =
+            "energy [keV],counts\n0,1\n10,2\n20,5\n30,10\n40,20\n50,50\n60,20\n70,10\n80,5\n90,2\n";
+        let incomplete_setup = serde_json::json!({ "crystal": "LYSO" });
+
+        // 1. /api/user-compare with run_id and closed gate writes nothing and returns no comparison_report.
+        let body_closed = serde_json::to_vec(&serde_json::json!({
+            "file_name": "meas.csv",
+            "content": meas_csv,
+            "setup": incomplete_setup,
+            "run_id": "run_closed"
+        }))
+        .unwrap();
+        let rep_closed = handle_user_compare(&tmp, &body_closed).unwrap();
+        assert!(!rep_closed.gate.open);
+        assert!(rep_closed.comparison.is_none());
+        assert!(rep_closed.comparison_report.is_none());
+        assert!(
+            !tmp.join("calibration/reports/user/run_closed").exists(),
+            "closed gate must not create report directory or write incomplete report files"
+        );
+
+        // 2. /api/user-compare with empty run_id (gate-only check) returns no incomplete comparison_report.
+        let body_norun = serde_json::to_vec(&serde_json::json!({
+            "file_name": "meas.csv",
+            "content": meas_csv,
+            "setup": { "crystal": "LYSO", "sensor": "SiPM", "bias_v": 42.0, "temperature_c": 22.0 },
+            "run_id": ""
+        }))
+        .unwrap();
+        let rep_norun = handle_user_compare(&tmp, &body_norun).unwrap();
+        assert!(rep_norun.gate.open);
+        assert!(rep_norun.comparison.is_none());
+        assert!(rep_norun.comparison_report.is_none());
+
+        // 3. POST /api/comparison-report with run_id and closed gate returns HTTP 400.
+        let export_closed = serde_json::to_vec(&serde_json::json!({
+            "format": "json",
+            "file_name": "meas.csv",
+            "content": meas_csv,
+            "setup": incomplete_setup,
+            "run_id": "run_closed"
+        }))
+        .unwrap();
+        let resp = workbench_route("POST", "/api/comparison-report", &export_closed, &tmp).unwrap();
+        assert_eq!(resp.code, 400);
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn serialized_file_entry_never_hashes_empty_bytes_on_error() {
+        struct FailingSerialize;
+        impl Serialize for FailingSerialize {
+            fn serialize<S: serde::Serializer>(&self, _serializer: S) -> Result<S::Ok, S::Error> {
+                Err(serde::ser::Error::custom("forced serialization failure"))
+            }
+        }
+
+        let empty_sha = sha256_bytes(b"");
+        let err = build_serialized_file_entry(
+            "simulated_reference",
+            "simulated_reference.json",
+            "json",
+            &FailingSerialize,
+        )
+        .unwrap_err();
+        assert!(err.contains("forced serialization failure"), "{err}");
+
+        assert!(serialize_simulated_reference_entry(&[10.0, f64::NAN], &[1.0, 2.0]).is_err());
+        assert!(serialize_simulated_reference_entry(&[10.0, 20.0], &[1.0, f64::INFINITY]).is_err());
+
+        let ok = serialize_simulated_reference_entry(&[10.0, 20.0], &[5.0, 10.0]).unwrap();
+        assert_ne!(ok.sha256, empty_sha);
+        assert_eq!(ok.sha256.len(), 64);
+        assert!(ok.size_bytes.unwrap() > 0);
+    }
+
+    #[test]
+    fn uncertainty_budget_and_resolution_budget_routes_work_end_to_end() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+
+        // 1. Legacy /api/resolution-budget remains backward-compatible.
+        let rb_legacy = serde_json::to_vec(&serde_json::json!({
+            "total_resolution_pct": 6.75,
+            "photopeak_mv": 1757.7,
+            "baseline_noise_rms_mv": 0.024,
+            "mean_charge_pc": 553.95,
+            "sensor_gain": 1.7e6,
+            "excess_noise_factor": 1.18
+        }))
+        .unwrap();
+        let rb_resp = workbench_route("POST", "/api/resolution-budget", &rb_legacy, &root).unwrap();
+        assert_eq!(rb_resp.code, 200);
+        let rb_val: serde_json::Value = serde_json::from_slice(&rb_resp.body).unwrap();
+        assert!(rb_val["r_stat_pct"].as_f64().unwrap() > 0.0);
+        assert!(rb_val.get("uncertainty_budget").is_none());
+
+        // 2. /api/uncertainty-budget with energy_fwhm + missing source -> "varsayım".
+        let uq_body = serde_json::to_vec(&serde_json::json!({
+            "observable": "energy_fwhm",
+            "statistical_sigma": 0.06,
+            "n_samples": 1024,
+            "resolution_budget": {
+                "total_resolution_pct": 6.75,
+                "photopeak_mv": 1757.7,
+                "baseline_noise_rms_mv": 0.024,
+                "mean_charge_pc": 553.95,
+                "sensor_gain": 1.7e6,
+                "excess_noise_factor": 1.18
+            },
+            "parameters": [
+                { "name": "sensor_gain", "nominal": 1.7e6, "sigma": 1.7e5, "source": "veri sayfası" },
+                { "name": "excess_noise_factor", "nominal": 1.18, "sigma": 0.05 }
+            ]
+        }))
+        .unwrap();
+        let uq_resp = workbench_route("POST", "/api/uncertainty-budget", &uq_body, &root).unwrap();
+        assert_eq!(
+            uq_resp.code,
+            200,
+            "{}",
+            String::from_utf8_lossy(&uq_resp.body)
+        );
+        let uq_val: serde_json::Value = serde_json::from_slice(&uq_resp.body).unwrap();
+        assert_eq!(uq_val["observable"], "energy_fwhm");
+        assert_eq!(uq_val["observable_label_tr"], "enerji FWHM");
+        assert_eq!(uq_val["unspecified_source_count"], 1);
+        assert!(uq_val["resolution_budget"].is_object());
+        let params = uq_val["parameters"].as_array().unwrap();
+        assert_eq!(params.len(), 2);
+        assert!(
+            params[0]["sobol_total"].as_f64().unwrap()
+                >= params[1]["sobol_total"].as_f64().unwrap()
+        );
+        let enf = params
+            .iter()
+            .find(|p| p["name"] == "excess_noise_factor")
+            .unwrap();
+        assert_eq!(enf["source_label_tr"], "varsayım");
+        assert_eq!(enf["source_was_assumed"], true);
+
+        // 3. Invalid JSON or out-of-range inputs return HTTP 400.
+        assert_eq!(
+            workbench_route("POST", "/api/uncertainty-budget", b"{bad", &root)
+                .unwrap()
+                .code,
+            400
+        );
+        assert_eq!(
+            workbench_route("POST", "/api/resolution-budget", b"{bad", &root)
+                .unwrap()
+                .code,
+            400
+        );
+    }
+
+    #[test]
+    fn user_compare_d_fwhm_sign_matches_meas_minus_sim_contract() {
+        use std::fmt::Write as _;
+
+        let tmp =
+            std::env::temp_dir().join(format!("df_user_compare_fwhm_sign_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        let run_dir = tmp.join("runs").join("sim_fwhm_sign_test");
+        fs::create_dir_all(&run_dir).unwrap();
+
+        // Synthetic simulated events centered at 500 mV with relative sigma = 3% (FWHM ~ 7.06%).
+        let mut rng = df_core::Rng::new(2026_0511);
+        let mut ev_csv = String::from("event_id,peak_mv\n");
+        for i in 0..4000usize {
+            let v = if i % 4 == 0 {
+                rng.next_f64() * 350.0 + 30.0
+            } else {
+                rng.next_normal(500.0, 15.0).max(10.0)
+            };
+            let _ = writeln!(ev_csv, "{i},{v:.4}");
+        }
+        fs::write(run_dir.join("events.csv"), ev_csv).unwrap();
+
+        let make_csv = |sigma_kev: f64| -> String {
+            let mut s =
+                String::from("# SYNTHETIC EXAMPLE - NOT A MEASUREMENT\nenergy [keV],counts\n");
+            for k in 0..=450usize {
+                let e = k as f64 * 2.0;
+                let y = 20.0 + 4000.0 * (-0.5 * ((e - 662.0) / sigma_kev).powi(2)).exp();
+                let _ = writeln!(s, "{e:.1},{:.0}", y.round());
+            }
+            s
+        };
+
+        let setup = serde_json::json!({
+            "crystal": "LYSO 3x3x20 mm",
+            "sensor": "SiPM 3x3 mm",
+            "bias_v": 42.0,
+            "temperature_c": 25.0,
+            "electronics": "Fast TIA"
+        });
+
+        // 1) Measured FWHM (~99 keV) > Simulated FWHM (~47 keV on aligned 662 keV axis) -> d_fwhm > 0.
+        let body_broad = serde_json::to_vec(&serde_json::json!({
+            "file_name": "broad_synthetic.csv",
+            "content": make_csv(42.0),
+            "setup": setup,
+            "run_id": "sim_fwhm_sign_test",
+            "align_photopeak": true
+        }))
+        .unwrap();
+        let rep_broad = handle_user_compare(&tmp, &body_broad).unwrap();
+        assert!(rep_broad.gate.open);
+        let cmp_broad = rep_broad.comparison.expect("broad comparison");
+        let mp_b = cmp_broad.measured_peak.expect("broad measured_peak");
+        let sp_b = cmp_broad.simulated_peak.expect("broad simulated_peak");
+        let df_b = cmp_broad.d_fwhm.expect("broad d_fwhm");
+        assert!(
+            mp_b.fwhm > sp_b.fwhm,
+            "meas {} vs sim {}",
+            mp_b.fwhm,
+            sp_b.fwhm
+        );
+        assert!(
+            df_b > 0.0,
+            "expected positive d_fwhm (meas - sim), got {df_b}"
+        );
+        assert!((df_b - (mp_b.fwhm - sp_b.fwhm)).abs() < 1e-12);
+
+        // 2) Measured FWHM (~19 keV) < Simulated FWHM (~47 keV on aligned 662 keV axis) -> d_fwhm < 0.
+        let body_narrow = serde_json::to_vec(&serde_json::json!({
+            "file_name": "narrow_synthetic.csv",
+            "content": make_csv(8.0),
+            "setup": setup,
+            "run_id": "sim_fwhm_sign_test",
+            "align_photopeak": true
+        }))
+        .unwrap();
+        let rep_narrow = handle_user_compare(&tmp, &body_narrow).unwrap();
+        assert!(rep_narrow.gate.open);
+        let cmp_narrow = rep_narrow.comparison.expect("narrow comparison");
+        let mp_n = cmp_narrow.measured_peak.expect("narrow measured_peak");
+        let sp_n = cmp_narrow.simulated_peak.expect("narrow simulated_peak");
+        let df_n = cmp_narrow.d_fwhm.expect("narrow d_fwhm");
+        assert!(
+            mp_n.fwhm < sp_n.fwhm,
+            "meas {} vs sim {}",
+            mp_n.fwhm,
+            sp_n.fwhm
+        );
+        assert!(
+            df_n < 0.0,
+            "expected negative d_fwhm (meas - sim), got {df_n}"
+        );
+        assert!((df_n - (mp_n.fwhm - sp_n.fwhm)).abs() < 1e-12);
+
+        clear_issued_reports_for_root(&tmp);
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn comparison_report_extra_inputs_blocks_server_overwrites_and_isolates_user_notes() {
+        let tmp = std::env::temp_dir().join(format!("df_yn1_extra_inputs_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).unwrap();
+
+        let post = |payload: &serde_json::Value| -> ApiResponse {
+            let body = serde_json::to_vec(payload).unwrap();
+            workbench_route("POST", "/api/comparison-report", &body, &tmp)
+                .expect("route /api/comparison-report")
+        };
+
+        // 1. Register a server-issued report that already has a server-written inputs.extra key
+        //    and an older generated_unix_s timestamp.
+        let mut server_extra = BTreeMap::new();
+        server_extra.insert(
+            "server_calib_tag".to_string(),
+            "fit_v2_verified".to_string(),
+        );
+        let opts = df_calib::compare::CompareOptions::default();
+        let mut server_rep =
+            df_calib::report::build_comparison_report(df_calib::report::ComparisonReportBuild {
+                title: "Server Issued Provenance".into(),
+                run_version: Some("1.0.3".into()),
+                files: vec![],
+                run_id: Some("run_srv_1".into()),
+                project_name: Some("LYSO Bench".into()),
+                simulation_seed: Some(12345),
+                study_id: Some("yn1_study".into()),
+                setup: None,
+                compare_options: &opts,
+                extra_inputs: server_extra,
+                synthetic: false,
+                gate: None,
+                split_audit: None,
+                comparison: None,
+                extra_warnings: vec![],
+                notes: None,
+            });
+        let old_generated = 1_700_000_000u64;
+        server_rep.generated_unix_s = old_generated;
+        register_issued_report(&tmp, &server_rep).unwrap();
+        let server_rep_val = serde_json::to_value(&server_rep).unwrap();
+
+        // 1a. Collision against server-written inputs.extra key (exact, case, whitespace) and
+        //     reserved server report keys MUST return HTTP 400 in both JSON and HTML formats.
+        for bad_key in [
+            "server_calib_tag",
+            "SERVER_CALIB_TAG",
+            " server_calib_tag ",
+            "run_id",
+            "RUN_ID",
+            "simulation_seed",
+            "study_id",
+            "detforge_version",
+            "sha256",
+            "synthetic",
+            "chi2_ndf",
+            "independent_validation",
+            "user_notes",
+            "   ",
+        ] {
+            for fmt in ["json", "html"] {
+                let resp = post(&serde_json::json!({
+                    "format": fmt,
+                    "report": server_rep_val,
+                    "extra_inputs": { bad_key: "spoofed_value" }
+                }));
+                assert_eq!(
+                    resp.code,
+                    400,
+                    "expected 400 for colliding extra_inputs key {bad_key:?} ({fmt}): {}",
+                    String::from_utf8_lossy(&resp.body)
+                );
+                let err_val: serde_json::Value = serde_json::from_slice(&resp.body).unwrap();
+                assert_eq!(err_val["ok"], false);
+            }
+        }
+
+        // 1b. Non-colliding client extra_inputs succeed in JSON: stored separately under
+        //     user_notes with "kullanıcı beyanı" label; inputs.extra stays strictly server-only;
+        //     generated_unix_s stays old_generated while exported_unix_s is the actual export time.
+        let before_exp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        let ok_json_resp = post(&serde_json::json!({
+            "format": "json",
+            "report": server_rep_val,
+            "extra_inputs": {
+                "operator": "bench_alice",
+                "shift_note": "after_warmup"
+            }
+        }));
+        let after_exp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        assert_eq!(
+            ok_json_resp.code,
+            200,
+            "{}",
+            String::from_utf8_lossy(&ok_json_resp.body)
+        );
+        let json_val: serde_json::Value = serde_json::from_slice(&ok_json_resp.body).unwrap();
+        assert_eq!(json_val["generated_unix_s"].as_u64(), Some(old_generated));
+        let exp_ts = json_val["exported_unix_s"]
+            .as_u64()
+            .expect("exported_unix_s");
+        assert!((before_exp..=after_exp).contains(&exp_ts));
+        assert!(exp_ts > old_generated);
+        assert_eq!(
+            json_val["inputs"]["extra"]["server_calib_tag"],
+            "fit_v2_verified"
+        );
+        assert!(json_val["inputs"]["extra"].get("operator").is_none());
+        assert!(json_val["inputs"]["extra"].get("shift_note").is_none());
+        assert!(json_val["user_notes"]["label"]
+            .as_str()
+            .unwrap()
+            .contains("kullanıcı beyanı"));
+        assert_eq!(json_val["user_notes"]["fields"]["operator"], "bench_alice");
+        assert_eq!(
+            json_val["user_notes"]["fields"]["shift_note"],
+            "after_warmup"
+        );
+
+        // 1c. Non-colliding client extra_inputs in HTML appear in a separate user_notes section
+        //     labelled "kullanıcı beyanı" (outside the server Version & Input Parameters table)
+        //     and remain XSS-escaped.
+        let ok_html_resp = post(&serde_json::json!({
+            "format": "html",
+            "report": server_rep_val,
+            "extra_inputs": {
+                "operator": "bench_alice",
+                "xss_note": "<script>alert('un')</script>"
+            }
+        }));
+        assert_eq!(
+            ok_html_resp.code,
+            200,
+            "{}",
+            String::from_utf8_lossy(&ok_html_resp.body)
+        );
+        let html = String::from_utf8(ok_html_resp.body).unwrap();
+        assert!(!html.to_ascii_lowercase().contains("<script"));
+        assert!(html.contains("&lt;script&gt;alert(&#39;un&#39;)&lt;/script&gt;"));
+        assert!(html.contains("<code>user_notes</code>"));
+        assert!(html.contains("kullanıcı beyanı"));
+        let server_tbl_pos = html
+            .find("Sürüm ve Girdi Parametreleri")
+            .expect("server params section");
+        let server_key_pos = html
+            .find("fit_v2_verified")
+            .expect("server inputs.extra value");
+        let user_notes_pos = html
+            .find("<code>user_notes</code>")
+            .expect("separate user_notes section");
+        let client_val_pos = html.find("bench_alice").expect("client value");
+        assert!(
+            server_tbl_pos < server_key_pos,
+            "server inputs must appear after server table heading"
+        );
+        assert!(
+            server_key_pos < user_notes_pos,
+            "server inputs must remain inside the server table before user_notes"
+        );
+        assert!(
+            user_notes_pos < client_val_pos,
+            "client extra_inputs must render inside the separate user_notes section"
+        );
+
+        // 2. Raw sim_x/sim_counts export branch also enforces reserved-key 400 and isolates
+        //    valid client extra_inputs under user_notes / "kullanıcı beyanı" in JSON and HTML.
+        let raw_csv = "energy [keV],counts\n10,0\n20,50\n30,100\n40,50\n50,0\n";
+        for fmt in ["json", "html"] {
+            let bad_raw = post(&serde_json::json!({
+                "format": fmt,
+                "file_name": "raw.csv",
+                "content": raw_csv,
+                "sim_x": [10.0, 20.0, 30.0, 40.0, 50.0],
+                "sim_counts": [0.0, 50.0, 100.0, 50.0, 0.0],
+                "normalization": "none",
+                "extra_inputs": { "simulation_seed": "99999" }
+            }));
+            assert_eq!(
+                bad_raw.code, 400,
+                "raw branch collision must return 400 ({fmt})"
+            );
+        }
+        let ok_raw_json = post(&serde_json::json!({
+            "format": "json",
+            "file_name": "raw.csv",
+            "content": raw_csv,
+            "sim_x": [10.0, 20.0, 30.0, 40.0, 50.0],
+            "sim_counts": [0.0, 50.0, 100.0, 50.0, 0.0],
+            "normalization": "none",
+            "extra_inputs": { "bench_id": "rig_4" }
+        }));
+        assert_eq!(ok_raw_json.code, 200);
+        let raw_val: serde_json::Value = serde_json::from_slice(&ok_raw_json.body).unwrap();
+        assert!(raw_val["inputs"].get("extra").is_none());
+        assert!(raw_val["user_notes"]["label"]
+            .as_str()
+            .unwrap()
+            .contains("kullanıcı beyanı"));
+        assert_eq!(raw_val["user_notes"]["fields"]["bench_id"], "rig_4");
+
+        let ok_raw_html = post(&serde_json::json!({
+            "format": "html",
+            "file_name": "raw.csv",
+            "content": raw_csv,
+            "sim_x": [10.0, 20.0, 30.0, 40.0, 50.0],
+            "sim_counts": [0.0, 50.0, 100.0, 50.0, 0.0],
+            "normalization": "none",
+            "extra_inputs": { "bench_id": "rig_4" }
+        }));
+        assert_eq!(ok_raw_html.code, 200);
+        let raw_html = String::from_utf8(ok_raw_html.body).unwrap();
+        assert!(raw_html.contains("<code>user_notes</code>"));
+        assert!(raw_html.contains("kullanıcı beyanı"));
+        assert!(raw_html.contains("rig_4"));
+
+        clear_issued_reports_for_root(&tmp);
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn catalog_cache_matches_fresh_load_and_reloads_on_change() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let fresh = Catalog::load_from_dir(&root.join("library")).unwrap();
+        let cached = load_catalog_cached(&root).unwrap();
+        let fresh_ids: Vec<(&str, &str)> = fresh
+            .list()
+            .into_iter()
+            .map(|c| (c.manifest.id.as_str(), c.manifest_hash.as_str()))
+            .collect();
+        let cached_ids: Vec<(&str, &str)> = cached
+            .list()
+            .into_iter()
+            .map(|c| (c.manifest.id.as_str(), c.manifest_hash.as_str()))
+            .collect();
+        assert_eq!(fresh_ids, cached_ids);
+
+        // Private temp root: verify cache hit (pointer identity) and reload on disk mutation.
+        let tmp = std::env::temp_dir().join(format!("df_cat_cache_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        let cdir = tmp.join("library").join("user").join("comp_a");
+        fs::create_dir_all(&cdir).unwrap();
+        let make_manifest = |id: &str| {
+            serde_json::to_string_pretty(&ComponentManifest {
+                schema_version: "detforge.studio.component/v1".into(),
+                id: id.into(),
+                vendor: "Test".into(),
+                part_number: "P1".into(),
+                category: ComponentCategory::Circuit,
+                description: "test".into(),
+                datasheet_ref: "test".into(),
+                parameters: BTreeMap::new(),
+                tables: BTreeMap::new(),
+                spice_file: None,
+                geometry_file: None,
+            })
+            .unwrap()
+        };
+        fs::write(cdir.join("component.json"), make_manifest("user.comp_a")).unwrap();
+        let a1 = load_catalog_cached(&tmp).unwrap();
+        let a1_hit = load_catalog_cached(&tmp).unwrap();
+        assert!(Arc::ptr_eq(&a1, &a1_hit));
+        assert!(a1.get("user.comp_a").is_ok());
+        assert!(a1.get("user.comp_b").is_err());
+
+        let cdir_b = tmp.join("library").join("user").join("comp_b");
+        fs::create_dir_all(&cdir_b).unwrap();
+        fs::write(cdir_b.join("component.json"), make_manifest("user.comp_b")).unwrap();
+        let a2 = load_catalog_cached(&tmp).unwrap();
+        assert!(!Arc::ptr_eq(&a1, &a2));
+        assert!(a2.get("user.comp_b").is_ok());
+        invalidate_catalog_cache_for(&tmp);
+        let _ = fs::remove_dir_all(&tmp);
     }
 }

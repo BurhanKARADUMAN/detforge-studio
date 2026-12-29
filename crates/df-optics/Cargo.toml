@@ -6,11 +6,12 @@ authors.workspace = true
 license.workspace = true
 repository.workspace = true
 description = "LOD-1.5 Optic Ray-Tracing Engine - Fast 3D optical photon tracking without Geant4"
-documentation = "https://github.com/burhan-karaduman/detforge"
+documentation = "https://github.com/BurhanKARADUMAN/detforge-studio"
 readme = "README.md"
 
 [dependencies]
 df-core = { path = "../df-core" }
+flate2 = "1"
 rayon = "1"
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
@@ -21,3 +22,16 @@ assert_approx_eq = "1.1"
 [[example]]
 name = "lyso_photon_propagation"
 path = "examples/lyso_photon_propagation.rs"
+
+# example tests are not run by `cargo test` unless asked for
+[[example]]
+name = "tm15_lce"
+test = true
+
+[[example]]
+name = "tm17_lce"
+test = true
+
+[[example]]
+name = "ks9_lce"
+test = true

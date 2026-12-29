@@ -1,7 +1,8 @@
 //! Example gallery: `examples/gallery.json` lists one-click examples.
 //!
 //! `kind: "dfproj"` entries run a project file from `examples/` through the study job API;
-//! `kind: "coinc"` entries post `args` to `POST /api/coinc`; `status: "blocked"` entries are
+//! `kind: "coinc"` entries post `args` to `POST /api/coinc`; `kind: "pcb-sim"` entries open a
+//! built-in board with the inputs of the board simulation and run the solvers in `args.run`; `status: "blocked"` entries are
 //! listed but cannot run (they name the missing components in `requires`).
 use serde_json::Value;
 use std::path::Path;
@@ -31,7 +32,7 @@ pub fn gallery_json(root: &Path) -> Result<Value, String> {
         .get("entries")
         .and_then(Value::as_array)
         .ok_or("gallery.json: 'entries' must be an array")?;
-    let catalog = df_catalog::Catalog::load_from_dir(&root.join("library"))?;
+    let catalog = crate::load_catalog_cached(root)?;
     let mut seen = std::collections::BTreeSet::new();
     for e in entries {
         let id = text(e, "id").ok_or("gallery.json: entry without id")?;
@@ -59,6 +60,20 @@ pub fn gallery_json(root: &Path) -> Result<Value, String> {
                 Some("coinc") => {
                     if e.get("args").and_then(|a| a.get("mode")).is_none() {
                         return Err(format!("gallery.json: '{id}' needs args.mode"));
+                    }
+                }
+                Some("pcb-sim") => {
+                    let a = e.get("args");
+                    let ok = a.and_then(|a| text(a, "board")).is_some()
+                        && a.and_then(|a| a.get("simulation"))
+                            .is_some_and(Value::is_object)
+                        && a.and_then(|a| a.get("run"))
+                            .and_then(Value::as_array)
+                            .is_some_and(|r| !r.is_empty());
+                    if !ok {
+                        return Err(format!(
+                            "gallery.json: '{id}' needs args.board, args.simulation and args.run"
+                        ));
                     }
                 }
                 _ => return Err(format!("gallery.json: '{id}' has unknown kind")),

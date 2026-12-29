@@ -1119,15 +1119,13 @@ mod tests {
         let cat = Catalog::load_from_dir(&root.join("library")).unwrap();
         let raw = std::fs::read_to_string(root.join("examples/lyso_sipm_tia.dfproj.json")).unwrap();
         let proj: df_schema::ProjectFile = serde_json::from_str(&raw).unwrap();
-        let cache = std::env::temp_dir().join("df_test_lyso_example_diag_clean");
-        let _ = std::fs::remove_dir_all(&cache);
-        let orch = crate::Orchestrator::new(cache.clone(), crate::HardwareSummary::default());
+        let cache = crate::test_dir::TestDir::new("df_test_lyso_example_diag_clean");
+        let orch = crate::Orchestrator::new(cache.to_path_buf(), crate::HardwareSummary::default());
         let opts = crate::RunOptions {
             lod_override: Some(df_schema::FidelityLevel::Lod0),
             spice_preference: Some("behavioral".to_string()),
         };
         let rep = orch.run(&proj, &cat, &opts).unwrap();
-        let _ = std::fs::remove_dir_all(&cache);
         let diag = rep.diagnostics.expect("diagnostics present");
         assert_eq!(
             diag.overall_status,

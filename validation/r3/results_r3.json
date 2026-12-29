@@ -1,0 +1,502 @@
+{
+  "round": 3,
+  "pre_registration": "validation/PRE_REGISTERED_CRITERIA_R3.md",
+  "run_utc": "2026-12-24T11:07:43Z",
+  "note": "single run; thresholds and windows unchanged after the result",
+  "results": [
+    {
+      "id": "CV1-A",
+      "dataset": "10.5281/zenodo.22799602",
+      "criteria": [
+        "A1_relative_efficiency_tol_0.15",
+        "A2_absolute_efficiency_tol_0.25"
+      ],
+      "data_sha256_ok": true,
+      "A1": {
+        "reason": "reference peak 238.6 excluded",
+        "status": "NOT_EVALUATED"
+      },
+      "A2": {
+        "status": "FAIL",
+        "tolerance": 0.25,
+        "worst_abs_dev": 0.9747433884443653
+      },
+      "centre_diagnostics": {
+        "active_volume_fraction": 0.8805475922944153,
+        "events_per_outcome": 50000000,
+        "seed": 20261224
+      },
+      "detector": "GD00B (B00000B)",
+      "measured_after_qc": [
+        {
+          "bg_subtracted": 1542778.6981132075,
+          "excluded": "background subtraction > 30 % of net",
+          "net": 1409700.3018867923,
+          "peak": "238.6",
+          "rel_unc": 0.0016306405260152642,
+          "sigma": 2298.7144417925556
+        },
+        {
+          "bg_subtracted": 242618.99056603762,
+          "excluded": null,
+          "net": 863400.0094339624,
+          "peak": "583.2",
+          "rel_unc": 0.0014353357227779246,
+          "sigma": 1239.2688765873634
+        },
+        {
+          "bg_subtracted": 85293.16683217479,
+          "excluded": "background subtraction > 30 % of net",
+          "net": 92332.8331678252,
+          "peak": "860.6",
+          "rel_unc": 0.005992245640918585,
+          "sigma": 553.2810170635635
+        },
+        {
+          "bg_subtracted": 11796.962264150898,
+          "excluded": null,
+          "net": 279450.0377358491,
+          "peak": "2614.5",
+          "rel_unc": 0.001987495905520302,
+          "sigma": 555.4058057974939
+        }
+      ],
+      "model": "df_engine_lod0::hpge_cascade (event-wise cascade summing)",
+      "model_variants": [
+        {
+          "net_per_decay": [
+            {
+              "net": 0.017906768097973605,
+              "peak": "238.6",
+              "sigma": 1.3088593155772052e-05
+            },
+            {
+              "net": 0.004422122264271501,
+              "peak": "583.2",
+              "sigma": 4.032204404969386e-06
+            },
+            {
+              "net": 0.0004734280168159999,
+              "peak": "860.6",
+              "sigma": 1.1966591724942264e-06
+            },
+            {
+              "net": 0.0013935005554572,
+              "peak": "2614.5",
+              "sigma": 2.0064083943555668e-06
+            }
+          ],
+          "variant": "centre"
+        },
+        {
+          "net_per_decay": [
+            {
+              "net": 0.018468212626643398,
+              "peak": "238.6",
+              "sigma": 1.3289886638992863e-05
+            },
+            {
+              "net": 0.0045324706555474985,
+              "peak": "583.2",
+              "sigma": 4.082066426529144e-06
+            },
+            {
+              "net": 0.00048432765220806316,
+              "peak": "860.6",
+              "sigma": 1.2114580580861135e-06
+            },
+            {
+              "net": 0.0014207747777718002,
+              "peak": "2614.5",
+              "sigma": 2.027702779443108e-06
+            }
+          ],
+          "variant": "plate 1 mm"
+        },
+        {
+          "net_per_decay": [
+            {
+              "net": 0.016322084627200396,
+              "peak": "238.6",
+              "sigma": 1.2506084982982689e-05
+            },
+            {
+              "net": 0.0041077459202724,
+              "peak": "583.2",
+              "sigma": 3.887165208800916e-06
+            },
+            {
+              "net": 0.00044037995953637887,
+              "peak": "860.6",
+              "sigma": 1.1601586026169744e-06
+            },
+            {
+              "net": 0.0013190628612773998,
+              "peak": "2614.5",
+              "sigma": 1.9483677849073615e-06
+            }
+          ],
+          "variant": "plate 3 mm"
+        },
+        {
+          "net_per_decay": [
+            {
+              "net": 0.0189792001683428,
+              "peak": "238.6",
+              "sigma": 1.3471532298196583e-05
+            },
+            {
+              "net": 0.004672235187040399,
+              "peak": "583.2",
+              "sigma": 4.1473821072444095e-06
+            },
+            {
+              "net": 0.0005001975267428632,
+              "peak": "860.6",
+              "sigma": 1.2338814598760836e-06
+            },
+            {
+              "net": 0.0014733852736278003,
+              "peak": "2614.5",
+              "sigma": 2.06452714416521e-06
+            }
+          ],
+          "variant": "gap 3 mm"
+        },
+        {
+          "net_per_decay": [
+            {
+              "net": 0.0155766070698388,
+              "peak": "238.6",
+              "sigma": 1.2212145892837539e-05
+            },
+            {
+              "net": 0.0038758598840513995,
+              "peak": "583.2",
+              "sigma": 3.769366447588265e-06
+            },
+            {
+              "net": 0.0004109330403267158,
+              "peak": "860.6",
+              "sigma": 1.1137519135992455e-06
+            },
+            {
+              "net": 0.0012206542541562003,
+              "peak": "2614.5",
+              "sigma": 1.8726638622779505e-06
+            }
+          ],
+          "variant": "gap 10 mm"
+        },
+        {
+          "net_per_decay": [
+            {
+              "net": 0.0183912982575394,
+              "peak": "238.6",
+              "sigma": 1.3218214624114028e-05
+            },
+            {
+              "net": 0.0045431168021084,
+              "peak": "583.2",
+              "sigma": 4.07763551346678e-06
+            },
+            {
+              "net": 0.00048689123717658944,
+              "peak": "860.6",
+              "sigma": 1.2065960815387526e-06
+            },
+            {
+              "net": 0.0014332111071132002,
+              "peak": "2614.5",
+              "sigma": 2.0347430984273756e-06
+            }
+          ],
+          "variant": "fccd 0.89 mm"
+        },
+        {
+          "net_per_decay": [
+            {
+              "net": 0.017429688731636393,
+              "peak": "238.6",
+              "sigma": 1.2960208566179717e-05
+            },
+            {
+              "net": 0.004303659509736199,
+              "peak": "583.2",
+              "sigma": 3.986626319997619e-06
+            },
+            {
+              "net": 0.0004602790708251159,
+              "peak": "860.6",
+              "sigma": 1.1878164212507697e-06
+            },
+            {
+              "net": 0.0013542319252758,
+              "peak": "2614.5",
+              "sigma": 1.978493181564595e-06
+            }
+          ],
+          "variant": "fccd 1.19 mm"
+        },
+        {
+          "net_per_decay": [
+            {
+              "net": 0.017909899626529602,
+              "peak": "238.6",
+              "sigma": 1.3086409035410516e-05
+            },
+            {
+              "net": 0.0044097615737240005,
+              "peak": "583.2",
+              "sigma": 4.021342038679363e-06
+            },
+            {
+              "net": 0.00047211060891284206,
+              "peak": "860.6",
+              "sigma": 1.1933545054600817e-06
+            },
+            {
+              "net": 0.0013896232584191999,
+              "peak": "2614.5",
+              "sigma": 2.0008257332694353e-06
+            }
+          ],
+          "variant": "tl branch 0.3584"
+        },
+        {
+          "net_per_decay": [
+            {
+              "net": 0.0179036365694176,
+              "peak": "238.6",
+              "sigma": 1.3090782995797368e-05
+            },
+            {
+              "net": 0.004434482954819,
+              "peak": "583.2",
+              "sigma": 4.043067731466656e-06
+            },
+            {
+              "net": 0.00047474542471915795,
+              "peak": "860.6",
+              "sigma": 1.1999639082958782e-06
+            },
+            {
+              "net": 0.0013973778524951999,
+              "peak": "2614.5",
+              "sigma": 2.011991055441698e-06
+            }
+          ],
+          "variant": "tl branch 0.3604"
+        }
+      ],
+      "peaks_centre": [
+        {
+          "A1_dev": 0.0,
+          "A2_dev": 3.8975895788728776,
+          "evaluated": false,
+          "net_meas": 1409700.3018867923,
+          "net_model_per_decay": 0.017906768097973605,
+          "peak": "238.6"
+        },
+        {
+          "A1_dev": -0.5967927984486545,
+          "A2_dev": 0.9747433884443653,
+          "evaluated": true,
+          "net_meas": 863400.0094339624,
+          "net_model_per_decay": 0.004422122264271501,
+          "peak": "583.2"
+        },
+        {
+          "A1_dev": -0.5963477506255512,
+          "A2_dev": 0.9769230500248967,
+          "evaluated": false,
+          "net_meas": 92332.8331678252,
+          "net_model_per_decay": 0.0004734280168159999,
+          "peak": "860.6"
+        },
+        {
+          "A1_dev": -0.6074341137125554,
+          "A2_dev": 0.9226265937023836,
+          "evaluated": true,
+          "net_meas": 279450.0377358491,
+          "net_model_per_decay": 0.0013935005554572,
+          "peak": "2614.5"
+        }
+      ],
+      "reasons": [],
+      "scan_verdicts": [
+        {
+          "A1": {
+            "reason": "reference peak 238.6 excluded",
+            "status": "NOT_EVALUATED"
+          },
+          "A2": {
+            "status": "FAIL",
+            "tolerance": 0.25,
+            "worst_abs_dev": 0.9747433884443653
+          },
+          "variant": "centre"
+        },
+        {
+          "A1": {
+            "reason": "reference peak 238.6 excluded",
+            "status": "NOT_EVALUATED"
+          },
+          "A2": {
+            "status": "FAIL",
+            "tolerance": 0.25,
+            "worst_abs_dev": 1.024020577783599
+          },
+          "variant": "plate 1 mm"
+        },
+        {
+          "A1": {
+            "reason": "reference peak 238.6 excluded",
+            "status": "NOT_EVALUATED"
+          },
+          "A2": {
+            "status": "FAIL",
+            "tolerance": 0.25,
+            "worst_abs_dev": 0.8343554548471002
+          },
+          "variant": "plate 3 mm"
+        },
+        {
+          "A1": {
+            "reason": "reference peak 238.6 excluded",
+            "status": "NOT_EVALUATED"
+          },
+          "A2": {
+            "status": "FAIL",
+            "tolerance": 0.25,
+            "worst_abs_dev": 1.0864338418252926
+          },
+          "variant": "gap 3 mm"
+        },
+        {
+          "A1": {
+            "reason": "reference peak 238.6 excluded",
+            "status": "NOT_EVALUATED"
+          },
+          "A2": {
+            "status": "FAIL",
+            "tolerance": 0.25,
+            "worst_abs_dev": 0.730804401860683
+          },
+          "variant": "gap 10 mm"
+        },
+        {
+          "A1": {
+            "reason": "reference peak 238.6 excluded",
+            "status": "NOT_EVALUATED"
+          },
+          "A2": {
+            "status": "FAIL",
+            "tolerance": 0.25,
+            "worst_abs_dev": 1.0287747221236163
+          },
+          "variant": "fccd 0.89 mm"
+        },
+        {
+          "A1": {
+            "reason": "reference peak 238.6 excluded",
+            "status": "NOT_EVALUATED"
+          },
+          "A2": {
+            "status": "FAIL",
+            "tolerance": 0.25,
+            "worst_abs_dev": 0.9218426481854269
+          },
+          "variant": "fccd 1.19 mm"
+        },
+        {
+          "A1": {
+            "reason": "reference peak 238.6 excluded",
+            "status": "NOT_EVALUATED"
+          },
+          "A2": {
+            "status": "FAIL",
+            "tolerance": 0.25,
+            "worst_abs_dev": 0.9692235971594212
+          },
+          "variant": "tl branch 0.3584"
+        },
+        {
+          "A1": {
+            "reason": "reference peak 238.6 excluded",
+            "status": "NOT_EVALUATED"
+          },
+          "A2": {
+            "status": "FAIL",
+            "tolerance": 0.25,
+            "worst_abs_dev": 0.9802631797293089
+          },
+          "variant": "tl branch 0.3604"
+        }
+      ],
+      "sensitivity_before_qc": {
+        "A1": {
+          "reason": "reference peak 238.6 excluded",
+          "status": "NOT_EVALUATED"
+        },
+        "A2": {
+          "reason": ">= 3 of 4 peaks excluded",
+          "status": "NOT_EVALUATED"
+        },
+        "measured": [
+          {
+            "bg_subtracted": 1812711.1981132075,
+            "excluded": "background subtraction > 30 % of net",
+            "net": 1502755.8018867932,
+            "peak": "238.6",
+            "rel_unc": 0.0016370432120028909,
+            "sigma": 2460.0761847767358
+          },
+          {
+            "bg_subtracted": 311670.49056603765,
+            "excluded": "background subtraction > 30 % of net",
+            "net": 928816.5094339624,
+            "peak": "583.2",
+            "rel_unc": 0.001440885403602062,
+            "sigma": 1338.3181510680133
+          },
+          {
+            "bg_subtracted": 109811.21946375375,
+            "excluded": "background subtraction > 30 % of net",
+            "net": 99426.78053624624,
+            "peak": "860.6",
+            "rel_unc": 0.006158583075354502,
+            "sigma": 612.3280878475125
+          },
+          {
+            "bg_subtracted": 17411.462264150898,
+            "excluded": null,
+            "net": 305660.5377358491,
+            "peak": "2614.5",
+            "rel_unc": 0.0019319706489455562,
+            "sigma": 590.527187446576
+          }
+        ]
+      },
+      "status": "FAIL",
+      "thresholds": {
+        "A1": 0.15,
+        "A2": 0.25
+      }
+    },
+    {
+      "id": "CV1-B",
+      "status": "NOT_EVALUATED",
+      "reasons": [
+        "no open dataset satisfying the conditions found in CV.1"
+      ]
+    },
+    {
+      "id": "CV1-C",
+      "status": "NOT_EVALUATED",
+      "reasons": [
+        "no open dataset satisfying the conditions found in CV.1"
+      ]
+    }
+  ]
+}

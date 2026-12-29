@@ -1,0 +1,22 @@
+{
+  "source": "NIST XCOM (Berger et al., NIST SRD 8), https://physics.nist.gov/cgi-bin/Xcom/xcom3_3",
+  "license": "Public Domain (U.S. Government work)",
+  "accessed_date": "2026-12-24",
+  "material": "LYSO Lu1.8Y0.2SiO5 as mass-fraction mixture Lu 0.7145; Y 0.0403; Si 0.0637; O 0.1815",
+  "density_g_cm3": 7.1,
+  "density_source": "library/scintillators/lyso_ce/component.json (7.1)",
+  "energy_kev": 511.0,
+  "mu_over_rho_cm2_g": {
+    "coherent": 0.006302,
+    "incoherent": 0.07323,
+    "photoelectric": 0.03573,
+    "total_with_coherent": 0.1153
+  },
+  "mu_per_cm": {
+    "coherent": 0.0447442,
+    "incoherent": 0.519933,
+    "photoelectric": 0.253683,
+    "total_with_coherent": 0.81863
+  },
+  "html_sha256": "a512267c2d8249fd1618bd3a5c1206c1084d606dd7073ec07da5080d2143ab24"
+}

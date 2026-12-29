@@ -11,7 +11,16 @@ fn git(args: &[&str]) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
-fn collect(dir: &std::path::Path, base: &std::path::Path, out: &mut Vec<(String, String)>) {
+fn collect(
+    dir: &std::path::Path,
+    base: &std::path::Path,
+    dirs: &mut Vec<String>,
+    out: &mut Vec<(String, String)>,
+) {
+    if let Ok(rel) = dir.strip_prefix(base) {
+        let rel = rel.to_string_lossy().replace('\\', "/");
+        dirs.push(rel);
+    }
     let Ok(rd) = std::fs::read_dir(dir) else {
         return;
     };
@@ -19,7 +28,7 @@ fn collect(dir: &std::path::Path, base: &std::path::Path, out: &mut Vec<(String,
     entries.sort();
     for p in entries {
         if p.is_dir() {
-            collect(&p, base, out);
+            collect(&p, base, dirs, out);
         } else if let Ok(rel) = p.strip_prefix(base) {
             let rel = rel.to_string_lossy().replace('\\', "/");
             let abs = p.to_string_lossy().replace('\\', "/");
@@ -32,8 +41,9 @@ fn collect(dir: &std::path::Path, base: &std::path::Path, out: &mut Vec<(String,
 fn embed_ui() {
     let manifest = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let ui = manifest.join("../../ui");
+    let mut dirs = Vec::new();
     let mut files = Vec::new();
-    collect(&ui, &ui, &mut files);
+    collect(&ui, &ui, &mut dirs, &mut files);
     let mut src = String::from("pub static EMBEDDED_UI: &[(&str, &[u8])] = &[\n");
     for (rel, abs) in &files {
         src.push_str(&format!("    ({rel:?}, include_bytes!({abs:?})),\n"));
@@ -41,7 +51,16 @@ fn embed_ui() {
     src.push_str("];\n");
     let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("embedded_ui.rs");
     std::fs::write(out, src).expect("write embedded_ui.rs");
-    println!("cargo:rerun-if-changed=../../ui");
+    for d in &dirs {
+        if d.is_empty() {
+            println!("cargo:rerun-if-changed=../../ui");
+        } else {
+            println!("cargo:rerun-if-changed=../../ui/{d}");
+        }
+    }
+    for (rel, _) in &files {
+        println!("cargo:rerun-if-changed=../../ui/{rel}");
+    }
 }
 
 fn main() {

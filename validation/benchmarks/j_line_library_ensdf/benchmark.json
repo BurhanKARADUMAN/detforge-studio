@@ -1,0 +1,43 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "j_line_library_ensdf",
+  "title": "Built-in gamma/X-ray line library (df-schema BUILTIN_ISOTOPES) vs ENSDF via IAEA LiveChart",
+  "reference": {
+    "kind": "table",
+    "source": "IAEA Nuclear Data Section, LiveChart of Nuclides API (ENSDF evaluations), https://nds.iaea.org/relnsd/v1/data?fields=decay_rads&nuclides=<nuc>&rad_types=g|x; IAEA NDS data are free to use with citation",
+    "files": "lines_ensdf.csv (extracted by tools/extract_livechart_lines.py; SHA-256 of every downloaded CSV in the header; ENSDF evaluation cut-off and authors per nuclide)",
+    "nuclides": [
+      "Cs-137",
+      "Co-60",
+      "Na-22",
+      "Am-241",
+      "Ba-133",
+      "Co-57",
+      "K-40"
+    ],
+    "role": "reference table only; never fitted"
+  },
+  "input": {
+    "program": "cargo test -p df-schema line_library_matches_ensdf",
+    "engine": "df_schema::builtin_isotopes()"
+  },
+  "metrics": [
+    "j1 gamma energy: |E_lib - E_ENSDF| <= 0.01 keV + 2 sigma_E",
+    "j2 gamma intensity (photons per decay): |I_lib - I_ENSDF| <= max(2 sigma_I, 0.005 I_ENSDF)",
+    "j3 X-ray groups (K-alpha, K-beta, L): library line = ENSDF group sum, |dI|/I <= 0.03, energy inside the group's energy span; the label must name the group",
+    "j4 annihilation 511 keV: library intensity vs the ENSDF annihilation entry, |dI|/I <= 0.005",
+    "j5 completeness: every gamma and X-ray group with E >= 10 keV and I >= 5% per decay is present",
+    "j6 parent: only the ground-state parent counts (LiveChart rows with p_energy != 0, e.g. 133mBa, are excluded)",
+    "j7 consistency: every entry of df_schema::NUCLIDES resolves to a library isotope"
+  ],
+  "acceptance": {
+    "rule": "all of j1-j7 pass for every library line",
+    "origin": "library energies are rounded to 0.01 keV; 0.5% intensity floor = rounding of 3-4 digit library values; 3% for X-ray groups = group sums of 2-5 lines with 1-6% individual uncertainties",
+    "written": "2026-12-08, before the first comparison"
+  },
+  "not_evaluated": [
+    "Cosmic-Muon (not a nuclide; benchmark for EH.4)",
+    "X-rays below 10 keV (Fe/Ni K, L shells of light elements): not resolved by the scintillator and SiPM models"
+  ],
+  "status": "run 2026-12-08: first run FAIL (6), PASS after fix (see results.json)"
+}

@@ -1,0 +1,9 @@
+# Independent NIST XCOM exact evaluations (accessed 2026-12-22, NOT part of standard grid)
+# Material: Silicon (si), density = 2.3290 g/cm^3
+energy_kev,mu_rayleigh_cm2_g,mu_compton_cm2_g,mu_pe_cm2_g,mu_total_with_coh_cm2_g
+59.5,3.976000e-02,1.527000e-01,1.323000e-01,3.248000e-01
+122,1.057000e-02,1.376000e-01,1.318000e-02,1.613000e-01
+356,1.315000e-03,9.909000e-02,4.761000e-04,1.009000e-01
+511,6.412000e-04,8.585000e-02,1.746000e-04,8.666000e-02
+661.7,3.832000e-04,7.683000e-02,9.044000e-05,7.731000e-02
+1332,9.477000e-05,5.488000e-02,2.083000e-05,5.507000e-02

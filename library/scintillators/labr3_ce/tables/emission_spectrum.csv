@@ -1,0 +1,12 @@
+# LaBr3:Ce (BrilLanCe 380) normalized optical emission spectrum (Saint-Gobain datasheet: 358/380 nm Ce3+ doublet, range 335-450 nm)
+wavelength_nm,rel_intensity
+335,0.03
+350,0.48
+358,0.88
+368,0.82
+380,1.0
+395,0.62
+410,0.28
+430,0.08
+450,0.02
+470,0.005

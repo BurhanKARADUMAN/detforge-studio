@@ -1,0 +1,58 @@
+{
+  "id": "d3_unseen_lyso_cs137_fwhm",
+  "status_label": "blind_unseen",
+  "verdict": "FAIL",
+  "classification": "model_bound_quantified",
+  "pre_registration": "validation/PRE_REGISTERED_CRITERIA_R2.md#B2",
+  "measurement_reference": {
+    "paper": "Sensors 2020, 20(21), 6092 (PMC7663502)",
+    "doi": "10.3390/s20216092",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7663502/fullTextXML",
+    "license": "CC-BY-4.0",
+    "access_date": "2026-12-22",
+    "xml_size_bytes": 74288,
+    "xml_sha256": "3125b2f9a54acf8cdbd2fa463bd2e02ba07f81b8c457bc7628e4a7ca4497e898",
+    "measured_baseline_fwhm_pct_sec3_1": {
+      "bc630_best_to_range": [9.8, 13.3],
+      "bluesil_v788_best_to_range": [10.0, 13.4],
+      "og0010_best_to_range": [10.2, 14.6],
+      "oc431a_lvp_best_to_range": [11.4, 14.3],
+      "best_room_temp_range_across_couplers": [9.8, 11.4],
+      "table2_literature_lyso_baseline_pct": 8.2
+    }
+  },
+  "blind_df_optics_lce_sweep": {
+    "crystal": "Hilger LYSO(Ce) 3x3x15 mm^3 (n=1.81)",
+    "photons_per_case": 50000,
+    "seed": 20261223,
+    "full_lce_range": [0.2613, 0.7639],
+    "realsurface22_lce_range": [0.2613, 0.5340],
+    "cases": [
+      {"label": "realsurface_PolishedESR_200mm", "lce": 0.2613, "fwhm_pct_3531cells": 6.66, "mean_pe_fired": 1876},
+      {"label": "realsurface_PolishedESR_400mm", "lce": 0.2730, "fwhm_pct_3531cells": 6.63, "mean_pe_fired": 1932},
+      {"label": "esr_r0.98_200mm", "lce": 0.3520, "fwhm_pct_3531cells": 5.75, "mean_pe_fired": 2259},
+      {"label": "esr_r0.98_400mm", "lce": 0.3685, "fwhm_pct_3531cells": 5.58, "mean_pe_fired": 2318},
+      {"label": "realsurface_RoughTeflon_200mm", "lce": 0.4833, "fwhm_pct_3531cells": 4.61, "mean_pe_fired": 2662},
+      {"label": "realsurface_RoughTeflon_400mm", "lce": 0.5340, "fwhm_pct_3531cells": 4.35, "mean_pe_fired": 2779},
+      {"label": "analytic_rough_teflon_200mm", "lce": 0.5614, "fwhm_pct_3531cells": 4.13, "mean_pe_fired": 2837},
+      {"label": "lambertian_teflon_200mm", "lce": 0.6201, "fwhm_pct_3531cells": 3.86, "mean_pe_fired": 2947},
+      {"label": "analytic_rough_teflon_400mm", "lce": 0.6218, "fwhm_pct_3531cells": 3.80, "mean_pe_fired": 2948},
+      {"label": "lambertian_teflon_400mm", "lce": 0.7639, "fwhm_pct_3531cells": 3.18, "mean_pe_fired": 3145}
+    ]
+  },
+  "pre_registered_prediction_3531_cells": {
+    "sensor_proxy": "hamamatsu.s14160_3050hs (50 um pitch, 3531 microcells under 3x3 mm^2, V_op=V_br+3V)",
+    "fwhm_interval_pct": [3.18, 6.66],
+    "realsurface22_fwhm_interval_pct": [4.35, 6.66],
+    "acceptance_band_with_1_5pp_margin": [1.68, 8.16],
+    "measured_inside_acceptance_band": false,
+    "gap_pp": [1.64, 3.24]
+  },
+  "pre_unblinding_linear_diagnostic": {
+    "note": "Computed BEFORE reading PMC7663502 Section 3 upon noticing raw pulse-height FWHM (3.18-6.66%) fell below LYSO intrinsic FWHM (7.54%) due to 53-89% microcell saturation compression in df-engine-lod0.",
+    "sensor_proxy": "hamamatsu.s14160_3015ps (39984 microcells, linear energy scale)",
+    "fwhm_interval_pct": [8.01, 9.58],
+    "band_with_1_5pp": [6.51, 11.08]
+  },
+  "root_cause": "1) df-engine-lod0 fits MCA FWHM directly on raw saturated SiPM pulse amplitude (N_fired) rather than energy-calibrated (de-saturated) energy; with 3531 cells under 3x3 mm^2 at 662 keV, 53-89% cell occupancy compresses raw amplitude FWHM to 3.18-6.66% (< 7.54% intrinsic LYSO width). 2) PMC7663502 sec. 2.4 used a ~1 mm thick optical grease layer onto a 6x6 mm^2 S13360-6050CS (14400 cells), which spreads photons beyond 3x3 mm^2 (reducing saturation) while adding bulk grease absorption measured in sec. 3.4 (not modeled as a finite absorbing slab in df-optics)."
+}

@@ -1,0 +1,59 @@
+{
+  "locked_before_run": "2026-12-24",
+  "task": "TM.7",
+  "blind": false,
+  "blind_note": "Olculen CTR degerleri (67 ve 108 ps) kilitlenmeden once biliniyordu ve TM.4-TM.6 sonuclari da; KOR DEGIL. LCE olcume bakilarak secilmedi: asagidaki her optik girdi depodaki kayittan veya 'kaynaksiz' etiketli taramadan gelir.",
+  "reference": {
+    "citation": "Nadig et al., Phys. Med. Biol. 68 (2023) 075002",
+    "doi": "10.1088/1361-6560/acbde4",
+    "license": "CC BY 4.0",
+    "note": "Meltmount n=1,582, Teflon sarim, 3x3 mm2 sensor: gorev metninden aktarildi, makale yeniden okunmadi."
+  },
+  "tm4_lock": "validation/tm4/criteria_tm4.json (okunur, degistirilmez; olculen CTR, sabitler ve LY/PDE/SPTR/decay/sensor_rise araliklari oradan)",
+  "geometry": {
+    "A": {"id": "A_2x2x3_teflon", "size_mm": [2.0, 2.0, 3.0], "half_sizes_mm": [1.0, 1.0, 1.5], "measured_ctr_fwhm_ps": 67.0, "measured_err_ps": 2.0},
+    "B": {"id": "B_3x3x19_teflon", "size_mm": [3.0, 3.0, 19.0], "half_sizes_mm": [1.5, 1.5, 9.5], "measured_ctr_fwhm_ps": 108.0, "measured_err_ps": 2.0},
+    "readout": "tek uc (+Z yuzu), sensor 3x3 mm2: A icin kristal yuzu (2x2) tamamen kapsanir, B icin yuz = sensor; yuz disinda kalan sensor alani isik toplamaz",
+    "emission": "hacimde uniform, izotrop (gama etkilesim derinligi/DOI MODELDE YOK; B icin iyimser)",
+    "pde_in_optics": 1.0,
+    "pde_note": "LCE = sensor yuzune gecen foton / yayilan (PDE=1); PDE ayri carpan olarak N'ye girer"
+  },
+  "optics": {
+    "n_coupling": {"value": 1.582, "source": "gorev metni (Nadig 2023, Meltmount); dalga boyu dagilimi (dispersiyon) modelde YOK", "scanned": false},
+    "n_crystal": {"centre": 1.81, "range": [1.81, 1.82], "source": "library/scintillators/lyso_ce/component.json refractive_index=1,81; df-optics common_media::lyso=1,82 (depodaki iki kayit); ikisi de atifsiz ('Standard LYSO:Ce')"},
+    "l_abs_mm": {"centre": 420.0, "range": [100.0, 1000.0], "source": "KAYNAKSIZ: common_media::lyso yorumu 'datasheet ~420 mm' ama atif yok; aralik taranir"},
+    "l_scatter_mm": {"centre": 200.0, "range": [100.0, 10000.0], "source": "KAYNAKSIZ: common_media::lyso rayleigh_length 200 mm, atif yok; ust uc ~saçılmasız; aralik taranir. Saçılma eklendi (Rayleigh 1+cos^2), eski motorda uygulanmiyordu"},
+    "teflon_reflectivity": {"centre": 0.95, "range": [0.90, 0.99], "source": "library/optics/analytic_rough_teflon.csv basligi 'R_ptfe=0.95' (analitik varsayim, olcum degil, KAYNAKSIZ); aralik taranir"},
+    "sigma_alpha_rad": {"centre": 0.20, "range": [0.0, 0.20], "source": "ayni CSV basligi 'micro-rough crystal sigma_alpha=0.20'; alt uc cilali (0); Nadig yuzey durumu bilinmiyor, KAYNAKSIZ"},
+    "air_gap": {"centre": true, "range": [true, false], "source": "ayni CSV basligi 'air-coupled diffuse PTFE'; false = optik temasli Teflon (iyimser uc), KAYNAKSIZ"},
+    "wrap_model": "df_optics::TeflonWrap (yeni, TM.7): kristal-hava arayuzu Fresnel/TIR (UNIFIED yuzey), bosluktan gecen isik Teflon'da Lambert yansir (R), ayni arayuzden geri girer; bosluk kalinligi 0",
+    "scattering_model": "df_optics::SimOptions.scatter_length_mm: us dagilimli serbest yol, Rayleigh 1+cos^2 faz fonksiyonu, polarizasyon yok",
+    "not_modelled": [
+      "dalga boyuna bagli n, L_abs, R (tek dalga boyu: Gauss tepe 420 nm yalniz maksimum secimi)",
+      "SiPM pencere/epoksi katmani, Meltmount kalinligi",
+      "kenar/yan yuzlerde Teflon sarim araligi degisimi, sarim kalinligi",
+      "gama etkilesim derinligi (DOI)"
+    ]
+  },
+  "scan": {
+    "optical_corners": "6 eksen (n_crystal, l_abs, l_scatter, R, sigma_alpha, air_gap) -> 2^6 = 64 kose, her nokta icin",
+    "photons_corner": 200000,
+    "photons_centre": 2000000,
+    "seed": 20230224,
+    "time_bins": 500,
+    "max_steps": 100000,
+    "ctr_range_rule": "optik durum yalniz LCE'ye gore secilir (CTR'ye hic bakilmaz): 64 kosenin LCE'si en dusuk ve en yuksek olan kose (LCE_min, LCE_max). CTR araligi = 2^7 kose: 6 optik-disi parametre x {LCE_min durumu, LCE_max durumu}; her kosenin gecis dagilimi o optik durumundan gelir."
+  },
+  "timing_non_optical": {
+    "from_tm4_lock": ["light_yield_ph_per_mev", "pde", "sptr_sigma_ps", "decay_ns", "sensor_rise_ns"],
+    "rise_ns": {"centre": 0.070, "range": [0.0, 0.176], "source": "centre: library/scintillators/lyso_ce/component.json rise_time_ns=0,070 (atifsiz, KAYNAKSIZ); ust: Nadig Teflonlu tek ustel 0,176 ns (tasimayi da icerdigi icin cipak kristal ust siniri); alt: 0 (yukselme yok)"},
+    "rise_form": "tek ustel. GOREV ISTEDI: TM.6 cift ustel yukselme, cipak kristal degerleri. Cipak kristal cift ustel degerleri depoda YOK ve makale okunamadi (doi.org yonlendirmesi izinli listede degil, PubMed araci reddedildi) -> OLCULMEDI/kaynaksiz. Teflonlu 26/266 ps degerleri tasimayi icerir, iki kez sayilmaz, KULLANILMAZ. Bu sapma sonuc dosyasinda yazili."
+  },
+  "criteria": {
+    "C2": "her nokta icin tam CTR (run_timing_optical, CFD %2, Poisson N=0,511*LY*LCE*PDE, hesaplanan gecis dagilimi, tek kosu): olculen CTR 2^7 kose [min,max] araliginda VE |merkez-olculen|/olculen <= 0,25 -> PASS. Genel PASS yalniz iki nokta da PASS ise.",
+    "CRLB": "yalniz bilgi: time_resolution_bound (tek ustel yukselme + hesaplanan gecis); yontem 'trivial' ise NOT_EVALUATED. Olcut degil.",
+    "validation_tests": "crates/df-optics/tests/tm7_validation.rs (enerji/foton korunumu, yakinsama, tohum, solid-angle analitik sinir)",
+    "on_fail": "parametre, aralik, model ve olcut degistirilmez; neden ve sinanip sinanmadigi yazilir.",
+    "run_count": 1
+  }
+}

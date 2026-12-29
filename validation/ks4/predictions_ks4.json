@@ -1,0 +1,112 @@
+{
+  "K1": "MÜHÜR AÇILMADI",
+  "K2": "MÜHÜR AÇILMADI",
+  "K3": "MÜHÜR AÇILMADI",
+  "blind_note": "Olculen degerler verilmedi, aranmadi; web ve makale acilmadi. HAFIZA NOTU: bu makalenin tablo degerleri hatirlanmiyor; benzer NUV-MT + L(Y)SO/LGSO duzenekleri icin genel bir CTR mertebesi biliniyor olabilir. Hicbir girdide, aralikta veya secimde kullanilmadi; korluk kesin kanitlanamaz.",
+  "comparison": "YAPILMADI",
+  "criteria_file": "validation/ks4/criteria_ks4.json",
+  "ctr_predictions": [
+    {
+      "best_threshold_spe_centre": 0.5,
+      "crystal": "LGSO:Ce",
+      "ctr_fwhm_ps_centre": 51.00827687778851,
+      "device": "2mm",
+      "geom": "G2x2x3",
+      "id": "S1",
+      "median_of_draws": 59.709611726668754,
+      "n_draws": 512,
+      "p68": [
+        49.44721668130603,
+        72.01526557278888
+      ],
+      "p68_half_width_over_centre": 0.22121947919897364,
+      "p95": [
+        40.339638417464265,
+        86.15193326325245
+      ]
+    },
+    {
+      "best_threshold_spe_centre": 1.0,
+      "crystal": "LGSO:Ce",
+      "ctr_fwhm_ps_centre": 53.5912765264845,
+      "device": "4mm",
+      "geom": "G2x2x3",
+      "id": "S2",
+      "median_of_draws": 61.09114288801696,
+      "n_draws": 512,
+      "p68": [
+        50.72036498003144,
+        73.61524224174802
+      ],
+      "p68_half_width_over_centre": 0.21360638097883397,
+      "p95": [
+        42.24696905270359,
+        86.58459196790335
+      ]
+    },
+    {
+      "best_threshold_spe_centre": 3.0,
+      "crystal": "LGSO:Ce",
+      "ctr_fwhm_ps_centre": 98.17319337617707,
+      "device": "4mm",
+      "geom": "G3x3x20",
+      "id": "S3",
+      "median_of_draws": 104.71437755567918,
+      "n_draws": 512,
+      "p68": [
+        87.89205367247553,
+        122.59017547950356
+      ],
+      "p68_half_width_over_centre": 0.1767189220079295,
+      "p95": [
+        76.22191483926939,
+        143.7631497942956
+      ]
+    }
+  ],
+  "model": {
+    "commit": "d886ca756997858115f28b992958b59e75ac9b9d",
+    "known_bias": "Ayni model KS.1'de 2x2x3 noktalarini yuzde 12-24 dusuk, 2x2x20 noktasini yuzde 2 yuksek verdi (acik veri). Merkeze duzeltme UYGULANMADI; yalniz model_discrepancy genisligine girdi.",
+    "name": "TM.11 'new' kosulu (tm11_ctr.rs), degismeden: iki bilesenli bozunma, gurultu/SPE 4/130, kesite tekduze yayim, capraz konusma KAPALI",
+    "note": "Sonraki 9ffcc09 commit'i yalniz tm11_ctr.rs ornegindeki girdi denetimini degistirdi; ustteki uc kaynak agaci d886ca7 ile ayni.",
+    "src_trees": {
+      "crates/df-core/src": "246328f157978b9d9214ff210dd08026f79f3863",
+      "crates/df-engine-lod0/src": "f65a4777dc4f69ae82e970e3308e8419f1d647f1",
+      "crates/df-optics/src": "e00be722f085872469721d4bc6499e3c3b70b7d3"
+    }
+  },
+  "predicted_order_fast_to_slow": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "reference": {
+    "doi": "10.1109/trpms.2024.3518479"
+  },
+  "run_head": "9ffcc09fb516b20dc0b4af4019092ac11f941736",
+  "sealed_answer_sha256": "a6a2a47980ba8aa7cf8fd233c196896eef2c05c0a45b178baa752cb7177904e0",
+  "secondary_not_a_criterion": [
+    {
+      "id": "B1",
+      "reason": "Model Cherenkov fotonu uretmiyor. ArrivalMix.prompt_frac yalniz serbest bir kesirdir; Cherenkov verimi, tayfi ve yonu hesaplanmaz.",
+      "setup": "2 mm, BGO 2x2x3",
+      "status": "ÖNGÖRÜLMEDİ"
+    },
+    {
+      "id": "B2",
+      "reason": "Model Cherenkov fotonu uretmiyor. ArrivalMix.prompt_frac yalniz serbest bir kesirdir; Cherenkov verimi, tayfi ve yonu hesaplanmaz.",
+      "setup": "4 mm, BGO 2x2x3",
+      "status": "ÖNGÖRÜLMEDİ"
+    },
+    {
+      "id": "B3",
+      "reason": "Model Cherenkov fotonu uretmiyor. ArrivalMix.prompt_frac yalniz serbest bir kesirdir; Cherenkov verimi, tayfi ve yonu hesaplanmaz.",
+      "setup": "4 mm, BGO 3x3x20",
+      "status": "ÖNGÖRÜLMEDİ"
+    }
+  ],
+  "seed": 20241204,
+  "status": "MÜHÜR AÇILMADI",
+  "step": "1 (ongoru kilidi)",
+  "task": "KS.4"
+}

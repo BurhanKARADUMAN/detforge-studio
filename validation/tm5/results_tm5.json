@@ -1,0 +1,564 @@
+{
+  "h1_mean_rise_ns": 0.146168,
+  "h2_sigma_ps": 28.452522507219296,
+  "points": [
+    {
+      "H3_grid_3x3x3": [
+        {
+          "crlb_max_ps": 104.68722413041479,
+          "crlb_min_ps": 58.92695623204612,
+          "grid": "base_rise_base_sptr",
+          "n_le_67": 8,
+          "n_le_c1_limit": 9,
+          "points_evaluated": 27
+        },
+        {
+          "crlb_max_ps": 86.68591866409824,
+          "crlb_min_ps": 48.79427625944625,
+          "grid": "H1+H2",
+          "n_le_67": 17,
+          "n_le_c1_limit": 18,
+          "points_evaluated": 27
+        }
+      ],
+      "c1_limit_ps": 69.0,
+      "id": "A_2x2x3_teflon",
+      "measured_ctr_fwhm_ps": 67.0,
+      "scenarios": [
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 82.26534384880807,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": false,
+          "crlb_over_measured": 1.2278409529672847,
+          "full_sim_centre_ctr_ps": 100.06639587405151,
+          "full_sim_note": null,
+          "full_sim_rel_diff": 0.4935282966276345,
+          "mean_pe": 4625,
+          "required_prompt_fraction": 0.0008641175199827177,
+          "required_prompt_pe_for_67ps": 4,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "base",
+          "sptr_sigma_ps": 30.6
+        },
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 69.84873628203142,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": false,
+          "crlb_over_measured": 1.0425184519706183,
+          "full_sim_centre_ctr_ps": null,
+          "full_sim_note": "SINANAMAZ: motor cift ustel yukselme desteklemez",
+          "full_sim_rel_diff": null,
+          "mean_pe": 4625,
+          "required_prompt_fraction": 0.0006482281763180639,
+          "required_prompt_pe_for_67ps": 3,
+          "rise": [
+            [
+              0.026,
+              0.4993
+            ],
+            [
+              0.266,
+              0.5007
+            ]
+          ],
+          "scenario": "H1",
+          "sptr_sigma_ps": 30.6
+        },
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 80.99246665324021,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": false,
+          "crlb_over_measured": 1.208842785869257,
+          "full_sim_centre_ctr_ps": 99.73861734161012,
+          "full_sim_note": null,
+          "full_sim_rel_diff": 0.4886360797255242,
+          "mean_pe": 4625,
+          "required_prompt_fraction": 0.0006482281763180639,
+          "required_prompt_pe_for_67ps": 3,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "H2",
+          "sptr_sigma_ps": 28.452522507219296
+        },
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 58.92695623204612,
+          "crlb_le_67": true,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.8795068094335242,
+          "full_sim_centre_ctr_ps": 71.48066778202438,
+          "full_sim_note": null,
+          "full_sim_rel_diff": 0.06687563853767736,
+          "mean_pe": 9014,
+          "required_prompt_fraction": 0.0,
+          "required_prompt_pe_for_67ps": 0,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "H3corner",
+          "sptr_sigma_ps": 30.6
+        },
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 74.9761563431908,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": false,
+          "crlb_over_measured": 1.1190471095998626,
+          "full_sim_centre_ctr_ps": 90.8449204256597,
+          "full_sim_note": null,
+          "full_sim_rel_diff": 0.35589433471133874,
+          "mean_pe": 5568,
+          "required_prompt_fraction": 0.0007178750897343862,
+          "required_prompt_pe_for_67ps": 4,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "H3mid",
+          "sptr_sigma_ps": 30.6
+        },
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 68.11955293482664,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 1.01670974529592,
+          "full_sim_centre_ctr_ps": null,
+          "full_sim_note": "SINANAMAZ: motor cift ustel yukselme desteklemez",
+          "full_sim_rel_diff": null,
+          "mean_pe": 4625,
+          "required_prompt_fraction": 0.0006482281763180639,
+          "required_prompt_pe_for_67ps": 3,
+          "rise": [
+            [
+              0.026,
+              0.4993
+            ],
+            [
+              0.266,
+              0.5007
+            ]
+          ],
+          "scenario": "H1+H2",
+          "sptr_sigma_ps": 28.452522507219296
+        },
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 50.032896395833056,
+          "crlb_le_67": true,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.7467596476990008,
+          "full_sim_centre_ctr_ps": null,
+          "full_sim_note": "SINANAMAZ: motor cift ustel yukselme desteklemez",
+          "full_sim_rel_diff": null,
+          "mean_pe": 9014,
+          "required_prompt_fraction": 0.0,
+          "required_prompt_pe_for_67ps": 0,
+          "rise": [
+            [
+              0.026,
+              0.4993
+            ],
+            [
+              0.266,
+              0.5007
+            ]
+          ],
+          "scenario": "H1+H3corner",
+          "sptr_sigma_ps": 30.6
+        },
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 58.015189803039895,
+          "crlb_le_67": true,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.8658983552692522,
+          "full_sim_centre_ctr_ps": 71.25394254572407,
+          "full_sim_note": null,
+          "full_sim_rel_diff": 0.06349167978692645,
+          "mean_pe": 9014,
+          "required_prompt_fraction": 0.0,
+          "required_prompt_pe_for_67ps": 0,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "H2+H3corner",
+          "sptr_sigma_ps": 28.452522507219296
+        },
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 48.79427625944625,
+          "crlb_le_67": true,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.7282727799917351,
+          "full_sim_centre_ctr_ps": null,
+          "full_sim_note": "SINANAMAZ: motor cift ustel yukselme desteklemez",
+          "full_sim_rel_diff": null,
+          "mean_pe": 9014,
+          "required_prompt_fraction": 0.0,
+          "required_prompt_pe_for_67ps": 0,
+          "rise": [
+            [
+              0.026,
+              0.4993
+            ],
+            [
+              0.266,
+              0.5007
+            ]
+          ],
+          "scenario": "H1+H2+H3corner",
+          "sptr_sigma_ps": 28.452522507219296
+        },
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 62.083764704811635,
+          "crlb_le_67": true,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.9266233538031587,
+          "full_sim_centre_ctr_ps": null,
+          "full_sim_note": "SINANAMAZ: motor cift ustel yukselme desteklemez",
+          "full_sim_rel_diff": null,
+          "mean_pe": 5568,
+          "required_prompt_fraction": 0.0,
+          "required_prompt_pe_for_67ps": 0,
+          "rise": [
+            [
+              0.026,
+              0.4993
+            ],
+            [
+              0.266,
+              0.5007
+            ]
+          ],
+          "scenario": "H1+H2+H3mid",
+          "sptr_sigma_ps": 28.452522507219296
+        },
+        {
+          "B_broken_by_pre_registered_definition": null,
+          "crlb_ctr_ps": 73.81606346378855,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": false,
+          "crlb_over_measured": 1.1017322905043068,
+          "full_sim_centre_ctr_ps": 90.54844394140751,
+          "full_sim_note": null,
+          "full_sim_rel_diff": 0.3514693125583211,
+          "mean_pe": 5568,
+          "required_prompt_fraction": 0.0005385029617662897,
+          "required_prompt_pe_for_67ps": 3,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "H2+H3mid",
+          "sptr_sigma_ps": 28.452522507219296
+        }
+      ]
+    },
+    {
+      "H3_grid_3x3x3": [
+        {
+          "crlb_max_ps": 104.68722413041479,
+          "crlb_min_ps": 58.92695623204612,
+          "grid": "base_rise_base_sptr",
+          "n_le_67": 8,
+          "n_le_c1_limit": 27,
+          "points_evaluated": 27
+        },
+        {
+          "crlb_max_ps": 86.68591866409824,
+          "crlb_min_ps": 48.79427625944625,
+          "grid": "H1+H2",
+          "n_le_67": 17,
+          "n_le_c1_limit": 27,
+          "points_evaluated": 27
+        }
+      ],
+      "c1_limit_ps": 110.0,
+      "id": "B_3x3x19_teflon",
+      "measured_ctr_fwhm_ps": 108.0,
+      "scenarios": [
+        {
+          "B_broken_by_pre_registered_definition": false,
+          "crlb_ctr_ps": 100.74316740750741,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.9328071056250686,
+          "full_sim_centre_ctr_ps": 124.87415907957258,
+          "full_sim_note": null,
+          "full_sim_rel_diff": 0.15624221369974609,
+          "mean_pe": 3084,
+          "required_prompt_fraction": 0.0012953367875647669,
+          "required_prompt_pe_for_67ps": 4,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "base",
+          "sptr_sigma_ps": 30.6
+        },
+        {
+          "B_broken_by_pre_registered_definition": false,
+          "crlb_ctr_ps": 85.53763472254036,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.7920151363198181,
+          "full_sim_centre_ctr_ps": null,
+          "full_sim_note": "SINANAMAZ: motor cift ustel yukselme desteklemez",
+          "full_sim_rel_diff": null,
+          "mean_pe": 3084,
+          "required_prompt_fraction": 0.0012953367875647669,
+          "required_prompt_pe_for_67ps": 4,
+          "rise": [
+            [
+              0.026,
+              0.4993
+            ],
+            [
+              0.266,
+              0.5007
+            ]
+          ],
+          "scenario": "H1",
+          "sptr_sigma_ps": 30.6
+        },
+        {
+          "B_broken_by_pre_registered_definition": false,
+          "crlb_ctr_ps": 99.18438609811463,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.9183739453529133,
+          "full_sim_centre_ctr_ps": 124.4857513408255,
+          "full_sim_note": null,
+          "full_sim_rel_diff": 0.15264584574838427,
+          "mean_pe": 3084,
+          "required_prompt_fraction": 0.0012953367875647669,
+          "required_prompt_pe_for_67ps": 4,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "H2",
+          "sptr_sigma_ps": 28.452522507219296
+        },
+        {
+          "B_broken_by_pre_registered_definition": true,
+          "crlb_ctr_ps": 58.92695623204612,
+          "crlb_le_67": true,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.5456199651115382,
+          "full_sim_centre_ctr_ps": 71.48066778202438,
+          "full_sim_note": null,
+          "full_sim_rel_diff": -0.3381419649812557,
+          "mean_pe": 9014,
+          "required_prompt_fraction": 0.0,
+          "required_prompt_pe_for_67ps": 0,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "H3corner",
+          "sptr_sigma_ps": 30.6
+        },
+        {
+          "B_broken_by_pre_registered_definition": false,
+          "crlb_ctr_ps": 74.9761563431908,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.6942236698443592,
+          "full_sim_centre_ctr_ps": 90.8449204256597,
+          "full_sim_note": null,
+          "full_sim_rel_diff": -0.15884332939203988,
+          "mean_pe": 5568,
+          "required_prompt_fraction": 0.0007178750897343862,
+          "required_prompt_pe_for_67ps": 4,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "H3mid",
+          "sptr_sigma_ps": 30.6
+        },
+        {
+          "B_broken_by_pre_registered_definition": false,
+          "crlb_ctr_ps": 83.42005520149823,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.772407918532391,
+          "full_sim_centre_ctr_ps": null,
+          "full_sim_note": "SINANAMAZ: motor cift ustel yukselme desteklemez",
+          "full_sim_rel_diff": null,
+          "mean_pe": 3084,
+          "required_prompt_fraction": 0.0009718172983479105,
+          "required_prompt_pe_for_67ps": 3,
+          "rise": [
+            [
+              0.026,
+              0.4993
+            ],
+            [
+              0.266,
+              0.5007
+            ]
+          ],
+          "scenario": "H1+H2",
+          "sptr_sigma_ps": 28.452522507219296
+        },
+        {
+          "B_broken_by_pre_registered_definition": false,
+          "crlb_ctr_ps": 50.032896395833056,
+          "crlb_le_67": true,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.4632675592206765,
+          "full_sim_centre_ctr_ps": null,
+          "full_sim_note": "SINANAMAZ: motor cift ustel yukselme desteklemez",
+          "full_sim_rel_diff": null,
+          "mean_pe": 9014,
+          "required_prompt_fraction": 0.0,
+          "required_prompt_pe_for_67ps": 0,
+          "rise": [
+            [
+              0.026,
+              0.4993
+            ],
+            [
+              0.266,
+              0.5007
+            ]
+          ],
+          "scenario": "H1+H3corner",
+          "sptr_sigma_ps": 30.6
+        },
+        {
+          "B_broken_by_pre_registered_definition": true,
+          "crlb_ctr_ps": 58.015189803039895,
+          "crlb_le_67": true,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.5371776833614805,
+          "full_sim_centre_ctr_ps": 71.25394254572407,
+          "full_sim_note": null,
+          "full_sim_rel_diff": -0.3402412727247771,
+          "mean_pe": 9014,
+          "required_prompt_fraction": 0.0,
+          "required_prompt_pe_for_67ps": 0,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "H2+H3corner",
+          "sptr_sigma_ps": 28.452522507219296
+        },
+        {
+          "B_broken_by_pre_registered_definition": false,
+          "crlb_ctr_ps": 48.79427625944625,
+          "crlb_le_67": true,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.45179885425413197,
+          "full_sim_centre_ctr_ps": null,
+          "full_sim_note": "SINANAMAZ: motor cift ustel yukselme desteklemez",
+          "full_sim_rel_diff": null,
+          "mean_pe": 9014,
+          "required_prompt_fraction": 0.0,
+          "required_prompt_pe_for_67ps": 0,
+          "rise": [
+            [
+              0.026,
+              0.4993
+            ],
+            [
+              0.266,
+              0.5007
+            ]
+          ],
+          "scenario": "H1+H2+H3corner",
+          "sptr_sigma_ps": 28.452522507219296
+        },
+        {
+          "B_broken_by_pre_registered_definition": false,
+          "crlb_ctr_ps": 62.083764704811635,
+          "crlb_le_67": true,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.5748496731927003,
+          "full_sim_centre_ctr_ps": null,
+          "full_sim_note": "SINANAMAZ: motor cift ustel yukselme desteklemez",
+          "full_sim_rel_diff": null,
+          "mean_pe": 5568,
+          "required_prompt_fraction": 0.0,
+          "required_prompt_pe_for_67ps": 0,
+          "rise": [
+            [
+              0.026,
+              0.4993
+            ],
+            [
+              0.266,
+              0.5007
+            ]
+          ],
+          "scenario": "H1+H2+H3mid",
+          "sptr_sigma_ps": 28.452522507219296
+        },
+        {
+          "B_broken_by_pre_registered_definition": false,
+          "crlb_ctr_ps": 73.81606346378855,
+          "crlb_le_67": false,
+          "crlb_le_c1_limit": true,
+          "crlb_over_measured": 0.6834820691091532,
+          "full_sim_centre_ctr_ps": 90.54844394140751,
+          "full_sim_note": null,
+          "full_sim_rel_diff": -0.16158848202400453,
+          "mean_pe": 5568,
+          "required_prompt_fraction": 0.0005385029617662897,
+          "required_prompt_pe_for_67ps": 3,
+          "rise": [
+            [
+              0.176,
+              1.0
+            ]
+          ],
+          "scenario": "H2+H3mid",
+          "sptr_sigma_ps": 28.452522507219296
+        }
+      ]
+    }
+  ],
+  "post_hoc": true,
+  "task": "TM.5",
+  "tm4_criteria_bytes": 2396,
+  "tm4_criteria_sha256_note": "sha256sum validation/tm4/criteria_tm4.json (beklenen 51ee4e12...ba505)",
+  "tm5_criteria_bytes": 2752,
+  "tm5_criteria_sha256_note": "sha256sum validation/tm5/criteria_tm5.json"
+}

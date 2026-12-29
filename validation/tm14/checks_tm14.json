@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "K1_units": {
+      "limit": 0.03,
+      "ok": true,
+      "ratio": 1.0055785401444794
+    },
+    "K2_two_detectors": {
+      "limit": 0.03,
+      "ok": true,
+      "ratio": 1.0092892743490418
+    },
+    "K3_photon_count": {
+      "limit": 0.005,
+      "ok": true,
+      "ratio": 1.0010199764324381
+    },
+    "K4_depth": {
+      "limit": 0.01,
+      "ok": true,
+      "ratio": 1.0066024747223672
+    },
+    "K5_time_step": {
+      "limit": 0.01,
+      "ok": true,
+      "ratio": 1.000719964688628
+    },
+    "pulse_slope_over_amplitude_per_ns": {
+      "ks1_chain": 2.191965843346486,
+      "model": 3.8952114399199784,
+      "published_ks6": 2.3076923076923075,
+      "rise_ns_matching_ks6": 0.508593970136585
+    }
+  }
+}

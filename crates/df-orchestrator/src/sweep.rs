@@ -439,9 +439,8 @@ mod tests {
             fs::read_to_string(root.join("examples/lyso_sipm_tia.dfproj.json")).unwrap();
         let proj: ProjectFile = serde_json::from_str(&proj_text).unwrap();
 
-        let cache_dir = std::env::temp_dir().join("df_studio_sweep_test_m6");
-        let _ = fs::remove_dir_all(&cache_dir);
-        let orch = Orchestrator::new(cache_dir.clone(), HardwareSummary::default());
+        let cache_dir = crate::test_dir::TestDir::new("df_studio_sweep_test_m6");
+        let orch = Orchestrator::new(cache_dir.to_path_buf(), HardwareSummary::default());
         let opts = RunOptions {
             lod_override: Some(FidelityLevel::Lod0),
             spice_preference: Some("behavioral".to_string()),
@@ -465,8 +464,6 @@ mod tests {
             (ratio - 2.0).abs() < 0.08,
             "Expected 2x photopeak scaling on R_f sweep, got {ratio:.3}"
         );
-
-        let _ = fs::remove_dir_all(&cache_dir);
     }
 
     #[test]
@@ -480,9 +477,8 @@ mod tests {
         let mut proj: ProjectFile = serde_json::from_str(&proj_text).unwrap();
         proj.source.events = 800;
 
-        let cache_dir = std::env::temp_dir().join("df_studio_sweep_2d_test");
-        let _ = fs::remove_dir_all(&cache_dir);
-        let orch = Orchestrator::new(cache_dir.clone(), HardwareSummary::default());
+        let cache_dir = crate::test_dir::TestDir::new("df_studio_sweep_2d_test");
+        let orch = Orchestrator::new(cache_dir.to_path_buf(), HardwareSummary::default());
         let opts = RunOptions {
             lod_override: Some(FidelityLevel::Lod0),
             spice_preference: Some("behavioral".to_string()),
@@ -523,7 +519,5 @@ mod tests {
         assert_eq!(rep_l.cells.len(), 4);
         assert_eq!(rep_l.pareto_x_metric, "interaction_eff_pct");
         assert!(rep_l.cells[1].interaction_eff_pct > rep_l.cells[0].interaction_eff_pct);
-
-        let _ = fs::remove_dir_all(&cache_dir);
     }
 }

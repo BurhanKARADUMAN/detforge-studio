@@ -1,0 +1,14 @@
+[package]
+name = "df-parts"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Component/part engine for DetForge Studio: provider trait, safe curl network layer, local part library, KiCad library provider and symbol/footprint consistency check."
+
+[dependencies]
+df-core = { path = "../df-core" }
+df-pcb = { path = "../df-pcb" }
+serde.workspace = true
+serde_json.workspace = true

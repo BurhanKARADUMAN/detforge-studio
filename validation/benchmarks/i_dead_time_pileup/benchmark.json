@@ -1,0 +1,36 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "i_dead_time_pileup",
+  "title": "Dead time (non-paralyzable / paralyzable) and random pile-up: event-by-event MC vs closed-form Poisson results",
+  "reference": {
+    "kind": "analytic",
+    "sources": [
+      "G. F. Knoll, Radiation Detection and Measurement, 4th ed., ch. 4 (m = n/(1+n tau), m = n exp(-n tau))",
+      "Poisson arrival statistics: probability of k further arrivals inside a fixed window tau_p after a trigger is (n tau_p)^k exp(-n tau_p)/k!"
+    ],
+    "role": "analytic reference only; nothing is fitted"
+  },
+  "input": {
+    "program": "cargo test -p df-engine-lod0 dead_time_mc_matches_closed_forms",
+    "engine": "df_engine_lod0::deadtime::apply_dead_time_and_pileup on a synthetic TransportArtifact (two-line spectrum, known photopeak fraction)"
+  },
+  "metrics": [
+    "i1 throughput: m_MC / m_analytic - 1 for NonParalyzable and Paralyzable at n*tau in {0.01, 0.1, 0.5, 1, 2}",
+    "i2 pile-up fraction of recorded pulses vs 1 - exp(-n tau_p), for None, NonParalyzable and Paralyzable, n*tau_p in {0.01, 0.05, 0.2}",
+    "i3 sum peak: fraction of recorded pulses at exactly E_a + E_a vs n tau_p exp(-n tau_p) f_a^2 (two-pulse pile-up of two full-energy events)",
+    "i4 open measurement (two-source or decaying-source dead-time data): only if a dataset passes the df-calib gate in EH.8"
+  ],
+  "acceptance": {
+    "i1_rule": "|m_MC/m_an - 1| <= max(0.01, 3 sigma), sigma = 1/sqrt(N_recorded)",
+    "i2_rule": "|P_MC - P_an| <= 3 sigma_binomial (N_recorded)",
+    "i3_rule": "|F_MC - F_an| <= 3 sigma_binomial (N_recorded)",
+    "statistics": ">= 200000 input events per point",
+    "origin": "the MC is meant to sample exactly the same stochastic process the formulas describe, so the only allowed difference is counting noise; 1% floor on i1 covers finite-run start-up",
+    "written": "2026-12-08, before the first run"
+  },
+  "not_evaluated": [
+    "partial (tail) pile-up energy: the model sums full energies inside tau_p; shaping-dependent partial sums are not modelled",
+    "dead-time defaults derived in df-orchestrator (tau from decay/fall times): documented, not benchmarked"
+  ],
+  "status": "run 2026-12-08 (see results.json)"
+}

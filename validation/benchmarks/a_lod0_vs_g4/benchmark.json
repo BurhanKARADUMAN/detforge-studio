@@ -1,0 +1,31 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "a_lod0_vs_g4",
+  "title": "LOD-0 transport vs Geant4: interaction and full-energy probability (LYSO, reference + holdout)",
+  "reference": {
+    "kind": "geant4",
+    "files": [
+      "validation/g4_lyso_3x3_reference.csv",
+      "validation/g4_lyso_holdout.csv"
+    ],
+    "description": "Geant4 11.2.2, G4EmStandardPhysics_option4, LYSO box 3x3xL mm, pencil beam on axis; 60k events/point (reference, seed 777), 100k events/point (holdout, seed 31337). See validation/README.md."
+  },
+  "input": {
+    "project": "examples/lyso_sipm_tia.dfproj.json",
+    "note": "transport only; E and L taken from each reference point (crates/df-engine-lod0/examples/g4_comparison.rs)"
+  },
+  "metrics": [
+    "interaction_pct",
+    "full_energy_pct"
+  ],
+  "acceptance": {
+    "max_abs_diff_pp": 1.5,
+    "applies_to": [
+      "reference",
+      "holdout"
+    ],
+    "origin": "project tolerance used by the LOD-0 validation tests since E0 (CLAUDE.md), fixed before this benchmark"
+  },
+  "holdout_rule": "holdout points are evaluated only; escape_path_mm and all other LOD-0 constants were tuned on the reference points only",
+  "status": "run"
+}

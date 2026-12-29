@@ -4,7 +4,6 @@
 use super::*;
 
 #[test]
-#[ignore = "requires local validation/calibration datasets excluded from public release"]
 fn momentum_loss_warning_matches_geant4() {
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let txt =

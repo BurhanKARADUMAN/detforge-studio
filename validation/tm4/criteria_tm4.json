@@ -1,0 +1,62 @@
+{
+  "locked_before_run": "2026-12-23",
+  "task": "TM.4",
+  "blind": false,
+  "blind_note": "Olculen CTR degerleri kilitlenmeden once biliniyordu; kor DEGIL.",
+  "reference": {
+    "citation": "Nadig et al., Phys. Med. Biol. 68 (2023) 075002",
+    "doi": "10.1088/1361-6560/acbde4",
+    "license": "CC BY 4.0"
+  },
+  "fixed": {
+    "energy_mev": 0.511,
+    "sensor_fall_ns": 2.0,
+    "feedback_r_ohm": 50.0,
+    "bandwidth_mhz": 3000.0,
+    "noise_rms_mv": 0.0,
+    "cfd_fraction": 0.02,
+    "dt_ns": 0.01,
+    "events_per_point": 2000,
+    "events_centre": 6000,
+    "seed": 20230224,
+    "estimator": "cfd",
+    "optical_transit": "instant (Teflon tau_r includes light transport; no second optical term)"
+  },
+  "points": [
+    {
+      "id": "A_2x2x3_teflon",
+      "measured_ctr_fwhm_ps": 67.0,
+      "measured_err_ps": 2.0,
+      "c1_limit_ps": 69.0,
+      "params": {
+        "light_yield_ph_per_mev": {"centre": 37250.0, "range": [34500.0, 40000.0]},
+        "lce": {"centre": 0.45, "range": [0.30, 0.60]},
+        "pde": {"centre": 0.54, "range": [0.45, 0.60]},
+        "sptr_sigma_ps": {"centre": 30.6, "range": [28.5, 35.0]},
+        "decay_ns": {"centre": 33.0, "range": [33.0, 36.0]},
+        "rise_ns": {"centre": 0.176, "range": [0.150, 0.200]},
+        "sensor_rise_ns": {"centre": 0.2, "range": [0.1, 0.5]}
+      }
+    },
+    {
+      "id": "B_3x3x19_teflon",
+      "measured_ctr_fwhm_ps": 108.0,
+      "measured_err_ps": 2.0,
+      "c1_limit_ps": 110.0,
+      "params": {
+        "light_yield_ph_per_mev": {"centre": 37250.0, "range": [34500.0, 40000.0]},
+        "lce": {"centre": 0.30, "range": [0.15, 0.45]},
+        "pde": {"centre": 0.54, "range": [0.45, 0.60]},
+        "sptr_sigma_ps": {"centre": 30.6, "range": [28.5, 35.0]},
+        "decay_ns": {"centre": 33.0, "range": [33.0, 36.0]},
+        "rise_ns": {"centre": 0.176, "range": [0.176, 0.600]},
+        "sensor_rise_ns": {"centre": 0.2, "range": [0.1, 0.5]}
+      }
+    }
+  ],
+  "criteria": {
+    "C1": "per point: Cramer-Rao lower bound (time_resolution_bound, instant optics) at centre <= c1_limit_ps; method 'trivial' or non-finite -> NOT_EVALUATED",
+    "C2": "per point: full timing simulation (run_timing_optical), no parameter tuning; PASS iff measured_ctr in [min,max] over the 2^7 range corners AND |centre_ctr - measured|/measured <= 0.25. Overall C2 PASS only if both points PASS.",
+    "run_count": 1
+  }
+}

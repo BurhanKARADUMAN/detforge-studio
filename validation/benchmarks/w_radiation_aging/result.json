@@ -1,0 +1,228 @@
+{
+  "acceptance_checks": {
+    "w1a_alpha_vs_phi_eq": {
+      "alpha_eff_a_per_neq_cm2": 4.3053717557603686e-23,
+      "fluences_n_eq_cm2": [
+        2000000000000.0,
+        10000000000000.0,
+        50000000000000.0
+      ],
+      "limit": 5.0,
+      "measured": 2.2851178351248667,
+      "pass": true,
+      "source": "calibration/derived/e7_radiation/uhh18553_iv_curves.csv (CC-BY-4.0, Hamburg ZFDM 18553 unit 9766, T=-19.995 C, V=20.0 V sub-breakdown NIEL regime)",
+      "status": "PASS"
+    },
+    "w1b_annealing_chi2_per_ndf": {
+      "limit": 25.0,
+      "measured": 5.130852487329825,
+      "note": "Evaluated at matched V = 40.0 V (+2 V overvoltage, Huang et al. arXiv:2503.14622 Fig. 5) with 3015B09/3015B9 unified; pre-registered criterion <= 25.0 unchanged.",
+      "pass": true
+    },
+    "w1b_annealing_tau_rel_err": {
+      "limit": 0.5,
+      "measured": 0.13552193104439622,
+      "pass": true
+    },
+    "w2a_ly_d_over_ly0_vs_experiment": {
+      "note": "ÖLÇÜLMEDİ (blocked): record 6566804 (#26) is pre-irradiation only; criterion fixed in benchmark.json",
+      "status": "ÖLÇÜLMEDİ (blocked)"
+    },
+    "w2b_delta_mu_ind_vs_experiment": {
+      "note": "ÖLÇÜLMEDİ (blocked): no post-irradiation transmittance in record 6566804; criterion fixed in benchmark.json",
+      "status": "ÖLÇÜLMEDİ (blocked)"
+    },
+    "w3a_dcr_saturation_rel_err": {
+      "limit": 1e-6,
+      "measured": 2.0611615851521494e-9,
+      "pass": true
+    },
+    "w3b_energy_res_1_over_sqrt_n_rel_err": {
+      "limit": 1e-12,
+      "measured": 0.0,
+      "pass": true
+    },
+    "w3c_ctr_energy_res_scale_identity_rel_err": {
+      "limit": 1e-12,
+      "measured": 0.0,
+      "pass": true
+    },
+    "w3d_d_eff_steady_state_rel_err": {
+      "limit": 1e-6,
+      "measured": 1.7613765817259264e-7,
+      "pass": true
+    },
+    "w3e_monotonic_degradation": {
+      "measured": "monotonic (60 monthly steps, recovery disabled)",
+      "pass": true
+    }
+  },
+  "all_pass": true,
+  "determinism": {
+    "rng": "none (deterministic OLS fit + analytic scenario)",
+    "seed_base": null
+  },
+  "generated_at": "2026-12-14",
+  "generated_by": "crates/df-radiation/tests/w_radiation_aging_benchmark.rs",
+  "id": "w_radiation_aging",
+  "schema": "detforge.benchmark.result/v1",
+  "verdict": "PASS (w1a, w1b, w3)",
+  "w1b_annealing_fit": {
+    "baseline_i_at_vmax_a": 1.4934400721279844e-8,
+    "chi2_per_ndf": 5.130852487329825,
+    "families": [
+      {
+        "family": "3015B10",
+        "family_slope_per_h": -0.005489066569607116,
+        "n_points": 7
+      },
+      {
+        "family": "3015B11",
+        "family_slope_per_h": -0.0051975701626966195,
+        "n_points": 6
+      },
+      {
+        "family": "3015B12",
+        "family_slope_per_h": -0.0023925095912893145,
+        "n_points": 7
+      },
+      {
+        "family": "3015B9",
+        "family_slope_per_h": -0.0031053208976650442,
+        "n_points": 7
+      }
+    ],
+    "n_files_used": 27,
+    "n_points_excluded": 0,
+    "n_points_fitted": 27,
+    "sigma_ln_assumed": 0.1,
+    "source": "calibration/datasets/eic_sipm_irradiation_14520936/raw/S14_3015/Post_Annealing",
+    "tau_eff_120c_h": 259.89942724826267,
+    "tau_eff_120c_s": 935637.9380937456,
+    "tau_rel_err": 0.13552193104439622,
+    "used_files_sha256": [
+      {
+        "name": "3015B09_120C12hr_IV_UTC_20240809__23_52.txt",
+        "sha256": "6bfc8ab7b0ecf7fa2fb1ce0a26f5b6fffd8108f7b3ce9f5e59979858465be2f8"
+      },
+      {
+        "name": "3015B09_120C96hr_IV_UTC_20240903__18_27.txt",
+        "sha256": "0ecd80e9afb47ab8e3571da5744d003bf9baf7313ae0bab37d99ee6947298830"
+      },
+      {
+        "name": "3015B10_120C12hr_IV_UTC_20240812__23_47.txt",
+        "sha256": "603d272f11f0302f359b957cd5355fdb0e52a5f507659678cbfe7a5599a2a534"
+      },
+      {
+        "name": "3015B10_120C132hr_UTC_20241022__23_03.txt",
+        "sha256": "98ce16e7fc21a3fa09d7b374f4a4fd7c536a0052ebbcec5e3c54f9ecd1853dc1"
+      },
+      {
+        "name": "3015B10_120C24hr_IV_UTC_20240813__23_47.txt",
+        "sha256": "7b242a96f9553abd5f33bb79da42d7f1a1c44f46dcf613f0a98a39dd8910eb1e"
+      },
+      {
+        "name": "3015B10_120C36hr_IV_UTC_20240815__00_58.txt",
+        "sha256": "69b33a14e78ba755344f277cea7e0cbb27f3fa4e03b0193315506dfb898a140e"
+      },
+      {
+        "name": "3015B10_120C48hr_IV.txt",
+        "sha256": "62837f1fc4cc7f5a7d8bc5a633504967606ea665b01aa4371a62a9dc17724a57"
+      },
+      {
+        "name": "3015B10_120C60hr_IV_UTC_20240819__18_41.txt",
+        "sha256": "98fde3426714fc979f50c0840a1e7fe5a29983d7098c9c161f616d18e9edf7cf"
+      },
+      {
+        "name": "3015B10_120C96hr_IV_UTC_20240903__18_08.txt",
+        "sha256": "3c7a06244fbc435c7a9b86a89a58d8b375fcee3389a7c5be49bf6a8efde49d79"
+      },
+      {
+        "name": "3015B11_120C12hr_IV_UTC_20240813__00_02.txt",
+        "sha256": "6df782ec5b11e41c6923cc9fe5e5104466d118ef69e65e25c0b8683ae6f2e4a3"
+      },
+      {
+        "name": "3015B11_120C24hr_IV_UTC_20240813__23_59.txt",
+        "sha256": "e21ba32c5140d40c5c9aa03192a4f72c4dce4692a58020cf5991d84a83af2c41"
+      },
+      {
+        "name": "3015B11_120C36hr_IV_UTC_20240815__01_08.txt",
+        "sha256": "1749e1b51f4dbd16f29adca4b97c25018c2550aa25a9b8df7f3eb36a8b2e4318"
+      },
+      {
+        "name": "3015B11_120C48hr_IV.txt",
+        "sha256": "40ce69c9f43fbd925e97afcdc9327002705df26cf565bef123673ebf5c45d4fe"
+      },
+      {
+        "name": "3015B11_120C60hr_IV_UTC_20240819__19_01.txt",
+        "sha256": "6822dbf16a3301f2dea5939d94e53ba2669899e7532f148ea0d287daed2cb691"
+      },
+      {
+        "name": "3015B11_120C96hr_IV_UTC_20240903__17_22.txt",
+        "sha256": "2c8bc0b06e3e1bef18ce9788e3accae20e56a4cecdfee0566339578ae29b3f39"
+      },
+      {
+        "name": "3015B12_120C12hr_IV_UTC_20240813__00_14.txt",
+        "sha256": "592cb6ff7719c8a6d92660f9c62b1b6773c225ee22044959af3a37167af2f51e"
+      },
+      {
+        "name": "3015B12_120C132hr_UTC_20241022__23_14.txt",
+        "sha256": "9810ddb4495d07439cbcfe0da776dfce5c68e25ccffd462c19a9276a3c0470a7"
+      },
+      {
+        "name": "3015B12_120C24hr_IV_UTC_20240814__00_12.txt",
+        "sha256": "18fb1c42e613e59ca0a361aac5ed5fbb79ef454ec81995616dca65ce635b3724"
+      },
+      {
+        "name": "3015B12_120C36hr_IV_UTC_20240815__01_18.txt",
+        "sha256": "610cbbd44e320ae1773843d096448be1b6f5075bc450b84918cbc761255a96eb"
+      },
+      {
+        "name": "3015B12_120C48hr_IV.txt",
+        "sha256": "ab63272817f893ba82cf9793f8e6624f970dd2bcbf947c12ce29d7b96b3504bd"
+      },
+      {
+        "name": "3015B12_120C60hr_IV_UTC_20240819__19_23.txt",
+        "sha256": "586f21738a4f92195b40d75445eb4277051509dbab2387d2ed3933e4956fe180"
+      },
+      {
+        "name": "3015B12_120C96hr_IV_UTC_20240903__17_02.txt",
+        "sha256": "665322aeb1572aeb44a46cc38735817c5cfadeeb3f32aa9d70adf7f5505ffae1"
+      },
+      {
+        "name": "3015B9_120C132hr_UTC_20241022__22_52.txt",
+        "sha256": "a0d5edd876733eab846dd590dbdac583db35f7a307c14e1c419cea0ac6c3693e"
+      },
+      {
+        "name": "3015B9_120C24hr_IV_UTC_20240813__23_12.txt",
+        "sha256": "6a312b5ac2e6778717891a9370cfdb8e33372c3992e80c7a26ffe290b24f69b1"
+      },
+      {
+        "name": "3015B9_120C36hr_IV_UTC_20240815__00_36.txt",
+        "sha256": "e14f79178164f71bbb085670211759aabe81c639142448db64ddcdaa34e77410"
+      },
+      {
+        "name": "3015B9_120C48hr_IV_UTC_20240816__16_58.txt",
+        "sha256": "c4aabc2d7986e1edf3956a60616eb163a65ed612319465994324a43321b11973"
+      },
+      {
+        "name": "3015B9_120C60hr_IV_UTC_20240819__18_26.txt",
+        "sha256": "798d2a7bec801adb73e2a26de122a39fcbed46b01748f6f1d18950c6d3726fbe"
+      }
+    ],
+    "verdict": "PASS"
+  },
+  "w3_scenario_5y": {
+    "aged_ctr_ps": 1173.5434087286917,
+    "aged_energy_res_fwhm_pct": 234.70868174573835,
+    "dcr_5y_hz_synthetic_alpha": 0.0,
+    "dose_5y_gy": 15778.800000000001,
+    "dose_rate_gy_s": 0.0001,
+    "ly_ratio": 0.20641222860758476,
+    "monotonic_ctr_5y_ps": 1121.5007306214695,
+    "monotonic_energy_res_5y_pct": 224.30014612429392,
+    "note": "synthetic coefficients (ÖLÇÜLMEDİ in the library presets); structural checks only",
+    "transmission_ratio": 0.008794401087864003,
+    "verdict": "PASS"
+  }
+}

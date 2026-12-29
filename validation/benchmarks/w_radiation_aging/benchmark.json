@@ -1,0 +1,46 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "w_radiation_aging",
+  "title": "Radiation ageing (E7.4): SiPM damage constant alpha and thermal annealing curve vs EIC open data (w1), scintillator LY(D)/LY_0 and induced absorption vs experiment (w2), end-to-end 5-year ageing scenario (w3)",
+  "reference": {
+    "kind": "experimental+analytic",
+    "description": "w1 reference: EIC SiPM irradiation & annealing open dataset (Zenodo record 14520936, groups S13_6050/S14_*), extracted by E7.3/DATA.1; the S14_3015 Post_Annealing series (families B9-B12, 120 C, annealing hours encoded in filenames) gives dI_dark(t) at the matched bias point; a single-exponential recovery A(t) = exp(-t/tau) is fitted by OLS on ln(dI_dark) vs t. w1a (alpha vs phi_eq) is OLCUMEDI (blocked): neither record 14520936 (#24/DATA.1) nor 6566804 (#26) carries fluence metadata, so the NIEL damage constant alpha(phi_eq) cannot be calibrated; the criterion stays fixed and must be validated when fluence-tagged irradiation data exists (not relaxed retroactively). w2 is OLCUMEDI (blocked): record 6566804 (pokercal PbWO4) is entirely pre-irradiation characterization (no dose axis, no post-irradiation transmittance or LY), so LY(D)/LY_0 and dmu_ind(lambda) have no experimental dose dependence to fit; criteria stay fixed for when dose-tagged data arrives. w3 reference is analytic/structural: DCR saturation D(t) -> r*tau for constant dose rate, exact 1/sqrt(N_pe) photon-statistics scaling of energy resolution and coincidence timing resolution (CTR), and the analytic steady state of the dual-channel recovery ODE."
+  },
+  "input": {
+    "project": null,
+    "note": "w1b: EIC record 14520936, group S14_3015; per-family dI_dark(t) = I_annealed(t, V=45 V) - I_nonirradiated(45 V); annealing hours from filenames (12/24/36/48/60/96/132 h at 120 C); OLS fit of ln(dI_dark) vs t hours with a per-family intercept and one common slope (-1/tau); assumed log-scale measurement uncertainty sigma_ln = 0.1 (10 % relative current uncertainty); only points with strictly positive dI_dark enter the fit. w3: fully synthetic and deterministic - SipmDamageModel with alpha_ref = 1e-6 1/(n_eq/cm^2) (synthetic, labelled), constant dose rate 1e-4 Gy/s, 60 monthly steps (5 years), Scintillator with sigma_peak = 1e-4 1/cm/Gy, band_width 50 nm, k_ly = 1e-4 1/Gy, tau_thermal = 1e7 s, tau_optical = 0; pristine LOD-0 energy res 10 % FWHM, pristine CTR 50 ps, path 3 cm."
+  },
+  "metrics": [
+    "w1a_alpha_vs_phi_eq",
+    "w1b_annealing_chi2_per_ndf",
+    "w1b_annealing_tau_rel_err",
+    "w1b_annealing_tau_eff_120c_s",
+    "w2a_ly_d_over_ly0_vs_experiment",
+    "w2b_delta_mu_ind_vs_experiment",
+    "w3a_dcr_saturation_rel_err",
+    "w3b_energy_res_1_over_sqrt_n_rel_err",
+    "w3c_ctr_energy_res_scale_identity_rel_err",
+    "w3d_d_eff_steady_state_rel_err",
+    "w3e_monotonic_degradation"
+  ],
+  "acceptance": {
+    "w1a_alpha_vs_phi_eq": "OLCUMEDI (blocked): no fluence metadata in EIC record 14520936 (#24/DATA.1) - criterion fixed here; once fluence-tagged data exists, alpha must reproduce dI_dark(phi_eq) with chi2/ndf <= 5",
+    "w1b_annealing_chi2_per_ndf_max": 25.0,
+    "w1b_annealing_chi2_per_ndf_note": "pooled OLS of ln(dI_dark) vs t over all 120 C annealing points; the known non-monotonic B11 family inflates chi2, hence the deliberately wide but fixed bound",
+    "w1b_annealing_tau_rel_err_max": 0.5,
+    "w1b_annealing_tau_rel_err_note": "relative uncertainty of the fitted tau_eff(120 C): OLS standard error of the slope divided by |slope|",
+    "w2a_ly_d_over_ly0_vs_experiment": "OLCUMEDI (blocked): record 6566804 (#26) is pre-irradiation only - no dose axis; criterion fixed for future dose-tagged LY data",
+    "w2b_delta_mu_ind_vs_experiment": "OLCUMEDI (blocked): record 6566804 (#26) has no post-irradiation transmittance - no dmu_ind(lambda) measurement to fit; criterion fixed for future data",
+    "w3a_dcr_saturation_rel_err_max": 1e-06,
+    "w3a_note": "constant dose rate r, Arrhenius tau(T_ref): damage_profile D(t) must converge to the analytic saturation r*tau; checked at t = 20*tau with 2000 steps",
+    "w3b_energy_res_1_over_sqrt_n_rel_err_max": 1e-12,
+    "w3b_note": "aged energy resolution must scale exactly as 1/sqrt(detected_photoelectron_ratio) (photon statistics)",
+    "w3c_ctr_energy_res_scale_identity_rel_err_max": 1e-12,
+    "w3c_note": "CTR (coincidence timing resolution) and energy resolution must degrade by the identical 1/sqrt(N_pe) factor",
+    "w3d_d_eff_steady_state_rel_err_max": 1e-06,
+    "w3d_note": "constant dose rate + constant T: integrate_ageing_history effective dose must converge to the analytic steady state w_th*r*tau_th + w_opt*r*tau_opt",
+    "w3e_monotonic_degradation": "over the 5-year (60 monthly step) history with recovery disabled (tau = 0), energy resolution and CTR degradation must be monotonic (non-improving) and all values finite",
+    "origin": "criteria written 2026-12-13 before any result was produced (E7.4); they are not relaxed after seeing results"
+  },
+  "status": "run"
+}

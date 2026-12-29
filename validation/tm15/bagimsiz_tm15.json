@@ -1,0 +1,218 @@
+{
+  "task": "TM.15",
+  "note": "POST-HOC tanı; aday koşusu değil. Girdiler TM.12 'published' ile aynı, hesap ayrı yazıldı.",
+  "seed": 15,
+  "photons_per_slice": 40000,
+  "events": 12000,
+  "statistics_note": "CTR istatistiği yaklaşık yüzde 0,9 (6000 ölçüm olayı)",
+  "limit_checks": {
+    "what": "[izleme, elle hesap]; çıplak kristal, n_c = 1,82, soğurma yok",
+    "rows": {
+      "2x2x3": {
+        "bare_lce": [
+          0.6069,
+          0.6072
+        ],
+        "bare_first_ps": [
+          9.11,
+          9.11
+        ]
+      },
+      "2x2x20": {
+        "bare_lce": [
+          0.6013,
+          0.6004
+        ],
+        "bare_first_ps": [
+          60.71,
+          60.71
+        ]
+      }
+    }
+  },
+  "points": {
+    "P7": {
+      "mean_lce": 0.7898,
+      "A_order_statistic_ps": 58.07,
+      "A_best_k": 4,
+      "C_leading_edge_ps": 50.66,
+      "C_threshold_spe": 1.0,
+      "C_threshold_at_scan_edge": false,
+      "C_depth_known_ps": 49.72,
+      "B_fisher_bound_ps": 47.8,
+      "B_no_transit_ps": 36.79,
+      "detforge_ps": 51.65,
+      "detforge_mean_lce": 0.7891,
+      "measured_ps": 63,
+      "C_over_detforge": 0.981,
+      "C_over_measured": 0.804,
+      "slices_lce_max_abs_rel_dev": 0.0035,
+      "slices_transit_max_abs_dev_ps": {
+        "t10": 0.21,
+        "t50": 2.03,
+        "t90": 4.19
+      },
+      "lce_over_detforge": 1.0009
+    },
+    "P10": {
+      "mean_lce": 0.7891,
+      "A_order_statistic_ps": 56.09,
+      "A_best_k": 5,
+      "C_leading_edge_ps": 49.16,
+      "C_threshold_spe": 1.5,
+      "C_threshold_at_scan_edge": false,
+      "C_depth_known_ps": 48.05,
+      "B_fisher_bound_ps": 45.85,
+      "B_no_transit_ps": 35.26,
+      "detforge_ps": 49.21,
+      "detforge_mean_lce": 0.7891,
+      "measured_ps": 60,
+      "C_over_detforge": 0.999,
+      "C_over_measured": 0.819,
+      "slices_lce_max_abs_rel_dev": 0.0075,
+      "slices_transit_max_abs_dev_ps": {
+        "t10": 0.13,
+        "t50": 1.6,
+        "t90": 5.56
+      },
+      "lce_over_detforge": 1.0
+    },
+    "P11": {
+      "mean_lce": 0.4434,
+      "A_order_statistic_ps": 111.06,
+      "A_best_k": 2,
+      "C_leading_edge_ps": 102.8,
+      "C_threshold_spe": 0.5,
+      "C_threshold_at_scan_edge": false,
+      "C_depth_known_ps": 76.44,
+      "B_fisher_bound_ps": 69.77,
+      "B_no_transit_ps": 48.59,
+      "detforge_ps": 104.63,
+      "detforge_mean_lce": 0.4462,
+      "measured_ps": 98,
+      "C_over_detforge": 0.983,
+      "C_over_measured": 1.049,
+      "slices_lce_max_abs_rel_dev": 0.0189,
+      "slices_transit_max_abs_dev_ps": {
+        "t10": 0.34,
+        "t50": 4.77,
+        "t90": 17.68
+      },
+      "lce_over_detforge": 0.9937
+    },
+    "S2": {
+      "mean_lce": 0.7024,
+      "A_order_statistic_ps": 66.1,
+      "A_best_k": 3,
+      "C_leading_edge_ps": 58.63,
+      "C_threshold_spe": 0.5,
+      "C_threshold_at_scan_edge": false,
+      "C_depth_known_ps": 58.51,
+      "B_fisher_bound_ps": 53.29,
+      "B_no_transit_ps": 38.41,
+      "detforge_ps": 57.5,
+      "detforge_mean_lce": 0.7018,
+      "measured_ps": 67,
+      "C_over_detforge": 1.02,
+      "C_over_measured": 0.875,
+      "slices_lce_max_abs_rel_dev": 0.006,
+      "slices_transit_max_abs_dev_ps": {
+        "t10": 0.14,
+        "t50": 1.13,
+        "t90": 4.43
+      },
+      "lce_over_detforge": 1.0009
+    },
+    "S3": {
+      "mean_lce": 0.434,
+      "A_order_statistic_ps": 117.53,
+      "A_best_k": 1,
+      "C_leading_edge_ps": 107.99,
+      "C_threshold_spe": 0.4,
+      "C_threshold_at_scan_edge": false,
+      "C_depth_known_ps": 88.67,
+      "B_fisher_bound_ps": 75.46,
+      "B_no_transit_ps": 49.6,
+      "detforge_ps": 106.97,
+      "detforge_mean_lce": 0.4335,
+      "measured_ps": 102,
+      "C_over_detforge": 1.01,
+      "C_over_measured": 1.059,
+      "slices_lce_max_abs_rel_dev": 0.015,
+      "slices_transit_max_abs_dev_ps": {
+        "t10": 0.39,
+        "t50": 9.3,
+        "t90": 33.2
+      },
+      "lce_over_detforge": 1.0012
+    }
+  },
+  "author_inputs": {
+    "P8_bare": {
+      "lte": 0.73,
+      "lte_x_pde": 0.43,
+      "pts_sigma_ps": 25.2,
+      "standard": {
+        "A_order_statistic_ps": 51.28,
+        "C_leading_edge_ps": 45.46,
+        "C_threshold_spe": 1.0,
+        "B_fisher_bound_ps": 44.1
+      },
+      "standard_cherenkov": {
+        "A_order_statistic_ps": 52.46,
+        "C_leading_edge_ps": 46.9,
+        "C_threshold_spe": 1.0
+      },
+      "sptr_zero_pts_kept": {
+        "A_order_statistic_ps": 43.58,
+        "C_leading_edge_ps": 39.01,
+        "C_threshold_spe": 0.5,
+        "B_fisher_bound_ps": 35.96
+      },
+      "sptr_zero_pts_kept_cherenkov": {
+        "A_order_statistic_ps": 44.88,
+        "C_leading_edge_ps": 40.09,
+        "C_threshold_spe": 0.5
+      },
+      "both_zero": {
+        "A_order_statistic_ps": 21.94,
+        "C_leading_edge_ps": 29.0,
+        "C_threshold_spe": 0.15
+      },
+      "effective_decay_ns": 27.79
+    },
+    "P7_resin": {
+      "lte": 0.66,
+      "lte_x_pde": 0.3894,
+      "pts_sigma_ps": 25.2,
+      "standard": {
+        "A_order_statistic_ps": 54.59,
+        "C_leading_edge_ps": 48.17,
+        "C_threshold_spe": 1.0,
+        "B_fisher_bound_ps": 46.34
+      },
+      "standard_cherenkov": {
+        "A_order_statistic_ps": 56.1,
+        "C_leading_edge_ps": 49.44,
+        "C_threshold_spe": 1.0
+      },
+      "sptr_zero_pts_kept": {
+        "A_order_statistic_ps": 45.21,
+        "C_leading_edge_ps": 40.8,
+        "C_threshold_spe": 0.5,
+        "B_fisher_bound_ps": 37.79
+      },
+      "sptr_zero_pts_kept_cherenkov": {
+        "A_order_statistic_ps": 46.53,
+        "C_leading_edge_ps": 41.82,
+        "C_threshold_spe": 0.4
+      },
+      "both_zero": {
+        "A_order_statistic_ps": 23.47,
+        "C_leading_edge_ps": 30.54,
+        "C_threshold_spe": 0.15
+      },
+      "effective_decay_ns": 27.79
+    }
+  }
+}

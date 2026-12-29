@@ -13,6 +13,9 @@
 //! - [`uq`]: Monte Carlo UQ / Sobol küresel duyarlılık — MC/LHS/Sobol
 //!   örnekleme, korelasyonlu girdi örnekleme, birinci (`S_i`) ve toplam
 //!   (`S_Ti`) duyarlılık indeksleri ve %68/%95 güven aralıkları.
+//! - [`budget`]: Belirsizlik bütçesi çekirdeği — enerji FWHM, LCE, CTR,
+//!   verim veya özel sonuçlar için istatistik + girdi parametresi ayrışımı,
+//!   Sobol sıralaması ve kaynak etiketleme (`veri sayfası` / `kullanıcı` / `varsayım`).
 //! - [`benchmarks`]: standart analitik referans işlevleri — Branin,
 //!   Hartmann-6D, Ishigami (kesin varyans ayrışımı) ve ZDT1 (Pareto
 //!   cephesi `f2 = 1 - sqrt(f1)`).
@@ -24,6 +27,7 @@
 
 pub mod acquisition;
 pub mod benchmarks;
+pub mod budget;
 pub mod gp;
 pub mod kernel;
 pub mod lhs;
@@ -37,13 +41,19 @@ pub use benchmarks::{
     branin, hartmann6, ishigami, ishigami_ab, ishigami_variance, zdt1, IshigamiVariance,
     BRANIN_GLOBAL_MIN, HARTMANN6_GLOBAL_MIN, HARTMANN6_X_STAR,
 };
+pub use budget::{
+    closed_form_linear_budget, compute_uncertainty_budget, norm_inv_cdf, ClosedFormLinearBudget,
+    InputDistribution, InputParameter, ObservableKind, ParameterContribution,
+    StatisticalContribution, StatisticalUncertainty, UncertaintyBudget, UncertaintyBudgetConfig,
+    UncertaintySource,
+};
 pub use gp::{GaussianProcess, Prediction};
 pub use kernel::{Kernel, Matérn5_2, Rbf};
 pub use lhs::sample_lhs;
 pub use pareto::{dominates, pareto_front, ParetoFront};
 pub use uq::{
-    confidence_intervals, sample_correlated, sample_inputs, sobol_indices, ConfidenceInterval,
-    Sampling, SobolIndices,
+    confidence_intervals, mean_fix_ratio, sample_correlated, sample_inputs, sobol_indices,
+    sobol_indices_saltelli, ConfidenceInterval, MeanFixRatio, Sampling, SobolIndices,
 };
 
 #[cfg(test)]

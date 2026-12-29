@@ -6,6 +6,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::atomic::{AtomicU32, Ordering};
 
 fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -19,11 +20,33 @@ fn studio(args: &[&str]) -> Output {
         .expect("df-studio runs")
 }
 
-fn tmp_dir(tag: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!("df_batch_e111_{tag}"));
-    let _ = std::fs::remove_dir_all(&d);
-    std::fs::create_dir_all(&d).unwrap();
-    d
+/// Temporary directory unique to this process and call, removed on drop (also when a test fails).
+struct TestDir(PathBuf);
+
+impl TestDir {
+    fn new(tag: &str) -> Self {
+        static N: AtomicU32 = AtomicU32::new(0);
+        let n = N.fetch_add(1, Ordering::Relaxed);
+        let d =
+            std::env::temp_dir().join(format!("df_batch_e111_{tag}_{}_{n}", std::process::id()));
+        // a killed process may have left a directory under a recycled process id
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        Self(d)
+    }
+}
+
+impl std::ops::Deref for TestDir {
+    type Target = Path;
+    fn deref(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TestDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
 fn write(dir: &Path, name: &str, text: &str) -> PathBuf {
@@ -68,7 +91,7 @@ fn job_ids(log: &[serde_json::Value]) -> Vec<String> {
 
 #[test]
 fn batch_axes_matrix_runs_and_writes_summaries() {
-    let dir = tmp_dir("axes");
+    let dir = TestDir::new("axes");
     let m = write(&dir, "matrix.json", MATRIX_JSON);
     let out = dir.join("out");
     let o = studio(&[
@@ -102,7 +125,7 @@ fn batch_axes_matrix_runs_and_writes_summaries() {
 
 #[test]
 fn batch_job_ids_are_deterministic_across_parallelism() {
-    let dir = tmp_dir("determinism");
+    let dir = TestDir::new("determinism");
     let m = write(&dir, "matrix.json", MATRIX_JSON);
     let a = studio(&[
         "batch",
@@ -131,7 +154,7 @@ fn batch_job_ids_are_deterministic_across_parallelism() {
 
 #[test]
 fn batch_toml_matrix_matches_json_matrix() {
-    let dir = tmp_dir("toml");
+    let dir = TestDir::new("toml");
     let mj = write(&dir, "matrix.json", MATRIX_JSON);
     let mt = write(&dir, "matrix.toml", MATRIX_TOML);
     let a = studio(&[
@@ -158,7 +181,7 @@ fn batch_toml_matrix_matches_json_matrix() {
 
 #[test]
 fn batch_invalid_matrix_exits_2() {
-    let dir = tmp_dir("invalid");
+    let dir = TestDir::new("invalid");
     // missing 'project'
     let m = write(
         &dir,
@@ -175,7 +198,7 @@ fn batch_invalid_matrix_exits_2() {
 
 #[test]
 fn batch_resume_skips_completed_and_fills_gaps() {
-    let dir = tmp_dir("resume");
+    let dir = TestDir::new("resume");
     let m = write(&dir, "matrix.json", MATRIX_JSON);
     let out = dir.join("out");
     let o1 = studio(&[
@@ -234,7 +257,7 @@ fn batch_resume_skips_completed_and_fills_gaps() {
 
 #[test]
 fn batch_explicit_jobs_list_and_failed_job_exit_code() {
-    let dir = tmp_dir("jobs");
+    let dir = TestDir::new("jobs");
     let m = write(
         &dir,
         "matrix.json",

@@ -128,6 +128,11 @@ pub struct CoincConfig {
     /// Fast comparator propagation delay \[ns\] (e.g. TLV3601/TLV3501).
     #[serde(default = "default_comparator_delay_ns")]
     pub comparator_prop_delay_ns: f64,
+    /// Standard deviation \[ns\] of the single-photon optical transit time (emission → sensor
+    /// face, standard end-readout geometry; from `df-optics` `SimResult::transit_hist`). Added in
+    /// quadrature as σ/√N_pe. 0 (default) = instantaneous optics, i.e. the previous result.
+    #[serde(default)]
+    pub optical_transit_sigma_ns: f64,
     /// Monostable pulse-stretcher output width \[ns\] feeding the hardware AND gate.
     #[serde(default = "default_pulse_stretch_ns")]
     pub pulse_stretch_ns: f64,
@@ -240,6 +245,7 @@ impl CoincConfig {
             muon_momentum_mev_c: 3000.0,
             tracker_spacing_mm: 120.0,
             comparator_prop_delay_ns: 4.5,
+            optical_transit_sigma_ns: 0.0,
             pulse_stretch_ns: 25.0,
             min_and_overlap_ns: 2.5,
             mcu_capture_latency_us: 2.5,
@@ -279,6 +285,7 @@ impl CoincConfig {
             muon_momentum_mev_c: 3000.0,
             tracker_spacing_mm: 120.0,
             comparator_prop_delay_ns: 4.5,
+            optical_transit_sigma_ns: 0.0,
             pulse_stretch_ns: 25.0,
             min_and_overlap_ns: 2.5,
             mcu_capture_latency_us: 2.5,
@@ -318,6 +325,7 @@ impl CoincConfig {
             muon_momentum_mev_c: 3000.0,
             tracker_spacing_mm: 120.0,
             comparator_prop_delay_ns: 4.5,
+            optical_transit_sigma_ns: 0.0,
             pulse_stretch_ns: 25.0,
             min_and_overlap_ns: 2.5,
             mcu_capture_latency_us: 2.5,
@@ -738,8 +746,12 @@ fn simulate_channel_hit(
     let sigma_tts_ns = props.tts_sigma_ns / (n_eff.min(25.0)).sqrt();
     let dv_dt_mv_per_ns = (v_meas_mv / props.tau_rise_ns.max(0.3)).max(1.0);
     let sigma_elec_ns = noise_mv / dv_dt_mv_per_ns;
-    let sigma_tot_ns =
-        (sigma_scint_ns.powi(2) + sigma_tts_ns.powi(2) + sigma_elec_ns.powi(2)).sqrt();
+    let sigma_opt_ns = cfg.optical_transit_sigma_ns / n_eff.sqrt();
+    let sigma_tot_ns = (sigma_scint_ns.powi(2)
+        + sigma_tts_ns.powi(2)
+        + sigma_elec_ns.powi(2)
+        + sigma_opt_ns.powi(2))
+    .sqrt();
 
     // Leading-edge discriminator adds amplitude-dependent time walk; CFD cancels it
     let walk_ns = match cfg.discriminator {
@@ -778,6 +790,12 @@ pub fn run_coincidence_sim(catalog: &Catalog, cfg: &CoincConfig) -> Result<Coinc
     }
     if cfg.coincidence_window_ns <= 0.0 {
         return Err("coincidence_window_ns must be > 0".to_string());
+    }
+    if !cfg.optical_transit_sigma_ns.is_finite() || cfg.optical_transit_sigma_ns < 0.0 {
+        return Err(format!(
+            "optical_transit_sigma_ns must be finite and >= 0, got {}",
+            cfg.optical_transit_sigma_ns
+        ));
     }
 
     let props = load_channel_props(catalog, &cfg.scintillator_id, &cfg.sensor_id)?;
@@ -1833,6 +1851,39 @@ mod tests {
         assert!(
             (shift - expected).abs() < 0.06,
             "TOF shift {shift:.4} ns vs exact {expected:.4} ns"
+        );
+    }
+
+    #[test]
+    fn optical_transit_sigma_zero_is_identity_and_nonzero_broadens_tof() {
+        let cat = load_test_catalog();
+        let mut base = CoincConfig::default_pet_511();
+        base.events = 8000;
+        let ref_fit = run_coincidence_sim(&cat, &base).unwrap().tof_fit.unwrap();
+        // explicit zero and an independent repeat give the identical fit (same seed)
+        let mut zero = base.clone();
+        zero.optical_transit_sigma_ns = 0.0;
+        let z = run_coincidence_sim(&cat, &zero).unwrap().tof_fit.unwrap();
+        assert_eq!(ref_fit.sigma_ns.to_bits(), z.sigma_ns.to_bits());
+        assert_eq!(ref_fit.mean_dt_ns.to_bits(), z.mean_dt_ns.to_bits());
+        // The baseline PET TOF σ (~0.58 ns) is geometry dominated and σ_opt enters as σ/√N_pe, so
+        // a physical ~0.1 ns changes nothing measurable; use an exaggerated 60 ns as a lever.
+        let mut wide = base.clone();
+        wide.optical_transit_sigma_ns = 60.0;
+        let w1 = run_coincidence_sim(&cat, &wide).unwrap().tof_fit.unwrap();
+        let w2 = run_coincidence_sim(&cat, &wide).unwrap().tof_fit.unwrap();
+        assert_eq!(w1.sigma_ns.to_bits(), w2.sigma_ns.to_bits());
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.1] {
+            let mut c = base.clone();
+            c.optical_transit_sigma_ns = bad;
+            let e = run_coincidence_sim(&cat, &c).unwrap_err();
+            assert!(e.contains("optical_transit_sigma_ns"), "{bad}: {e}");
+        }
+        assert!(
+            w1.sigma_ns > 1.5 * ref_fit.sigma_ns,
+            "σ {} must exceed 1.5x baseline {}",
+            w1.sigma_ns,
+            ref_fit.sigma_ns
         );
     }
 

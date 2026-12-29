@@ -1,0 +1,29 @@
+{
+  "schema_version": "detforge.studio.component/v1",
+  "id": "scint.ej309_liquid",
+  "vendor": "Eljen Technology",
+  "part_number": "EJ-309",
+  "category": "scintillator",
+  "description": "High-flash-point organic liquid scintillator for fast-neutron/gamma PSD (0.959 g/cm^3, 424 nm peak, 3.5 ns decay, 12300 ph/MeV)",
+  "datasheet_ref": "Eljen Technology EJ-309 Liquid Scintillator Datasheet (rho=0.959 g/cm^3, H:C=1.25, n=1.57, 12300 ph/MeV, 3.5 ns decay, 424 nm peak); photon attenuation tables from NIST XCOM (public domain) for C100H125",
+  "parameters": {
+    "density_g_cm3": 0.959,
+    "refractive_index": 1.57,
+    "light_yield_ph_per_mev": 12300.0,
+    "decay_time_ns": 3.5,
+    "mu_511kev_per_cm": 0.09055,
+    "photofraction_511kev": 6.2e-05,
+    "intrinsic_resolution_sigma": 0.035,
+    "escape_path_mm": 5.0,
+    "mass_fraction_z6": 0.905,
+    "mass_fraction_z1": 0.095
+  },
+  "tables": {
+    "emission_spectrum": "tables/emission_spectrum.csv",
+    "mu_pe_per_cm": "tables/mu_pe_per_cm.csv",
+    "mu_compton_per_cm": "tables/mu_compton_per_cm.csv",
+    "mu_rayleigh_per_cm": "tables/mu_rayleigh_per_cm.csv"
+  },
+  "spice_file": null,
+  "geometry_file": null
+}

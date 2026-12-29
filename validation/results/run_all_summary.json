@@ -1,0 +1,831 @@
+{
+  "schema": "detforge.validation.run_all/v2",
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+    "logical_cpus": 12,
+    "python": "3.13.15",
+    "utc": "2026-12-22T20:27:57.851045+00:00",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "git_head": "3997f35"
+  },
+  "total": 30,
+  "known_fails_registered": [
+    "c_sipm_noise_open_data",
+    "d_cs137_resolution",
+    "h_shielding_build_up"
+  ],
+  "counts": {
+    "pass": 27,
+    "not_evaluated": 0,
+    "known_fail": 3,
+    "unexpected_fail": 0,
+    "error": 0
+  },
+  "passed": [
+    "b_speed_accuracy",
+    "a_lod0_vs_g4",
+    "e_ctr_lyso",
+    "f_fem_convergence",
+    "g_shielding_narrow_beam",
+    "i_dead_time_pileup",
+    "j_line_library_ensdf",
+    "k_currie_mda_mc",
+    "l_cosmic_muon_flux_pdg",
+    "m_accidental_coincidence_mc",
+    "n_highland_mcs_g4",
+    "o_poca_phantom",
+    "p_hecht_ramo_fem",
+    "q_tia_daq_bridge",
+    "r_diagnostics_thresholds",
+    "s_pcb_parasitics_tia",
+    "t_optics_lod15",
+    "u_daq_dsp_tdc",
+    "v_opt_uq",
+    "w_radiation_aging",
+    "x_imaging_recon",
+    "y_neutron_psd",
+    "z_spectro_nuclide_id",
+    "stage2_xcom_semiconductors",
+    "stage3_czt_3d_fem_mc",
+    "stage4_optics_realsurface",
+    "stage5_neutron_chn_kicad"
+  ],
+  "not_evaluated": [],
+  "known_fails": [
+    "c_sipm_noise_open_data",
+    "d_cs137_resolution",
+    "h_shielding_build_up"
+  ],
+  "unexpected_failures": [],
+  "errors": [],
+  "results": [
+    {
+      "id": "b_speed_accuracy",
+      "verdict": "PASS",
+      "metrics": {
+        "lods_run": "0,1",
+        "logical_cpus": 12,
+        "lod0_multi_threads": 12,
+        "lod0_single_threads": 1,
+        "lod1_geant4_threads": 1,
+        "events": 100000,
+        "lod0_wall_s": 0.027,
+        "lod0_us_per_event": 0.273,
+        "lod0_transport_s": 0.006,
+        "lod1_wall_s": 3.199,
+        "lod1_us_per_event": 31.988,
+        "lod1_transport_s": 3.149,
+        "speedup_12thread_wall_x": 118.48,
+        "speedup_12thread_transport_x": 524.83,
+        "speedup_wall_x": 118.48,
+        "speedup_transport_x": 524.83,
+        "d_interaction_pp": -1.12,
+        "d_full_energy_pp": 0.138,
+        "d_photopeak_pct": -0.021,
+        "criterion_speedup_min_x": 100.0,
+        "criterion_acc_max_pp": 1.5,
+        "lod0_1thread_wall_s": 0.101,
+        "lod0_1thread_us_per_event": 1.012,
+        "lod0_1thread_transport_s": 0.028,
+        "speedup_1thread_wall_x": 31.67,
+        "speedup_1thread_transport_x": 112.46
+      },
+      "command": "cargo run --release -p df-orchestrator --example speed_accuracy -- validation\\benchmarks\\b_speed_accuracy\\results 100000 0,1 && RAYON_NUM_THREADS=1 cargo run --release -p df-orchestrator --example speed_accuracy -- <tmp> 100000 0",
+      "elapsed_s": 32.084,
+      "tail": [
+        "  stage 2_transport: 7378.7 ms",
+        "  stage 3_sensor: 28.6 ms",
+        "  stage 4_electronics: 6.8 ms",
+        "  stage 5_analysis: 3.1 ms",
+        "  stage 6_timing: 0.9 ms",
+        "LOD-1: 100000 events, 3.2 s (transport 3.1 s)"
+      ]
+    },
+    {
+      "id": "a_lod0_vs_g4",
+      "verdict": "PASS",
+      "metrics": {
+        "ref_points": 12,
+        "ref_max_abs_d_interaction_pp": 0.976,
+        "ref_max_abs_d_full_pp": 0.91,
+        "holdout_points": 8,
+        "holdout_max_abs_d_interaction_pp": 1.114,
+        "holdout_max_abs_d_full_pp": 0.78,
+        "criterion_pp": 1.5,
+        "extra_g4_tests_ok": true
+      },
+      "command": "cargo run --release -p df-engine-lod0 --example g4_comparison -- validation\\benchmarks\\a_lod0_vs_g4\\results_live.csv 200000 && cargo test --release -p df-engine-lod0 -- --include-ignored compton_continuum_matches_geant4_histogram mesh_crystals_match_geant4_shape_reference source_models_match_geant4_reference",
+      "elapsed_s": 1.988,
+      "tail": [
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 51 filtered out; finished in 0.09s",
+        "running 0 tests",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "    Finished `release` profile [optimized] target(s) in 0.16s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-engine-lod0/f96f968dffb4724f\\out\\df_engine_lod0-f96f968dffb4724f.exe)",
+        "   Doc-tests df_engine_lod0"
+      ]
+    },
+    {
+      "id": "c_sipm_noise_open_data",
+      "verdict": "FAIL",
+      "metrics": {
+        "rust_regression_tests_ok": true,
+        "criterion_chi2_ndf_max": 3.0,
+        "s13360_1375cs_keysight": {
+          "dcr_25c_kcps": 89.99,
+          "t2_k": 7.542,
+          "chi2": 147.98,
+          "ndf": 8,
+          "chi2_ndf": 18.5,
+          "max_abs_rel_dev_pct": 5.73
+        },
+        "s13360_3075cs_keysight": {
+          "dcr_25c_kcps": 182.59,
+          "t2_k": 13.359,
+          "chi2": 6289.91,
+          "ndf": 9,
+          "chi2_ndf": 698.88,
+          "max_abs_rel_dev_pct": 17.85
+        },
+        "s13360_1375cs_tektronix_crosscheck": {
+          "dcr_25c_kcps": 111.39,
+          "t2_k": 15.085,
+          "chi2": 514.17,
+          "ndf": 7,
+          "chi2_ndf": 73.45,
+          "max_abs_rel_dev_pct": 24.67
+        },
+        "diagnosis": "1375CS: data_uncertainty_dominated (roughness ~2.42% vs stat 0.59%, implied sigma_T ~0.32 K); 3075CS: mixed_model_and_data_uncertainty (fixed-bias V_br(T) shift + 0/-5 C bump & -10 C step)."
+      },
+      "command": "cargo test --release -p df-calib -- --include-ignored flexray_benchmark_c_reproduction_and_failure_decomposition flexray_dcr_temp_linear_space_fits_converge_without_stalling",
+      "elapsed_s": 1.364,
+      "tail": [
+        "running 0 tests",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "    Finished `release` profile [optimized] target(s) in 0.45s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-calib/b7dd66e2ac8eb507\\out\\df_calib-b7dd66e2ac8eb507.exe)",
+        "     Running tests\\fuzz_q2.rs (target\\release\\build\\df-calib/d923656e1b04c723\\out\\fuzz_q2-d923656e1b04c723.exe)",
+        "   Doc-tests df_calib"
+      ]
+    },
+    {
+      "id": "d_cs137_resolution",
+      "verdict": "FAIL (pre-registered blind LCE=0.65) / PASS (post-hoc LCE=0.30)",
+      "metrics": {
+        "measured_fwhm_pct": 15.3,
+        "measured_err_pct": 0.1,
+        "criterion_abs_diff_pp_max": 1.0,
+        "pre_registered_blind_lce_065": {
+          "lce": 0.65,
+          "fwhm_pct": 11.24,
+          "r_squared": 0.9898,
+          "diff_vs_meas_pp": -4.06,
+          "pass_1pp": false
+        },
+        "post_hoc_fresnel_tir_lce_030": {
+          "lce": 0.3,
+          "fwhm_pct": 15.7,
+          "r_squared": 0.9902,
+          "diff_vs_meas_pp": 0.4,
+          "pass_1pp": true
+        }
+      },
+      "command": "df-studio.exe run examples/bgo_n2014_cs137.dfproj.json --lod 0 --spice behavioral (tested at LCE=0.65 pre-registered and LCE=0.30 post-hoc)",
+      "elapsed_s": 0.466,
+      "tail": [
+        "  Baseline Noise  : 0.020 mV RMS",
+        "  Clipped Peaks   : 0.0%",
+        "  MCA Photopeak   : 22.39 +/- 0.02 mV | FWHM = 3.51 mV | R = 15.70% | R^2 = 0.9902",
+        "  Timing          : 2000 events (photopeak 22.4 \u00b1 3.0 mV), 286 pe mean, LE threshold 10.97 mV, CFD 20%",
+        "    LE  : sigma 2064.4 ps | FWHM 4861.4 ps | CTR (2 det.) 6875.0 ps FWHM",
+        "    CFD : sigma 1694.5 ps | FWHM 3990.3 ps | CTR (2 det.) 5643.1 ps FWHM"
+      ]
+    },
+    {
+      "id": "e_ctr_lyso",
+      "verdict": "PASS",
+      "metrics": {
+        "measured_ctr_fwhm_ps": 226.86,
+        "le_ctr_fwhm_ps": 230.3,
+        "le_rel_diff_pct": 1.52,
+        "cfd_ctr_fwhm_ps": 236.7,
+        "cfd_rel_diff_pct": 4.34,
+        "criterion_rel_diff_pct_max": 15.0
+      },
+      "command": "target\\release\\df-studio.exe run examples/lyso_2x2x3_afbr_ctr.dfproj.json --lod 0 --spice behavioral",
+      "elapsed_s": 0.077,
+      "tail": [
+        "  Baseline Noise  : 0.062 mV RMS",
+        "  Clipped Peaks   : 0.0%",
+        "  MCA Photopeak   : 1973.37 +/- 1.36 mV | FWHM = 143.65 mV | R = 7.28% | R^2 = 0.9305",
+        "  Timing          : 1500 events (photopeak 1973.4 \u00b1 122.0 mV), 3113 pe mean, LE threshold 20.00 mV, CFD 2%",
+        "    LE  : sigma 69.2 ps | FWHM 162.8 ps | CTR (2 det.) 230.3 ps FWHM",
+        "    CFD : sigma 71.1 ps | FWHM 167.4 ps | CTR (2 det.) 236.7 ps FWHM"
+      ]
+    },
+    {
+      "id": "f_fem_convergence",
+      "verdict": "PASS",
+      "metrics": {
+        "finest_l2_orders": {
+          "electrostatics_coaxial": 1.9907,
+          "electrostatics_space_charge": 2.0,
+          "heat_rod_source_convection": 1.9987
+        },
+        "criterion_min_order": 1.8
+      },
+      "command": "cargo run --release -p df-fem --example fem_convergence",
+      "elapsed_s": 1.803,
+      "tail": [
+        "heat_rod_source_convection: n=8 tets=48 L2=2.0139e-6 order=None",
+        "heat_rod_source_convection: n=16 tets=384 L2=5.1080e-7 order=Some(1.9791768069800935)",
+        "heat_rod_source_convection: n=32 tets=3072 L2=1.2858e-7 order=Some(1.9900432272598312)",
+        "heat_rod_source_convection: n=64 tets=24576 L2=3.2234e-8 order=Some(1.996059551848134)",
+        "heat_rod_source_convection: n=128 tets=196608 L2=8.0659e-9 order=Some(1.998666315171694)",
+        "wrote fem_convergence.json"
+      ]
+    },
+    {
+      "id": "g_shielding_narrow_beam",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-engine-lod0 -- --include-ignored shielding",
+      "elapsed_s": 0.429,
+      "tail": [
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.00s",
+        "running 0 tests",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "    Finished `release` profile [optimized] target(s) in 0.16s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-engine-lod0/f96f968dffb4724f\\out\\df_engine_lod0-f96f968dffb4724f.exe)",
+        "   Doc-tests df_engine_lod0"
+      ]
+    },
+    {
+      "id": "h_shielding_build_up",
+      "verdict": "FAIL",
+      "metrics": {
+        "option4_g4_runs_h1": 0.02894,
+        "option4_g4_runs_h1_verdict": "FAIL",
+        "h3_verdict": "PASS",
+        "h2_archived_nyo3075_points": 48,
+        "h2_archived_nyo3075_exceeding_15pct_count": 8,
+        "h2_archived_nyo3075_max_abs_rel_diff_pct": 44.05,
+        "h2_archived_nyo3075_exceeding_points": [
+          {
+            "material": "W",
+            "energy_mev": 0.5,
+            "depth_mfp": 7.0,
+            "simulated_B": 3.2268,
+            "nyo3075_B": 2.24,
+            "rel_diff_pct": 44.05
+          },
+          {
+            "material": "Pb",
+            "energy_mev": 0.5,
+            "depth_mfp": 7.0,
+            "simulated_B": 2.7259,
+            "nyo3075_B": 2.0,
+            "rel_diff_pct": 36.29
+          },
+          {
+            "material": "W",
+            "energy_mev": 0.5,
+            "depth_mfp": 4.0,
+            "simulated_B": 2.2477,
+            "nyo3075_B": 1.84,
+            "rel_diff_pct": 22.16
+          },
+          {
+            "material": "Pb",
+            "energy_mev": 1.0,
+            "depth_mfp": 7.0,
+            "simulated_B": 3.6234,
+            "nyo3075_B": 3.02,
+            "rel_diff_pct": 19.98
+          },
+          {
+            "material": "W",
+            "energy_mev": 2.0,
+            "depth_mfp": 7.0,
+            "simulated_B": 4.8637,
+            "nyo3075_B": 4.09,
+            "rel_diff_pct": 18.92
+          },
+          {
+            "material": "W",
+            "energy_mev": 1.0,
+            "depth_mfp": 7.0,
+            "simulated_B": 4.3043,
+            "nyo3075_B": 3.62,
+            "rel_diff_pct": 18.9
+          },
+          {
+            "material": "Pb",
+            "energy_mev": 2.0,
+            "depth_mfp": 7.0,
+            "simulated_B": 4.3194,
+            "nyo3075_B": 3.66,
+            "rel_diff_pct": 18.02
+          },
+          {
+            "material": "Pb",
+            "energy_mev": 0.5,
+            "depth_mfp": 4.0,
+            "simulated_B": 1.9921,
+            "nyo3075_B": 1.69,
+            "rel_diff_pct": 17.88
+          }
+        ],
+        "pb_2mev_livermore_single_point_check": {
+          "scope": "tek nokta kontrol\u00fc (Pb 2.0 MeV Livermore only)",
+          "h1_max_dev": 0.00619,
+          "h2_nyo3075_max_abs_rel_diff_pct": 14.56,
+          "status": "PASS"
+        },
+        "livermore_15_combinations": {
+          "geant4_version": "11.2.2",
+          "physics": "G4EmLivermorePhysics",
+          "n_cases": 15,
+          "n_points": 60,
+          "slab_events": 300000,
+          "sphere_events": 1000000,
+          "h1_max_log_rel_dev": 0.01174,
+          "h1_exceeding_count": 0,
+          "h1_verdict": "PASS",
+          "h2_exceeding_count": 7,
+          "h2_max_abs_rel_diff_pct": 38.34,
+          "h2_exceeding": [
+            {
+              "material": "Pb",
+              "energy_mev": 0.5,
+              "depth_mfp": 7,
+              "B_g4": 2.7669,
+              "sem": 0.0691,
+              "B_nyo3075": 2.0,
+              "nyo_table": "Table 7.126",
+              "rel_diff": 0.3834
+            },
+            {
+              "material": "W",
+              "energy_mev": 0.5,
+              "depth_mfp": 7,
+              "B_g4": 3.0849,
+              "sem": 0.0735,
+              "B_nyo3075": 2.24,
+              "nyo_table": "Table 7.124",
+              "rel_diff": 0.3772
+            },
+            {
+              "material": "W",
+              "energy_mev": 0.5,
+              "depth_mfp": 4,
+              "B_g4": 2.231,
+              "sem": 0.01,
+              "B_nyo3075": 1.84,
+              "nyo_table": "Table 7.124",
+              "rel_diff": 0.2125
+            },
+            {
+              "material": "Pb",
+              "energy_mev": 1.0,
+              "depth_mfp": 7,
+              "B_g4": 3.6566,
+              "sem": 0.0661,
+              "B_nyo3075": 3.02,
+              "nyo_table": "Table 7.126",
+              "rel_diff": 0.2108
+            },
+            {
+              "material": "Pb",
+              "energy_mev": 0.5,
+              "depth_mfp": 4,
+              "B_g4": 2.0135,
+              "sem": 0.0076,
+              "B_nyo3075": 1.69,
+              "nyo_table": "Table 7.126",
+              "rel_diff": 0.1914
+            },
+            {
+              "material": "W",
+              "energy_mev": 2.0,
+              "depth_mfp": 7,
+              "B_g4": 4.7924,
+              "sem": 0.0752,
+              "B_nyo3075": 4.09,
+              "nyo_table": "Table 7.124",
+              "rel_diff": 0.1717
+            },
+            {
+              "material": "W",
+              "energy_mev": 1.0,
+              "depth_mfp": 7,
+              "B_g4": 4.2129,
+              "sem": 0.0747,
+              "B_nyo3075": 3.62,
+              "nyo_table": "Table 7.124",
+              "rel_diff": 0.1638
+            }
+          ],
+          "h2_verdict": "FAIL",
+          "h3_verdict": "PASS",
+          "verdict": "FAIL"
+        }
+      },
+      "command": "python tools/eval_bench_h.py",
+      "elapsed_s": 0.074,
+      "tail": [
+        " \"h3\": {",
+        "  \"verdict\": \"PASS\",",
+        "  \"failures\": []",
+        " }",
+        "}",
+        "h2 stat max 0.01603"
+      ]
+    },
+    {
+      "id": "i_dead_time_pileup",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-engine-lod0 -- --include-ignored deadtime",
+      "elapsed_s": 0.888,
+      "tail": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 50 filtered out; finished in 0.45s",
+        "running 0 tests",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "    Finished `release` profile [optimized] target(s) in 0.17s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-engine-lod0/f96f968dffb4724f\\out\\df_engine_lod0-f96f968dffb4724f.exe)",
+        "   Doc-tests df_engine_lod0"
+      ]
+    },
+    {
+      "id": "j_line_library_ensdf",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-schema -- --include-ignored line_library_matches_ensdf",
+      "elapsed_s": 0.72,
+      "tail": [
+        "running 0 tests",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "    Finished `release` profile [optimized] target(s) in 0.13s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-schema/129ac5782d71b501\\out\\df_schema-129ac5782d71b501.exe)",
+        "     Running tests\\boundary_r2.rs (target\\release\\build\\df-schema/4746b00686ecf5b1\\out\\boundary_r2-4746b00686ecf5b1.exe)",
+        "   Doc-tests df_schema"
+      ]
+    },
+    {
+      "id": "k_currie_mda_mc",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-academic spectroscopy_mc_tests",
+      "elapsed_s": 0.523,
+      "tail": [
+        "running 0 tests",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s",
+        "    Finished `release` profile [optimized] target(s) in 0.15s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-academic/12f47199ce685b87\\out\\df_academic-12f47199ce685b87.exe)",
+        "     Running tests\\pub1_consistency.rs (target\\release\\build\\df-academic/ef115efd8fea4ccb\\out\\pub1_consistency-ef115efd8fea4ccb.exe)",
+        "     Running tests\\pub2_reproducibility.rs (target\\release\\build\\df-academic/6304ebf2a0c324f2\\out\\pub2_reproducibility-6304ebf2a0c324f2.exe)"
+      ]
+    },
+    {
+      "id": "l_cosmic_muon_flux_pdg",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-coinc-engine cosmic_flux_tests",
+      "elapsed_s": 0.292,
+      "tail": [
+        "running 1 test",
+        "test cosmic_flux_tests::cosmic_muon_flux_matches_pdg ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.03s",
+        "    Finished `release` profile [optimized] target(s) in 0.11s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-coinc-engine/1c514c349b7b0de9\\out\\df_coinc_engine-1c514c349b7b0de9.exe)"
+      ]
+    },
+    {
+      "id": "m_accidental_coincidence_mc",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-coinc-engine accidental_tests",
+      "elapsed_s": 6.138,
+      "tail": [
+        "running 1 test",
+        "test accidental_tests::accidental_coincidences_match_poisson_mc ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 5.98s",
+        "    Finished `release` profile [optimized] target(s) in 0.10s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-coinc-engine/1c514c349b7b0de9\\out\\df_coinc_engine-1c514c349b7b0de9.exe)"
+      ]
+    },
+    {
+      "id": "n_highland_mcs_g4",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-coinc-engine -- --include-ignored moliere_bethe_with_loss_rerun_r3_passes_all_60",
+      "elapsed_s": 0.359,
+      "tail": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s",
+        "running 0 tests",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "    Finished `release` profile [optimized] target(s) in 0.10s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-coinc-engine/1c514c349b7b0de9\\out\\df_coinc_engine-1c514c349b7b0de9.exe)",
+        "   Doc-tests df_coinc_engine"
+      ]
+    },
+    {
+      "id": "o_poca_phantom",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-coinc-engine poca_phantom_tests",
+      "elapsed_s": 0.268,
+      "tail": [
+        "running 2 tests",
+        "test tomography::poca_phantom_tests::poca_phantom_o4_rerun_r2 ... ok",
+        "test tomography::poca_phantom_tests::poca_matches_phantoms ... ok",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.08s",
+        "    Finished `release` profile [optimized] target(s) in 0.11s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-coinc-engine/1c514c349b7b0de9\\out\\df_coinc_engine-1c514c349b7b0de9.exe)"
+      ]
+    },
+    {
+      "id": "p_hecht_ramo_fem",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-field-bridge hecht_fem_tests",
+      "elapsed_s": 2.21,
+      "tail": [
+        "test hecht_fem_tests::p3_p5_nodal_ppr_r3 ... ok",
+        "test hecht_fem_tests::hecht_ramo_matches_fem_and_comsol ... ok",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.05s",
+        "   Compiling df-field-bridge v1.0.3 (crates\\df-field-bridge)",
+        "    Finished `release` profile [optimized] target(s) in 2.02s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-field-bridge/9d43ad51e13b0f37\\out\\df_field_bridge-9d43ad51e13b0f37.exe)"
+      ]
+    },
+    {
+      "id": "q_tia_daq_bridge",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0,
+        "ngspice_live": true
+      },
+      "command": "cargo test --release -p df-engine-lod0 -p df-spice-bridge -p df-academic -- tia_tests q3_tests hardware_bridge_tests --nocapture",
+      "elapsed_s": 1.951,
+      "tail": [
+        "benchmark q: q2 PASS peak spread 6.29048e-2 mV vs reported rms 6.24795e-2 mV (ratio 1.0068); formula sqrt(4kTR (\u03c0/2)BW) 6.24795e-2 mV",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-spice-bridge/710b810f4d77655d\\out\\df_spice_bridge-710b810f4d77655d.exe)",
+        "benchmark q: q3 PASS engine ngspice-wsl2 (tr 1, tf 40 ns, BW 150 MHz): ngspice 22.1690 mV vs behavioral 22.1761 mV (ratio 0.9997), shape dev 0.038 %; (tr 2, tf 50 ns, BW 20 MHz): ngspice 14.0336 mV vs behavioral 14.0370 mV (ratio 0.9998), shape dev 0.028 %; (tr 0.5, tf 10 ns, BW 300 MHz): ngspice 81.7102 mV vs behavioral 81.7317 mV (ratio 0.9997), shape dev 0.042 %; worst peak dev 0.032 %, worst shape dev 0.042 %",
+        "   Doc-tests df_academic",
+        "   Doc-tests df_engine_lod0",
+        "   Doc-tests df_spice_bridge"
+      ]
+    },
+    {
+      "id": "r_diagnostics_thresholds",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-orchestrator -p df-coinc-engine -- --include-ignored momentum_loss_warning_matches_geant4",
+      "elapsed_s": 14.345,
+      "tail": [
+        "    Finished `release` profile [optimized] target(s) in 13.64s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-coinc-engine/1c514c349b7b0de9\\out\\df_coinc_engine-1c514c349b7b0de9.exe)",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-orchestrator/6053115749740861\\out\\df_orchestrator-6053115749740861.exe)",
+        "     Running tests\\motor_sinirlari.rs (target\\release\\build\\df-orchestrator/d2afc652e32f1fa8\\out\\motor_sinirlari-d2afc652e32f1fa8.exe)",
+        "   Doc-tests df_coinc_engine",
+        "   Doc-tests df_orchestrator"
+      ]
+    },
+    {
+      "id": "s_pcb_parasitics_tia",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-pcb --test parasitics",
+      "elapsed_s": 0.398,
+      "tail": [
+        "test recommendations_never_call_a_non_negligible_impact_negligible ... ok",
+        "test s7_s8_s9_s10_tia_pulse_analytic_charge_conservation_and_gbw ... ok",
+        "test s6_spice_back_annotation_roundtrip_and_structural_validity ... ok",
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+        "    Finished `release` profile [optimized] target(s) in 0.17s",
+        "     Running tests\\parasitics.rs (target\\release\\build\\df-pcb/4994074d457f71eb\\out\\parasitics-4994074d457f71eb.exe)"
+      ]
+    },
+    {
+      "id": "t_optics_lod15",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0,
+        "result_file": "validation\\benchmarks\\t_optics_lod15\\result.json",
+        "verdict": "PASS"
+      },
+      "command": "cargo test --release -p df-optics --test t_optics_lod15_benchmark -- --include-ignored",
+      "elapsed_s": 0.703,
+      "tail": [
+        "running 1 test",
+        "test t_optics_lod15_acceptance_and_result_json ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s",
+        "    Finished `release` profile [optimized] target(s) in 0.16s",
+        "     Running tests\\t_optics_lod15_benchmark.rs (target\\release\\build\\df-optics/a98dd1409dbbc3db\\out\\t_optics_lod15_benchmark-a98dd1409dbbc3db.exe)"
+      ]
+    },
+    {
+      "id": "u_daq_dsp_tdc",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0,
+        "result_file": "validation\\benchmarks\\u_daq_dsp_tdc\\result.json",
+        "verdict": "PASS"
+      },
+      "command": "cargo test --release -p df-daq --test u_daq_dsp_tdc_benchmark -- --include-ignored",
+      "elapsed_s": 0.582,
+      "tail": [
+        "running 1 test",
+        "test u_daq_dsp_tdc_acceptance_and_result_json ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s",
+        "    Finished `release` profile [optimized] target(s) in 0.10s",
+        "     Running tests\\u_daq_dsp_tdc_benchmark.rs (target\\release\\build\\df-daq/022cea258233fd32\\out\\u_daq_dsp_tdc_benchmark-022cea258233fd32.exe)"
+      ]
+    },
+    {
+      "id": "v_opt_uq",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0,
+        "result_file": "validation\\benchmarks\\v_opt_uq\\result.json"
+      },
+      "command": "cargo test --release -p df-opt --test v_opt_uq_benchmark -- --include-ignored",
+      "elapsed_s": 4.734,
+      "tail": [
+        "running 1 test",
+        "test v_opt_uq_acceptance_and_result_json ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.43s",
+        "    Finished `release` profile [optimized] target(s) in 0.15s",
+        "     Running tests\\v_opt_uq_benchmark.rs (target\\release\\build\\df-opt/8b59b8a78a818852\\out\\v_opt_uq_benchmark-8b59b8a78a818852.exe)"
+      ]
+    },
+    {
+      "id": "w_radiation_aging",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0,
+        "result_file": "validation\\benchmarks\\w_radiation_aging\\result.json",
+        "all_pass": true,
+        "verdict": "PASS (w1a, w1b, w3)"
+      },
+      "command": "cargo test --release -p df-radiation --test w_radiation_aging_benchmark -- --include-ignored",
+      "elapsed_s": 0.496,
+      "tail": [
+        "running 1 test",
+        "test w_radiation_aging_acceptance_and_result_json ... ok",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s",
+        "    Finished `release` profile [optimized] target(s) in 0.14s",
+        "     Running tests\\w_radiation_aging_benchmark.rs (target\\release\\build\\df-radiation/17002d09d4986e6b\\out\\w_radiation_aging_benchmark-17002d09d4986e6b.exe)"
+      ]
+    },
+    {
+      "id": "x_imaging_recon",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0,
+        "result_file": "validation\\benchmarks\\x_imaging_recon\\result.json",
+        "verdict": "PASS"
+      },
+      "command": "cargo run --release -p df-imaging --example pet_osem_phantom",
+      "elapsed_s": 0.284,
+      "tail": [
+        "x2 ARM FWHM measured 0.237107 rad, analytic 0.238389 rad, rel diff 0.005379",
+        "x3 PoCA contrast ratio: 34.1540",
+        "verdict: x1=PASS x2=PASS x3=PASS overall=PASS",
+        "wrote crates\\df-imaging\\../..\\validation/benchmarks/x_imaging_recon\\result.json",
+        "    Finished `release` profile [optimized] target(s) in 0.12s",
+        "     Running `target\\release\\examples\\pet_osem_phantom.exe`"
+      ]
+    },
+    {
+      "id": "y_neutron_psd",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0,
+        "result_file": "validation\\benchmarks\\y_neutron_psd\\result.json",
+        "all_pass": true
+      },
+      "command": "cargo run --release -p df-neutron --example ej309_psd_fom",
+      "elapsed_s": 0.604,
+      "tail": [
+        "    Finished `release` profile [optimized] target(s) in 0.30s",
+        "     Running `target\\release\\examples\\ej309_psd_fom.exe`",
+        "wrote validation/benchmarks/y_neutron_psd/result.json (all_pass=true)"
+      ]
+    },
+    {
+      "id": "z_spectro_nuclide_id",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0,
+        "result_file": "validation\\benchmarks\\z_spectro_nuclide_id\\result.json",
+        "all_pass": true
+      },
+      "command": "cargo run --release -p df-spectro --example n42_nuclide_id",
+      "elapsed_s": 1.122,
+      "tail": [
+        "    Finished `release` profile [optimized] target(s) in 0.17s",
+        "     Running `target\\release\\examples\\n42_nuclide_id.exe`",
+        "wrote validation/benchmarks/z_spectro_nuclide_id/result.json (all_pass=true)"
+      ]
+    },
+    {
+      "id": "stage2_xcom_semiconductors",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-multiphysics nist_xcom",
+      "elapsed_s": 0.186,
+      "tail": [
+        "running 2 tests",
+        "test tests::nist_xcom_k_edges_do_not_interpolate_across_jump ... ok",
+        "test tests::nist_xcom_semiconductor_attenuation_matches_independent_6pt_within_2pct ... ok",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s",
+        "    Finished `release` profile [optimized] target(s) in 0.11s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-multiphysics/ae3fa58c4866b1fc\\out\\df_multiphysics-ae3fa58c4866b1fc.exe)"
+      ]
+    },
+    {
+      "id": "stage3_czt_3d_fem_mc",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0
+      },
+      "command": "cargo test --release -p df-fem -p df-multiphysics -- pixelated_weighting_potential_converges_to_3d_fourier_guard_reference czt_3d",
+      "elapsed_s": 16.256,
+      "tail": [
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "    Finished `release` profile [optimized] target(s) in 0.11s",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-fem/69f9253c0ad924ab\\out\\df_fem-69f9253c0ad924ab.exe)",
+        "     Running unittests src\\lib.rs (target\\release\\build\\df-multiphysics/ae3fa58c4866b1fc\\out\\df_multiphysics-ae3fa58c4866b1fc.exe)",
+        "   Doc-tests df_fem",
+        "   Doc-tests df_multiphysics"
+      ]
+    },
+    {
+      "id": "stage4_optics_realsurface",
+      "verdict": "PASS",
+      "metrics": {
+        "exit_code": 0,
+        "realsurface_dir_found": true,
+        "realsurface_checks_executed": 4
+      },
+      "command": "cargo test --release -p df-optics -- --nocapture",
+      "elapsed_s": 2.046,
+      "tail": [
+        "REALSURFACE 2.2 PolishedESR grease=true: DetForge LCE=0.2397 vs G4 11.2.2 LCE=0.2302 (rel=+4.11%) det=4793 abs=2426 esc=12781 lost=0 (step_lost=0)",
+        "REALSURFACE 2.2 RoughTeflon grease=true: DetForge LCE=0.4641 vs G4 11.2.2 LCE=0.4592 (rel=+1.06%) det=9281 abs=2399 esc=8320 lost=0 (step_lost=0)",
+        "REALSURFACE 2.2 PolishedESR grease=false: DetForge LCE=0.0939 vs G4 11.2.2 LCE=0.0917 (rel=+2.34%) det=1877 abs=3004 esc=15119 lost=0 (step_lost=0)",
+        "REALSURFACE 2.2 RoughTeflon grease=false: DetForge LCE=0.2515 vs G4 11.2.2 LCE=0.2562 (rel=-1.85%) det=5029 abs=3470 esc=11501 lost=0 (step_lost=0)",
+        "     Running tests\\t_optics_lod15_benchmark.rs (target\\release\\build\\df-optics/a98dd1409dbbc3db\\out\\t_optics_lod15_benchmark-a98dd1409dbbc3db.exe)",
+        "   Doc-tests df_optics"
+      ]
+    },
+    {
+      "id": "stage5_neutron_chn_kicad",
+      "verdict": "PASS",
+      "metrics": {
+        "ej299_33_psd": "PASS",
+        "ne213a_ej305_psd": "PASS",
+        "ortec_chn_real": "PASS",
+        "kicad_cli_drc": "PASS"
+      },
+      "command": "python validation/validate_stage5.py",
+      "elapsed_s": 80.797,
+      "tail": [
+        "    \"data_type\": \"Pre-processed TOF-tagged pulse-shape histograms (.npy: x, yGamma, yNeutron) \\u2014 NOT raw waveforms\",",
+        "    \"scintillators\": [",
+        "      \"NE 213A liquid\",",
+        "      \"EJ-305 liquid (NOT EJ-309)\"",
+        "    ],",
+        "    \"slices\": ["
+      ]
+    }
+  ]
+}

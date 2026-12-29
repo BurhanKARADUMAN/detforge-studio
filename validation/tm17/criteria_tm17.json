@@ -1,0 +1,186 @@
+{
+  "task": "TM.17",
+  "stage_code": "TM.17a",
+  "stage_report": "TM.17b",
+  "post_hoc": true,
+  "status": "POST-HOC: KS.1, KS.4 ve KS.6 mühürleri açık; TM.12-TM.16 sonuçları bu dosya yazılırken biliniyordu. Doğrulama değildir; üç kör sınama FAIL kalır.",
+  "written_before_first_run": "2026-12-29",
+  "model_change": "yok: kütüphane kaynakları (crates/df-optics/src, crates/df-engine-lod0/src) TM.17a'da değiştirilmez; adaylar örnek programlarla (tm17_lce, tm17_ctr) sınanır; yalnızca sourced=true bir aday S1-S4 ve A1-A3'ü birlikte geçerse TM.17b'de oneri_tm17.json yazılır ve yalnızca görülmemiş dördüncü kör sınama bunu doğrular",
+  "realsurface_dataset": {
+    "name": "Geant4 v11.2.2 RealSurface 2.2 (DAVIS LUT)",
+    "relative_dir": "data/RealSurface2.2",
+    "url": "https://cern.ch/geant4-data/datasets/G4RealSurface.2.2.tar.gz",
+    "archive_md5": "ea8f1cfa8d8aafd64b71fb30b3e8a6d9",
+    "archive_sha256": "9954dee0012f5331267f783690e912e72db5bf52ea9babecd12ea22282176820",
+    "license": "Geant4 Software License",
+    "surfaces": ["PolishedTeflon", "RoughTeflon"],
+    "no_analytic_fallback": true,
+    "scope_note": "DAVIS LUT'ları LSO/LYSO (n=1,82) için ölçülmüş/hesaplanmıştır."
+  },
+  "cumulative_candidate_count": {
+    "TM.12": 11,
+    "TM.13": 11,
+    "TM.14": 15,
+    "TM.15_16": 12,
+    "TM.17": 4,
+    "total_tm12_to_tm17": 53,
+    "preregistered_tm14_to_tm17": 31,
+    "note": "Yüksek çoklu sınama sayısı; geçer sonuç tek başına kanıt sayılamaz."
+  },
+  "independent_lte_check": {
+    "description": "CTR'den tamamen bağımsız optik doğrulama: TM.12 3/5/10/20 mm LSO (2x2 mm^2 kesit) + Teflon LTE kıyaslaması",
+    "source": "validation/tm12/inputs_tm12.json (Gundacker ve ark. 2013, JINST 8 P07014)",
+    "cross_section_mm": [2.0, 2.0],
+    "n_grease": 1.41,
+    "n_meltmount_info": 1.582,
+    "lengths_mm": [3.0, 5.0, 10.0, 20.0],
+    "published_lte_by_length_mm": {
+      "3": 0.682,
+      "5": 0.617,
+      "10": 0.497,
+      "20": 0.386
+    },
+    "accept_abs_rel_dev": 0.08,
+    "ks1_transfer_info": {
+      "geom": "2x2x3 mm^3",
+      "couplings_n": [1.582, 1.42, 1.0],
+      "measured_l1_l2_l3": [0.73, 0.66, 0.46]
+    },
+    "rule": "Yalnız bilgi ve optik doğrulama; CTR'ye göre yüzey veya parametre seçimi yapılmaz."
+  },
+  "optics_run": {
+    "n_crystal": 1.82,
+    "l_abs_mm": 300.0,
+    "scatter_length_mm": 700.0,
+    "photons_per_slice": 100000,
+    "photons_uniform_lte": 200000,
+    "time_bins": 20000,
+    "max_steps": 100000,
+    "free_sigma_alpha": false
+  },
+  "split": {
+    "selection": ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9", "P10", "P11", "S1", "S2", "S3"],
+    "audit": ["A3", "B3", "C3", "D3", "E3", "A20", "B20", "C20", "D20", "E20"],
+    "long": ["P11", "S3", "A20", "B20", "C20", "D20", "E20"],
+    "rule": "select adımı KS.6 ölçümünü okumaz ve kararını selection_tm17.json dosyasına yazar; audit yalnız sonra koşar ve seçimi değiştirmez.",
+    "ks6_weakness": "ZAYIFLIK: KS.6 denetim kümesi TM.14 ve TM.15/16'dan sonra ÜÇÜNCÜ kez kullanılıyor ve 10 noktanın tüm sapmaları önceden biliniyordu. Gerçek kör denetim değildir; doğrulama için dördüncü kör sınama zorunludur."
+  },
+  "base": {
+    "KS.1": "TM.12 yayımlanmış optik, tam örtme (ContactWrap n=1,37; target/tm12/)",
+    "KS.4": "TM.12 yayımlanmış optik, etkin alan ve 200 um pencere (target/tm12/)",
+    "KS.6": "KS.6 kilitli merkez (yayımlanmış optik, tam örtme; target/ks6/)",
+    "check": "taban, kilitli olay sayısı, eşik listesi ve tohumla kayıtlı merkezleri 1e-6 ps içinde vermelidir",
+    "events": 8000,
+    "thresholds_spe": [0.15, 0.2, 0.3, 0.4, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0],
+    "thresholds_note": "TM.14 ve TM.15 ile BİREBİR AYNI (gevşetme yok)."
+  },
+  "window_spec_diag": {
+    "status": "VARSAYIM / TANI (yalnız Aday 4'te kullanılır; sourced=false)",
+    "nominal_thickness_mm": 0.20,
+    "sensitivity_thicknesses_mm": [0.10, 0.40],
+    "thickness_note": "VARSAYIM: üretici veri sayfaları kesin mikron pencere kalınlığı vermediğinden 0,20 mm merkez alınır ve [0,10, 0,40] mm duyarlılık bandıyla raporlanır; CTR'ye göre seçilmez.",
+    "devices": {
+      "P1": {"device": "Hamamatsu S13360-CS 3x3", "active_mm": [3.0, 3.0], "n": 1.41, "n_source": "Hamamatsu S13360 veri sayfası (silikon reçine)"},
+      "P2": {"device": "Hamamatsu S14160 3x3", "active_mm": [3.0, 3.0], "n": 1.57, "n_source": "Hamamatsu S14160 veri sayfası (silikon reçine)"},
+      "P3": {"device": "KETEK PM3325 3x3", "active_mm": [3.0, 3.0], "n": 1.54, "n_source": "VARSAYIM: KETEK katalog/karakterizasyon (1,52-1,56 merkezi)"},
+      "P4": {"device": "KETEK PM3350 3x3", "active_mm": [3.0, 3.0], "n": 1.54, "n_source": "VARSAYIM: KETEK katalog/karakterizasyon (1,52-1,56 merkezi)"},
+      "P5": {"device": "onsemi / SensL MicroFJ-30035 3x3", "active_mm": [3.0, 3.0], "n": 1.53, "n_source": "onsemi J-Series veri sayfası (cam @ 436 nm)"},
+      "P6": {"device": "Broadcom AFBR-S4N44C013 4x4", "active_mm": [4.0, 4.0], "n": 1.52, "n_source": "VARSAYIM: standart borosilikat/CSP cam"},
+      "P7": {"device": "FBK NUV-HD reçineli 4x4", "active_mm": [4.0, 4.0], "n": 1.42, "n_source": "Gundacker 2020 Tablo 3 (reçine n=1,42); kalınlık VARSAYIM"},
+      "P8": {"device": "FBK NUV-HD bare 4x4", "window": false},
+      "P9": {"device": "FBK NUV-HD bare LYSO", "window": false},
+      "P10": {"device": "FBK NUV-HD bare LSO02 3 mm", "window": false},
+      "P11": {"device": "FBK NUV-HD bare LSO02 20 mm", "window": false},
+      "S1": {"device": "Broadcom NUV-MT 2 mm", "active_mm": [2.0, 2.0], "n": 1.52, "n_source": "VARSAYIM: standart borosilikat/CSP cam"},
+      "S2": {"device": "Broadcom NUV-MT 4 mm", "active_mm": [3.72, 3.62], "n": 1.52, "n_source": "VARSAYIM: standart borosilikat/CSP cam"},
+      "S3": {"device": "Broadcom NUV-MT 4 mm", "active_mm": [3.72, 3.62], "n": 1.52, "n_source": "VARSAYIM: standart borosilikat/CSP cam"},
+      "A3_D3_A20_D20": {"device": "FBK NUV-HD-CHK LF2 3x3", "active_mm": [3.0, 3.0], "n": 1.52, "n_source": "VARSAYIM: koruma penceresi"},
+      "E3_E20": {"device": "FBK NUV-HD standart 4x4", "active_mm": [4.0, 4.0], "n": 1.52, "n_source": "VARSAYIM: koruma penceresi"}
+    }
+  },
+  "crosstalk_spec": {
+    "sourced_only": {
+      "KS.4_S1_S2_S3": 0.337625,
+      "KS.1": 0.0,
+      "KS.6": 0.0,
+      "source": "Avgitas 2026 (arXiv:2608.19156, Böl. 5.4): Broadcom NUV-MT 40 um @ 15,5 V OV (%26,5 @ 12 V, %34,8 @ 16 V -> doğrusal ara değer %33,7625). Kaynaksız cihazlar P_CT=0."
+    },
+    "diag_low_vov": {
+      "KS.4_S1_S2_S3": 0.337625,
+      "P1": 0.06,
+      "P7_to_P11": 0.23,
+      "E3_E20": 0.23,
+      "others": 0.0,
+      "source": "Avgitas 2026 + Otte 2017 (arXiv:1606.05186, Böl. 5.3; düşük V_OV alt sınır aktarımı, VARSAYIM). TM.15 Aday 11 ile birebir aynı."
+    }
+  },
+  "candidates": {
+    "davis_polished_teflon_only": {
+      "order": 1,
+      "sourced": true,
+      "surface": "PolishedTeflon",
+      "window": false,
+      "crosstalk": "none",
+      "uses_gauss_fit": false,
+      "what": "Geant4 RealSurface 2.2 PolishedTeflon DAVIS LUT, pencere yok, P_CT = 0 (serbest sigma_alpha yok).",
+      "source": "Geant4 RealSurface 2.2 (PolishedTeflon_LUT.z / PolishedTeflon_LUTR.z)"
+    },
+    "davis_rough_teflon_only": {
+      "order": 2,
+      "sourced": true,
+      "surface": "RoughTeflon",
+      "window": false,
+      "crosstalk": "none",
+      "uses_gauss_fit": false,
+      "what": "Geant4 RealSurface 2.2 RoughTeflon DAVIS LUT, pencere yok, P_CT = 0 (serbest sigma_alpha yok).",
+      "source": "Geant4 RealSurface 2.2 (RoughTeflon_LUT.z / RoughTeflon_LUTR.z)"
+    },
+    "davis_polished_plus_sourced_ct": {
+      "order": 3,
+      "sourced": true,
+      "surface": "PolishedTeflon",
+      "window": false,
+      "crosstalk": "sourced_only",
+      "uses_gauss_fit": true,
+      "what": "Geant4 RealSurface 2.2 PolishedTeflon + TM.15 birincil kaynaklı girdileri (lyso_two_rise, cherenkov_fluct30, chain_ks1_20gs, resin_index_p7) + yalnız birincil kaynaklı P_CT (S1-S3 %33,8; kaynaksız cihazlarda 0), pencere yok.",
+      "source": "Geant4 RealSurface 2.2 + gundacker2020_primary + saleem2023_primary + avgitas2026_primary"
+    },
+    "davis_polished_plus_window_ct_diag": {
+      "order": 4,
+      "sourced": false,
+      "diagnostic_only": true,
+      "surface": "PolishedTeflon",
+      "window": true,
+      "window_thickness_mm": 0.20,
+      "window_sensitivity_mm": [0.10, 0.40],
+      "crosstalk": "diag_low_vov",
+      "uses_gauss_fit": true,
+      "what": "TANI (ÖNERİLEMEZ): Geant4 RealSurface 2.2 PolishedTeflon + üretici n değerli pencere (0,20 mm VARSAYIM; ayrıca 0,10 ve 0,40 mm duyarlılık) + birincil/düşük-V_OV P_CT + TM.15 birincil girdileri (TM.15 Aday 11'in serbest sigma_alpha olmadan Geant4 DAVIS karşılığı).",
+      "source": "Geant4 RealSurface 2.2 + üretici pencere indisleri + VARSAYIM kalınlık (0,20 mm) + Otte 2017 düşük-V_OV P_CT + TM.15 birincil girdileri"
+    }
+  },
+  "limits": {
+    "short_median_abs_max": 0.10,
+    "short_max_abs_max": 0.20,
+    "long_max_abs_max": 0.10,
+    "length_ratio_max_abs_max": 0.15,
+    "length_ratio_within_threshold": 0.15
+  },
+  "refute": {
+    "size": "tek başına 12 kısa seçim noktasında ortanca CTR değişimi +yüzde 5'ten azsa 'KUCUK': 3 mm açığını tek başına açıklayamaz",
+    "direction": "3 mm ortanca değişimi negatifse 'TERS_YON' (20 mm ve oran değişimi ayrıca raporlanır)",
+    "selection": {
+      "S1": "12 kısa noktada ortanca |sapma| <= yüzde 10 VE en büyük <= yüzde 20",
+      "S2": "P11 ve S3 |sapma| <= yüzde 10",
+      "S3": "P11/P10 ve S3/S2 oranlarının sapması <= yüzde 15",
+      "S4": "14 noktada ortanca |sapma| tabandan küçük"
+    },
+    "audit": {
+      "A1": "on noktada ortanca |sapma| tabandan küçük",
+      "A2": "en büyük |sapma| tabandan büyük değil",
+      "A3": "20 mm / 3 mm oranı yüzde 15 içinde olan SiPM sayısı tabandan az değil VE ortanca oran sapması tabandan küçük"
+    },
+    "limits_source": "TM.14 ve TM.15 ile BİREBİR AYNI (gevşetme yok).",
+    "verdict": "öneri (oneri_tm17.json, TM.17b'de) için: aday 'sourced: true' VE S1-S4 geçer VE A1-A3 geçer. Aksi halde BULUNAMADI. Tanısal aday (sourced: false) ölçütleri geçse bile önerilemez."
+  }
+}

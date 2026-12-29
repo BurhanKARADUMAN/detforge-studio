@@ -1,0 +1,51 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "p_hecht_ramo_fem",
+  "title": "Hecht CCE and Shockley-Ramo chain (df-multiphysics, df-field-bridge) on df-fem fields; COMSOL-format import vs df-fem",
+  "reference": {
+    "kind": "analytic",
+    "source": "Planar detector of thickness L, electrodes z = 0 (0 V) and z = L (V_b, readout, Phi_w = 1). (1) No space charge: Phi_w = z/L, E uniform, Hecht CCE(z0) = (lambda_e/L)(1 - exp(-(L - z0)/lambda_e)) + (lambda_h/L)(1 - exp(-z0/lambda_h)). (2) Uniform space charge rho: |E|(z) = E0 + k z (linear field), V parabolic. With constant mobility the drift time is t = ln(E(z)/E(z0))/(mu k), so the trapped charge has a closed form: Q_e = (1/L) Int_{z0}^{L} (E(z)/E(z0))^(-1/(mu_e k tau_e)) dz, Q_h = (1/L) Int_0^{z0} (E(z0)/E(z))^(-1/(mu_h k tau_h)) dz (power-law integrals, closed form in the test). (3) Canali drift time t = Int dz / v(E(z)), v = mu0 E/(1 + (mu0 E/vsat)^beta)^(1/beta), by midpoint quadrature (10^5 points) in the test.",
+    "role": "reference only"
+  },
+  "input": {
+    "program": "cargo test --release -p df-field-bridge hecht_ramo_matches_fem_and_comsol -- --nocapture",
+    "geometry": "box_mesh 500 x 500 x 300 um, 3 x 3 x 30 cells; Si eps_r 11.7; 0 V on z = 0, 100 V on z = L, readout z = L",
+    "comsol_file": "examples/fields/si_pin_300um_comsol.txt (COMSOL 6.x spreadsheet format, SYNTHETIC: written analytically, not a COMSOL solve; no real COMSOL export exists in the repo)"
+  },
+  "metrics": [
+    "p1 weighting potential (FEM, no space charge): max |Phi_w - z/L| over all nodes",
+    "p2 df-multiphysics compute_hecht_cce_at_depth fed with the FEM profile (Ez, Phi_w sampled along the axis, 61 points), uniform field, vsat = 1e12 cm/s, lambda_e/L = 0.5, lambda_h/L = 0.2: vs analytical_planar_hecht_cce at z0 = 0.1 ... 0.9 L",
+    "p3 FEM with uniform space charge |rho| = q 1e12 cm^-3 (sign chosen so that |E| grows towards z = L, as in the COMSOL-format file): nodal V vs analytic parabola; Ez at axis points vs E0 + k z; then compute_hecht_cce_at_depth on that profile (constant mobility, tau_e = tau_h = 10 ns, Si mu_e 1350, mu_h 480 cm^2/Vs) vs the closed form at z0 = 0.1 ... 0.9 L",
+    "p4 COMSOL-format file (ComsolFieldGrid) vs FEM of p3 at 15 interior points: V, Ez, Phi_w",
+    "p5 simulate_ramo_pulse on the p3 FEM field (Si Canali, 59.5 keV at z0 = 0.25, 0.5, 0.75 L): integrated charge vs q N, electron and hole collection times vs Canali quadrature"
+  ],
+  "acceptance": {
+    "p1": "<= 1e-6",
+    "p2": "|CCE_num - CCE_analytic| <= 0.005 at every z0",
+    "p3": "|V_FEM - V_exact| <= 1e-3 V at every node; |Ez_FEM / Ez_exact - 1| <= 0.01 at every axis point; |CCE_num - CCE_closed| <= 0.005 at every z0",
+    "p4": "|dV| <= 0.1 V, |dEz| <= 0.01 x mean field (V_b/L), |dPhi_w| <= 1e-3 at every point",
+    "p5": "|Q - qN| / qN <= 0.005; collection times within 2 % of the quadrature",
+    "written": "2026-12-08, before the first run"
+  },
+  "status": "run 2026-12-08: p1, p2, p4, p5 PASS; p3 FAIL recorded (element-constant Ez at the two electrode faces, +7.6 % / -1.4 %; V, interior Ez and Hecht CCE pass) - see results.json",
+  "rerun_r2": {
+    "decision": "K13 / S11 (b): nodal field recovery as an option of FemField; the default (element-constant E, Ew) is unchanged",
+    "change": "FemField::with_recovery(FieldRecovery::NodalSpr): for every node, a least-squares linear fit a + b.(x - x_node) of each component of E and Ew over the centroids of the elements that share the node (superconvergent patch recovery, Zienkiewicz-Zhu), evaluated at the node; volume-weighted average when the patch has fewer than 4 elements or its centroids are coplanar. Inside an element E and Ew are then P1-interpolated from the nodes.",
+    "fixed_before_run": "recovery method, patch definition and fallback; same mesh (box 3x3x30), same p3 problem and metrics, same axis points; nothing adjusted after seeing the result",
+    "acceptance": "unchanged p3: |V_FEM - V_exact| <= 1e-3 V at every node, |Ez/Ez_exact - 1| <= 0.01 at every axis point (61, faces included), |CCE_num - CCE_closed| <= 0.005",
+    "also_measured": "p5 (Ramo pulse on the p3 field, z0 = 0.25/0.5/0.75 L) with the recovered field: integrated charge and electron/hole collection times vs the element-constant run and the Canali quadrature, reported against the p5 acceptance (not a new criterion)",
+    "expectation_stated_before_run": "a linear field is reproduced exactly by the linear patch fit, including at boundary nodes, so the face error k h/2 / E should vanish",
+    "output": "results_r2.json (results.json of the first run is kept)",
+    "written": "2026-12-08, before the rerun",
+    "outcome_2026-12-09_V11": "NodalSpr implemented and run (test p3_nodal_spr_r2_recorded_fail): the stated expectation did NOT hold, p3 face error unchanged (+7.63 % / -1.37 %). Cause: on the slab-split box mesh the element gradient of a quadratic potential equals the mid-slab value, but the tet centroid is at h/4 or 3h/4, so the centroid-based linear fit cannot extrapolate it. p3 stays FAIL under r2. No criterion changed."
+  },
+  "rerun_r3": {
+    "decision": "V11 (docs/VALIDATION.md section 8): fix the model error behind p3 (face field of FemField) with a recovery that does not depend on centroid positions",
+    "change": "FemField::with_recovery(FieldRecovery::NodalPpr): polynomial-preserving recovery (Zhang-Naga): per node a least-squares quadratic fit of the nodal potential (and weighting potential) over the node and its neighbour rings (rings added until determined, max 3), gradient at the node; fallback to SPR values; P1 interpolation inside elements. Default (element-constant) unchanged.",
+    "fixed_before_run": "method, ring rule, fallback; same mesh (box 3x3x30), same p3/p5 problem, same axis points; nothing adjusted after seeing the result",
+    "acceptance": "unchanged p3 and p5 acceptance (see acceptance above); p3 includes both faces at 61 axis points",
+    "expectation_stated_before_run": "a quadratic potential is reproduced exactly by the quadratic patch fit, including at boundary nodes, so Ez at the faces is exact to solver precision",
+    "output": "results_r3.json (results.json and the r2 outcome are kept)",
+    "written": "2026-12-09, before the r3 run"
+  }
+}

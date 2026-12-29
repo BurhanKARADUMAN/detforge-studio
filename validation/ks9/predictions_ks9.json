@@ -1,0 +1,516 @@
+{
+  "K1": "MÜHÜR AÇILMADI",
+  "K2": "MÜHÜR AÇILMADI",
+  "K3": "MÜHÜR AÇILMADI",
+  "K4": "MÜHÜR AÇILMADI",
+  "blind": true,
+  "blind_note": "Ölçülen CTR değerleri verilmedi; diskte veya web'de aranmadı, hafızadan hiçbir sayı yazılmadı, karşılaştırma yapılmadı ve PASS/FAIL üretilmedi (sonuç MÜHÜR AÇILMADI). Önceki açık kör sınamalar (KS.1, KS.4, KS.6) FAIL durumunu korur; model çekirdek kaynakları (crates/df-optics/src, crates/df-engine-lod0/src) TM.18/TM.19 sonunda donduruldu ve değiştirilmedi.",
+  "checks": {
+    "all_ok": true,
+    "core_src_clean": true,
+    "early_scan_fallback_events": 0,
+    "early_scan_matches_library_rel_diff": 0.01494648681917099,
+    "local_chain_matches_library_max_diff_ns": 3.9968028886505635e-15,
+    "no_electronic_noise_double_counting": true
+  },
+  "cherenkov_physics": {
+    "active_track_mm": 0.3078851596306293,
+    "electron_energy_kev": 447.686,
+    "initial_beta": 0.8461021824416479,
+    "lambda_range_nm": [
+      390.0,
+      750.0
+    ],
+    "mean_cos_theta_c": 0.7187430456774266,
+    "mean_photons": 7.610424462885962,
+    "mean_wavelength_nm": 529.8128855486094,
+    "provenance": "Lu1.8Y0.2SiO5 rho=7.10 g/cm^3 (xcom_lyso.json); ICRU 37 Bragg I; Lu K-edge 63.314 keV; single-pole Sellmeier grounded in n(420)=1.82 (Gundacker et al. 2020 DOI 10.1088/1361-6560/ab63b4)",
+    "radiator": "LYSO:Ce (CherenkovRadiator::lyso)",
+    "spectral_pde_ratio_cher_over_420": 0.6911357699149397,
+    "spectral_pde_ratio_scint_over_420": 0.9387683162288396
+  },
+  "comparison": "YAPILMADI",
+  "criteria_file": "validation/ks9/criteria_ks9.json",
+  "ctr_predictions": [
+    {
+      "best_threshold_spe_centre": 2.0,
+      "crosstalk_lambda_centre": 0.2678794451556012,
+      "crystal": "Fast-LGSO:Ce (Oxide)",
+      "crystal_key": "fast_lgso_oxide",
+      "ctr_fwhm_ps_centre": 82.46234020600421,
+      "ctr_fwhm_ps_cherenkov_off_info": 81.44622599925317,
+      "ctr_sim_only_ps_centre": 68.33767300874956,
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        3.0
+      ],
+      "fwhm_syst_gamma_1det_ps": 32.63433774416144,
+      "fwhm_syst_gamma_coinc_ps": 46.15192303685731,
+      "geom_key": "G2x2x3_a3_t0.20_n1.52",
+      "id": "M1",
+      "in_criteria": true,
+      "length_group": "3mm",
+      "mean_edge_lost": 0.03286666666666666,
+      "mean_lce": 0.7233425925925926,
+      "mean_pe_cherenkov_centre": 2.4325337822071096,
+      "mean_pe_scint_centre": 7986.7199148293275,
+      "mean_pe_total_centre": 7988.846,
+      "median_of_draws": 84.00440113843365,
+      "p68": [
+        75.089165930862,
+        91.95765106388612
+      ],
+      "p68_half_width_over_centre": 0.10227993221441405,
+      "p95": [
+        66.94526943127522,
+        106.24019988220228
+      ],
+      "p_ct_centre": 0.235,
+      "prompt_frac_centre": 0.00030447958001226426,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+      "sipm_key": "fbk_3x3_50um"
+    },
+    {
+      "best_threshold_spe_centre": 3.0,
+      "crosstalk_lambda_centre": 0.2678794451556012,
+      "crystal": "LYSO:Ce,Ca (CPI)",
+      "crystal_key": "lyso_cpi",
+      "ctr_fwhm_ps_centre": 84.32087767649827,
+      "ctr_fwhm_ps_cherenkov_off_info": 82.87340354083163,
+      "ctr_sim_only_ps_centre": 70.56918883007643,
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        3.0
+      ],
+      "fwhm_syst_gamma_1det_ps": 32.63433774416144,
+      "fwhm_syst_gamma_coinc_ps": 46.15192303685731,
+      "geom_key": "G2x2x3_a3_t0.20_n1.52",
+      "id": "M2",
+      "in_criteria": true,
+      "length_group": "3mm",
+      "mean_edge_lost": 0.03286666666666666,
+      "mean_lce": 0.7233425925925926,
+      "mean_pe_cherenkov_centre": 2.432024798341847,
+      "mean_pe_scint_centre": 9981.310964904087,
+      "mean_pe_total_centre": 9985.296125,
+      "median_of_draws": 85.34929089308699,
+      "p68": [
+        76.60055474341299,
+        95.04075209286869
+      ],
+      "p68_half_width_over_centre": 0.1093453831220931,
+      "p95": [
+        69.86071945721565,
+        105.51942235393462
+      ],
+      "p_ct_centre": 0.235,
+      "prompt_frac_centre": 0.0002435984981634939,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+      "sipm_key": "fbk_3x3_50um"
+    },
+    {
+      "best_threshold_spe_centre": 1.5,
+      "crosstalk_lambda_centre": 0.2678794451556012,
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "crystal_key": "lyso_tac",
+      "ctr_fwhm_ps_centre": 92.65000307895116,
+      "ctr_fwhm_ps_cherenkov_off_info": 91.61329335238248,
+      "ctr_sim_only_ps_centre": 80.33693465977936,
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        3.0
+      ],
+      "fwhm_syst_gamma_1det_ps": 32.63433774416144,
+      "fwhm_syst_gamma_coinc_ps": 46.15192303685731,
+      "geom_key": "G2x2x3_a3_t0.20_n1.52",
+      "id": "M3",
+      "in_criteria": true,
+      "length_group": "3mm",
+      "mean_edge_lost": 0.03286666666666666,
+      "mean_lce": 0.7233425925925926,
+      "mean_pe_cherenkov_centre": 2.4327809010177117,
+      "mean_pe_scint_centre": 6656.276065138005,
+      "mean_pe_total_centre": 6659.22725,
+      "median_of_draws": 91.52919931936171,
+      "p68": [
+        82.70140729773473,
+        101.67651181644828
+      ],
+      "p68_half_width_over_centre": 0.10240207171144952,
+      "p95": [
+        75.48917681849437,
+        113.92303451132108
+      ],
+      "p_ct_centre": 0.235,
+      "prompt_frac_centre": 0.0003653532474940465,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LFv2 M0 3x3 (50 um)",
+      "sipm_key": "fbk_3x3_50um"
+    },
+    {
+      "best_threshold_spe_centre": 6.0,
+      "crosstalk_lambda_centre": 0.20456716574127434,
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "crystal_key": "lyso_tac",
+      "ctr_fwhm_ps_centre": 115.93066271203284,
+      "ctr_fwhm_ps_cherenkov_off_info": 116.61878218651903,
+      "ctr_sim_only_ps_centre": 92.24921981703217,
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        3.0
+      ],
+      "fwhm_syst_gamma_1det_ps": 49.64876634922564,
+      "fwhm_syst_gamma_coinc_ps": 70.21395872616785,
+      "geom_key": "G2x2x3_a4_t0.20_n1.52",
+      "id": "M4",
+      "in_criteria": true,
+      "length_group": "3mm",
+      "mean_edge_lost": 0.011405555555555556,
+      "mean_lce": 0.744061111111111,
+      "mean_pe_cherenkov_centre": 2.4044148477421614,
+      "mean_pe_scint_centre": 6578.664356906835,
+      "mean_pe_total_centre": 6581.314125,
+      "median_of_draws": 115.48488725773143,
+      "p68": [
+        104.72711889649062,
+        128.070274635829
+      ],
+      "p68_half_width_over_centre": 0.10067722892830284,
+      "p95": [
+        96.53072987977214,
+        142.94329531476922
+      ],
+      "p_ct_centre": 0.185,
+      "prompt_frac_centre": 0.00036535324749404653,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "sipm_key": "fbk_4x4_40um"
+    },
+    {
+      "best_threshold_spe_centre": 2.0,
+      "crosstalk_lambda_centre": 0.20456716574127434,
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "crystal_key": "lyso_tac",
+      "ctr_fwhm_ps_centre": 163.85814258011249,
+      "ctr_fwhm_ps_cherenkov_off_info": 160.6288263444959,
+      "ctr_sim_only_ps_centre": 148.05232483755353,
+      "dimensions_mm": [
+        2.8,
+        2.8,
+        20.0
+      ],
+      "fwhm_syst_gamma_1det_ps": 49.64876634922564,
+      "fwhm_syst_gamma_coinc_ps": 70.21395872616785,
+      "geom_key": "G2p8x2p8x20_a4_t0.20_n1.52",
+      "id": "M6",
+      "in_criteria": true,
+      "length_group": "20mm",
+      "mean_edge_lost": 0.006572222222222222,
+      "mean_lce": 0.4565633333333333,
+      "mean_pe_cherenkov_centre": 1.4206146226355238,
+      "mean_pe_scint_centre": 3886.911109207593,
+      "mean_pe_total_centre": 3888.722875,
+      "median_of_draws": 164.47856234640403,
+      "p68": [
+        147.85030214665346,
+        182.22040639073595
+      ],
+      "p68_half_width_over_centre": 0.10487762067508628,
+      "p95": [
+        132.9017093445512,
+        197.34220647074355
+      ],
+      "p_ct_centre": 0.185,
+      "prompt_frac_centre": 0.00036535324749404653,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "sipm_key": "fbk_4x4_40um"
+    },
+    {
+      "best_threshold_spe_centre": 3.0,
+      "crosstalk_lambda_centre": 0.20456716574127434,
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "crystal_key": "lyso_tac",
+      "ctr_fwhm_ps_centre": 164.72756786359597,
+      "ctr_fwhm_ps_cherenkov_off_info": 161.0447041472509,
+      "ctr_sim_only_ps_centre": 149.01399804802102,
+      "dimensions_mm": [
+        3.0,
+        3.0,
+        20.0
+      ],
+      "fwhm_syst_gamma_1det_ps": 49.64876634922564,
+      "fwhm_syst_gamma_coinc_ps": 70.21395872616785,
+      "geom_key": "G3x3x20_a4_t0.20_n1.52",
+      "id": "M7",
+      "in_criteria": true,
+      "length_group": "20mm",
+      "mean_edge_lost": 0.00822,
+      "mean_lce": 0.46151555555555557,
+      "mean_pe_cherenkov_centre": 1.4390819311890084,
+      "mean_pe_scint_centre": 3937.439088879044,
+      "mean_pe_total_centre": 3939.23125,
+      "median_of_draws": 164.8083212434049,
+      "p68": [
+        146.44195274322368,
+        180.38615168867017
+      ],
+      "p68_half_width_over_centre": 0.10303132434260871,
+      "p95": [
+        132.54725716426483,
+        195.44266193403195
+      ],
+      "p_ct_centre": 0.185,
+      "prompt_frac_centre": 0.00036535324749404653,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "sipm_key": "fbk_4x4_40um"
+    },
+    {
+      "best_threshold_spe_centre": 3.0,
+      "crosstalk_lambda_centre": 0.20456716574127434,
+      "crystal": "LYSO:Ce (Saint-Gobain)",
+      "crystal_key": "lyso_sg",
+      "ctr_fwhm_ps_centre": 171.9408194308064,
+      "ctr_fwhm_ps_cherenkov_off_info": 167.76498055406853,
+      "ctr_sim_only_ps_centre": 156.9510923394201,
+      "dimensions_mm": [
+        3.0,
+        3.0,
+        20.0
+      ],
+      "fwhm_syst_gamma_1det_ps": 49.64876634922564,
+      "fwhm_syst_gamma_coinc_ps": 70.21395872616785,
+      "geom_key": "G3x3x20_a4_t0.20_n1.52",
+      "id": "M8",
+      "in_criteria": true,
+      "length_group": "20mm",
+      "mean_edge_lost": 0.00822,
+      "mean_lce": 0.46151555555555557,
+      "mean_pe_cherenkov_centre": 1.4374134036404889,
+      "mean_pe_scint_centre": 4352.380414910808,
+      "mean_pe_total_centre": 4353.070375,
+      "median_of_draws": 172.96450783330067,
+      "p68": [
+        155.79392211165901,
+        190.92044244518488
+      ],
+      "p68_half_width_over_centre": 0.10214712378889677,
+      "p95": [
+        138.79406578572488,
+        206.07971269960498
+      ],
+      "p_ct_centre": 0.185,
+      "prompt_frac_centre": 0.00033015010281146103,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "sipm_key": "fbk_4x4_40um"
+    },
+    {
+      "best_threshold_spe_centre": 3.0,
+      "crosstalk_lambda_centre": 0.20456716574127434,
+      "crystal": "LYSO:Ce,Ca (CPI)",
+      "crystal_key": "lyso_cpi",
+      "ctr_fwhm_ps_centre": 149.60653569910772,
+      "ctr_fwhm_ps_cherenkov_off_info": 146.70350876949826,
+      "ctr_sim_only_ps_centre": 132.1064552695605,
+      "dimensions_mm": [
+        3.12,
+        3.12,
+        20.0
+      ],
+      "fwhm_syst_gamma_1det_ps": 49.64876634922564,
+      "fwhm_syst_gamma_coinc_ps": 70.21395872616785,
+      "geom_key": "G3p12x3p12x20_a4_t0.20_n1.52",
+      "id": "M9",
+      "in_criteria": true,
+      "length_group": "20mm",
+      "mean_edge_lost": 0.00982611111111111,
+      "mean_lce": 0.46384388888888883,
+      "mean_pe_cherenkov_centre": 1.44737095212986,
+      "mean_pe_scint_centre": 5940.177733642956,
+      "mean_pe_total_centre": 5938.841,
+      "median_of_draws": 150.9973088536378,
+      "p68": [
+        137.3152946334833,
+        168.16160096680238
+      ],
+      "p68_half_width_over_centre": 0.1030914397862869,
+      "p95": [
+        124.41609441624611,
+        185.64613509015803
+      ],
+      "p_ct_centre": 0.185,
+      "prompt_frac_centre": 0.00024359849816349392,
+      "role": "primary",
+      "sipm": "FBK NUV-HD-MT LF M0 4x4 (40 um)",
+      "sipm_key": "fbk_4x4_40um"
+    }
+  ],
+  "events_centre": 8000,
+  "events_cherenkov_off_info": 4000,
+  "events_per_draw": 1500,
+  "model": {
+    "apis_used": [
+      "df_optics::sim::simulate_extended",
+      "df_optics::sim::SensorWindow::new",
+      "df_optics::surface::ContactWrap",
+      "df_optics::cherenkov::CherenkovRadiator::lyso",
+      "df_engine_lod0::timing::AvalancheNoise::from_prompt_crosstalk_prob",
+      "df_engine_lod0::timing::run_timing_sensor_scan",
+      "df_engine_lod0::timing::ArrivalMix",
+      "df_engine_lod0::timing::OpticalTransit::from_hist_with_width",
+      "df_engine_lod0::timing::spread",
+      "df_engine_lod0::doi::{sample_depth_mm, depth_slice, flight_ns}"
+    ],
+    "core_src_clean": true,
+    "free_tuned_parameters": false,
+    "frozen_base_commit": "1718ab04f5c2",
+    "name": "TM.18/TM.19 dondurulmuş çekirdek modeli (TM.12 ContactWrap + Merzi 2023 200 um cam pencere + Merzi 2023 Borel P_CT + TM.19 Frank-Tamm LYSO Cherenkov + FastIC+ FWHM_PJ ve FWHM_syst_gamma çift saymadan)",
+    "run_head": "1718ab04f5c254c6abc1189d4434e680abee4710",
+    "src_trees": {
+      "crates/df-core/src": "4cf0e330413d311accbec9918f19124d5820d8a6",
+      "crates/df-engine-lod0/src": "c7446c6aaaae1c62061bc458d0bb273540b4e1ee",
+      "crates/df-optics/src": "72a06e88ea9e233e2ce4a546899cf2c62f1f87a7"
+    }
+  },
+  "model_commit": "1718ab04f5c254c6abc1189d4434e680abee4710",
+  "n_draws": 256,
+  "optics_summary_file": "validation/ks9/optics_summary_ks9.json",
+  "predicted_order_20mm_info": [
+    "M9",
+    "M6",
+    "M7",
+    "M8"
+  ],
+  "predicted_order_3mm_info": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "predicted_order_fast_to_slow": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M9",
+    "M6",
+    "M7",
+    "M8"
+  ],
+  "ratio_predictions": {
+    "M4/M3": {
+      "denominator": "M3",
+      "description": "FBK 4x4 (40 um) / FBK 3x3 (50 um), LYSO TAC 2x2x3",
+      "numerator": "M4",
+      "p68": [
+        1.1835872842553787,
+        1.3457792537369342
+      ],
+      "p95": [
+        1.0929871254341719,
+        1.4069455974462193
+      ],
+      "ratio_centre": 1.2512753249802184
+    },
+    "M6/M4": {
+      "denominator": "M4",
+      "description": "20 mm (2,8x2,8) / 3 mm (2x2) LYSO TAC + FBK 4x4",
+      "numerator": "M6",
+      "p68": [
+        1.2317613924902013,
+        1.6335314937438092
+      ],
+      "p95": [
+        1.0832740571931676,
+        1.85491632244061
+      ],
+      "ratio_centre": 1.413415042637422
+    },
+    "M7/M4": {
+      "denominator": "M4",
+      "description": "20 mm (3x3) / 3 mm (2x2) LYSO TAC + FBK 4x4",
+      "numerator": "M7",
+      "p68": [
+        1.2358595878894587,
+        1.6136537664161434
+      ],
+      "p95": [
+        1.080894526440764,
+        1.8209881076846723
+      ],
+      "ratio_centre": 1.4209145709170377
+    }
+  },
+  "run_head": "1718ab04f5c254c6abc1189d4434e680abee4710",
+  "sealed_answer_sha256": "712142cf53132f1f05bf13da02160454376c6ef30944f164bf54a0d24c912798",
+  "secondary_not_a_criterion": [
+    {
+      "best_threshold_spe_centre": 3.0,
+      "crosstalk_lambda_centre": 0.06187540371808747,
+      "crystal": "LYSO:Ce,Ca (TAC)",
+      "crystal_key": "lyso_tac",
+      "ctr_fwhm_ps_centre": 99.29249939409505,
+      "ctr_fwhm_ps_cherenkov_off_info": 99.25981487095949,
+      "ctr_sim_only_ps_centre": 87.91473389555567,
+      "dimensions_mm": [
+        2.0,
+        2.0,
+        3.0
+      ],
+      "fwhm_syst_gamma_1det_ps": 32.63433774416144,
+      "fwhm_syst_gamma_coinc_ps": 46.15192303685731,
+      "geom_key": "G2x2x3_a3_t0.20_n1.52",
+      "id": "M5",
+      "in_criteria": false,
+      "length_group": "3mm",
+      "mean_edge_lost": 0.03286666666666666,
+      "mean_lce": 0.7233425925925926,
+      "mean_pe_cherenkov_centre": 2.089955959431929,
+      "mean_pe_scint_centre": 5718.280599843349,
+      "mean_pe_total_centre": 5720.929875,
+      "median_of_draws": 104.12200910201109,
+      "p68": [
+        93.1007966883004,
+        118.79150709672211
+      ],
+      "p68_half_width_over_centre": 0.12936883735021348,
+      "p95": [
+        81.78194467356329,
+        135.65792904505443
+      ],
+      "p_ct_centre": 0.06,
+      "prompt_frac_centre": 0.0003653532474940466,
+      "role": "secondary",
+      "sipm": "HPK S13360-3050VE 3x3 (50 um)",
+      "sipm_key": "hpk_3x3_50um",
+      "status": "GİRDİ EKSİK"
+    }
+  ],
+  "seed": 20261229,
+  "status": "MÜHÜR AÇILMADI",
+  "step": "1 (öngörü kilidi)",
+  "task": "KS.9",
+  "thresholds_spe": [
+    0.3,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    4.0,
+    6.0,
+    8.0,
+    12.0,
+    16.0,
+    24.0,
+    32.0
+  ]
+}

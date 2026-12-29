@@ -83,14 +83,28 @@ impl SemiconductorMaterial {
         }
     }
 
+    pub fn gaas_300k() -> Self {
+        Self {
+            name: "GaAs (300 K)",
+            mu0_e: 0.8500,
+            vsat_e: 1.0e5,
+            beta_e: 1.2,
+            mu0_h: 0.0400,
+            vsat_h: 8.0e4,
+            beta_h: 1.2,
+            pair_energy_ev: 4.20,
+        }
+    }
+
     pub fn parse(name: &str) -> Result<Self, String> {
         match name.trim().to_ascii_lowercase().as_str() {
             "si" | "silicon" => Ok(Self::silicon_300k()),
             "cdte" => Ok(Self::cdte_300k()),
             "czt" | "cdznte" => Ok(Self::czt_300k()),
             "hpge" | "ge" => Ok(Self::hpge_77k()),
+            "gaas" => Ok(Self::gaas_300k()),
             other => Err(format!(
-                "Unknown semiconductor '{other}' (supported: si|cdte|czt|hpge)"
+                "Unknown semiconductor '{other}' (supported: si|cdte|czt|hpge|gaas)"
             )),
         }
     }

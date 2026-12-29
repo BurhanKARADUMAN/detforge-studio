@@ -89,6 +89,8 @@ referansıyla (`datasheet_ref`) eklenir.
 
 ## Ölçüm–simülasyon karşılaştırması
 
+> Web arayüzü (**Ölçümümü karşılaştır** kartı), tüm normalizasyon/belirsizlik formülleri, ayar/sınama SHA-256 sızıntı denetimi, JSON/HTML rapor dışa aktarımı ve güvenilmeyecek durumlar için bkz. [`olcum-karsilastirma.md`](olcum-karsilastirma.md).
+
 ```
 df-studio data compare <id> --measurement <dosya> --run <run_id> [--spectrum <ad>] [--no-align] [-o <dizin>] [--final-holdout]
 ```

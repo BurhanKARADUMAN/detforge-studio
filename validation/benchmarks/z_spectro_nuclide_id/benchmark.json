@@ -1,0 +1,29 @@
+{
+  "schema": "detforge.benchmark/v1",
+  "id": "z_spectro_nuclide_id",
+  "title": "Nuclide identification under low counts / high background (z1), overlapping-peak area accuracy (z2), ANSI N42.42 round-trip schema integrity (z3)",
+  "reference": {
+    "kind": "synthetic-deterministic",
+    "description": "z1 reference: single-isotope synthetic spectra from df_spectro::library (Cs-137, Co-60, Am-241, K-40, Ba-133, Na-22) at low total counts with a high flat background; pipeline is synth_spectrum -> smooth::find_peaks -> library::identify (naive-Bayes, Gaussian energy matching). Sensitivity = fraction of trials whose top-1 identification equals the true isotope. False-positive rate = fraction of trials where the top-1 is a wrong isotope with posterior >= 0.5 (confident wrong call). z2 reference: mixed Co-60 + Cs-137 + Eu-152 spectrum; hypermet::fit_multipeak recovers the 661.657 / 1173.228 / 1332.492 keV peak areas (amp = integral of the fitted model); expected area per line is intensity * (total_peak_counts / sum_intensities). z3 reference: n4242::export_n4242 -> n4242::import_n4242 must reproduce the document exactly (PartialEq), and malformed XML must return Err (no silent swallowing)."
+  },
+  "input": {
+    "project": null,
+    "note": "All inputs synthetic and deterministic (df_core::Rng, Xoshiro256**). z1: 6 isotopes x 40 trials, seed base 20261213 + isotope*1000 + trial; SynthConfig{ n_channels 2048, kev_per_channel 0.73, fwhm_a 4.0, fwhm_b 0.0035, total_peak_counts 4000, background_counts 4000 }; peak finding min_prominence 10, min_separation 20, half 15; identification energy_tol_kev 3.0, missed_penalty 2.0, min_strong_intensity 0.05. z2: total_peak_counts 4.0e5, background 5.0e3, no Compton continuum (z2 targets overlapping-peak area accuracy; an unmodeled continuum would bias areas by model mismatch, not peak overlap), seed 20261213+7, fit_multipeak max_iter 800. z3: fixed documents incl. XML-escaping edge cases (&, <, >, quotes), malformed samples must be rejected. Produced by crates/df-spectro/examples/n42_nuclide_id.rs."
+  },
+  "metrics": [
+    "z1_sensitivity",
+    "z1_false_positive_rate",
+    "z2_peak_area_max_rel_err",
+    "z3_roundtrip_identical",
+    "z3_malformed_rejected"
+  ],
+  "acceptance": {
+    "z1_sensitivity_min": 0.95,
+    "z1_false_positive_rate_max": 0.02,
+    "z2_peak_area_max_rel_err_max": 0.03,
+    "z3_roundtrip_identical": true,
+    "z3_malformed_rejected": true,
+    "origin": "criteria written 2026-12-13 before any result was produced (E10.3); they are not relaxed after seeing results"
+  },
+  "status": "run"
+}

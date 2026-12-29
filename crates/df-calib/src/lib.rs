@@ -23,6 +23,8 @@ pub mod mapping;
 pub mod md5;
 pub mod measurement;
 pub mod muon;
+pub mod report;
+pub mod split;
 pub mod userdata;
 
 use serde::{Deserialize, Serialize};

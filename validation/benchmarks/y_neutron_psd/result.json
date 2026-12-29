@@ -1,0 +1,251 @@
+{
+  "acceptance_checks": {
+    "y1_bonner_sphere_response": {
+      "bare_thermal_to_1mev_ratio": 6286.946134619315,
+      "monotonic_peak_energy": true,
+      "note": "Analytic HDPE age-diffusion Bonner sphere response (2\"-12\" peak energy monotonicity + IAEA TRS-403 band check); experimental MCNP/field response calibration remains outside synthetic scope",
+      "pass": true,
+      "peak_12in_mev": 3.30525760989424,
+      "peak_2in_mev": 0.04546926940278645,
+      "spheres": [
+        {
+          "diameter_in": 2.0,
+          "peak_energy_mev": 0.04546926940278645,
+          "peak_response_cm2": 0.8991049691680866,
+          "response_1mev_cm2": 0.3707209730904768,
+          "response_thermal_cm2": 0.09586781847762314
+        },
+        {
+          "diameter_in": 3.0,
+          "peak_energy_mev": 0.1952646695893499,
+          "peak_response_cm2": 1.5521131264364876,
+          "response_1mev_cm2": 1.0365850537204335,
+          "response_thermal_cm2": 0.05936620165996318
+        },
+        {
+          "diameter_in": 5.0,
+          "peak_energy_mev": 0.648395699110742,
+          "peak_response_cm2": 2.533085175574268,
+          "response_1mev_cm2": 2.4401130338561354,
+          "response_thermal_cm2": 0.02276523297777328
+        },
+        {
+          "diameter_in": 8.0,
+          "peak_energy_mev": 1.664820211657817,
+          "peak_response_cm2": 2.9185156100183667,
+          "response_1mev_cm2": 2.694693300379586,
+          "response_thermal_cm2": 0.0054059416471781314
+        },
+        {
+          "diameter_in": 10.0,
+          "peak_energy_mev": 2.5557364888917697,
+          "peak_response_cm2": 2.6774526774159364,
+          "response_1mev_cm2": 2.0070705699876066,
+          "response_thermal_cm2": 0.002073023330129184
+        },
+        {
+          "diameter_in": 12.0,
+          "peak_energy_mev": 3.30525760989424,
+          "peak_response_cm2": 2.2635791871577386,
+          "response_1mev_cm2": 1.269699400060103,
+          "response_thermal_cm2": 0.0007949448972508097
+        }
+      ],
+      "status": "PASS"
+    },
+    "y1_thermalization_max_rel_err": {
+      "limit": 0.05,
+      "measured": 0.012715936867116362,
+      "pass": true
+    },
+    "y2_fom_batch_rel_std_max": {
+      "limit": 0.1,
+      "measured": 0.011598527322677998,
+      "pass": true
+    },
+    "y2_fom_min_per_batch": {
+      "limit": 2.0,
+      "measured": 6.20500339219657,
+      "pass": true
+    },
+    "y2_gamma_to_neutron_leakage_max": {
+      "limit": 0.001,
+      "measured": 0.0,
+      "pass": true
+    },
+    "y2_neutron_to_gamma_leakage_max": {
+      "limit": 0.001,
+      "measured": 0.0,
+      "pass": true
+    },
+    "y3_tof_mean_recovery_rel_err": {
+      "limit": 0.01,
+      "measured": 0.0010620348776203769,
+      "pass": true
+    },
+    "y3_tof_rel_fwhm": {
+      "limit": 0.01,
+      "measured": 0.00034099562919072087,
+      "pass": true
+    }
+  },
+  "all_pass": true,
+  "determinism": {
+    "rng": "df_core::Rng (Xoshiro256** + SplitMix64)",
+    "seed_base": 20261213
+  },
+  "generated_at": "2026-12-13",
+  "generated_by": "crates/df-neutron/examples/ej309_psd_fom.rs",
+  "id": "y_neutron_psd",
+  "schema": "detforge.benchmark.result/v1",
+  "y1_moderator_thermalization": {
+    "chains": 200000,
+    "curve": [
+      {
+        "analytic_mev": 0.5,
+        "k": 1,
+        "mc_mean_mev": 0.5005159037726594,
+        "rel_err": 0.0010318075453188413
+      },
+      {
+        "analytic_mev": 0.25,
+        "k": 2,
+        "mc_mean_mev": 0.2503423953525221,
+        "rel_err": 0.0013695814100884718
+      },
+      {
+        "analytic_mev": 0.125,
+        "k": 3,
+        "mc_mean_mev": 0.12536915671857832,
+        "rel_err": 0.0029532537486265387
+      },
+      {
+        "analytic_mev": 0.0625,
+        "k": 4,
+        "mc_mean_mev": 0.06269449167967918,
+        "rel_err": 0.0031118668748668643
+      },
+      {
+        "analytic_mev": 0.03125,
+        "k": 5,
+        "mc_mean_mev": 0.03131007464471169,
+        "rel_err": 0.0019223886307739857
+      },
+      {
+        "analytic_mev": 0.015625,
+        "k": 6,
+        "mc_mean_mev": 0.015645261822018305,
+        "rel_err": 0.001296756609171501
+      },
+      {
+        "analytic_mev": 0.0078125,
+        "k": 7,
+        "mc_mean_mev": 0.007791551105668005,
+        "rel_err": 0.002681458474495413
+      },
+      {
+        "analytic_mev": 0.00390625,
+        "k": 8,
+        "mc_mean_mev": 0.003912851105858148,
+        "rel_err": 0.0016898830996858738
+      },
+      {
+        "analytic_mev": 0.001953125,
+        "k": 9,
+        "mc_mean_mev": 0.00195398381889844,
+        "rel_err": 0.00043971527600117355
+      },
+      {
+        "analytic_mev": 0.0009765625,
+        "k": 10,
+        "mc_mean_mev": 0.0009843414560426226,
+        "rel_err": 0.007965650987645567
+      },
+      {
+        "analytic_mev": 0.00048828125,
+        "k": 11,
+        "mc_mean_mev": 0.0004902329733523174,
+        "rel_err": 0.0039971294255460865
+      },
+      {
+        "analytic_mev": 0.000244140625,
+        "k": 12,
+        "mc_mean_mev": 0.00024724510177419833,
+        "rel_err": 0.012715936867116362
+      }
+    ],
+    "e0_mev": 1.0,
+    "max_k": 12,
+    "max_rel_err": 0.012715936867116362
+  },
+  "y2_psd_fom_and_leakage": {
+    "batches": 8,
+    "events_per_class_per_batch": 4000,
+    "fom_batch_rel_std": 0.011598527322677998,
+    "fom_min": 6.20500339219657,
+    "gamma_to_neutron_leakage_max": 0.0,
+    "neutron_to_gamma_leakage_max": 0.0,
+    "noise_sigma": 0.05,
+    "per_batch": [
+      {
+        "batch": 0,
+        "fom": 6.315511010898501,
+        "gamma_to_neutron_leakage": 0.0,
+        "neutron_to_gamma_leakage": 0.0
+      },
+      {
+        "batch": 1,
+        "fom": 6.248574333993532,
+        "gamma_to_neutron_leakage": 0.0,
+        "neutron_to_gamma_leakage": 0.0
+      },
+      {
+        "batch": 2,
+        "fom": 6.4030049065155,
+        "gamma_to_neutron_leakage": 0.0,
+        "neutron_to_gamma_leakage": 0.0
+      },
+      {
+        "batch": 3,
+        "fom": 6.208449427318511,
+        "gamma_to_neutron_leakage": 0.0,
+        "neutron_to_gamma_leakage": 0.0
+      },
+      {
+        "batch": 4,
+        "fom": 6.20500339219657,
+        "gamma_to_neutron_leakage": 0.0,
+        "neutron_to_gamma_leakage": 0.0
+      },
+      {
+        "batch": 5,
+        "fom": 6.361106369378017,
+        "gamma_to_neutron_leakage": 0.0,
+        "neutron_to_gamma_leakage": 0.0
+      },
+      {
+        "batch": 6,
+        "fom": 6.298366043734495,
+        "gamma_to_neutron_leakage": 0.0,
+        "neutron_to_gamma_leakage": 0.0
+      },
+      {
+        "batch": 7,
+        "fom": 6.232270638155317,
+        "gamma_to_neutron_leakage": 0.0,
+        "neutron_to_gamma_leakage": 0.0
+      }
+    ]
+  },
+  "y3_tof_energy_recovery": {
+    "e0_mev": 5.0,
+    "flight_path_m": 10.0,
+    "jitter_sigma_ns": 0.1,
+    "mean_recovery_rel_err": 0.0010620348776203769,
+    "n": 200000,
+    "recovered_mean_mev": 4.994689825611898,
+    "recovered_rel_fwhm": 0.00034099562919072087,
+    "tdc_bin_ns": 1.0,
+    "true_flight_time_ns": 323.3276229783116
+  }
+}

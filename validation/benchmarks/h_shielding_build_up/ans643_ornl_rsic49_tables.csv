@@ -1,0 +1,71 @@
+# Public-domain point-isotropic exposure buildup factor B_r (ANS-6.4.3 standard reference data)
+# Source: D. K. Trubey, "New Gamma-Ray Buildup Factor Data for Point Kernel Calculations:
+#         ANS-6.4.3 Standard Reference Data", ORNL/RSIC-49 (Oak Ridge National Laboratory, Aug. 1988),
+#         OSTI ID 7032799 (https://www.osti.gov/servlets/purl/7032799)
+# License: U.S. Government work (Public Domain)
+# Source PDF SHA-256: 96e102faee3b40c93f78b0ca9d190c6b10bf602b9f6a8cde01cfff8d9df68aa8
+# Physics definition (pp. 4-5, 8-9): coherent scattering EXCLUDED from total attenuation mu_0;
+#   Water/Al/Fe computed with NBS moments method (no secondary sources);
+#   W/Pb computed with PALLAS discrete-ordinates (includes fluorescence + bremsstrahlung).
+# Transcribed from Table 3: Al (p.26/PDF 51), Fe (p.33/PDF 58), W (p.39/PDF 64), Pb (p.40/PDF 65), Water (p.42/PDF 67).
+material,energy_mev,depth_mfp,B_r_ans643,source_code
+Water,0.5,1,2.44,NBS_moments
+Water,0.5,2,4.88,NBS_moments
+Water,0.5,4,12.8,NBS_moments
+Water,0.5,7,32.7,NBS_moments
+Water,1.0,1,2.08,NBS_moments
+Water,1.0,2,3.62,NBS_moments
+Water,1.0,4,7.68,NBS_moments
+Water,1.0,7,15.8,NBS_moments
+Water,2.0,1,1.83,NBS_moments
+Water,2.0,2,2.81,NBS_moments
+Water,2.0,4,4.98,NBS_moments
+Water,2.0,7,8.65,NBS_moments
+Al,0.5,1,2.28,NBS_moments
+Al,0.5,2,4.07,NBS_moments
+Al,0.5,4,9.14,NBS_moments
+Al,0.5,7,20.7,NBS_moments
+Al,1.0,1,1.99,NBS_moments
+Al,1.0,2,3.26,NBS_moments
+Al,1.0,4,6.48,NBS_moments
+Al,1.0,7,12.9,NBS_moments
+Al,2.0,1,1.78,NBS_moments
+Al,2.0,2,2.66,NBS_moments
+Al,2.0,4,4.64,NBS_moments
+Al,2.0,7,8.05,NBS_moments
+Fe,0.5,1,1.99,NBS_moments
+Fe,0.5,2,3.12,NBS_moments
+Fe,0.5,4,5.96,NBS_moments
+Fe,0.5,7,11.7,NBS_moments
+Fe,1.0,1,1.85,NBS_moments
+Fe,1.0,2,2.85,NBS_moments
+Fe,1.0,4,5.30,NBS_moments
+Fe,1.0,7,10.0,NBS_moments
+Fe,2.0,1,1.71,NBS_moments
+Fe,2.0,2,2.49,NBS_moments
+Fe,2.0,4,4.25,NBS_moments
+Fe,2.0,7,7.33,NBS_moments
+W,0.5,1,1.30,PALLAS_fluo_brem
+W,0.5,2,1.51,PALLAS_fluo_brem
+W,0.5,4,1.83,PALLAS_fluo_brem
+W,0.5,7,2.21,PALLAS_fluo_brem
+W,1.0,1,1.45,PALLAS_fluo_brem
+W,1.0,2,1.83,PALLAS_fluo_brem
+W,1.0,4,2.51,PALLAS_fluo_brem
+W,1.0,7,3.47,PALLAS_fluo_brem
+W,2.0,1,1.44,PALLAS_fluo_brem
+W,2.0,2,1.88,PALLAS_fluo_brem
+W,2.0,4,2.73,PALLAS_fluo_brem
+W,2.0,7,4.14,PALLAS_fluo_brem
+Pb,0.5,1,1.18,PALLAS_fluo_brem
+Pb,0.5,2,1.32,PALLAS_fluo_brem
+Pb,0.5,4,1.53,PALLAS_fluo_brem
+Pb,0.5,7,1.77,PALLAS_fluo_brem
+Pb,1.0,1,1.31,PALLAS_fluo_brem
+Pb,1.0,2,1.61,PALLAS_fluo_brem
+Pb,1.0,4,2.10,PALLAS_fluo_brem
+Pb,1.0,7,2.75,PALLAS_fluo_brem
+Pb,2.0,1,1.39,PALLAS_fluo_brem
+Pb,2.0,2,1.76,PALLAS_fluo_brem
+Pb,2.0,4,2.47,PALLAS_fluo_brem
+Pb,2.0,7,3.58,PALLAS_fluo_brem
