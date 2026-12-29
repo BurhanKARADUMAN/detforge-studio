@@ -904,6 +904,9 @@ a.pcb-ed-insp-v {
   font-size: 11.5px;
   align-items: center;
 }
+.pcb-ed-help-list > * {
+  overflow-wrap: anywhere;
+}
 .pcb-ed-help-list kbd {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 10.5px;
@@ -1638,6 +1641,29 @@ a.pcb-ed-insp-v {
   }
   .pcb-ed-routebar {
     align-self: flex-start;
+  }
+}
+
+/* System fonts differ in width (Linux, macOS): the example list gives way so that the top bar stays on one line */
+@container pcb-editor (min-width: 740px) and (max-width: 920px) {
+  .pcb-ed-shell:not(.sch-split) > .pcb-ed-topbar {
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+  .pcb-ed-topbar > * {
+    flex-shrink: 0;
+  }
+  .pcb-ed-topbar > .pcb-ed-ctrl {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .pcb-ed-topbar > .pcb-ed-ctrl select {
+    flex: 0 1 auto;
+    min-width: 48px;
+  }
+  .pcb-ed-topbar .pcb-ed-btn {
+    padding: 3px 5px;
+    font-size: 11px;
   }
 }
 
